@@ -17,6 +17,7 @@ records lessons that every later card draft reads. Spec: todo part
 | `postmortems/failed/<unit>-<rev>.json` | `watch._fail` | no | `watch.due` (stops the unit) |
 | `postmortems/tasks/<name>.json` | `todo.queue` | no | `todo.flush` (todo MCP) |
 | `postmortems/dry/<unit>.json` | `dry.work` | no | `dry.auto` (display only) |
+| `postmortems/progress.json` | `progress` (from `watch.tick`) | no | guard snapshot `postmortem_progress` (display only) |
 
 Every signature is the fleet key (`earned_time.entry_signature`), so either
 side verifies the other's rows. A forged or edited row is dropped; it can
@@ -53,6 +54,17 @@ stops it) and waits while a learner's reply is in flight. A unit is due when:
 2. no failed marker exists for that revision;
 3. every claimed slug's `history/<slug>.json` holds Accepted code, or 24 h
    passed since the row (`evidence.CODE_WAIT_S`).
+
+### Progress (display only)
+
+`watch.tick` writes `postmortems/progress.json` when a due unit starts
+(`state: running`, `stage: analysing`), moves it to `applying` after the model
+call and to `saving` after the card writes, then `done` (with a `summary` of
+the applied counts) or `failed` (the error, 200 chars). `estimate_s` is the
+median of the last 5 successful durations (660 s before the first: prefix-sums
+rev 1, 2026-11-28). With `TUTOR_NOTIFY=on` (`systemd/tutor.service`) each start,
+end and failure is also a `notify-send` bubble; the start one carries the ETA.
+Nothing decides on this file: the guard only displays it.
 
 ## One analysis, no retry
 

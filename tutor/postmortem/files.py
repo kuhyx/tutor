@@ -9,6 +9,8 @@ Tutor side, under ``$TUTOR_DATA/postmortems/``:
 - ``failed/<unit>-<rev>.json``: the failed marker; only ``--retry`` removes it.
 - ``tasks/<name>.json``: todo tasks not filed yet (``todo``).
 - ``dry/<unit>.json``: the last dry run's result (unsigned, display only).
+- ``progress.json``: what the running post-mortem is doing (unsigned, display only;
+  ``progress``).
 
 Guard side (``rework_context.guard_dir``): ``unit_finish.json`` (C6) and
 ``postmortem_dry_run.json``, both written and signed by leetcode-guard.
@@ -72,6 +74,11 @@ def tasks_dir() -> Path:
 def dry_path(unit: str) -> Path:
     """The last dry run's result for ``unit``."""
     return root() / "dry" / f"{safe(unit)}.json"
+
+
+def progress_path() -> Path:
+    """The running (or last) post-mortem's stage and ETA, for display."""
+    return root() / "progress.json"
 
 
 def finish_path() -> Path:

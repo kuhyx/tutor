@@ -49,6 +49,23 @@ ensure_sandbox_tools() {
     done
 }
 
+# The post-mortem files its approval/failure tasks over the todo server's MCP
+# endpoint (tutor/postmortem/todo.py). The service has no shell, so it gets its
+# own revocable token (delete its line in ~/.config/todo-mcp/tokens); without
+# it every task waits in postmortems/tasks/ and nobody hears a post-mortem ran.
+ensure_todo_token() {
+    local file="$HOME/.config/tutor/todo_token" mint="$HOME/src/todo/mcp/mint_token.sh"
+    [[ -s "$file" ]] && return 0
+    if [[ ! -x "$mint" ]]; then
+        log "WARNING: $mint missing; post-mortem tasks will not reach todo"
+        return 0
+    fi
+    log "minting a todo-server token for the tutor"
+    mkdir -p "${file%/*}"
+    (umask 077 && "$mint" tutor >"$file")
+    [[ -s "$file" ]] || { log "todo token mint wrote nothing"; exit 1; }
+}
+
 install_unit() {
     mkdir -p "$UNIT_DIR" "$LOG_DIR"
     install -m 644 "$REPO/systemd/$UNIT" "$UNIT_DIR/$UNIT"
@@ -90,6 +107,7 @@ main() {
     command -v systemctl >/dev/null || { log "systemctl is required"; exit 1; }
     ensure_venv
     ensure_sandbox_tools
+    ensure_todo_token
     install_unit
     install_launcher
     start_unit

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from typing import TYPE_CHECKING, Any, Final
 
 from tutor.curriculum.errors import RequestError
@@ -27,6 +28,7 @@ from tutor.postmortem import (
     evidence,
     files,
     lessons,
+    progress,
     proposal,
     report,
     run,
@@ -91,7 +93,9 @@ def perform(ctx: Context, found: Request, rev: int) -> dict[str, Any]:
     """
     at = ctx.clock() / 1000
     analysis = run.analyse(ctx, found)
+    progress.stage("applying", time.time())
     applied = apply.apply(ctx, analysis, rev)
+    progress.stage("saving", time.time())
     entry = {**analysis, "rev": rev, "at": at, "applied": applied}
     entry["earlier"] = report.earlier(found.unit)
     report.save(found.subject, found.unit, entry)
@@ -113,11 +117,14 @@ def tick(ctx: Context, now: float) -> str:
     if owed is None:
         return "idle"
     found, rev = owed
+    progress.start(found, rev, time.time())
     try:
-        perform(ctx, found, rev)
+        entry = perform(ctx, found, rev)
         outcome = "done"
+        progress.finish(time.time(), applied=entry.get("applied"))
     except ERRORS as err:
         _logger.warning("post-mortem of %s failed: %s", found.unit, err)
         outcome = _fail(found, rev, err)
+        progress.finish(time.time(), error=str(err))
     todo.flush()
     return outcome
