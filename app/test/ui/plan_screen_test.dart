@@ -33,6 +33,16 @@ void main() {
       size: const Size(1000, 2400),
     );
     expect(_first(t), 'Light and orientation');
+    // A single check: the double check (done_all) read as "approve all
+    // drafts", but the button approves this plan only.
+    expect(
+      find.descendant(
+        of: spoken('Approve plan'),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.done_all), findsNothing);
     // Approve only while nothing is unsaved.
     await t.tap(spoken('Move down').first);
     await t.pumpAndSettle();

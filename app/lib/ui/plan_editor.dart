@@ -148,8 +148,10 @@ class _PlanEditorState extends State<PlanEditor> {
                       ? () => widget.onSave(_modules)
                       : null,
                 ),
+                // One check, not done_all: the double check read as
+                // "approve all drafts" while this approves this plan only.
                 GlyphButton(
-                  icon: Icons.done_all,
+                  icon: Icons.check,
                   semanticLabel: 'Approve plan',
                   tooltip: (l) => l.tooltip_approve,
                   filled: true,
