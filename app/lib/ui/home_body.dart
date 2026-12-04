@@ -9,6 +9,7 @@ import 'package:tutor/presence/presence_watcher.dart';
 import 'package:tutor/progress/card_progress.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/session/session_entry.dart';
+import 'package:tutor/ui/approve_drafts.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_parts.dart';
 import 'package:tutor/ui/home_archive.dart';
@@ -162,6 +163,8 @@ class HomeBody extends StatelessWidget {
                     tooltip: (l) => l.tooltip_drill,
                     onPressed: onDrill,
                   ),
+                  if (draftsOf(shown) case final drafts when drafts.isNotEmpty)
+                    ApproveDraftsButton(drafts: drafts, runner: runner),
                 ],
               ),
             ],
