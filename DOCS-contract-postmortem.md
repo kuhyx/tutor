@@ -118,6 +118,23 @@ already in the module is skipped. A successful run writes
 prints `already applied <date>` and changes nothing (`--force` runs it again,
 still without duplicates).
 
+### prefix-sums rev 1: what was applied (2026-12-04)
+
+- Deck: the post-mortem's own `applied` (9 added, 6 edited and untaught, 2
+  suspended); the module keeps 19 live cards.
+- Decision 1 (split the unit): not done retroactively. The re-pass was done
+  and the module mastered; a split would only move card ids and module rows
+  and change leetcode-guard's unit -> module map. The 14-card cap of gated
+  modules (`draft_prompt.GATED_MOST`) applies to every module drafted from now.
+- Decision 2 (two index conventions): left as is.
+- Decision 3 (delayed checks) and the twin hold-back: filed in leetcode-guard,
+  with the compiler-message capture the evidence lacks.
+- Module planning: the review gate (`DOCS-contract-module-state.md`), the
+  problem list and coverage rules in drafting (`curriculum/coverage.py`,
+  `unit_problems.py`; `python -m tutor coverage SUBJECT [MODULE]`).
+- Skill: the /leetcode SKILL.md (utils repo) gained "Before the first Submit"
+  and "After a failed submission".
+
 ## Dry run
 
 `python3 -m leetcode_guard --postmortem-dry-run <unit>` signs a

@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any, Final, NamedTuple, TypedDict, Unpack
 from tutor import check_flagged, path_prompt, picked, rework_context, struggle_rules
 from tutor.conversation import MAX_CHECK_ATTEMPTS
 from tutor.curriculum import profiles
+from tutor.curriculum.theory_phase import GATED
 from tutor.delivery import note_lines
 from tutor.follow_up_rules import FOLLOW_UP
 from tutor.prompt_rules import render_system
@@ -95,6 +96,16 @@ def system_prompt(
     )
 
 
+TOY_OPENING: Final = """# Opening (LeetCode subject)
+Open the target card with a toy of at most four concrete numbers (e.g. \
+nums = [2, 5, 1]) and ask kuhy to compute the value himself before any term \
+or formula is named; build the card's answer from his number.
+
+"""
+"""Post-mortem prefix-sums: the cards that opened with a toy he computed were
+the ones recalled without a lapse."""
+
+
 def for_source(src: CardSource, card: Card, struggle: Brief | None = None) -> str:
     """``src``'s system prompt for ``card``: its topic's deck and its path."""
     deck = [(c.id, c.front) for c in src.cards() if c.topic == card.topic]
@@ -116,7 +127,8 @@ def for_source(src: CardSource, card: Card, struggle: Brief | None = None) -> st
         struggle=struggle,
         path=path,
         rework=rework,
-        check=check_flagged.section(src, card.id),
+        check=(TOY_OPENING if src.subject in GATED else "")
+        + check_flagged.section(src, card.id),
     )
 
 

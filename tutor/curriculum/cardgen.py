@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from tutor import codes
 from tutor.curriculum import (
+    coverage,
     judge,
     plan_context,
     relevance,
@@ -35,10 +36,17 @@ from tutor.curriculum import (
     webpages,
     wiki,
 )
-from tutor.curriculum.draft_prompt import CARDS_SCHEMA, SYSTEM, prompt, with_lessons
+from tutor.curriculum.draft_prompt import (
+    CARDS_SCHEMA,
+    GATED_MOST,
+    SYSTEM,
+    prompt,
+    with_lessons,
+)
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.plan_context import Scope
 from tutor.curriculum.subject_store import LOCK, Change
+from tutor.curriculum.theory_phase import GATED
 
 _logger = logging.getLogger(__name__)
 
@@ -112,17 +120,23 @@ def _outcome(
         found = sources(ctx, scope)
         if isinstance(found, str):  # the search failed or found too few
             return {}, found, codes.SOURCES_MISSING
-        raw = ctx.model(
-            SYSTEM, with_lessons(prompt(scope, existing, found), subject), CARDS_SCHEMA
-        )
-        items = raw.get("cards")
-        batch = vet.Batch(scope, found, frozenset(existing), limit=MAX_CARDS)
+        text = with_lessons(prompt(scope, existing, found), subject)
+        gated = subject in GATED
+        report: dict[str, Any] = {}
+        if gated:  # drafted against the guard's problem list (post-mortem prefix-sums)
+            items, report = coverage.draft(ctx, subject, module.id, text)
+        else:
+            items = ctx.model(SYSTEM, text, CARDS_SCHEMA).get("cards")
+        limit = GATED_MOST if gated else MAX_CARDS
+        batch = vet.Batch(scope, found, frozenset(existing), limit=limit, gated=gated)
         vetted = vet.vet(ctx, batch, items if isinstance(items, list) else [])
         known = plan_context.in_deck(scope.plan, module, existing, set())
         kept, refused = judge.gate(
             ctx, scope, vetted.kept, {s.url: s.title for s in found}, known
         )
         problems = vetted.dropped + refused
+        if gated:
+            coverage.save(ctx.subjects.root, subject, module.id, report, sorted(kept))
     except RequestError as err:
         _logger.warning("card drafting failed: %s", err.message)
         return {}, err.message, codes.error_kind(err)

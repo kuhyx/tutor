@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import logging
+import re
 from typing import TYPE_CHECKING, Final
 
 from tutor.cards import CardError
@@ -50,6 +51,21 @@ class Batch:
     taken: frozenset[str] = frozenset()  # ids no new card may take
     hard: frozenset[str] = frozenset()  # ids the learner found hard (rule g)
     limit: int = 12
+    gated: bool = False  # a LeetCode subject: no bare "What is X?" front
+
+
+DEFINITION: Final = "definition"
+"""Gated subjects (post-mortem prefix-sums): a bare "What is X?" front is refused."""
+_TERM = r"(an?\s+|the\s+)?[\w\s\-'\"`]{1,40}"
+_DEFINITION = re.compile(
+    rf"^\s*what\s+(?:(?:is|are)\s+{_TERM}|does\s+{_TERM}\s+(?:mean|stand\s+for))\?\s*$",
+    re.IGNORECASE,
+)
+
+
+def definition_front(front: str) -> bool:
+    """``front`` asks only for a term's definition ("What is a prefix sum?")."""
+    return bool(_DEFINITION.match(front))
 
 
 def texts(found: list[wiki.Source]) -> str:
@@ -120,9 +136,13 @@ def _label(item: object, n: int) -> str:
     return str(named) if named else f"card-{n}"
 
 
-def _code(rec: CardRec, *, hard: bool) -> list[quality.Problem]:
-    """What the code checks of the seven rules find in ``rec``."""
-    return quality.problems(rec.front, rec.back, rec.mnemonic, hard=hard)
+def _code(rec: CardRec, *, hard: bool, gated: bool = False) -> list[quality.Problem]:
+    """What the code checks of the seven rules (and the gated rule) find."""
+    found = quality.problems(rec.front, rec.back, rec.mnemonic, hard=hard)
+    if gated and definition_front(rec.front):
+        why = "a bare definition front; name a cue he can see in a statement or code"
+        found.append(quality.Problem(DEFINITION, why))
+    return found
 
 
 def _round(
@@ -138,7 +158,7 @@ def _round(
             failing[_label(item, n)] = (item, got)
             continue
         cid, rec = got
-        broken = _code(rec, hard=cid in batch.hard)
+        broken = _code(rec, hard=cid in batch.hard, gated=batch.gated)
         if broken:
             failing[cid] = (item, quality.describe(broken))
         else:

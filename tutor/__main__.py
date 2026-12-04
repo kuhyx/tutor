@@ -10,6 +10,7 @@
 ``python -m tutor postmortem UNIT --dry-run|--retry``: a unit's post-mortem;
 ``apply-postmortem UNIT [--module M]``: its approved future-module cards.
 ``python -m tutor module-state SUBJECT``: each module's done flag and why held.
+``python -m tutor coverage SUBJECT [MODULE]``: a gated module's problem coverage.
 ``python -m tutor worker`` runs the RTDB relay alone, ``publish-all`` publishes
 every transcript once (``tutor.relay.cli``).
 """
@@ -26,6 +27,7 @@ import uvicorn
 
 from tutor.curriculum import (
     archive,
+    coverage,
     migrate,
     module_state_cli,
     regen,
@@ -57,6 +59,7 @@ TOOLS: Final[dict[str, ModuleType]] = {
     "postmortem": postmortem_cli,
     "apply-postmortem": postmortem_future,
     "module-state": module_state_cli,
+    "coverage": coverage,
 }
 
 
