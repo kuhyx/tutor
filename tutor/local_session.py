@@ -23,7 +23,7 @@ import logging
 import time
 from typing import TYPE_CHECKING, Any, Final
 
-from tutor import backend_mode, local_model, outage, research
+from tutor import backend_mode, local_model, outage, research, weak_model
 from tutor.models import TURN_SCHEMA
 from tutor.session import Prompt, Reply, TutorSession
 from tutor.trace import traced
@@ -75,7 +75,8 @@ class FallbackSession(TutorSession):
         """Remember the system prompt for the local model; nothing spawns yet."""
         super().__init__(options, timeout)
         prompt = options.system_prompt
-        self._system = prompt if isinstance(prompt, str) else json.dumps(prompt)
+        system = prompt if isinstance(prompt, str) else json.dumps(prompt)
+        self._system = system + weak_model.ADDENDUM  # the local model's rules
         self._history: list[dict[str, str]] = []
         self._seen = 0  # history entries Claude has seen (the rest were local)
         self._chat = chat or local_model.chat
@@ -95,6 +96,7 @@ class FallbackSession(TutorSession):
         except outage.ClaudeUnavailableError as err:
             _logger.warning("Claude unavailable (%s); the local model answers", err)
             reply, by_claude = await self._local(text, err), False
+            self.backend = weak_model.LOCAL
         said = json.dumps(reply.structured) if reply.structured else reply.text
         self._history += [
             {"role": "user", "content": text},
@@ -132,7 +134,7 @@ def tutor_session(system_prompt: str) -> TutorSession:
     A free-model chat (``backend_mode.free``) already runs on OmniRoute, not
     Claude: it never falls back to the local model.
     """
-    options = traced(research.research_options(system_prompt))
-    if backend_mode.free():
-        return TutorSession(options)
-    return FallbackSession(options)
+    if backend_mode.free():  # a weaker model: its rules go last (weak_model)
+        prompt = system_prompt + weak_model.ADDENDUM
+        return TutorSession(traced(research.research_options(prompt)))
+    return FallbackSession(traced(research.research_options(system_prompt)))

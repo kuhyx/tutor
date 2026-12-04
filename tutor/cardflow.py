@@ -14,7 +14,15 @@ from dataclasses import asdict
 import logging
 from typing import TYPE_CHECKING, Any, Final
 
-from tutor import credit, done_refusal, follow_up, gating, picked, unit_credit
+from tutor import (
+    credit,
+    done_refusal,
+    follow_up,
+    gating,
+    picked,
+    unit_credit,
+    weak_model,
+)
 from tutor.check_flagged import finish, manual
 from tutor.curriculum import phase_gate
 from tutor.curriculum.context import Context
@@ -185,7 +193,10 @@ class CardFlow:
                 gating.refuse_locked(card, progress, "mark done", src.waived())
                 was = progress.get(card_id) or {}
                 sid = conv.session_id if conv else str(was.get("session", "manual"))
-            manual(src, card_id, sid, done=done)
+            local = bool(sid) and card_id in weak_model.local_cards(
+                self.store.root / "sessions" / f"{sid}.jsonl"
+            )
+            manual(src, card_id, sid, done=done, local=local)
             if conv is not None and card_id in conv.cards:
                 conv.set_done(card_id, done=done)
                 event = {"type": "card_done_manual", "card": card_id, "done": done}
@@ -214,11 +225,17 @@ class CardFlow:
         self, settled: Settled, t: float, message: dict[str, Any], *, tap: bool = False
     ) -> None:
         """Log and show the settled turn (``done_refusal``: a refused done)."""
-        _, conv, card = self._live()
+        session, conv, card = self._live()
         turn, logged = settled.turn, asdict(settled.turn)
+        backend = getattr(session, "backend", weak_model.CLAUDE)
         live = done_refusal.Live(self.source, card, conv, self.store)
         # Only a card_done reads progress.json: most turns end nothing.
         need = done_refusal.final_need(live, settled, logged, message, tap=tap)
+        # A free or local turn: empty check objects and grades of nothing out.
+        if weak_model.is_weak(backend) and (
+            fixed := weak_model.normalise(logged, message, conv.check)
+        ):
+            logged["weak_repairs"] = fixed
         # A tapped check answer: no pass, no mastery, no card_done (picked.py).
         if tap and picked.refuse(logged, message, conv.check):
             conv.notes.append(picked.REFUSED)
@@ -232,12 +249,17 @@ class CardFlow:
         if need:  # locked: logged as refused, so replay and repair skip it
             logged["card_done"], logged["card_done_refused"] = False, need
             conv.notes.append(gating.refused_note(card, need))
+        elif done_refusal.wants_done(turn, conv, tap=tap) and not weak_model.may_end(
+            backend, conv.check
+        ):  # a free model ends a card only after a passed typed check
+            logged["card_done"], logged["card_done_weak"] = False, True
         elif done_refusal.wants_done(turn, conv, tap=tap):  # b193: the word suffices
             conv.mark_card_done()  # the first time: a done card is a follow-up
             finish(self.source, card.id, self.session_id, logged)
             message["card_done"] = True
         conv.messages.append(message)
         event = {"type": "tutor", "turn": logged, "ui": message, "t": t}
+        event["backend"] = backend  # claude, free or local (weak_model)
         self.store.log(self.session_id, event | follow_up.tag(conv))
         self._record(conv.clock.ready_blocks())
 

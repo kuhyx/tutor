@@ -11,7 +11,7 @@ here first (the commit point) and published by the relay worker.
 subject or card and still parse, so old logs stay valid; nothing reads
 them (``DOCS-contract-curriculum.md`` §4); ``subject_archive`` /
 ``subject_unarchive`` (worker) name a subject only (``DOCS-relay-kinds.md``).
-``unchecked`` (``src`` read / free) marks a card taught without Claude, and
+``unchecked`` (``src`` read / free / local) marks a card taught without Claude, and
 ``checked`` clears that mark once Claude has checked it (``README.md``
 "Fallback").
 """
@@ -56,7 +56,8 @@ CHECKIN: Final = "checkin"  # review ``src``: a focus check-in card (an ordinary
 SOURCES: Final = frozenset({DRILL, CHECKIN})
 READ: Final = "read"  # unchecked ``src``: read mode (no model)
 FREE: Final = "free"  # unchecked ``src``: a free-model chat (OmniRoute)
-UNCHECKED_SOURCES: Final = frozenset({READ, FREE})
+LOCAL: Final = "local"  # unchecked ``src``: taught through local-model turns
+UNCHECKED_SOURCES: Final = frozenset({READ, FREE, LOCAL})
 _LOCK: Final = threading.Lock()
 _logger = logging.getLogger(__name__)
 

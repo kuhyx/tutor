@@ -16,9 +16,11 @@ transcript event, never in the page messages or the resume primer.
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from functools import partial
 import logging
 from typing import TYPE_CHECKING, Any, Final
 
+from tutor import free_schema
 from tutor.curriculum import phase_gate
 
 if TYPE_CHECKING:
@@ -135,7 +137,8 @@ async def settle(
     A subject whose profile draws no diagrams gets none (schemdraw draws
     circuits only).
     """
-    turn, reply = await session.ask(prompt)
+    log = partial(live.store.log, live.conv.session_id)
+    turn, reply = await free_schema.ask(session, prompt, log)  # re-asked once
     if not live.src.profile.diagrams:
         turn = replace(turn, diagram=None)
     src, card = live.src, live.card

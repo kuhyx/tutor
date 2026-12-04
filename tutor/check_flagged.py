@@ -13,7 +13,8 @@ one check question first, no teaching. When the tutor ends the card
 
 A card a free-model chat finishes is taught and marked ``unchecked``
 (``src: free``), like read mode (spec Q9): by the tutor (:func:`finish`) or
-by the learner's "Mark card done" (:func:`manual`).
+by the learner's "Mark card done" (:func:`manual`). The same done after
+local-model turns on the card (Claude's outage) marks it ``src: local``.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from tutor import backend_mode
 from tutor.curriculum.eventlog import (
     CHECKED,
     FREE,
+    LOCAL,
     review_event,
     unchecked_event,
     worker_event,
@@ -93,10 +95,17 @@ def finish(src: CardSource, card_id: str, session: str, turn: dict[str, Any]) ->
         src.ctx.log.append([unchecked_event(ref, dev=dev, at=at, src=FREE)])
 
 
-def manual(src: CardSource, card_id: str, session: str, *, done: bool) -> None:
-    """The learner's override; done in a free session also marks it ``unchecked``."""
+def manual(
+    src: CardSource, card_id: str, session: str, *, done: bool, local: bool = False
+) -> None:
+    """The learner's override; done in a free session also marks it ``unchecked``.
+
+    ``local``: a local model taught the card in this session (its turns are
+    tagged ``backend: local``), so it is marked ``unchecked`` too (``src: local``).
+    """
     src.mark(card_id, session, done=done)
-    if done and backend_mode.free() and isinstance(src, SubjectSource):
+    weak = FREE if backend_mode.free() else LOCAL if local else ""
+    if done and weak and isinstance(src, SubjectSource):
         at = src.ctx.clock() + 1  # strictly after the taught: the fold sorts by at
         ref = (src.subject, card_id)
-        src.ctx.log.append([unchecked_event(ref, dev=src.ctx.device, at=at, src=FREE)])
+        src.ctx.log.append([unchecked_event(ref, dev=src.ctx.device, at=at, src=weak)])

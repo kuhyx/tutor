@@ -30,6 +30,9 @@
 #                                    # run as send, wait (75 = still pending:
 #                                    # call it again), check (e2e_drive.py)
 #   scripts/e2e_sandbox.sh restart [--model-down network|refuse|none] [--free-down]
+#                                  [--free-schema fail-once|fail-always|none]
+#                                    # the free gateway gives no structured output
+#                                    # once per session / always (free_schema.py)
 #                                    # F6 again: a second worker start; F14
 #                                    # switches how Claude fails in between;
 #                                    # F33: the free chat's gateway is a dead port
@@ -111,7 +114,7 @@ cmd_build() {
 }
 
 cmd_down() {
-    stop_units "$HOLD_UNIT" "$SERVER_UNIT" "$DB_UNIT" "$MODEL_UNIT" "$GUARD_UNIT"
+    stop_units "$HOLD_UNIT" "$SERVER_UNIT" "$DB_UNIT" "$MODEL_UNIT" "$GUARD_UNIT" "$FREE_UNIT"
     if [[ -f "$STATE" ]]; then
         local sandbox
         sandbox="$(sed -n 's/^SANDBOX=//p' "$STATE")"
@@ -207,7 +210,10 @@ cmd_restart() {
             --model-down) sed -i "s/^MODEL=.*/MODEL=${2:?--model-down network|refuse|none}/" "$STATE"
                 shift ;;
             --free-down) sed -i '/^FREE=/d' "$STATE"; echo FREE=down >> "$STATE" ;;
-            *) die "restart [--model-down network|refuse|none] [--free-down], not $1" ;;
+            --free-schema) sed -i '/^FREE=/d' "$STATE"
+                echo "FREE=${2:?--free-schema fail-once|fail-always|none}" >> "$STATE"
+                shift ;;
+            *) die "restart [--model-down network|refuse|none] [--free-down] [--free-schema fail-once|fail-always|none], not $1" ;;
         esac
         shift
     done
@@ -242,7 +248,7 @@ main() {
             write_phase "$(sed -n 's/^SANDBOX=//p' "$STATE")" "$@" ;;
         flow) cmd_flow "$@" ;;
         down) cmd_down ;;
-        *) die "usage: $0 build | up [--as-of T] [--struggle] [--gate] [--carry N] [--nocard due|review] [--model-down network|refuse] [--unit-gate fresh|taught] [--guard-theory JSON] [--scripted] [--outage R] [--fallback B] | restart [--model-down M] [--free-down] | hold | phase MODE [S/M ...] | flow F1|F3..F26|F28..F31|F33|F34 [PHASE] | down" ;;
+        *) die "usage: $0 build | up [--as-of T] [--struggle] [--gate] [--carry N] [--nocard due|review] [--model-down network|refuse] [--unit-gate fresh|taught] [--guard-theory JSON] [--scripted] [--outage R] [--fallback B] | restart [--model-down M] [--free-down] [--free-schema fail-once|fail-always|none] | hold | phase MODE [S/M ...] | flow F1|F3..F26|F28..F31|F33|F34 [PHASE] | down" ;;
     esac
 }
 

@@ -10,7 +10,14 @@ from typing import TYPE_CHECKING, Any
 from claude_agent_sdk import ClaudeAgentOptions
 import pytest
 
-from tutor import backend_mode, free_options, local_model, local_session, unavailable
+from tutor import (
+    backend_mode,
+    free_options,
+    local_model,
+    local_session,
+    unavailable,
+    weak_model,
+)
 from tutor.local_session import FallbackSession, as_text
 from tutor.outage import ClaudeUnavailableError
 from tutor.session import Prompt, Reply, TutorSession
@@ -105,8 +112,9 @@ def test_a_429_mid_session_goes_local_with_the_history(
     assert second.card_done is False  # a local turn never closes a card
     assert second.concepts_mastered == ()
     assert reply.init == {"model": local_model.MODEL, "local": True}
+    assert session.backend == weak_model.LOCAL
     system, messages = local.calls[0]
-    assert system == "SYS"
+    assert system == "SYS" + weak_model.ADDENDUM  # its rules go last
     assert [m["role"] for m in messages] == ["user", "assistant", "user"]
     assert "Q1?" in messages[1]["content"]
     assert messages[2]["content"] == "my answer"

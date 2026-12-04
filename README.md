@@ -240,6 +240,20 @@ cards in stock for read mode: every minute, when no reply is in flight, each
 subject studied in the last 7 days gets its next locked module drafted ahead.
 The module stays locked (`DOCS-relay.md`, "Curriculum").
 
+**Free and local models.** A free-model chat (OmniRoute) or a turn the local
+model answers (Claude down) gets extra rules at the end of its system prompt
+(`tutor/weak_model.py`). The code also repairs what it can see in the turn:
+an empty `check` becomes null, a grade with no open check is dropped, and a free
+model cannot end a card without a passed check. Each tutor row in the
+transcript carries `backend: claude|free|local`. A card these models taught
+is marked `unchecked` (`src` free or local), so Claude re-checks it in the
+next Claude session. `python -m tutor backfill-local [--write]` adds that mark
+for cards taught through local turns before this existed. When a free model
+gives no valid structured output, the turn is re-asked once
+(`tutor/free_schema.py`). If that fails too, the app shows the free-unavailable
+retry, and nothing is filed on the error board. Review of the 2–3 Dec 2026
+sessions: `DOCS-free-model-review-2026-12.md`.
+
 ## Evening gate
 
 The tutor rung of the evening chain: `DOCS-evening-gate.md`.

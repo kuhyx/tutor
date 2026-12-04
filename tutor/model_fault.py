@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from gatelock.error_report import Reporter
 
+from tutor import backend_mode
 from tutor.outage import ClaudeUnavailableError
 
 if TYPE_CHECKING:
@@ -48,6 +49,8 @@ APP: Final = "tutor"
 REPO: Final = "kuhyx/tutor"
 SANDBOX_KIND: Final = "model.sandbox"
 ERROR_KIND: Final = "model.error"
+# The CLI gave up on the model's structured output (``free_schema``).
+SCHEMA_MARK: Final = "error_max_structured_output_retries"
 # The scripts' own stderr prefixes: the sandbox wrapper and the egress fence.
 _SANDBOX_MARKS: Final = ("tutor_model_netfence", "tutor_model_sandbox")
 _TOAST_ICON: Final = "system-reboot"
@@ -150,6 +153,10 @@ class Monitor:
         """A model call failed with ``err``: file it, unless it is already filed."""
         if self._sandbox_down or isinstance(err, ClaudeUnavailableError):
             return  # the sandbox entry covers it / an outage is not a fault
+        if backend_mode.free() and SCHEMA_MARK in str(err):
+            # The free model's output, not a tutor fault (``free_schema``).
+            _logger.warning("free schema failure not filed: %s", err)
+            return
         self._report(ERROR_KIND, _line(err))
 
     def succeeded(self) -> None:

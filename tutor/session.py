@@ -23,7 +23,7 @@ from claude_agent_sdk import (
     SystemMessage,
 )
 
-from tutor import model_fault, outage
+from tutor import backend_mode, model_fault, outage, weak_model
 from tutor.futures import settle
 from tutor.models import TURN_SCHEMA, TurnError, TutorTurn
 from tutor.store import data_dir
@@ -139,6 +139,8 @@ class TutorSession:
         self._task: asyncio.Task[None] | None = None
         self._inflight: asyncio.Future[Reply] | None = None
         self.last_init: dict[str, Any] = {}
+        # Who wrote the last reply: claude, free or local (``weak_model``).
+        self.backend = weak_model.CLAUDE
         # CLI processes that ended: each makes the next ask a fresh, amnesic one.
         self.restarts = 0
 
@@ -149,7 +151,9 @@ class TutorSession:
             self._task.add_done_callback(self._on_exit)
         fut: asyncio.Future[Reply] = asyncio.get_running_loop().create_future()
         await self._queue.put((prompt, fut, on_trace))
-        return await asyncio.wait_for(fut, self._timeout or TURN_TIMEOUT)
+        reply = await asyncio.wait_for(fut, self._timeout or TURN_TIMEOUT)
+        self.backend = weak_model.FREE if backend_mode.free() else weak_model.CLAUDE
+        return reply
 
     async def ask(
         self, prompt: Prompt, on_trace: Observer | None = None

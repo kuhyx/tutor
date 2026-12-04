@@ -65,6 +65,30 @@ model_env() {
     MODEL_ENV=(-E "ANTHROPIC_BASE_URL=http://127.0.0.1:$port" -E CLAUDE_CODE_MAX_RETRIES=0)
 }
 
+# `restart --free-schema fail-once|fail-always` (C16/C17 of c96b7ce5): the
+# free chat's gateway is e2e_free_schema_stub.py, which answers plain text (no
+# StructuredOutput) once per session or always and proxies the rest to the
+# real OmniRoute. Sets FREE_SCHEMA_ENV; any other FREE value: none.
+readonly FREE_UNIT="tutor-e2e-free-${TAG:-x}"
+FREE_SCHEMA_ENV=()
+free_schema_env() {
+    local mode="$1" port
+    FREE_SCHEMA_ENV=()
+    systemctl --user stop "$FREE_UNIT" 2>/dev/null || true
+    [[ "$mode" == fail-once || "$mode" == fail-always ]] || return 0
+    port="$(free_port)"
+    systemd-run --user --quiet --collect --unit="$FREE_UNIT" -p RuntimeMaxSec=3600 \
+        -p StandardError="append:$(sed -n 's/^SANDBOX=//p' "$STATE")/free_stub.log" \
+        "$PY" "$ROOT/scripts/e2e_free_schema_stub.py" --port "$port" --mode "$mode"
+    for _ in {1..40}; do
+        [[ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/v1/models")" != 000 ]] && break
+        sleep 0.25
+    done
+    [[ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/v1/models")" != 000 ]] ||
+        die "free schema stub did not start"
+    FREE_SCHEMA_ENV=(-E "TUTOR_FREE_GATEWAY=http://127.0.0.1:$port")
+}
+
 # The LeetCode bar's guard route (DOCS-contract-leetcode-bar.md): the sandbox
 # server never reads the live guard (:8771). $1 = the canned "theory" JSON ($2 =
 # the CLOCK): a stub serves it on a sandbox port; none: a closed port, so the
@@ -110,6 +134,8 @@ start_server() {
     # F33 `restart --free-down`: the free-model chat's gateway is a closed port
     # (free_options.GATEWAY_ENV); the shared omniroute container is never touched.
     [[ "$(sed -n 's/^FREE=//p' "$STATE")" == down ]] && free=(-E TUTOR_FREE_GATEWAY=http://127.0.0.1:9)
+    free_schema_env "$(sed -n 's/^FREE=//p' "$STATE")"
+    ((${#FREE_SCHEMA_ENV[@]})) && free=("${FREE_SCHEMA_ENV[@]}")
     # F31: every model turn comes from a queue the flow writes (e2e_script_session.py).
     [[ "$(sed -n 's/^SCRIPTED=//p' "$STATE")" == 1 ]] && script=(-E "TUTOR_E2E_SCRIPT=$sandbox/model_script.json")
     model_env "$(sed -n 's/^MODEL=//p' "$STATE")"

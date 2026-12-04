@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Final
 
 import uvicorn
 
+from tutor import local_backfill
 from tutor.curriculum import (
     archive,
     coverage,
@@ -60,6 +61,7 @@ TOOLS: Final[dict[str, ModuleType]] = {
     "apply-postmortem": postmortem_future,
     "module-state": module_state_cli,
     "coverage": coverage,
+    "backfill-local": local_backfill,
 }
 
 
