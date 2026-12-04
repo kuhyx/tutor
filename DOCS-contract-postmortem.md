@@ -132,6 +132,11 @@ still without duplicates).
 - Module planning: the review gate (`DOCS-contract-module-state.md`), the
   problem list and coverage rules in drafting (`curriculum/coverage.py`,
   `unit_problems.py`; `python -m tutor coverage SUBJECT [MODULE]`).
+  A regeneration keeps the earlier untaught cards its judge passes, so after
+  a gated draft the worker suspends the module's earlier untaught cards that
+  no problem family names (taught and post-mortem cards stay, and at least
+  4 live cards remain). `coverage SUBJECT MODULE --prune` does the same for a
+  module drafted before this rule (binary-search had 28 live cards).
 - Skill: the /leetcode SKILL.md (utils repo) gained "Before the first Submit"
   and "After a failed submission".
 

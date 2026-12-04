@@ -10,7 +10,8 @@
 ``python -m tutor postmortem UNIT --dry-run|--retry``: a unit's post-mortem;
 ``apply-postmortem UNIT [--module M]``: its approved future-module cards.
 ``python -m tutor module-state SUBJECT``: each module's done flag and why held.
-``python -m tutor coverage SUBJECT [MODULE]``: a gated module's problem coverage.
+``python -m tutor coverage SUBJECT [MODULE] [--prune]``: a gated module's problem
+coverage; ``--prune`` suspends earlier untaught cards no family names.
 ``python -m tutor worker`` runs the RTDB relay alone, ``publish-all`` publishes
 every transcript once (``tutor.relay.cli``).
 """

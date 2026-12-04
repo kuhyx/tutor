@@ -165,6 +165,9 @@ def generate(ctx: Context, subject: str, module_id: str) -> dict[str, Any]:
     # (``regen``) is a repeatable action and stays on the repeat tier.
     drafter = ctx if module.repeat else ctx.drafting()
     kept, error, kind = _outcome(drafter, subject, module)
+    gated = subject in GATED and bool(kept)
+    keep = (ctx.fold().taught_ids(subject) | set(kept)) if gated else set()
+    gone: list[str] = []
     with LOCK:  # re-read: the fold may have changed other modules meanwhile
         meta = ctx.subjects.need_meta(subject)
         plan = ctx.subjects.plan(subject)
@@ -172,6 +175,11 @@ def generate(ctx: Context, subject: str, module_id: str) -> dict[str, Any]:
         if plan is None or current is None or current.status != "generating":
             return {"module": module_id, "status": None}
         cards = {**ctx.subjects.cards(subject), **kept}
+        if gated:  # earlier untaught cards no problem family names (coverage)
+            rep = coverage.report(ctx.subjects.root, subject, module_id)
+            gone = coverage.stale(cards, module_id, rep, keep)
+            for cid in gone:
+                cards[cid].suspended = True
         count = _live(cards, module_id)
         current.status = "failed" if error and not count else "ready"
         if current.status == "ready" and current.pregenerated:
@@ -188,6 +196,8 @@ def generate(ctx: Context, subject: str, module_id: str) -> dict[str, Any]:
         current.cards = count
         current.repeat = current.repeat and failed  # a retry stays on its tier
         ctx.subjects.commit(subject, meta, Change(plan=plan, cards=cards))
+    if gone:
+        coverage.note_stale(ctx.subjects.root, subject, module_id, gone)
     return {
         "module": module_id,
         "status": current.status,
