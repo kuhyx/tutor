@@ -92,10 +92,13 @@ def test_fail_once_answers_text_until_the_corrective_re_ask(
     with _serve(_Upstream) as up, _serve(_stub("fail-once", up)) as port:
         ctype, data = _post(port, "hello", stream=True)
         assert ctype == "text/event-stream"
-        assert b"text_delta" in data
-        assert b"tool_use" not in data
+        assert b"input_json_delta" in data
+        assert b'"name": "StructuredOutput"' in data
         _, plain = _post(port, "hello again")
-        assert json.loads(plain)["content"][0]["type"] == "text"
+        block = json.loads(plain)["content"][0]
+        assert block["type"] == "tool_use"
+        assert block["name"] == "StructuredOutput"
+        assert block["input"] == {"message": 5}
         _, fixed = _post(port, free_schema.CORRECTIVE + "\n\nhello")
         assert json.loads(fixed) == {"upstream": True}
         _, later = _post(port, "the next turn")
@@ -105,5 +108,5 @@ def test_fail_once_answers_text_until_the_corrective_re_ask(
 def test_fail_always_never_reaches_the_upstream() -> None:
     with _serve(_Upstream) as up, _serve(_stub("fail-always", up)) as port:
         _, data = _post(port, free_schema.CORRECTIVE)
-        assert json.loads(data)["stop_reason"] == "end_turn"
+        assert json.loads(data)["stop_reason"] == "tool_use"
         assert "upstream" not in json.loads(data)

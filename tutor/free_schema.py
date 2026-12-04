@@ -4,8 +4,10 @@
 On 3 Dec 2026 the free gateway's model (OmniRoute ``free-best``) failed the
 CLI's StructuredOutput retries three times (``error_max_structured_output_retries``,
 board entries ``tutor:b84ee7b3ef`` and ``tutor:494a1fefa4``); a plain resend
-went through. :func:`ask` therefore re-asks ONCE in the same session with a
-corrective prompt (the exact fields, a null-check example). Each failure goes
+went through. A free turn the CLI closes with plain text and no structured
+output at all counts the same. :func:`ask` therefore re-asks ONCE in the same
+session with a corrective prompt (the exact fields, a null-check example).
+Each failure goes
 to the session transcript as an ``error`` row with its full detail. When the
 re-ask fails too, the turn ends as ``free_unavailable`` (``retry``: the app
 shows its retry), not as a tutor fault: ``model_fault`` files no free schema
@@ -47,8 +49,15 @@ CORRECTIVE: Final = (
 
 
 def schema_failure(err: BaseException) -> bool:
-    """Whether ``err`` is the CLI giving up on the model's structured output."""
-    return isinstance(err, SessionError) and MARK in str(err)
+    """Whether ``err`` is a turn that ended without valid structured output.
+
+    The CLI's give-up (``MARK``), or a turn it closed with plain text and no
+    structured output at all (``model_fault.NO_OUTPUT_MARK``).
+    """
+    detail = str(err)
+    return isinstance(err, SessionError) and any(
+        mark in detail for mark in model_fault.SCHEMA_MARKS
+    )
 
 
 def free_schema_failure(err: BaseException) -> bool:

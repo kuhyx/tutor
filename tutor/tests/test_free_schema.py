@@ -88,6 +88,34 @@ def test_another_free_failure_is_not_re_asked() -> None:
     assert len(fake.prompts) == 1
 
 
+NO_OUTPUT = "no structured output; text was: 'plain prose'"
+
+
+@pytest.mark.usefixtures("free")
+def test_a_free_turn_with_no_structured_output_is_re_asked() -> None:
+    fake = FakeSession(SessionError(NO_OUTPUT), turn("Here it is."))
+    (got, _), rows = _ask(fake)
+    assert got.message == "Here it is."
+    assert fake.prompts[1].startswith(free_schema.CORRECTIVE)
+    assert rows[0]["detail"] == NO_OUTPUT
+
+
+def test_claude_with_no_structured_output_is_not_re_asked() -> None:
+    fake = FakeSession(SessionError(NO_OUTPUT), turn("never"))
+    with pytest.raises(SessionError):
+        _ask(fake)
+    assert len(fake.prompts) == 1
+
+
+def test_a_free_no_output_failure_is_not_filed(fault: FaultRig) -> None:
+    token = backend_mode.FREE.set(True)
+    try:
+        fault.monitor.failed(SessionError(NO_OUTPUT))
+    finally:
+        backend_mode.FREE.reset(token)
+    assert not (fault.spool / "tutor.jsonl").exists()
+
+
 def test_claude_schema_failure_is_not_re_asked() -> None:
     fake = FakeSession(_fail(), turn("never"))
     with pytest.raises(SessionError):

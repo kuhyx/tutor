@@ -51,6 +51,9 @@ SANDBOX_KIND: Final = "model.sandbox"
 ERROR_KIND: Final = "model.error"
 # The CLI gave up on the model's structured output (``free_schema``).
 SCHEMA_MARK: Final = "error_max_structured_output_retries"
+# The CLI ended the turn without any structured output (``session.TutorSession.ask``).
+NO_OUTPUT_MARK: Final = "no structured output"
+SCHEMA_MARKS: Final = (SCHEMA_MARK, NO_OUTPUT_MARK)
 # The scripts' own stderr prefixes: the sandbox wrapper and the egress fence.
 _SANDBOX_MARKS: Final = ("tutor_model_netfence", "tutor_model_sandbox")
 _TOAST_ICON: Final = "system-reboot"
@@ -153,7 +156,7 @@ class Monitor:
         """A model call failed with ``err``: file it, unless it is already filed."""
         if self._sandbox_down or isinstance(err, ClaudeUnavailableError):
             return  # the sandbox entry covers it / an outage is not a fault
-        if backend_mode.free() and SCHEMA_MARK in str(err):
+        if backend_mode.free() and any(m in str(err) for m in SCHEMA_MARKS):
             # The free model's output, not a tutor fault (``free_schema``).
             _logger.warning("free schema failure not filed: %s", err)
             return

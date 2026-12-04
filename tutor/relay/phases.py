@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tutor import research
+from tutor import backend_mode, research, weak_model
 from tutor.local_session import FallbackSession
 from tutor.trace import traced
 
@@ -78,6 +78,15 @@ def session_factory(sink: PhaseSink) -> Callable[[str], TutorSession]:
     """The engine's ``session_factory`` for a relay-enabled process.
 
     Its sessions have the tutor's research tools (``tutor.research``), a
-    visible, streamed trace (``tutor.trace``) and the local fallback.
+    visible, streamed trace (``tutor.trace``) and the local fallback. A
+    free-model session (``backend_mode.free``) gets the weak model's rules at
+    the end of its system prompt (``weak_model.ADDENDUM``), as
+    ``local_session.tutor_session`` gives them.
     """
-    return lambda prompt: PhasedSession(traced(research.research_options(prompt)), sink)
+
+    def factory(prompt: str) -> TutorSession:
+        if backend_mode.free():
+            prompt += weak_model.ADDENDUM
+        return PhasedSession(traced(research.research_options(prompt)), sink)
+
+    return factory

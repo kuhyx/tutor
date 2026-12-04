@@ -19,6 +19,7 @@ from tutor.conversation import CheckState
 from tutor.curriculum.eventlog import FREE, LOCAL, UNCHECKED
 from tutor.engine import Engine
 from tutor.local_session import FallbackSession
+from tutor.relay import phases
 from tutor.store import Store
 from tutor.tests._cur import T0, card, make_ctx, module, subject
 from tutor.tests._fakes import FakeSession, ManualClock, turn
@@ -126,6 +127,18 @@ def test_the_rules_go_last_in_free_and_local_prompts_only() -> None:
     assert claude._system == "SYS" + weak_model.ADDENDUM  # the local model's copy
     local = FallbackSession(ClaudeAgentOptions(system_prompt="X"), chat=lambda *_: None)
     assert local.backend == weak_model.CLAUDE
+
+
+def test_the_relay_gives_its_free_sessions_the_rules_too() -> None:
+    make = phases.session_factory(phases.PhaseSink())
+    token = backend_mode.FREE.set(True)
+    try:
+        free = make("SYS")
+    finally:
+        backend_mode.FREE.reset(token)
+    assert str(free._options.system_prompt).endswith(weak_model.ADDENDUM)
+    claude = make("SYS")
+    assert weak_model.ADDENDUM not in str(claude._options.system_prompt)
 
 
 def test_a_free_card_done_without_a_passed_check_does_not_end_it(

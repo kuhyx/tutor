@@ -4,12 +4,13 @@
 
 ``scripts/e2e_sandbox.sh restart --free-schema fail-once|fail-always`` points
 the sandbox worker's free chat (``free_options.GATEWAY_ENV``) at it. A
-``/v1/messages`` call answers with plain text and no tool call, so the Claude
-CLI exhausts its StructuredOutput retries and ends the turn with
+``/v1/messages`` call answers with a ``StructuredOutput`` tool call whose
+input breaks the turn schema (``BAD_INPUT``), so the Claude CLI exhausts its
+StructuredOutput retries and ends the turn with
 ``error_max_structured_output_retries`` (board entries ``tutor:b84ee7b3ef`` /
 ``tutor:494a1fefa4``, ``tutor/free_schema.py``).
 
-- ``fail-always``: every messages call answers plain text.
+- ``fail-always``: every messages call answers the invalid tool call.
 - ``fail-once``: until a request carries ``free_schema``'s corrective prompt;
   that one and every later call go to the real gateway (``--upstream``,
   OmniRoute), so the one re-ask gets a real answer.
@@ -27,19 +28,28 @@ import logging
 import sys
 from typing import Final
 from urllib import error, request
+import uuid
 
 _logger = logging.getLogger(__name__)
 
 # The start of tutor.free_schema.CORRECTIVE (no tutor import: a plain script).
 MARK: Final = "[Your last reply was not valid structured output"
-TEXT: Final = "e2e stub: here is my answer in plain prose, no tool call."
+# A StructuredOutput input the turn schema refuses (no required field but a
+# mistyped ``message``): the CLI re-asks, then gives up.
+BAD_INPUT: Final = {"message": 5}
+TOOL: Final = "StructuredOutput"
 _HOP: Final = frozenset(
     {"host", "content-length", "connection", "transfer-encoding", "accept-encoding"}
 )
 
 
+def _tool_id() -> str:
+    return "toolu_e2e" + uuid.uuid4().hex[:12]
+
+
 def _sse(model: str) -> bytes:
-    """One assistant text message in Anthropic's streaming event format."""
+    """One invalid ``StructuredOutput`` call in Anthropic's streaming format."""
+    block = {"type": "tool_use", "id": _tool_id(), "name": TOOL, "input": {}}
     events = [
         (
             "message_start",
@@ -62,7 +72,7 @@ def _sse(model: str) -> bytes:
             {
                 "type": "content_block_start",
                 "index": 0,
-                "content_block": {"type": "text", "text": ""},
+                "content_block": block,
             },
         ),
         (
@@ -70,7 +80,10 @@ def _sse(model: str) -> bytes:
             {
                 "type": "content_block_delta",
                 "index": 0,
-                "delta": {"type": "text_delta", "text": TEXT},
+                "delta": {
+                    "type": "input_json_delta",
+                    "partial_json": json.dumps(BAD_INPUT),
+                },
             },
         ),
         ("content_block_stop", {"type": "content_block_stop", "index": 0}),
@@ -78,7 +91,7 @@ def _sse(model: str) -> bytes:
             "message_delta",
             {
                 "type": "message_delta",
-                "delta": {"stop_reason": "end_turn", "stop_sequence": None},
+                "delta": {"stop_reason": "tool_use", "stop_sequence": None},
                 "usage": {"output_tokens": 12},
             },
         ),
@@ -90,15 +103,17 @@ def _sse(model: str) -> bytes:
 
 
 def _plain(model: str) -> bytes:
-    """The same message, non-streaming."""
+    """The same call, non-streaming."""
     return json.dumps(
         {
             "id": "msg_e2e_stub",
             "type": "message",
             "role": "assistant",
             "model": model,
-            "content": [{"type": "text", "text": TEXT}],
-            "stop_reason": "end_turn",
+            "content": [
+                {"type": "tool_use", "id": _tool_id(), "name": TOOL, "input": BAD_INPUT}
+            ],
+            "stop_reason": "tool_use",
             "stop_sequence": None,
             "usage": {"input_tokens": 1, "output_tokens": 12},
         }
@@ -106,7 +121,7 @@ def _plain(model: str) -> bytes:
 
 
 class _Stub(BaseHTTPRequestHandler):
-    """Plain text for a failing messages call; the upstream for the rest."""
+    """An invalid tool call for a failing messages call; the upstream for the rest."""
 
     mode = "fail-always"
     upstream = "http://127.0.0.1:20128"
@@ -141,7 +156,7 @@ class _Stub(BaseHTTPRequestHandler):
                 _logger.warning("stub: request body is not JSON")
                 req = {}
             model = str(req.get("model") or "free-best")
-            sys.stderr.write(f"stub: plain text for {self.path}\n")
+            sys.stderr.write(f"stub: invalid StructuredOutput for {self.path}\n")
             sys.stderr.flush()
             if req.get("stream"):
                 self._send(200, "text/event-stream", _sse(model))

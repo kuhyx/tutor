@@ -165,7 +165,8 @@ class TutorSession:
             try:
                 raw = json.loads(reply.text)
             except json.JSONDecodeError as err:
-                msg = f"no structured output; text was: {reply.text[:200]!r}"
+                said = reply.text[:200]
+                msg = f"{model_fault.NO_OUTPUT_MARK}; text was: {said!r}"
                 raise SessionError(msg) from err
         try:
             return TutorTurn.from_json(raw), reply
