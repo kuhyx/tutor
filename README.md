@@ -212,6 +212,27 @@ and after, rule violations per subject, the suspended cards and any module
 that could not be redrafted. To rehearse on a copy: `start --data DIR`, then
 `drain --data DIR`.
 
+## Practice
+
+Cards teach what a module's sources say; practice makes you use it. The
+dumbbell on a module (Plan screen, or `/practice/<subject>/<module>`) opens
+one task of three kinds (`DOCS-contract-practice.md`):
+
+- **Scenario**: a concrete situation (a PR to review, an estimate, a design
+  to choose). You say what you would do and why; the tutor judges it against
+  the module's cards and sources.
+- **My code**: the same on one of your git repos under `~/src`
+  (`TUTOR_PRACTICE_ROOT`). The PC reads tracked text files only, never
+  `.env`, keys or binaries; the model sees text, never the disk. Attach a
+  file path or a commit sha to an answer.
+- **Lab**: a Python experiment (numpy allowed) that you edit and run in the
+  `code_runner` sandbox (no network, 30 s, 1 GiB), then explain.
+
+A task passes once your answer meets every criterion; the dumbbell's badge
+counts passed tasks. Tasks stay on the PC (`<data>/practice/`); they write no
+cards, log rows or earned time. Drafting also opens a card about how to act,
+design, review, estimate or decide with a short scenario.
+
 ## Fallback
 
 **Pregeneration.** While Claude is up, the worker keeps one module of drafted

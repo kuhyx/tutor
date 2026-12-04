@@ -60,7 +60,10 @@ specific to the card. The learner has no background in the subject. For \
 every card return:
 - `id`: the card's id.
 - `opening`: the first question to ask, diagnosing what the learner already \
-knows; answerable by reasoning, never by guessing a name or a number.
+knows; answerable by reasoning, never by guessing a name or a number. When \
+the card is about how to act, design, review, estimate or decide, make it a \
+short concrete scenario (who, what, the numbers) that the learner must decide \
+in, rather than asking for the claim back.
 - `probes`: 1-3 follow-up questions that tell knowing from guessing (a \
 changed case, a "what if", a why).
 - `misconception`: the wrong idea a beginner most likely holds here.

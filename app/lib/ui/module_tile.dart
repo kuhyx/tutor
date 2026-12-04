@@ -24,6 +24,7 @@ class ModuleProgressTile extends StatelessWidget {
     this.review,
     this.onReview,
     this.onReviewDue,
+    this.onPractice,
     super.key,
   });
 
@@ -44,6 +45,9 @@ class ModuleProgressTile extends StatelessWidget {
 
   /// Reviews only the module's due cards (a button while [tally] has some).
   final VoidCallback? onReviewDue;
+
+  /// Opens the module's practice (a button once it has cards).
+  final VoidCallback? onPractice;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +100,15 @@ class ModuleProgressTile extends StatelessWidget {
     final dueButton = due > 0 && onReviewDue != null
         ? ModuleDueButton(m, due, onPressed: onReviewDue)
         : null;
+    final practice = m.cards > 0 && onPractice != null
+        ? GlyphButton(
+            key: ValueKey('practice-${m.id}'),
+            icon: Icons.fitness_center,
+            semanticLabel: 'Practice ${m.title}',
+            onPressed: onPractice,
+          )
+        : null;
+    final actions = [?dueButton, ?replay, ?practice];
     return Card(
       child: ListTile(
         leading: ModuleMarkIcon(mark),
@@ -109,12 +122,9 @@ class ModuleProgressTile extends StatelessWidget {
                 tint: Theme.of(context).colorScheme.error,
                 onPressed: onRetry,
               )
-            : dueButton == null
-            ? replay
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [dueButton, ?replay],
-              ),
+            : actions.length < 2
+            ? actions.firstOrNull
+            : Row(mainAxisSize: MainAxisSize.min, children: actions),
       ),
     );
   }

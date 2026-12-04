@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, Final
 from tutor.relay.focus_interview import focus_evidence, focus_trip, focus_weekend
 from tutor.relay.mock import mock_request
 from tutor.relay.plan import plan_step_done, plan_today
+from tutor.relay.practice import practice_open, practice_run, practice_turn
 from tutor.relay.read_kinds import HANDLERS as READ_HANDLERS
 from tutor.relay.rework import rework_open, rework_turn
 
@@ -23,6 +24,9 @@ HANDLERS: Final[dict[str, Callable[[RequestContext], Awaitable[dict[str, Any]]]]
     "mock": mock_request,
     "plan_today": plan_today,
     "plan_step_done": plan_step_done,
+    "practice_open": practice_open,
+    "practice_run": practice_run,
+    "practice_turn": practice_turn,
     "rework_open": rework_open,
     "rework_turn": rework_turn,
     **READ_HANDLERS,

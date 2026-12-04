@@ -94,6 +94,7 @@ extension on _PlanScreenState {
         onRetry: () => _send(RequestBody.planApprove(data.id, plan.rev)),
         onReview: (m) => _review(data, m),
         onReviewDue: (m) => _review(data, m, dueOnly: true),
+        onPractice: (m) => _practice(data, m),
       ),
     );
   }
@@ -106,4 +107,7 @@ extension on _PlanScreenState {
         module: ModuleRef.of(data.id, m),
         dueOnly: dueOnly,
       ).then((_) => _refold());
+
+  Future<void> _practice(SubjectData data, Module m) =>
+      openPractice(context, widget.services, data.id, m.id);
 }

@@ -10,3 +10,5 @@ results = cr.run("python3", code, cr.extract_starter(statement), cr.parse_exampl
 ```
 
 `run(lang, code, starter, examples) -> list[CaseResult]` with `n, input, expected, actual, ok, stdout, error, ms`. One sandbox process per example. TypeScript runs through node's type stripping (no type check, no enums). Needs `bwrap`, `prlimit`, `/usr/bin/python3`, node >= 22.18. Install: `./install.sh`.
+
+`run_script(code) -> ScriptResult(returncode, timed_out, stdout, stderr, ms)` runs one whole Python script (`/usr/bin/python3`, so numpy if the system has it) in the same sandbox: no network, read-only `/usr`, 30 s, 1 GiB. The tutor's practice labs use it. A sandbox that cannot start raises `RunnerError`.

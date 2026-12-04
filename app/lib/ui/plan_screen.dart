@@ -26,6 +26,7 @@ import 'package:tutor/ui/module_tile.dart';
 import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/plan_editor.dart';
 import 'package:tutor/ui/plan_grid.dart';
+import 'package:tutor/ui/practice/practice_screen.dart';
 import 'package:tutor/util/refresher.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -222,6 +223,7 @@ class _PlanScreenState extends State<PlanScreen> {
               onRetry: () => _send(RequestBody.planApprove(data.id, plan.rev)),
               onReview: () => _review(data, m),
               onReviewDue: () => _review(data, m, dueOnly: true),
+              onPractice: () => _practice(data, m),
             ),
         ],
         if (plan != null && plan.history.isNotEmpty) ...[

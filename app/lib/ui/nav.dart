@@ -8,7 +8,8 @@
 /// that module, else shows the subject's plan: [openLearn];
 /// `/review/<subject>/<module>`, the lock's review of a module: that
 /// module's review, else the subject's plan: [openModuleReview];
-/// `/rework/<subject>/<module>/<slug>`, the lock's `?`: [openRework]).
+/// `/rework/<subject>/<module>/<slug>`, the lock's `?`: [openRework];
+/// `/practice/<subject>/<module>`, a module's practice: [openPractice]).
 library;
 
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ import 'package:tutor/ui/history_screen.dart';
 import 'package:tutor/ui/nav_module_review.dart';
 import 'package:tutor/ui/nav_read.dart';
 import 'package:tutor/ui/plan_screen.dart';
+import 'package:tutor/ui/practice/practice_screen.dart';
 import 'package:tutor/ui/progress_screen.dart';
 import 'package:tutor/ui/report_dialog.dart';
 import 'package:tutor/ui/review_screen.dart';
@@ -220,6 +222,12 @@ Future<void> openRoute(BuildContext context, TutorServices s, String route) {
       parts[1],
       parts[2],
       parts[3],
+    ),
+    'practice' when parts.length == 3 => openPractice(
+      context,
+      s,
+      parts[1],
+      parts[2],
     ),
     'session' when arg == 'continue' => openSession(
       context,

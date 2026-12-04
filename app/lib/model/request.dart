@@ -157,7 +157,16 @@ enum RequestKind {
   reworkOpen('rework_open', Lane.chat),
 
   /// What was unclear: the tutor replies and adds cards to the module.
-  reworkTurn('rework_turn', Lane.chat);
+  reworkTurn('rework_turn', Lane.chat),
+
+  /// A module's practice task: resume the open one, else write one.
+  practiceOpen('practice_open', Lane.chat),
+
+  /// kuhy's answer to a practice task: the tutor judges it.
+  practiceTurn('practice_turn', Lane.chat),
+
+  /// A lab task's code, run in the PC's sandbox.
+  practiceRun('practice_run', Lane.chat);
 
   new(this.wire, this.lane);
 

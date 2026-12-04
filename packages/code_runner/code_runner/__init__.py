@@ -5,6 +5,7 @@ from __future__ import annotations
 from code_runner._examples import parse_examples
 from code_runner._model import CaseResult, Example, Limits, RunnerError
 from code_runner._run import run
+from code_runner._script import ScriptResult, run_script
 from code_runner._starter import Entry, extract_starter, parse_starter
 
 __all__ = [
@@ -13,8 +14,10 @@ __all__ = [
     "Example",
     "Limits",
     "RunnerError",
+    "ScriptResult",
     "extract_starter",
     "parse_examples",
     "parse_starter",
     "run",
+    "run_script",
 ]

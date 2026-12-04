@@ -41,6 +41,9 @@ Read README.md first. These are the invariants that are easy to break.
 - `tutor/curriculum/` -- generic subjects: plans, just-in-time cards, the
   event-log fold + FSRS, unlock rules, `migrate`; contract in
   `DOCS-contract-curriculum.md`, golden vectors in `contract/`.
+- `tutor/practice/` + `tutor/relay/practice*.py` -- per-module practice
+  tasks (scenario, own repo, sandboxed lab); contract in
+  `DOCS-contract-practice.md`.
 - `tests/` -- cards/sources tests; `tutor/tests/` -- everything else. Tests
   read the frozen deck `tests/fixtures/deck` (`TUTOR_DECK_DIR`, set by the
   root `conftest.py`), never the repo deck: `redraft deck` rewrites that one.

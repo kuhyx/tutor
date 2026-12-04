@@ -24,6 +24,7 @@ class PlanFit extends StatefulWidget {
     required this.onRetry,
     required this.onReview,
     this.onReviewDue,
+    this.onPractice,
     super.key,
   });
 
@@ -44,6 +45,9 @@ class PlanFit extends StatefulWidget {
 
   /// Reviews only a module's due cards.
   final ValueChanged<Module>? onReviewDue;
+
+  /// Opens a module's practice.
+  final ValueChanged<Module>? onPractice;
 
   @override
   State<PlanFit> createState() => _PlanFitState();
@@ -122,6 +126,10 @@ class _PlanFitState extends State<PlanFit> {
             onReview: () => closeThen(() => widget.onReview(m)),
             onReviewDue: switch (widget.onReviewDue) {
               final due? => () => closeThen(() => due(m)),
+              null => null,
+            },
+            onPractice: switch (widget.onPractice) {
+              final go? => () => closeThen(() => go(m)),
               null => null,
             },
           ),
