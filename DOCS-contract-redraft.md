@@ -1,7 +1,7 @@
 # Tutor contract: model tiers, card rules, interrogation paths, redraft
 
 PC-only: nothing here is published to the phone. Part of
-`DOCS-contract-curriculum.md` (§3, the generation pipeline).
+`DOCS-contract-cardgen.md` (the generation pipeline of `DOCS-contract-curriculum.md` §3).
 
 - The seven card rules (`curriculum/quality.py`): one question per card; no
   unguessable name or number; an abbreviation card asks only for the
