@@ -112,7 +112,11 @@ The rest is a proposal: one normal todo task per revision, `Apply post-mortem
 <unit>: future modules + skills` in project tutor, listing every proposed card
 per future module and the skill proposal. Its spec stage is kuhy's approval;
 then `python -m tutor apply-postmortem <unit>` regenerates each listed module
-with no taught card and adds the approved cards.
+with no taught card and adds the approved cards. A card whose front is
+already in the module is skipped. A successful run writes
+`postmortems/applied/<unit>-<rev>.json`; running the same revision again
+prints `already applied <date>` and changes nothing (`--force` runs it again,
+still without duplicates).
 
 ## Dry run
 

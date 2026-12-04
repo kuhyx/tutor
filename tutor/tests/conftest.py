@@ -93,6 +93,14 @@ class FaultRig:
 
 
 @pytest.fixture(autouse=True)
+def no_review_gate(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Taught alone flips a module done; ``test_review_gate`` turns the gate on."""
+    from tutor.curriculum import module_state
+
+    monkeypatch.setattr(module_state, "REVIEW_GATE", False)
+
+
+@pytest.fixture(autouse=True)
 def fault(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FaultRig:
     """Model faults land in ``tmp_path``; no real spool, no real notify-send."""
     notices: list[str] = []

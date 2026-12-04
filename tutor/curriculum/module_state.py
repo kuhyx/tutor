@@ -6,6 +6,12 @@ leetcode-guard decides from these rows whether a unit's theory is done
 live (not suspended) card and every live card is taught. The latest verified
 row per (subject, module) wins; no row means not done.
 
+The review gate (post-mortem prefix-sums: problems were solved while two
+taught cards had never been reviewed): a module flips TO done only when every
+taught card of it also has at least one kept review since it was taught. A
+module already signed done is never flipped back by this rule (no past unit
+reopens); only an untaught or new live card flips it back, as before.
+
 :class:`WatchedStore` and :class:`WatchedLog` are what ``Context`` hands out,
 so every card commit and every ``taught`` / ``untaught`` event of the
 :data:`SUBJECTS` re-checks the truth, wherever it came from (teaching, a
@@ -17,6 +23,7 @@ has already landed.
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 import logging
 from typing import TYPE_CHECKING, Any, Final
@@ -53,24 +60,67 @@ SUBJECTS: Final = frozenset(
 )
 KIND: Final = "module_state"
 VERSION: Final = 1
-_TEACHING: Final = frozenset({"taught", "untaught"})
+_TEACHING: Final = frozenset({"taught", "untaught", "review"})
+# The review gate is on in production; most tests about other rules turn it
+# off (``tutor/tests/conftest.py``) so "taught" alone still flips a module.
+REVIEW_GATE = True
 _logger = logging.getLogger(__name__)
 
 
-def truth(root: Path, subject: str) -> dict[str, bool]:
-    """Plan module id -> done, from the cards and the raw (unmasked) log.
+@dataclass
+class Status:
+    """One module's cards against the done rule and the review gate."""
+
+    live: list[str] = field(default_factory=list)
+    untaught: list[str] = field(default_factory=list)
+    unreviewed: list[str] = field(default_factory=list)  # taught, 0 reviews
+
+    @property
+    def done(self) -> bool:
+        """At least one live card and every live card taught."""
+        return bool(self.live) and not self.untaught
+
+    @property
+    def ready(self) -> bool:
+        """:attr:`done` and every taught card reviewed at least once (the gate)."""
+        return self.done and not self.unreviewed
+
+    def why(self) -> str:
+        """Why the module is held; "" when it is ready."""
+        if not self.live:
+            return "no live card"
+        parts = [f"{len(self.untaught)} untaught"] if self.untaught else []
+        if self.unreviewed:
+            ids = ", ".join(self.unreviewed)
+            parts.append(f"taught with 0 reviews: {ids}")
+        return "; ".join(parts)
+
+
+def statuses(root: Path, subject: str) -> dict[str, Status]:
+    """Plan module id -> its :class:`Status`, from the cards and the raw log.
 
     The log is not masked by archiving: hiding a subject is not un-teaching it.
     """
     store = SubjectStore(root)
     plan = store.plan(subject)
-    live: dict[str, list[str]] = {m.id: [] for m in plan.modules} if plan else {}
-    for cid, rec in store.cards(subject).items():
-        if not rec.suspended and rec.module in live:
-            live[rec.module].append(cid)
+    out: dict[str, Status] = {m.id: Status() for m in plan.modules} if plan else {}
     events = [e for e in EventLog(root).read() if e.get("s") == subject]
-    taught = fold(events).taught_ids(subject)
-    return {m: bool(ids) and set(ids) <= taught for m, ids in live.items()}
+    folded = fold(events)
+    for cid, rec in sorted(store.cards(subject).items()):
+        if rec.suspended or rec.module not in out:
+            continue
+        found, card = out[rec.module], folded.card(subject, cid)
+        found.live.append(cid)
+        if not card.taught:
+            found.untaught.append(cid)
+        elif not card.reviews:
+            found.unreviewed.append(cid)
+    return out
+
+
+def truth(root: Path, subject: str) -> dict[str, bool]:
+    """Plan module id -> done (every live card taught; no review gate)."""
+    return {m: s.done for m, s in statuses(root, subject).items()}
 
 
 def _latest(rows: list[object], key: bytes) -> dict[tuple[str, str], bool]:
@@ -84,6 +134,11 @@ def _latest(rows: list[object], key: bytes) -> dict[tuple[str, str], bool]:
             ref = (str(detail.get("subject")), str(detail.get("module")))
             out[ref] = detail.get("done") is True
     return out
+
+
+def latest(rows: list[object], key: bytes) -> dict[tuple[str, str], bool]:
+    """Public :func:`_latest`: what leetcode-guard reads, per (subject, module)."""
+    return _latest(rows, key)
 
 
 def _row(
@@ -125,8 +180,11 @@ def reconcile(
         rows = read_rows(path)
         latest = _latest(rows, key)
         fresh: list[dict[str, Any]] = []
-        for module, done in truth(root, subject).items():
+        for module, status in statuses(root, subject).items():
             was = latest.get((subject, module))
+            # Signed done stays done while every live card is taught; a flip
+            # to done also needs a review of every taught card (the gate).
+            done = status.done if was is True or not REVIEW_GATE else status.ready
             if was == done or (was is None and not done and not backfill_all):
                 continue  # no flip (no row already reads as not done)
             ref = (subject, module)
@@ -170,7 +228,7 @@ class WatchedStore(SubjectStore):
 
 
 class WatchedLog(EventLog):
-    """An event log whose ``taught`` / ``untaught`` events re-check modules."""
+    """An event log whose ``taught`` / ``untaught`` / ``review`` events re-check."""
 
     def __init__(self, root: Path, clock: Callable[[], int]) -> None:
         """``clock`` is the context's, in ms."""

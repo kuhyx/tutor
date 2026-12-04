@@ -8,10 +8,10 @@ the same wording the judge and the code checks enforce afterwards (``vet``).
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Any, Final
 
 from tutor.curriculum import quality, quality_judge, vet
-from tutor.curriculum.modelcall import array_of, strict_object
+from tutor.curriculum.modelcall import STRING, array_of, strict_object
 from tutor.curriculum.plan_context import SCOPE_RULE
 from tutor.postmortem import lessons
 
@@ -69,6 +69,54 @@ beats three weak ones.
 
 
 SYSTEM: Final = system(12)
+GATED_MOST: Final = 14
+"""The card cap of a module of a gated (LeetCode) subject (post-mortem prefix-sums)."""
+_STRINGS: Final = array_of(STRING)
+GATED_SCHEMA: Final = strict_object(
+    {
+        "cards": array_of(strict_object(quality_judge.CARD_FIELDS)),
+        "families": array_of(
+            strict_object({"name": STRING, "slugs": _STRINGS, "cards": _STRINGS})
+        ),
+        "uncovered": _STRINGS,
+        "twins": array_of(strict_object({"keep": STRING, "hold": STRING})),
+    }
+)
+GATED_RULES: Final = """LeetCode rules (this module prepares kuhy to one-shot its LeetCode problems \
+in TypeScript):
+- Coverage: group the problems into families of the same task shape first; \
+every problem maps to at least one card whose idea its SIMPLEST correct \
+solution uses (brute force counts when the constraints allow it), and every \
+card maps to at least one problem. A family of 3 or more problems gets its \
+own card. Report the grouping in `families` (name, slugs, ids of the cards \
+that cover it) and every problem no card covers in `uncovered`.
+- Twins: two titles that are the same task (e.g. find-pivot-index and \
+find-the-middle-index-in-array) go in `twins`: `keep` is practised, `hold` \
+is held back as a delayed check.
+- The module must contain: one card per loop boundary its problems need \
+(first and last valid index, inclusive or exclusive end); one card on the \
+neutral start value (what the state holds before anything is read); one \
+equation card per problem family (e.g. leftSum + nums[i] + rightSum = \
+total); one TypeScript card per item on the module's Trap line; one "edge \
+inputs" card: what to trace by hand before submitting.
+- One index convention per module, stated once, the same letters on every card.
+- Front: name a cue he can see in a statement or in his own code (e.g. \
+`slice(...).reduce(...)` inside a loop), never a complexity goal such as \
+"in O(1)". Back: the formula or value first, then one reason.
+- Never two cards whose backs could be swapped unnoticed.
+- Never a card whose only content is a term ("fold", "scan", "exclusive \
+scan"), never a "What is X?" front answered by a definition sentence."""
+
+
+def gated_rules(problems: list[dict[str, Any]]) -> str:
+    """The LeetCode drafting rules, with the module's problems when known."""
+    if not problems:
+        return f"{GATED_RULES}\nThe problem list is unknown: draft from the module."
+    rows = "\n".join(
+        f"- {p['slug']}: {p['title']} [{', '.join(p.get('tags') or [])}]"
+        for p in problems
+    )
+    return f"{GATED_RULES}\nThe module's problems (slug: title [tags]):\n{rows}"
 
 
 def prompt(scope: Scope, existing: dict[str, CardRec], found: list[wiki.Source]) -> str:

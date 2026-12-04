@@ -94,11 +94,10 @@ def _cards(
     return out
 
 
-def analyse(ctx: Context, request: Request) -> Analysis:
-    """The merged analysis of ``request``; raises whatever the model call raises."""
+def gather(ctx: Context, request: Request) -> dict[str, Any]:
+    """Everything measured for ``request`` and the prompt text; no model call."""
     done_at = evidence.theory_done_at(ctx.data_dir, request.subject, request.modules)
-    solves = [evidence.solve_of(s, done_at) for s in request.solves]
-    solves.sort(key=lambda s: s.ac_at or 0)
+    solves = evidence.settle([evidence.solve_of(s, done_at) for s in request.solves])
     cards = deck.unit_cards(ctx, request.subject, request.modules)
     future = deck.future_modules(ctx, request.subject, request.modules)
     about = {
@@ -106,8 +105,25 @@ def analyse(ctx: Context, request: Request) -> Analysis:
         "future": future,
         "lessons": lessons.text(request.subject),
     }
-    text = prompt.build(request, solves, cards, about)
-    raw = ctx.draft(prompt.SYSTEM, text, prompt.SCHEMA)
+    return {
+        "done_at": done_at,
+        "solves": solves,
+        "cards": cards,
+        "future": future,
+        "text": prompt.build(request, solves, cards, about),
+    }
+
+
+def analyse(ctx: Context, request: Request) -> Analysis:
+    """The merged analysis of ``request``; raises whatever the model call raises."""
+    got = gather(ctx, request)
+    done_at, solves, cards, future = (
+        got["done_at"],
+        got["solves"],
+        got["cards"],
+        got["future"],
+    )
+    raw = ctx.draft(prompt.SYSTEM, got["text"], prompt.SCHEMA)
     problems = _problems(solves, raw, {c.id for c in cards})
     kept, basis = kept_cards(problems)
     future_ids = {f["module"] for f in future}

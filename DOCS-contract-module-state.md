@@ -26,6 +26,14 @@ of a unit is done. The tutor writes it; the guard only reads it. C1 (the
 - `done` is true when the module has at least one live (not suspended) card
   and every live card is taught, by the fold of the raw event log
   (`DOCS-contract-curriculum.md` §4). Archiving a subject does not change it.
+- Review gate (2026-12-04, post-mortem prefix-sums): a module flips **to**
+  done only when, in addition, every taught live card has at least one kept
+  review since it was taught (any rating). A module whose latest row is done
+  stays done while every live card is taught, so the gate never reopens a past
+  unit; an untaught or new live card still flips it back.
+- `python -m tutor module-state SUBJECT` prints each module's latest row
+  (`done`, `not done`, `no row`) and, when held, why: `N untaught`,
+  `taught with 0 reviews: <ids>`. It writes nothing.
 - The latest verified row per (subject, module), in file order, wins. No
   verified row means not done.
 
@@ -36,7 +44,7 @@ Rows are written only for the three subjects of the LeetCode course:
 
 - `Context.subjects` and `Context.log` hand out `WatchedStore` / `WatchedLog`.
   After every commit that writes a subject's cards, and after every stored
-  `taught`/`untaught` event, the writer recomputes `done` for every plan module
+  `taught`/`untaught`/`review` event, the writer recomputes `done` for every plan module
   of that subject and appends a row for each module whose truth differs from
   its latest verified row. A module with no row that is not done gets none.
   This covers a card marked taught or un-taught (`SubjectSource.mark`, the SQL

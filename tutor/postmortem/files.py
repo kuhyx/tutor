@@ -7,6 +7,7 @@ Tutor side, under ``$TUTOR_DATA/postmortems/``:
 - ``<subject>/lessons.json``: the signed lessons (``lessons``).
 - ``revisions.json``: C7, one signed row per applied revision (the guard reads it).
 - ``failed/<unit>-<rev>.json``: the failed marker; only ``--retry`` removes it.
+- ``applied/<unit>-<rev>.json``: ``apply-postmortem`` ran for that revision.
 - ``tasks/<name>.json``: todo tasks not filed yet (``todo``).
 - ``dry/<unit>.json``: the last dry run's result (unsigned, display only).
 - ``progress.json``: what the running post-mortem is doing (unsigned, display only;
@@ -28,7 +29,7 @@ if TYPE_CHECKING:
 
 FINISH_KIND: Final = "unit_finish"
 PREVIEW_KIND: Final = "unit_preview"
-OWN_DIRS: Final = frozenset({"dry", "failed", "tasks"})
+OWN_DIRS: Final = frozenset({"applied", "dry", "failed", "tasks"})
 """Folders under :func:`root` that hold no subject's reports."""
 REV_KIND: Final = "postmortem_rev"
 

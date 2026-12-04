@@ -72,3 +72,27 @@ def test_module_filter_refusals_and_no_report(
     monkeypatch.setattr(card_ops, "add", refuse)
     assert future.run(ctx, _pm.UNIT, ["a"]) == ["a: 0 card(s)"]
     assert future.latest("other") is None
+
+
+def test_a_second_run_says_already_applied_and_adds_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ctx = _ctx(monkeypatch, tmp_path, teach=True)
+    monkeypatch.setattr(regen, "regenerate", lambda *_a: None)
+    _report({"module": "a", "cards": [CARD]})
+    assert future.main([_pm.UNIT], make=lambda _d: ctx) == 0
+    count = len(ctx.subjects.cards(_pm.LC))
+    capsys.readouterr()
+
+    assert future.main([_pm.UNIT], make=lambda _d: ctx) == 0
+
+    out = capsys.readouterr().out
+    assert out.startswith("already applied ")
+    assert len(ctx.subjects.cards(_pm.LC)) == count
+    assert future.applied_at(_pm.UNIT, 1) is not None
+    assert future.main([_pm.UNIT, "--force"], make=lambda _d: ctx) == 0
+    assert "a: 0 card(s)" in capsys.readouterr().out  # the same card is refused
+    future.marker(_pm.UNIT, 1).write_text("[", encoding="utf-8")
+    assert future.applied_at(_pm.UNIT, 1) is None
+    future.marker(_pm.UNIT, 1).write_text("[]", encoding="utf-8")
+    assert future.applied_at(_pm.UNIT, 1) is None

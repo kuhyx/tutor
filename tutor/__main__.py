@@ -9,6 +9,7 @@
 ``python -m tutor redraft start|status|drain|report``: the Fable backfill.
 ``python -m tutor postmortem UNIT --dry-run|--retry``: a unit's post-mortem;
 ``apply-postmortem UNIT [--module M]``: its approved future-module cards.
+``python -m tutor module-state SUBJECT``: each module's done flag and why held.
 ``python -m tutor worker`` runs the RTDB relay alone, ``publish-all`` publishes
 every transcript once (``tutor.relay.cli``).
 """
@@ -23,7 +24,14 @@ from typing import TYPE_CHECKING, Final
 
 import uvicorn
 
-from tutor.curriculum import archive, migrate, regen, review_due_cli, sql_cards_cli
+from tutor.curriculum import (
+    archive,
+    migrate,
+    module_state_cli,
+    regen,
+    review_due_cli,
+    sql_cards_cli,
+)
 from tutor.curriculum.redraft import cli as redraft_cli
 from tutor.engine import Engine
 from tutor.postmortem import cli as postmortem_cli
@@ -48,6 +56,7 @@ TOOLS: Final[dict[str, ModuleType]] = {
     "review-due": review_due_cli,
     "postmortem": postmortem_cli,
     "apply-postmortem": postmortem_future,
+    "module-state": module_state_cli,
 }
 
 

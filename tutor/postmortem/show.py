@@ -3,7 +3,20 @@
 
 from __future__ import annotations
 
-from typing import Any
+from collections import Counter
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from tutor.postmortem.evidence import Solve
+
+SHORT = {
+    "Wrong Answer": "WA",
+    "Compile Error": "CE",
+    "Time Limit Exceeded": "TLE",
+    "Runtime Error": "RE",
+    "Output Limit Exceeded": "OLE",
+    "Memory Limit Exceeded": "MLE",
+}
 
 
 def _rate(pair: list[int]) -> str:
@@ -11,9 +24,19 @@ def _rate(pair: list[int]) -> str:
     return f"{done}/{total}" + (f" ({round(100 * done / total)}%)" if total else "")
 
 
+def _mins(p: dict[str, Any]) -> str:
+    mins = "?" if p["minutes"] is None else str(p["minutes"])
+    return f"~{mins}" if p.get("estimated") else mins
+
+
+def _mark(p: dict[str, Any]) -> str:
+    if p.get("reuse_of"):
+        return f"reuse of {p['reuse_of']}"
+    return "one-shot" if p["one_shot"] else "missed"
+
+
 def _problem(p: dict[str, Any]) -> list[str]:
-    mins = "?" if p["minutes"] is None else p["minutes"]
-    mark = "one-shot" if p["one_shot"] else "missed"
+    mins, mark = _mins(p), _mark(p)
     head = (
         f"  {p['slug']}: {p['phase']}-theory, {p['tries']} tries, {mins} min, "
         f"hints {p['hints']}, {mark}"
@@ -63,4 +86,35 @@ def text(found: dict[str, Any]) -> str:
     lines += [f"  keep: {k['card']}: {k['opening']}" for k in lessons["keep"]]
     future = sum(len(f.get("cards") or []) for f in found["future"])
     lines.append(f"future modules: {future} proposed cards")
+    return "\n".join(lines)
+
+
+def totals(failed: list[str]) -> str:
+    """``82 failed (60 Wrong Answer, ...)`` for a list of failed statuses."""
+    found = Counter(failed)
+    parts = ", ".join(f"{n} {status}" for status, n in found.most_common())
+    return f"{len(failed)} failed" + (f" ({parts})" if parts else "")
+
+
+def measured(unit: str, solves: list[Solve]) -> str:
+    """What code measured, with no model call (``postmortem UNIT --measure``)."""
+    lines = [f"measured {unit}: {len(solves)} solve(s)"]
+    for post in (False, True):
+        mine = [s for s in solves if s.post == post]
+        done = [s for s in mine if s.ac_at is not None]
+        shots = sum(s.one_shot for s in done)
+        name = "post" if post else "pre"
+        failed = [x for s in mine for x in s.failed_statuses]
+        lines.append(
+            f"{name}-theory: one-shot {_rate([shots, len(done)])}; {totals(failed)}"
+        )
+        for found in mine:
+            row = found.row()
+            short = [SHORT.get(x, x) for x in found.failed_statuses]
+            lines.append(
+                f"  {found.slug}: {found.tries} tries, {_mins(row)} min, "
+                f"hints {found.hints}, {_mark(row)}; failed: "
+                f"{' '.join(short) or 'none'}; failing codes kept: "
+                f"{len(found.failed_codes)}"
+            )
     return "\n".join(lines)
