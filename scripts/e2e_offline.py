@@ -30,14 +30,14 @@ from e2e_cdp import Browser
 from e2e_flow import FlowError
 
 _logger = logging.getLogger(__name__)
-HOME: Final = "Continue learning"
+HOME: Final = "Review"
 OFFLINE: Final = "Offline"
 LOCKED: Final = "Sync is locked"
 PICK: Final = "Learn this next"
 WAIT_S: Final = 15.0
-# The current subject's Archive glyph follows "Cards" directly; every other
-# row has "Learn this next" between them.
-_CURRENT: Final = re.compile(r"CardsArchive (.+?)(?:Review \(|Plan|$)")
+# The current subject's row has "Cards" directly followed by "Archive"
+# (no "Learn this next" between them); other rows have "Learn this next".
+_CURRENT: Final = re.compile(r"CardsArchive (.+?)(?:Review \(|Plan$|Draft$)")
 _DAY: Final = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 

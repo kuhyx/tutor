@@ -24,7 +24,12 @@ import time
 from typing import Any, Final, Self
 
 _logger = logging.getLogger(__name__)
-_BROWSERS: Final = ("/usr/bin/chromium", "/usr/bin/google-chrome-stable")
+_BROWSERS: Final = (
+    "/usr/local/bin/chromium",
+    "/usr/local/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/google-chrome-stable",
+)
 # find(label) / text(), run in the page (labels of Flutter's semantics DOM).
 _PAGE_JS: Final = Path(__file__).with_name("e2e_page.js").read_text(encoding="utf-8")
 

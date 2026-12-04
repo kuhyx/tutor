@@ -26,3 +26,12 @@ exceptions:
       unrelated script fix.
     blocked_by: "migration:flutter-3.50-material_ui"
     expires: "2026-12-17"
+  - ecosystem: pub
+    package: material_ui
+    pinned: "1.11.1"
+    latest_known: "1.12.0"
+    reason: >-
+      crdt_sync_flutter-v0.9.2 (the newest tag, a git dependency) pins
+      material_ui to exactly 1.11.1, so pub cannot resolve 1.12.0 until
+      crdt_sync_flutter publishes a release that allows it.
+    blocked_by: "transitive:crdt_sync_flutter@0.9.2"
