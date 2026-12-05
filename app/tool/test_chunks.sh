@@ -20,8 +20,8 @@ set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly APP_DIR
-readonly CHUNKS="${TEST_CHUNKS:-6}"  # ~30 files, ~20 s each with coverage
-readonly BUDGET_S="${TEST_CHUNK_BUDGET_S:-20}"  # start another chunk only below this
+readonly CHUNKS="${TEST_CHUNKS:-12}"  # ~19 files, ~15 s each with coverage
+readonly BUDGET_S="${TEST_CHUNK_BUDGET_S:-55}"  # start another chunk only below this
 readonly CAPPED="$HOME/.claude/scripts/capped.sh"
 readonly PENDING=75
 
