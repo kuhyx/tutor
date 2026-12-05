@@ -15,7 +15,7 @@ license = "MIT"
 # runner) is in-repo at packages/code_runner: scripts/setup_dev.sh installs
 # it editable before tutor, so it is not listed here.
 dependencies = [
-    "claude-agent-sdk==0.2.189",
+    "claude-agent-sdk==0.2.190",
     "fsrs==6.3.4",
     "starlette==1.10.0",
     "uvicorn==0.55.0",
