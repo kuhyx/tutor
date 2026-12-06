@@ -2,8 +2,9 @@
 """Drafted cards in, rule-abiding cards out: check, judge, repair, drop.
 
 Every drafted card goes through, in order: the deck's own rules and the
-verbatim excerpt check (:func:`one`), the code checks of the seven card
-rules (``quality.problems``) and the model judge (``quality_judge.judge``).
+verbatim excerpt check (:func:`one`), the code checks of the card rules
+(``quality.problems``, with the card's ``requires`` for the list rule) and
+the model judge (``quality_judge.judge``).
 Cards that fail anything are handed back to the model with what is wrong
 (``quality_judge.repair``) at most :data:`REPAIR_ROUNDS` times; a card that
 still fails is dropped and reported, never published. A passing card is
@@ -137,8 +138,10 @@ def _label(item: object, n: int) -> str:
 
 
 def _code(rec: CardRec, *, hard: bool, gated: bool = False) -> list[quality.Problem]:
-    """What the code checks of the seven rules (and the gated rule) find."""
-    found = quality.problems(rec.front, rec.back, rec.mnemonic, hard=hard)
+    """What the code checks of the card rules (and the gated rule) find."""
+    found = quality.problems(
+        rec.front, rec.back, rec.mnemonic, hard=hard, requires=rec.requires
+    )
     if gated and definition_front(rec.front):
         why = "a bare definition front; name a cue he can see in a statement or code"
         found.append(quality.Problem(DEFINITION, why))

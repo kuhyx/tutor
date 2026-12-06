@@ -2,7 +2,7 @@
 """Build one unit: a module's new cards, from the snapshot and the sources.
 
 Pure with respect to the subject files (it reads ``before/`` only and
-writes nothing): sources (``gather``), the draft, the seven card rules
+writes nothing): sources (``gather``), the draft, the card rules
 (``vet``), the relevance gate (``judge.gate``), the match to the old cards,
 the audit (``audit``: a separate judge pass over the whole final set, where
 a card replacing a hard one must carry a memory aid; a card it fails is
@@ -120,7 +120,7 @@ def _titles(found: list[wiki.Source]) -> dict[str, str]:
 def _draft(
     ctx: Context, snap: Before, scope: Scope, found: list[wiki.Source]
 ) -> tuple[vet.Batch, vet.Vetted]:
-    """The module drafted again and vetted against the seven rules."""
+    """The module drafted again and vetted against the card rules."""
     limit = prompts.most(len(snap.live(scope.module.id)))
     system = prompts.draft_system(limit)
     text = with_lessons(prompts.draft(scope, snap, found), snap.subject)

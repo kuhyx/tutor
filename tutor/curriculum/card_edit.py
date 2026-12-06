@@ -2,7 +2,7 @@
 """``card_edit``: fix or add one card, validated like the deck itself.
 
 Fields, word limits, the module's id prefixes, ``requires`` (known, no
-cycle), the seven card rules (``quality``: the code checks, then the judge
+cycle), the card rules (``quality``: the code checks, then the judge
 on the repeat tier), then the source fetch and the verbatim excerpt check.
 Any refusal is ``edit_refused`` with the reason; nothing is written. Success bumps the
 card's ``rev`` (clearing its flags) and sets ``origin`` to ``edited``. Ids are
@@ -96,7 +96,7 @@ def _verified(
 
 
 def _card_rules(ctx: Context, body: dict[str, Any], fields: dict[str, str]) -> None:
-    """Refuse a card that breaks one of the seven rules (before any lock).
+    """Refuse a card that breaks one of the card rules (before any lock).
 
     Code checks first; only a card passing them costs a judge call.
     """
@@ -125,7 +125,7 @@ def card_edit(
     """Save one card; returns ``{"card": id, "rev": n}``.
 
     ``judged=False`` (never a client's choice: ``card_ops.Draft.code_built``)
-    skips the seven card rules for a card code built from a fixed bank.
+    skips the card rules for a card code built from a fixed bank.
     """
     subject, given = body.get("subject"), body.get("card")
     if not valid_id(subject) or not (given is None or valid_id(given)):

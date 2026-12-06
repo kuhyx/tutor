@@ -148,69 +148,55 @@ logs every system prompt to `<sandbox>/prompts.jsonl`, where F5 finds rule
 ## The deck
 
 `subjects/automation/deck/<topic>.json` holds the cards, one array per topic
-(`tutor.cards.TOPICS`). Each card has:
-
-- `source`: the URL it was written from.
-- `excerpt`: verbatim text from that page that supports the answer.
-- optionally `requires`: ids of cards that must be done first. The tutor
-  keeps such a card locked until then.
-
-The answers are paraphrased. Only the excerpt is quoted, and it is shown with
-a link to its source. `tutor.sources` fetches each source once into
-`~/.cache/plc-lab/sources`, reduces it to plain text (PDFs go through
+(`tutor.cards.TOPICS`). Each card has a `source` (the URL it was written
+from), an `excerpt` (verbatim text from that page that supports the answer)
+and optionally `requires` (ids of cards that must be done first; the tutor
+keeps it locked until then). Answers are paraphrased; only the excerpt is
+quoted, shown with a link to its source. `tutor.sources` fetches each source
+once into `~/.cache/tutor/sources`, reduces it to plain text (PDFs through
 `pdftotext`) and requires the excerpt to appear in it.
 
 Cards are edited in the app's **Edit cards** screen (`card_edit` over the
 relay, `DOCS-contract-curriculum.md`): the same card checks, and nothing is
-written if one fails. The tutor itself may also fix, add or remove (suspend)
-a card mid-session, with a notice line in the chat (`DOCS-contract-curriculum.md`
-§3). Ids are never editable and nothing is deleted. The repo
-deck JSON is edited by hand (the old page's deck editor was retired
-2026-10-12 with the page).
+written if one fails. The tutor may also fix, add or remove (suspend) a card
+mid-session, with a notice line in the chat. Ids are never editable and
+nothing is deleted. The repo deck JSON is edited by hand.
 
 ### Pinned subjects
 
 Put `https://` URLs in a new subject's text and the tutor writes that
-subject's cards from those pages only. It never searches Wikipedia for
-them. Example: `Product and design taste: https://paulgraham.com/taste.html
+subject's cards from those pages only, never searching Wikipedia. Example:
+`Product and design taste: https://paulgraham.com/taste.html
 https://paulgraham.com/ds.html`. The planner reads each page's title and
-opening words. For every module, the model keeps the pages that cover it, and
-the cards quote one of them (`tutor/curriculum/webpages.py`). If a page cannot
-be fetched or has under 1500 characters of text, the draft fails and names
-that URL.
+opening words; for every module the model keeps the pages that cover it,
+and the cards quote one of them (`tutor/curriculum/webpages.py`). A page
+that cannot be fetched or has under 1500 characters of text fails the draft,
+which names that URL.
 
 ### Who writes and who asks
 
-Two model tiers (`tutor/tiers.py`). Fable 5.2 at `xhigh` effort writes the
-cards of a new module, once, and with them an interrogation path per card:
-an opening question, probes, the likely misconception, a hint ladder, the
-pass criterion, and whether a typed follow-up after a correct pick adds
-anything. Sonnet at `high` effort leads the session, rewrites a card you ask
-to change and drafts plans. The tutor reads a card's path before its first
-question as suggestions and leaves it whenever you do. Paths stay on the PC
-(`subjects/<id>/paths.json`) and are never shown. If Fable is unavailable a
-new module fails and **Approve** retries it; Sonnet never writes it instead.
+Two model tiers (`tutor/tiers.py`). Fable 5.2 at `xhigh` effort writes a
+new module's cards once, each with an interrogation path (opening question,
+probes, likely misconception, hints, what to state, pass criterion). Sonnet
+at `high` effort leads the session, rewrites a card you ask to change and
+drafts plans; it reads a card's path as suggestions and leaves it whenever
+you do. Paths stay on the PC (`subjects/<id>/paths.json`), never shown. If
+Fable is unavailable a new module fails and **Approve** retries it.
 
-Every drafted or edited card must pass seven rules
-(`tutor/curriculum/quality.py`): one question per card; no unguessable name
-or number; an abbreviation card asks only for the expansion and carries a
-mnemonic; one term per card; a maths card answers with the formula; nothing
-subjective or hedged; a card you found hard carries a mnemonic.
+Every drafted or edited card must pass the card rules
+(`tutor/curriculum/quality.py`, listed in `DOCS-contract-redraft.md`): one
+question, one term; nothing unguessable, subjective or hedged; a maths card
+answers with the formula; abbreviation and hard cards carry a mnemonic; a
+list card only after one card per item; never the source's exact words; a
+plain front. Why the last three:
+`DOCS-cardgen-lessons-product-and-design-taste.md`.
 
 ### Redraft
 
 `python -m tutor redraft start` drafts every module's cards again with
-Fable, archived subjects too. It backs up `subjects/` to
-`~/.local/share/tutor/backups/subjects-<time>/` first. The running server
-then works through the modules and waits whenever a reply to you is in
-flight. A new card that Fable matches to an old one keeps the old id, your
-taught state and its due date; an old card with no match is suspended, never
-deleted; a module with more than 12 cards is cut into several. `status`
-lists the modules (exit 75 while any is pending). `report` writes
-`~/.local/state/tutor/redraft/<time>/report.md`: your flagged cards before
-and after, rule violations per subject, the suspended cards and any module
-that could not be redrafted. To rehearse on a copy: `start --data DIR`, then
-`drain --data DIR`.
+Fable (backup first; matched cards keep their id, taught state and due
+date); `status`, `report` and the rehearsal on a copy:
+`DOCS-contract-redraft.md`.
 
 ## Practice
 
@@ -222,14 +208,14 @@ one task of three kinds (`DOCS-contract-practice.md`):
   to choose). You say what you would do and why; the tutor judges it against
   the module's cards and sources.
 - **My code**: the same on one of your git repos under `~/src`
-  (`TUTOR_PRACTICE_ROOT`). The PC reads tracked text files only, never
-  `.env`, keys or binaries; the model sees text, never the disk. Attach a
+  (`TUTOR_PRACTICE_ROOT`); the PC reads tracked text files only (never
+  `.env`, keys or binaries), the model sees text, never the disk. Attach a
   file path or a commit sha to an answer.
 - **Lab**: a Python experiment (numpy allowed) that you edit and run in the
   `code_runner` sandbox (no network, 30 s, 1 GiB), then explain.
 
 A task passes once your answer meets every criterion; the dumbbell's badge
-counts passed tasks. Tasks stay on the PC (`<data>/practice/`); they write no
+counts passed tasks. Tasks stay on the PC (`<data>/practice/`) and write no
 cards, log rows or earned time. Drafting also opens a card about how to act,
 design, review, estimate or decide with a short scenario.
 
@@ -240,19 +226,17 @@ cards in stock for read mode: every minute, when no reply is in flight, each
 subject studied in the last 7 days gets its next locked module drafted ahead.
 The module stays locked (`DOCS-relay.md`, "Curriculum").
 
-**Free and local models.** A free-model chat (OmniRoute) or a turn the local
-model answers (Claude down) gets extra rules at the end of its system prompt
-(`tutor/weak_model.py`). The code also repairs what it can see in the turn:
-an empty `check` becomes null, a grade with no open check is dropped, and a free
-model cannot end a card without a passed check. Each tutor row in the
-transcript carries `backend: claude|free|local`. A card these models taught
-is marked `unchecked` (`src` free or local), so Claude re-checks it in the
-next Claude session. `python -m tutor backfill-local [--write]` adds that mark
-for cards taught through local turns before this existed. When a free model
-gives no valid structured output, the turn is re-asked once
-(`tutor/free_schema.py`). If that fails too, the app shows the free-unavailable
-retry, and nothing is filed on the error board. Review of the 2–3 Dec 2026
-sessions: `DOCS-free-model-review-2026-12.md`.
+**Free and local models.** A free-model chat (OmniRoute) or a local-model
+turn (Claude down) gets extra rules at the end of its system prompt
+(`tutor/weak_model.py`), and code repairs what it can: an empty `check`
+becomes null, a grade with no open check is dropped, a free model cannot end
+a card without a passed check. Tutor rows carry `backend: claude|free|local`;
+a card these models taught is marked `unchecked` (`src` free or local) for
+Claude to re-check next session (`python -m tutor backfill-local [--write]`
+marks older local ones). A free turn with no valid structured output is
+re-asked once (`tutor/free_schema.py`), then the app offers the
+free-unavailable retry; nothing is filed on the error board. Review of the
+2–3 Dec 2026 sessions: `DOCS-free-model-review-2026-12.md`.
 
 ## Evening gate
 

@@ -108,6 +108,16 @@ def test_clean_trims_and_refuses_empty() -> None:
     ]
 
 
+# product-and-design-taste: openings asked what the learner knew about named
+# people and companies; a path told the tutor to state the author's definition
+# only "once the learner has reasoned about it" (eleven questions followed).
+def test_paths_tell_names_and_the_sources_view_and_pass_lists_uncued() -> None:
+    assert 'never "what do you know about" a person, company' in paths.SYSTEM
+    assert "the source's own definitions, claims, coined terms" in paths.SYSTEM
+    assert "the excerpt's point, never more" in paths.SYSTEM
+    assert "every item, named in one answer without cues" in paths.SYSTEM
+
+
 def test_the_tutor_reads_the_path_as_suggestions() -> None:
     target = Card(
         "x", "Q?", "A.", "https://e.org", "an excerpt", Topic("t", "T", ("",))
