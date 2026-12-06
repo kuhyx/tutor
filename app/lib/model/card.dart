@@ -80,7 +80,8 @@ class StudyCard {
   final bool suspended;
 
   /// The tutor's mark: `{"added": ms}`, `{"removed" | "editor_removed": ms,
-  /// "requires_of": {...}}` (curriculum §3); null = untouched.
+  /// "requires_of": {...}}` (curriculum §3), `prereq_for`, `requires_was`,
+  /// `moved` (deck-edits §1); null = untouched.
   final Json? tutor;
 
   /// A memory aid shown under [back] (struggle §1; not excerpt-checked).
@@ -111,9 +112,25 @@ class StudyCard {
       tutor?['editor_removed'] == null &&
       tutor?['split'] == null;
 
+  /// The card a tutor's `prereq` edit made this one for (deck-edits §1):
+  /// the Editor's Remove takes every card of that edit.
+  String? get prereqFor => switch (tutor?['prereq_for']) {
+    final String id when id.isNotEmpty => id,
+    _ => null,
+  };
+
+  /// Live, and the tutor moved it or set its prerequisites (deck-edits §3):
+  /// Restore reverts that.
+  bool get restructured =>
+      !suspended && (tutor?['moved'] != null || tutor?['requires_was'] != null);
+
   /// The Editor offers Restore.
   bool get restorable =>
-      removedByTutor || removedByEditor || removedBySplit || removedUnrecorded;
+      removedByTutor ||
+      removedByEditor ||
+      removedBySplit ||
+      removedUnrecorded ||
+      restructured;
 
   /// Added by the tutor and live: the Editor offers Remove.
   bool get addedByTutor => !suspended && tutor?['added'] != null;

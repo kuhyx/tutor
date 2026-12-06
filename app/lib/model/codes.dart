@@ -126,6 +126,18 @@ enum NoticeKind {
   /// Card rewritten.
   updated,
 
+  /// New cards placed before a card it now requires.
+  prereq,
+
+  /// A card's prerequisites set.
+  requires,
+
+  /// Card moved (order or topic).
+  moved,
+
+  /// The session switched to another card.
+  next,
+
   /// Not in the contract, or an older message with no kinds.
   other;
 

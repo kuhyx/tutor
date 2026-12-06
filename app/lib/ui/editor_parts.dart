@@ -19,10 +19,17 @@ extension on _EditorScreenState {
           ),
         ),
       if (c.value.addedByTutor)
-        GlyphButton(
-          icon: Icons.remove_circle_outline,
-          semanticLabel: 'Remove',
-          onPressed: () => _undo(RequestBody.cardRemove(s.id, c.key)),
+        MergeSemantics(
+          child: Semantics(
+            hint: c.value.prereqFor == null
+                ? null
+                : 'Removes every prerequisite this edit added',
+            child: GlyphButton(
+              icon: Icons.remove_circle_outline,
+              semanticLabel: 'Remove',
+              onPressed: () => _undo(RequestBody.cardRemove(s.id, c.key)),
+            ),
+          ),
         ),
       GlyphButton(
         icon: Icons.flag_outlined,

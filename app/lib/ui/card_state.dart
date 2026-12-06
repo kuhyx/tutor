@@ -91,6 +91,8 @@ String cardStateWord(StudyCard card, CardProgress? p) => card.removedBySplit
     ? 'Split'
     : card.removedByTutor
     ? 'Removed by tutor'
+    : card.restructured
+    ? 'Moved by tutor'
     : card.restorable
     ? 'Removed'
     : card.suspended
@@ -100,6 +102,8 @@ String cardStateWord(StudyCard card, CardProgress? p) => card.removedBySplit
 /// What the Editor's Restore does for a [StudyCard.restorable] card.
 String restoreTip(StudyCard card) => card.removedBySplit
     ? 'Undoes the split: the parts go, this card comes back'
+    : card.restructured
+    ? "Undoes the tutor's move or prerequisite change"
     : card.removedUnrecorded
     ? 'Removed before the Editor kept a record: only un-suspends it, '
           'prerequisites are not restored'
@@ -124,6 +128,8 @@ class CardMarks extends StatelessWidget {
         ? Icons.call_split
         : card.removedByTutor
         ? Icons.person_off_outlined
+        : card.restructured
+        ? Icons.swap_vert
         : card.restorable
         ? Icons.delete_outline
         : card.suspended
