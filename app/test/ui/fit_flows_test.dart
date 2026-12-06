@@ -93,6 +93,9 @@ void main() {
     );
     final stream = FakeStream();
     await _home(t, db, stream);
+    // Finished: hidden behind the show-completed tile until it is tapped.
+    expect(_subject('car'), findsNothing);
+    await _tap(t, controlByLabel('Show completed (1)'));
     await _longPress(t, _subject('car'));
     await t.tap(controlByLabel('Review only'));
     await sent(t);
@@ -141,6 +144,7 @@ void main() {
     await _longPress(t, _subject('garden'));
     await _tap(t, controlByLabel('Learn this next'));
     expect(getAt(db.root, 'tutor/v1-e2e/prefs/current_subject'), 'garden');
+    await _tap(t, controlByLabel('Show completed (1)'));
     await _longPress(t, _subject('car'));
     await t.tap(controlByLabel('Go deeper'));
     await sent(t);

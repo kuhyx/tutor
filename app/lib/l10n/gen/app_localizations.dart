@@ -525,6 +525,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check'**
   String get tooltip_check;
+
+  /// No description provided for @tooltip_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get tooltip_completed;
 }
 
 class _AppLocalizationsDelegate

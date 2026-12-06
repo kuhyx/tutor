@@ -1,5 +1,6 @@
-/// Home on a phone: the Today card, then a paged grid of subject tiles and
-/// a "+" tile; a tile's sheet holds the full subject card and its actions.
+/// Home on a phone: the Today card, then a paged grid of subject tiles, the
+/// finished ones' show/hide tile and a "+" tile; a tile's sheet holds the
+/// full subject card and its actions.
 library;
 
 import 'dart:async';
@@ -13,6 +14,7 @@ import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_parts.dart';
 import 'package:tutor/ui/home_body.dart';
+import 'package:tutor/ui/home_subjects.dart';
 import 'package:tutor/ui/module_due_sheet.dart';
 import 'package:tutor/ui/new_subject_field.dart';
 import 'package:tutor/ui/subject_tile.dart';
@@ -32,17 +34,27 @@ class HomeFit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subjects = body.shown;
+    final list = body.subjects;
+    final cells = <Widget Function(BuildContext)>[
+      for (final s in list.open) (c) => _subject(c, s),
+      if (list.done.isNotEmpty)
+        (_) => CompletedTile(
+          count: list.done.length,
+          shown: list.showDone,
+          onPressed: body.toggleCompleted,
+        ),
+      if (list.showDone)
+        for (final s in list.done) (c) => _subject(c, s),
+      (_) => _NewTile(body),
+    ];
     return fitPage([
       _pad(Column(mainAxisSize: MainAxisSize.min, children: today)),
       _pad(RequestStatusLine(body.runner)),
       const SizedBox(height: AppSpacing.sm),
       Expanded(
         child: FitTileGrid(
-          itemCount: subjects.length + 1,
-          itemBuilder: (context, i) => i < subjects.length
-              ? _subject(context, subjects[i])
-              : _NewTile(body),
+          itemCount: cells.length,
+          itemBuilder: (context, i) => cells[i](context),
         ),
       ),
     ]);

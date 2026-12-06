@@ -82,6 +82,10 @@ void main() {
     // The failure's reason is the status glyph's spoken label only.
     expect(bySpoken('failed · no sources found'), findsOneWidget);
     expect(find.textContaining('no sources found'), findsNothing);
+    // The finished subject waits behind the show-completed glyph.
+    expect(glyphsLabelled('Review only'), findsNothing);
+    await t.tap(glyphsLabelled('Show completed (1)'));
+    await t.pumpAndSettle();
     await t.tap(glyphsLabelled('Review only'));
     await sent(t);
     expect((await answer(t, db, stream))['kind'], 'subject_finish');

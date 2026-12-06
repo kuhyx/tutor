@@ -75,5 +75,6 @@
   "tooltip_leetcode": "LeetCode",
   "tooltip_all": "All",
   "tooltip_unchecked": "Unchecked",
-  "tooltip_check": "Check"
+  "tooltip_check": "Check",
+  "tooltip_completed": "Completed"
 }

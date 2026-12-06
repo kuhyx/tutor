@@ -15,7 +15,7 @@ import 'package:tutor/ui/fit_parts.dart';
 import 'package:tutor/ui/home_archive.dart';
 import 'package:tutor/ui/home_counters.dart';
 import 'package:tutor/ui/home_fit.dart';
-import 'package:tutor/ui/layout.dart';
+import 'package:tutor/ui/home_subjects.dart';
 import 'package:tutor/ui/new_subject_field.dart';
 import 'package:tutor/ui/outage_banner.dart';
 import 'package:tutor/ui/session_kind_glyph.dart';
@@ -38,6 +38,7 @@ class HomeBody extends StatelessWidget {
     required this.onPick,
     required this.onNewSubject,
     required this.onFinish,
+    required this.showCompleted,
     this.onReviewModule,
     this.onReviewSubject,
     this.archiver,
@@ -51,11 +52,22 @@ class HomeBody extends StatelessWidget {
   /// Archives a subject (with undo); its hidden set filters [shown].
   final SubjectArchiver? archiver;
 
-  /// The subjects to list: [data]'s minus those being archived.
+  /// The subjects on Home: [data]'s minus those being archived.
   List<SubjectEntry> get shown => [
     for (final s in data.subjects)
       if (!(archiver?.hidden.value.contains(s.id) ?? false)) s,
   ];
+
+  /// Finished subjects are listed (in memory: hidden on every start).
+  final ValueNotifier<bool> showCompleted;
+
+  /// [shown] in list order, finished ones last and hidden unless
+  /// [showCompleted].
+  SubjectList get subjects =>
+      SubjectList.of(shown, showDone: showCompleted.value);
+
+  /// Shows or hides the finished subjects.
+  void toggleCompleted() => showCompleted.value = !showCompleted.value;
 
   /// Reviews one subject's due cards (id, title).
   final void Function(String subject, String title)? onReviewSubject;
@@ -172,7 +184,8 @@ class HomeBody extends StatelessWidget {
         ),
       ),
     ];
-    final second = <Widget>[
+    final list = subjects;
+    final tiles = <Widget>[
       if (shown.isEmpty)
         const Padding(
           padding: EdgeInsets.all(AppSpacing.lg),
@@ -182,37 +195,47 @@ class HomeBody extends StatelessWidget {
             semanticLabel: 'No subjects yet. Say what you want to learn below.',
           ),
         ),
-      for (final s in shown)
-        SubjectTile(
-          entry: s,
-          toReview: data.toReview[s.id],
-          tally: data.cardTally[s.id],
-          due: data.dueBySubject[s.id] ?? 0,
-          onReviewModule: onReviewModule,
-          onReviewDue: onReviewSubject == null
-              ? null
-              : () => onReviewSubject!(s.id, s.meta.title),
-          current: s.id == data.currentSubject,
-          onPlan: () => onPlan(s.id),
-          onEdit: () => onEdit(s.id),
-          onPick: () => onPick(s.id),
-          onFinish: (goDeeper) => onFinish(s.id, goDeeper: goDeeper),
-          onRetry: () => onNewSubject(s.meta.goal),
-          onArchive: archiver == null
-              ? null
-              : () => archiver!.archive(context, s.id, s.meta.title),
+      for (final s in list.open) _tile(context, s),
+      if (list.done.isNotEmpty)
+        CompletedToggle(
+          count: list.done.length,
+          shown: list.showDone,
+          onPressed: toggleCompleted,
         ),
-      const Divider(height: AppSpacing.xl),
-      NewSubjectField(runner: runner, onSubmit: onNewSubject),
+      if (list.showDone)
+        for (final s in list.done) _tile(context, s),
     ];
     return widthSwitch(
       narrow: (_) => HomeFit(body: this, today: first),
-      wide: (_) => TwoColumnPage(
-        secondFlex: 3,
-        firstFlex: 2,
+      wide: (_) => HomeColumns(
         first: first,
-        second: second,
+        subjects: tiles,
+        footer: [
+          const Divider(height: AppSpacing.xl),
+          NewSubjectField(runner: runner, onSubmit: onNewSubject),
+        ],
       ),
     );
   }
+
+  Widget _tile(BuildContext context, SubjectEntry s) => SubjectTile(
+    key: ValueKey('subject-${s.id}'),
+    entry: s,
+    toReview: data.toReview[s.id],
+    tally: data.cardTally[s.id],
+    due: data.dueBySubject[s.id] ?? 0,
+    onReviewModule: onReviewModule,
+    onReviewDue: onReviewSubject == null
+        ? null
+        : () => onReviewSubject!(s.id, s.meta.title),
+    current: s.id == data.currentSubject,
+    onPlan: () => onPlan(s.id),
+    onEdit: () => onEdit(s.id),
+    onPick: () => onPick(s.id),
+    onFinish: (goDeeper) => onFinish(s.id, goDeeper: goDeeper),
+    onRetry: () => onNewSubject(s.meta.goal),
+    onArchive: archiver == null
+        ? null
+        : () => archiver!.archive(context, s.id, s.meta.title),
+  );
 }

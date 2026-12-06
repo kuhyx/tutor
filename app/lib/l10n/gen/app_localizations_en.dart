@@ -238,4 +238,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tooltip_check => 'Check';
+
+  @override
+  String get tooltip_completed => 'Completed';
 }

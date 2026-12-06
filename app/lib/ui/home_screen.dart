@@ -67,6 +67,8 @@ class _HomeScreenState extends State<HomeScreen> {
   late final StreamSubscription<void> _opens;
   late final RequestRunner _runner = RequestRunner(widget.services.relay);
   late final _archiver = SubjectArchiver(_s.relay, _snapshot.reload);
+  // Finished subjects are hidden on every start (kuhy, 2026-12-06).
+  final ValueNotifier<bool> _showCompleted = ValueNotifier(false);
 
   TutorServices get _s => widget.services;
   PresenceWatcher get _presence => _s.presence;
@@ -121,6 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
     unawaited(_presence.stop());
     unawaited(_runner.dispose());
     _archiver.dispose();
+    _showCompleted.dispose();
     super.dispose();
   }
 
@@ -210,7 +213,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     ),
     body: ListenableBuilder(
-      listenable: Listenable.merge([_snapshot, _archiver.hidden]),
+      listenable: Listenable.merge([
+        _snapshot,
+        _archiver.hidden,
+        _showCompleted,
+      ]),
       builder: (context, _) {
         // A failed load shows an error cue (the loader already falls back
         // to the cache when offline, so what is left is worth reading).
@@ -243,6 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
           onNewSubject: _newSubject,
           onFinish: _finish,
           archiver: _archiver,
+          showCompleted: _showCompleted,
         );
       },
     ),
