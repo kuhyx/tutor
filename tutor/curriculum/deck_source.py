@@ -45,8 +45,9 @@ class DeckSource:
         """The old deck has no phase gate."""
         return gating.NONE
 
-    def pick(self, card_id: str | None, skip: str = "") -> Card:
+    def pick(self, card_id: str | None, skip: str = "", opened: str = "") -> Card:
         """``gating.pick`` (``skip``: the first open card other than it)."""
+        del opened  # the repo deck has no module gate to count it started
         if skip and not card_id:
             found = gating.first_open(self._deck, self.done(), skip=skip)
             if found is None:

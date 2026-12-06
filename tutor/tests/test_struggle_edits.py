@@ -35,7 +35,7 @@ def test_a_mnemonic_on_the_live_card_then_cleared(tmp_path: Path) -> None:
     done = edit_flow.apply_edits(ctx, "car", "a1", (CardEdit("mnemonic", card="a1"),))
     assert done.notices == ["Mnemonic cleared: What is thing 1 of a?"]
     assert done.notice_kinds == ["mnemonic_cleared"]
-    assert done.removed_live is None
+    assert done.leave is None
 
 
 def test_splitting_the_live_card_leaves_it(tmp_path: Path) -> None:
@@ -45,7 +45,7 @@ def test_splitting_the_live_card_leaves_it(tmp_path: Path) -> None:
     )
     assert other.notices == ["Card split into 2: What is thing 2 of a?"]
     assert other.notice_kinds == ["split"]
-    assert other.removed_live is None
+    assert other.leave is None
     live = edit_flow.apply_edits(ctx, "car", "a1", (CardEdit("split", into=INTO[:1]),))
     assert live.refusals == ["split a1: a split makes 2-4 cards, not 1"]
     assert not ctx.subjects.cards("car")["a1"].suspended

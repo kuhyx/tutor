@@ -176,6 +176,18 @@ def test_an_explicit_new_card_is_locked_a_taught_one_is_free(tmp_path: Path) -> 
     assert src.pick("a1").id == "a1"  # re-teaching a taught card is free
 
 
+def test_a_tutor_switch_inside_a_live_session_is_never_held(tmp_path: Path) -> None:
+    """``opened`` (deck edits §2): the gate applies when a session starts."""
+    ctx = _two(tmp_path)
+    taught(ctx, "car", "a1", T0 - H, 1)
+    src = source_for(Store(tmp_path), ctx, "car")
+    assert src.pick("a2", opened="a").id == "a2"  # e.g. a just-made prereq
+    err = _refused(lambda: src.pick("b1", opened="a"))  # another module's gate
+    assert err.code == LOCKED
+    assert err.extra["gate_cards"] == ["a1"]
+    assert _refused(lambda: src.pick("a2")).extra["gate_cards"] == ["taste/x"]
+
+
 def test_hold_new_refuses_only_an_untaught_card_while_held(tmp_path: Path) -> None:
     ctx = _two(tmp_path, taste_at=T0)
     taught(ctx, "car", "a1", T0 - H, 1)

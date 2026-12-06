@@ -74,6 +74,8 @@ pass the same vectors.
  "requires":[],"rev":1,"origin":"generated","created":ms,"suspended":false,"tutor"?,"mnemonic"?,"split_of"?,"code"?}
 ```
 - `mnemonic`, `split_of`, the `split` edit and fold step 7 (struggle): `DOCS-contract-struggle.md`. `code`: `DOCS-contract-card-code.md`.
+- The tutor's structure edits (`prereq`, `requires`, `move`, `next`; the
+  session switch they make; their undo): `DOCS-contract-deck-edits.md`.
 - Rules as `plc_lab.cards` today: https source; excerpt verified verbatim in
   the fetched page text (`sources.check_excerpt`, normalised); `requires` are
   same-subject card ids, acyclic.
@@ -183,6 +185,8 @@ pass the same vectors.
   (+next step, `gate_cards`, `writing`: DOCS-relay). Explicit card: unknown
   -> `unknown_card`; its module not open, its requires untaught or the gate
   closed before its module -> `locked` (+`gate_cards`).
+  A tutor's switch (`DOCS-contract-deck-edits.md` §2) is such an explicit
+  pick, with the live card's module counted as started.
 - Teaching flow unchanged: one card per session, check questions, tutor
   `card_done` -> `taught` event, then Next card / Stop here. First FSRS review
   due from Good-at-taught.

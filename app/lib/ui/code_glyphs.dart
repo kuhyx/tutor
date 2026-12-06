@@ -42,6 +42,10 @@ IconData noticeIcon(NoticeKind kind) => switch (kind) {
   NoticeKind.split => Icons.call_split,
   NoticeKind.mnemonicSet => Icons.tips_and_updates_outlined,
   NoticeKind.mnemonicCleared => Icons.backspace_outlined,
+  NoticeKind.prereq => Icons.playlist_add,
+  NoticeKind.requires => Icons.account_tree_outlined,
+  NoticeKind.moved => Icons.swap_vert,
+  NoticeKind.next => Icons.skip_next_outlined,
   NoticeKind.other => genericNoticeIcon,
 };
 

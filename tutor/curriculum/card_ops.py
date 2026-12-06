@@ -126,7 +126,7 @@ def mnemonic(ctx: Context, subject: str, cid: str, text: str) -> CardRec:
     return _card(ctx, subject, cid)
 
 
-def _module(plan: Plan, ref: str) -> Module:
+def find_module(plan: Plan, ref: str) -> Module:
     """The module named by id or title (case and spacing ignored)."""
     want = " ".join(ref.split()).casefold()
     for module in plan.modules:
@@ -180,7 +180,7 @@ class Draft:
 
 def add(ctx: Context, subject: str, draft: Draft) -> tuple[str, CardRec]:
     """A new card from ``draft``; returns its id and card."""
-    module = _module(need_plan(ctx, subject), draft.topic)
+    module = find_module(need_plan(ctx, subject), draft.topic)
     source = draft.source.strip()
     excerpt = quoted(ctx, source, (draft.front, draft.back), draft.quote)
     body: dict[str, Any] = {
@@ -209,32 +209,46 @@ def remove(ctx: Context, subject: str, cid: str, *, by_tutor: bool = True) -> Ca
     Editor's Restore is exact (``card_undo``): ``removed`` when ``by_tutor``,
     else ``editor_removed`` (the Editor's own Remove).
     """
+    return remove_all(ctx, subject, [cid], by_tutor=by_tutor)[0]
+
+
+def remove_all(
+    ctx: Context, subject: str, ids: list[str], *, by_tutor: bool = True
+) -> list[CardRec]:
+    """Suspend every card of ``ids`` (as :func:`remove`) in one commit."""
     with LOCK:
         meta = ctx.subjects.need_meta(subject)
         plan = need_plan(ctx, subject)
         cards = ctx.subjects.cards(subject)
-        rec = cards.get(cid)
-        if rec is None:
-            msg = f"unknown card {cid!r} in {subject}"
-            raise _refuse(msg)
-        if rec.suspended:
-            msg = f"{cid} is already removed"
-            raise _refuse(msg)
-        live = sum(c.module == rec.module and not c.suspended for c in cards.values())
-        if live - 1 < MIN_LIVE:
+        for cid in ids:
+            rec = cards.get(cid)
+            if rec is None:
+                msg = f"unknown card {cid!r} in {subject}"
+                raise _refuse(msg)
+            if rec.suspended:
+                msg = f"{cid} is already removed"
+                raise _refuse(msg)
+        module = cards[ids[0]].module  # a prereq edit's cards share one module
+        live = sum(c.module == module and not c.suspended for c in cards.values())
+        if live - len(ids) < MIN_LIVE:
+            what = ids[0] if len(ids) == 1 else f"{len(ids)} cards"
             msg = (
-                f"removing {cid} would leave module {rec.module} with {live - 1} "
-                f"live cards; it needs at least {MIN_LIVE} live cards"
+                f"removing {what} would leave module {module} with "
+                f"{live - len(ids)} live cards; it needs at least {MIN_LIVE} live cards"
             )
             raise _refuse(msg)
-        rec.suspended = True
-        was = {k: c.requires.index(cid) for k, c in cards.items() if cid in c.requires}
-        for other in cards.values():  # no rev bump: a rev bump clears flags
-            other.requires = [r for r in other.requires if r != cid]
         mark = "removed" if by_tutor else "editor_removed"
-        rec.tutor = {**rec.tutor, mark: ctx.clock(), "requires_of": was}
-        for module in plan.modules:
-            if module.id == rec.module:
-                module.cards = live - 1
+        for cid in ids:
+            rec = cards[cid]
+            rec.suspended = True
+            was = {
+                k: c.requires.index(cid) for k, c in cards.items() if cid in c.requires
+            }
+            for other in cards.values():  # no rev bump: a rev bump clears flags
+                other.requires = [r for r in other.requires if r != cid]
+            rec.tutor = {**rec.tutor, mark: ctx.clock(), "requires_of": was}
+        for found in plan.modules:
+            if found.id == module:
+                found.cards = live - len(ids)
         ctx.subjects.commit(subject, meta, Change(plan=plan, cards=cards))
-    return rec
+    return [cards[cid] for cid in ids]

@@ -20,6 +20,8 @@ suspended one), `origin:"edited"`, `split_of` = the original id, the
 original's `module` and `requires`, and orders right after it. Children start
 untaught; its module is started, so the module gate never holds it back. The Editor's undo
 reverts the whole split in one step (children suspended, original live).
+Prerequisite cards BEFORE a card (op `prereq`) and the other structure
+edits: `DOCS-contract-deck-edits.md`.
 
 ## 3. Fold step 7: struggle
 `struggle(c)` = the length of the trailing run of `r == 1` in c's reviews

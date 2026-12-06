@@ -38,6 +38,8 @@ Never held: every review (app, phone, gate review, drill), an explicit
 already taught card (re-teach, struggle help `struggle: true`, Claude's
 check of a card read without it, `check_marks`), the live session's
 `message` replies and its own `card_done` (a card already open finishes),
+the tutor's session switch to a card it names (`prereq` / `requires` /
+`next`, `DOCS-contract-deck-edits.md` §2: `pick(..., opened=)`),
 `resume_latest` at worker start, `follow_up_open`, `card_done` (manual mark),
 practice tasks, mock interviews, the coach and SQL lessons. C3
 (`DOCS-contract-theory-phase.md`) is checked first: a refused module answers

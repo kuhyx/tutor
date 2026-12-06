@@ -221,8 +221,17 @@ def _to_unlock(view: View, module: Module, fold: Fold) -> Module | None:
     return need if need is not None and need.status == "ready" else None
 
 
-def _explicit(view: View, fold: Fold, card_id: str, now_ms: int) -> tuple[str, Module]:
-    """``card_id`` and its module, if it can be taught now."""
+def explicit(
+    view: View, fold: Fold, card_id: str, now_ms: int, opened: str = ""
+) -> tuple[str, Module]:
+    """``card_id`` and its module, if it can be taught now.
+
+    ``opened``: the live session's module, which counts as started, so a
+    tutor's switch inside it never trips the module gate
+    (``DOCS-contract-deck-edits.md`` §2). Any non-empty ``opened`` (a switch
+    inside a live session) also skips the retained hold, which applies when
+    a session starts.
+    """
     card = view.cards.get(card_id)
     if card is None:
         msg = f"unknown card {card_id!r} in {view.subject}"
@@ -240,11 +249,12 @@ def _explicit(view: View, fold: Fold, card_id: str, now_ms: int) -> tuple[str, M
         )
     if module.id in view.refused:  # C3, before the gate: a review opens nothing
         raise _no_card(view, fold, now_ms)
-    fresh = card_id not in fold.taught_ids(view.subject)  # re-teaching is free
-    hold = view.retained if fresh else NOT_HELD
-    ahead = (
-        None if started(view, fold, module.id) else gate(view, fold, now_ms, module.id)
-    )
+    # Re-teaching is free; a tutor's switch inside a live session (``opened``)
+    # is never held by the retained gate, which applies when a session starts.
+    fresh = card_id not in fold.taught_ids(view.subject)
+    hold = view.retained if fresh and not opened else NOT_HELD
+    begun = module.id == opened or started(view, fold, module.id)
+    ahead = None if begun else gate(view, fold, now_ms, module.id)
     shut = ahead is not None and bool(ahead.cards or ahead.writing or ahead.untaught)
     if shut or hold.held:
         ahead = ahead or _NO_GATE
@@ -273,7 +283,7 @@ def pick(
     Re-teaching a taught card is free.
     """
     if card_id:
-        return _explicit(view, fold, card_id, now_ms)[0]
+        return explicit(view, fold, card_id, now_ms)[0]
     found = _first(view, fold, skip, now_ms)
     if found is None:
         raise _no_card(view, fold, now_ms)
