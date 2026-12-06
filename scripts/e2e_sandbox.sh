@@ -108,7 +108,7 @@ cmd_build() {
         echo "e2e web build is current"
         return 0
     fi
-    CAP_CPU_PCT=20 CAP_MEM=4G "$HOME/.claude/scripts/capped.sh" fvm flutter build web \
+    CAP_CPU_PCT=50 CAP_MEM=4G "$HOME/.claude/scripts/capped.sh" fvm flutter build web \
         "${BUILD_FLAGS[@]}"
     printf '%s\n' "$want" > "$stamp"
 }

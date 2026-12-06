@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import os
 import re
 import time
 import tkinter as tk
@@ -15,6 +14,7 @@ import pytest
 
 from tutor import gate_view
 from tutor.gate_state import Progress
+from tutor.tests._x_display import open_root
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -27,9 +27,7 @@ ONLY_MARKS = re.compile(r"[\d\s/↗✕↩⚠]*")
 
 @pytest.fixture
 def root() -> Iterator[tk.Tk]:
-    if not os.environ.get("DISPLAY"):
-        pytest.skip("no X display (run under xvfb-run)")
-    window = tk.Tk()
+    window = open_root()
     window.geometry("1000x700")
     yield window
     window.destroy()

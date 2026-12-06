@@ -8,7 +8,6 @@ modules load the ``rig`` fixture with ``pytest_plugins``.
 
 from __future__ import annotations
 
-import os
 import tkinter as tk
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, ClassVar, cast
@@ -20,6 +19,7 @@ import pytest
 from tutor import gate_lock, gate_open, gate_view
 from tutor.gate_state import Progress
 from tutor.tests import _gate_support as sup
+from tutor.tests._x_display import open_root
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -87,9 +87,7 @@ class FakeSession:
 
 @pytest.fixture
 def rig(monkeypatch: pytest.MonkeyPatch) -> Iterator[SimpleNamespace]:
-    if not os.environ.get("DISPLAY"):
-        pytest.skip("no X display (run under xvfb-run)")
-    root = tk.Tk()
+    root = open_root()
     arbiter = MagicMock()
     watch: dict[str, Any] = {}
     waited: list[Any] = []
