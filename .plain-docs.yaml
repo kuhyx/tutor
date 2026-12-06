@@ -1,0 +1,57 @@
+# Words the tutor README needs. Each keeps the one sense in its means line.
+lang: en
+terms:
+  tutor:
+    forms: [tutor, tutors]
+    means: The tutor asks you the cards in a chat and checks what you say.
+  quota:
+    forms: [quota, quotas]
+    means: The quota sets the count of minutes that you must learn in a day.
+  worker:
+    forms: [worker, workers]
+    means: The worker does jobs in the back by the clock.
+  relay:
+    forms: [relay, relays]
+    means: The relay moves the data from the app to the PC and back.
+  release:
+    forms: [release, releases]
+    means: A release holds one fixed build of the code that the live server runs.
+  transcript:
+    forms: [transcript, transcripts]
+    means: A transcript keeps each line of one chat.
+  subject:
+    forms: [subject, subjects]
+    means: A subject holds the cards and the plan for one field that you learn.
+  module:
+    forms: [module, modules]
+    means: A module holds the cards on one part of a subject.
+  sandbox:
+    forms: [sandbox, sandboxes]
+    means: A sandbox shuts code in a box, so it cannot touch the PC.
+  ledger:
+    forms: [ledger, ledgers]
+    means: The ledger keeps the signed rows of earned time.
+  emulator:
+    forms: [emulator, emulators]
+    means: The emulator plays the role of the real data store on this PC.
+  effort:
+    means: Effort sets how hard a model thinks on a turn.
+  excerpt:
+    forms: [excerpt, excerpts]
+    means: An excerpt quotes the words of a source in full.
+  answer:
+    forms: [answer, answers]
+    means: The back of a card holds the answer.
+  system:
+    means: The system prompt sets the rules for a model before the chat starts.
+names:
+  PLC: A PLC runs the code that drives a plant.
+  OT: OT means the tech that runs plants.
+  Fable: Fable means the strong Claude model.
+  Sonnet: Sonnet names the quick Claude model.
+  Chrome: Chrome shows each web page.
+  Chromium: Chromium builds the code base of Chrome.
+  Wikipedia: Wikipedia holds a free set of texts on all themes.
+  OmniRoute: OmniRoute sends a chat to free models.
+  ID: An ID marks one thing and no other.
+  SDK: An SDK gives code a kit of calls to a tool.

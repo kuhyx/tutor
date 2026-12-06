@@ -1,224 +1,278 @@
-# tutor
+# The tutor shows you cards in a chat
 
-A local tutor that teaches source-checked cards in conversation. Its client
-is the Flutter app in `app/` (phone, and on the PC the web build at
-`127.0.0.1:8778/app/`; `/` redirects there), talking to this server over a
-Firebase relay (`DOCS-relay.md`). The server walks one card at a time through a Claude conversation
-(claude-agent-sdk over the logged-in `claude` CLI, no API key), and writes a
-signed earned-time credit row for every active study block. Minutes past a
-day's quota are banked (up to 100) and paid out on later days by the live
-worker as `carry-<day>` rows (`DOCS-contract-carry.md`).
+This local tutor checks each card with its source.
+Your phone runs the client: the `Flutter` app in `app/`.
+On the PC, you load its web build at `127.0.0.1:8778/app/` (or `/`).
+A `Firebase` relay (`DOCS-relay.md`) links the app to this server.
+The server walks you through one card at a time in a Claude chat.
+It drives Claude with `claude-agent-sdk` through the `claude` CLI.
+You sign that CLI in, so the server needs no API key.
+For each block that you learn, the server signs a row of earned time.
+The server puts the minutes past the quota of a day in a bank.
+It keeps 100 of them at most.
+On later days, the live worker pays them out as `carry-<day>` rows.
+`DOCS-contract-carry.md` sets the rules for those rows.
 
-Extracted from [plc-lab](https://github.com/kuhyx/plc-lab) with its history.
-The only subject so far is `subjects/automation/`: the PLC / OT security deck.
+We split this repo out of [`plc-lab`](https://github.com/kuhyx/plc-lab) and kept its git log.
+So far, the tutor has one subject, `subjects/automation/`.
+That deck shows how to keep PLC and OT gear safe.
 
-## Run
+## These steps run the tutor
 
 ```bash
-scripts/setup_dev.sh   # .venv with tutor (editable) + test/lint tools
-./install.sh           # once: install + enable tutor.service (starts at boot)
-./run.sh               # open the desktop app (127.0.0.1:8778/app/; starts it if down)
-./run.sh --no-open     # start it if needed and print the URL only
+scripts/setup_dev.sh   # it makes `.venv` with the tutor (in edit mode) and the test tools
+./install.sh           # once: it installs tutor.service and turns it on (it starts at boot)
+./run.sh               # it shows the desktop app (at 127.0.0.1:8778) and starts the server if down
+./run.sh --no-open     # it starts the server if need be and prints just the URL
 ```
 
-The live server never runs from the working tree. `scripts/tutor_deploy.sh`
-copies a release into `~/.local/lib/tutor-live/releases/`,
-smoke-tests it on a scratch port against a copy of today's sessions, waits
-until no reply is in flight, then points `current` at it and restarts
-`tutor.service`. The session resumes from its transcript. The unit
-(`systemd/tutor.service`, installed by `install.sh`) runs
-`~/.local/lib/tutor-live/current` with the relay on, is enabled under
-`default.target` and restarts on failure, so the phone finds the PC online
-after a reboot. `scripts/tutor_launch.sh` starts only the deploy's scratch
-smoke-test server, in its own `systemd-run --user` unit.
+You never run the live server from the work tree.
+`scripts/tutor_deploy.sh` puts a copy of a new release in `~/.local/lib/tutor-live/releases/`.
+It tests it on a scratch port with a copy of this day's sessions.
+It holds the switch until no chat turn is in flight.
+Then it points `current` at the new release and starts `tutor.service` again.
+The session reads its transcript and goes on from there.
+`systemd/tutor.service`, from `install.sh`, runs `~/.local/lib/tutor-live/current` with the relay on.
+`default.target` turns it on, and `systemd` starts it again when it fails.
+So the phone finds the PC up and on line after a boot.
+`scripts/tutor_launch.sh` starts just the deploy's scratch test server, in a `systemd-run --user` box.
 
-| What | Where |
-| --- | --- |
-| sessions, transcripts | `~/.local/share/tutor` (`TUTOR_DATA`) |
-| earned-time ledger | `~/.local/share/tutor/ledger.json` |
-| server log | `~/.local/state/tutor/server.log` |
-| releases | `~/.local/lib/tutor-live` (fixed: `tutor.service` runs its `current`) |
-| the model's sandbox | `~/.cache/tutor/sandbox` (`TUTOR_MODEL_SANDBOX`; under `TUTOR_DATA` when that is set) |
+- `~/.local/share/tutor` holds the sessions and the transcripts (`TUTOR_DATA`).
+- `~/.local/share/tutor/ledger.json` holds the ledger of earned time.
+- `~/.local/state/tutor/server.log` holds the server log.
+- `~/.local/lib/tutor-live` holds the releases.
+- `tutor.service` runs the `current` link there, so that path must not move.
+- `~/.cache/tutor/sandbox` holds the model's sandbox (`TUTOR_MODEL_SANDBOX`).
+- If you set `TUTOR_DATA`, the tutor puts it in that folder.
 
-## The model's sandbox
+## The model does its work in a sandbox
 
-The tutor conversation may research (web search and fetch, code, subagents):
-it has Claude Code's local tools with permissions bypassed (the ones that act
-through the claude.ai account, `research.BLOCKED_TOOLS`, and remote subagents
-are off), so its CLI runs
-inside bubblewrap (`scripts/tutor_model_sandbox.sh`, set as the SDK's
-`cli_path` by `tutor/research.py`). It sees `/usr`, a short list of `/etc`
-files and a scratch HOME it may install into; never the data dir, the
-ledger key, the releases, the repo or `~/.claude`. Its network is pasta's
-(`passt`): the internet, but nothing on this machine (no loopback services
-such as :8778, no X server socket) and no private network: an nftables fence
-inside pasta's namespace (`scripts/tutor_model_netfence.sh`) refuses RFC1918,
-the tailnet (100.64/10), link-local, IPv6 ULA and link-local and the host's
-own addresses, except port 53 to the resolvers in `/etc/resolv.conf`.
-`install.sh` installs bwrap, pasta and nftables. Its login is a
-copy of the Claude access token only (`tutor/model_login.py`), refreshed on
-the host before each turn. Each turn has 90 s of tool time; later calls are
-refused and the tutor answers with what it has. Card generation, drills and
-the other model calls keep no tools (`session.isolated_options`).
+The chat model may search the web, load a page, and run code.
+It may start child agents too.
+It gets Claude Code's local tools, with no asks for leave.
+It can't use tools that act through your `claude.ai` sign in (`research.BLOCKED_TOOLS`).
+It can't start child agents that run off this PC.
+So `tutor/research.py` sets `bubblewrap` (`scripts/tutor_model_sandbox.sh`) as the SDK's `cli_path`.
+The model sees `/usr`, a short list of `/etc` files, and a scratch home.
+It may install tools there.
+It never sees the data folder, ledger key, releases, repo, or `~/.claude`.
+It gets its net through `pasta` (`passt`).
+It can reach the web, but not the ports of this PC (:8778) or `X`.
+It can't reach our own nets: an `nftables` fence (`scripts/tutor_model_netfence.sh`) sees to that.
+It runs in the `pasta` space, and it blocks `RFC1918` and the `tailnet` (100.64/10).
+It blocks link local nets, `IPv6` `ULA`, and each `IP` of this PC.
+It lets port 53 through to the name hosts in `/etc/resolv.conf`.
+`install.sh` installs `bwrap`, `pasta`, and `nftables`.
+The model gets just a copy of the Claude key to sign in (`tutor/model_login.py`).
+The host makes that copy fresh before each turn.
+Each turn gets 90 seconds of tool time.
+The tutor then turns down more calls and says what it has.
+Card drafts, drills, and other model calls get no tools (`session.isolated_options`).
 
-A sandbox that will not start (the wrapper or the fence names itself on the
-CLI's stderr, `tutor_model_netfence: ...`) is filed on the shared app-errors
-board (`tutor/model_fault.py`: spool `~/.local/state/app-errors-spool/tutor.jsonl`,
-kind `model.sandbox`, repo `kuhyx/tutor`) and shows one icon-only critical
-`notify-send` toast (restart icon, no words) per failure streak, until a model
-call succeeds again. Every other model failure is filed as `model.error`, no
-toast; API outages are not filed. A scratch run (`TUTOR_DATA` or
-`ANTHROPIC_BASE_URL` set) only logs its model faults.
+Now and then the sandbox fails its start.
+The wrap script or the fence then puts its name on `stderr` (`tutor_model_netfence: ...`).
+The tutor files the fault on the shared board of app errors (`tutor/model_fault.py`).
+It writes the fault to the queue `~/.local/state/app-errors-spool/tutor.jsonl`.
+The fault gets the kind `model.sandbox` and the repo `kuhyx/tutor`.
+One top rank `notify-send` toast marks each streak of fails, till a call works.
+The toast shows a sign to start again, and no words.
+It files each other model fault as `model.error`, with no toast.
+It files no fault when the API is down.
+A scratch run (with `TUTOR_DATA` or `ANTHROPIC_BASE_URL` set) just logs its model faults.
 
-## Agent E2E
+## An agent runs the `Agent E2E` tests
 
-`scripts/e2e_sandbox.sh` lets an agent click through the real web app
-against the real engine and relay without touching live state. It copies
-`~/.local/share/tutor` into a `mktemp` dir. The copy has no ledger, a
-throwaway key and a fresh device id; the live id is rewritten. The relay
-talks to a local Firebase RTDB emulator (the cached
-`firebase-database-emulator` jar), never the real database, and the server
-uses a free port, never :8778. The app reaches the emulator over plain
-HTTP/1.1, as it reaches the real database (which never negotiates h2), so
-Chrome's 6 connections per host are the same budget as in production; the
-app holds at most 4 streams (DOCS-contract §9). The app build is
-`app/tool/e2e/main.dart`: the real services pointed at the emulator, with
-semantics on so the driver can find buttons by label. The driver (`scripts/e2e_drive.py`) runs Chromium
-over `--remote-debugging-pipe` on the Xvfb `:97`. It taps buttons, checks
-the outcome in the emulator (the request result, `live.card`, the first
-tutor message, F3's reply trace and Thinking panel) and saves
-`app/build/screens/e2e_<flow>_*.png`. Model calls are real, and a tutor turn
-(high effort, thinking, up to 90 s of research) can outlast 60 s, so F1, F3
-and F4 run as three calls: `send` (taps up to the request), `wait` (polls the
-emulator for up to 45 s; exit 75 = still pending, call it again) and `check`
-(reopens the app and asserts). Each command fits in 60 s; the commands
-of F1-F21 are in `DOCS-e2e-flows.md`, F22 on in `DOCS-e2e-learn.md`.
+`scripts/e2e_sandbox.sh` lets an agent click through the real web app.
+It runs the real core and relay, but it won't touch live state.
+It puts a copy of `~/.local/share/tutor` in a `mktemp` folder.
+The copy has no ledger, a fresh device ID, and a throw out key.
+The script writes a new ID in place of the live one.
+The relay sends data to a local `Firebase` `RTDB` emulator, not the real store.
+The tests take that emulator from the `firebase-database-emulator` jar in the cache.
+The server takes a free port, and it never takes :8778.
+Plain `HTTP/1.1` links the app to it and to the real store (never `h2`).
+So Chrome's 6 links per host make the same cap as in real use.
+The app holds 4 streams at most (`DOCS-contract` §9).
+The test build (`app/tool/e2e/main.dart`) points the real code at the emulator.
+It tags each button, so the drive script can find it by name.
+The drive script (`scripts/e2e_drive.py`) runs Chromium through `--remote-debugging-pipe`.
+It shows Chromium on the `Xvfb` screen `:97`.
+It taps buttons and checks the emulator for the request, `live.card`, and first message.
+It checks the trace of the tutor's words in `F3` and its `Thinking` box.
+It saves the screens to `app/build/screens/e2e_<flow>_*.png`.
+The tests make real model calls, and a turn can take more than 60 seconds.
+It has high effort, thoughts, and up to 90 seconds of tool work.
+So `F1`, `F3`, and `F4` each split their work in three calls.
+`send` taps the app up to the request.
+`wait` polls the emulator for up to 45 seconds.
+Exit 75 means that the work still waits, so you call `wait` again.
+`check` loads the app again and checks the end state.
+Each command takes 60 seconds or less.
+`DOCS-e2e-flows.md` lists the commands of `F1` to `F21`, and `DOCS-e2e-learn.md` the rest.
 
-`--as-of` (`HH:MM` or `HH:MM:SS`) rewinds the copy to a reported moment:
-later log events, transcripts and drill logs are dropped, and so are the
-later events of an earlier transcript. The sandbox worker runs under
-libfaketime from that moment (its "today"), past or future; the app and
-the emulator keep the real clock. `--gate` (`scripts/e2e_gate.py`) teaches every card
-before the subject's first unstarted module N, reviews them Good, and leaves the
-last two of the module before N unpassed; it checks the worker's own pick agrees.
-`--struggle` (`scripts/e2e_seed.py`) gives the subject's first due card two
-Again ratings from a fresh device, so F5's Again in the app is the third and
-Review offers help; `<sandbox>/f5_seed.json` names the card and a known
-untaught one. `--carry N` signs N minutes ending the day before the worker's
-today into the sandbox ledger with the sandbox's throwaway key. The server
-logs every system prompt to `<sandbox>/prompts.jsonl`, where F5 finds rule
-16. F5's opening turn is one real model turn, as F1's; F6 calls no model. A flow exits 0 on PASS. Otherwise it prints
-`FAIL <flow> step N: ...`, the page's console errors and a `_fail.png`.
+`--as-of` (`HH:MM` or `HH:MM:SS`) sets the copy back to a time that you name.
+It drops later log events, transcripts, drill logs, and old transcripts' late parts.
+The sandbox worker runs `libfaketime` from that time, past or yet to come.
+The app and the emulator keep the real clock.
+`--gate` (`scripts/e2e_gate.py`) finds `N`, the first module that you did not start.
+It marks each card before `N` as taught, and it rates them Good.
+It leaves the last two cards of the module before `N` with no pass.
+It checks that the worker would pick the same card.
+`--struggle` (`scripts/e2e_seed.py`) gives the first due card of the subject two Again rates.
+A fresh device gives those rates, so the Again of `F5` makes the third.
+Then `Review` gives you help.
+The `<sandbox>/f5_seed.json` file holds the names of that card and a known new one.
+`--carry N` puts `N` minutes in the sandbox ledger, signed with its throw out key.
+They fill the end of the day before the worker's date.
+The server logs each system prompt to `<sandbox>/prompts.jsonl`.
+`F5` finds rule 16 there.
+The first turn of `F5` makes one real model turn, as `F1` does.
+`F6` calls no model.
+A flow exits 0 on a pass.
+If it fails, it prints `FAIL <flow> step N: ...`, the page's log errors, and a `_fail.png`.
 
-## The deck
+## The deck holds the cards
 
-`subjects/automation/deck/<topic>.json` holds the cards, one array per topic
-(`tutor.cards.TOPICS`). Each card has a `source` (the URL it was written
-from), an `excerpt` (verbatim text from that page that supports the answer)
-and optionally `requires` (ids of cards that must be done first; the tutor
-keeps it locked until then). Answers are paraphrased; only the excerpt is
-quoted, shown with a link to its source. `tutor.sources` fetches each source
-once into `~/.cache/tutor/sources`, reduces it to plain text (PDFs through
-`pdftotext`) and requires the excerpt to appear in it.
+`subjects/automation/deck/<topic>.json` holds one list of cards per theme.
+`tutor.cards.TOPICS` lists those themes.
+Each card has a `source`: the URL of the page we drew it from.
+Each card has an `excerpt` from that page.
+It quotes the page word for word, and it backs the answer.
+A card may have `requires`: the IDs of the cards you must pass first.
+Till then, the tutor keeps that card locked.
+The tutor puts each answer in new words, and it quotes just the excerpt.
+The app shows the excerpt with a link to its source.
+`tutor.sources` loads each source once to `~/.cache/tutor/sources`.
+It cuts the page to plain text (each PDF through `pdftotext`).
+The check needs each excerpt to show up in that text.
 
-Cards are edited in the app's **Edit cards** screen (`card_edit` over the
-relay, `DOCS-contract-curriculum.md`): the same card checks, and nothing is
-written if one fails. The tutor may also fix, add or remove (suspend) a card
-mid-session, with a notice line in the chat. Ids are never editable and
-nothing is deleted. The repo deck JSON is edited by hand.
+You change cards in the `Edit cards` screen of the app.
+That screen sends `card_edit` through the relay (`DOCS-contract-curriculum.md`).
+It runs the same card checks, and it writes no change when one fails.
+In a session, the tutor may also fix, add, or pull a card.
+It does not wipe a pulled card; it holds it back.
+It shows a note in the chat when it does so.
+No one can change a card ID, and the tutor wipes no card.
+You change the deck JSON in the repo by hand.
 
-### Pinned subjects
+### Pinned subjects use just your web links
 
-Put `https://` URLs in a new subject's text and the tutor writes that
-subject's cards from those pages only, never searching Wikipedia. Example:
-`Product and design taste: https://paulgraham.com/taste.html
-https://paulgraham.com/ds.html`. The planner reads each page's title and
-opening words. For every module, the model keeps the pages that cover it, and
-the cards quote one of them (`tutor/curriculum/webpages.py`). If a page cannot
-be fetched or has under 1500 characters of text, the draft fails and names
-that URL. A merged subject keeps each module's own pages in
-`subjects/<id>/pinned.json` (PC only) instead.
+You can put `https://` URLs in the text of a new subject.
+Then the tutor draws all cards of that subject from those links.
+It never looks up Wikipedia for that subject.
+This text shows a case: `Product and design taste: https://paulgraham.com/taste.html https://paulgraham.com/ds.html`.
+The plan step reads the head and first words of each page.
+For each module, the model keeps each page that deals with it.
+Each card quotes one such page (`tutor/curriculum/webpages.py`).
+A page may not load, or it may have less than 1500 signs of text.
+Then the draft fails, and it names that URL in its error.
+A joined subject keeps the links of each module in a new place.
+It keeps them in `subjects/<id>/pinned.json` (PC only), not in its text.
 
-### Who writes and who asks
+### Two models write the cards and lead the chat
 
-Two model tiers (`tutor/tiers.py`). Fable 5.2 at `xhigh` effort writes a
-new module's cards once, each with an interrogation path (opening question,
-probes, likely misconception, hints, what to state, pass criterion). Sonnet
-at `high` effort leads the session, rewrites a card you ask to change and
-drafts plans; it reads a card's path as suggestions and leaves it whenever
-you do. Paths stay on the PC (`subjects/<id>/paths.json`), never shown. If
-Fable is unavailable a new module fails and **Approve** retries it.
+`tutor/tiers.py` sets two tiers of model.
+Fable 5.2, at `xhigh` effort, writes the cards of a new module once.
+It gives each card a path of asks.
+That path holds the first ask, probes, hints, and a wrong view to watch.
+It also holds what to state and a pass test.
+Sonnet, at `high` effort, leads the session and drafts plans.
+It also writes a card again when you ask for a change.
+It reads the path of a card as a set of hints.
+It leaves that path each time that you do.
+The paths stay on the PC (`subjects/<id>/paths.json`), and the app never shows them.
+When Fable is down, a new module fails, and `Approve` tries it again.
 
-Every drafted or edited card must pass the card rules
-(`tutor/curriculum/quality.py`, listed in `DOCS-contract-redraft.md`): one
-question, one term; nothing unguessable, subjective or hedged; a maths card
-answers with the formula; abbreviation and hard cards carry a mnemonic; a
-list card only after one card per item; never the source's exact words; a
-plain front. Why the last three:
-`DOCS-cardgen-lessons-product-and-design-taste.md`.
+Each new or changed card must pass the card rules.
+`tutor/curriculum/quality.py` holds those rules, and `DOCS-contract-redraft.md` lists them.
+Each card asks one thing and tests one term.
+No card asks a thing that you can't guess.
+No card asks for taste or hides its point in vague words.
+A card on math gives the rule in math form as its answer.
+Short form cards and hard cards bring a trick to keep them in mind.
+A list card needs one card for each part of the list first.
+No card quotes the source word for word.
+Each card keeps a plain front.
+`DOCS-cardgen-lessons-product-and-design-taste.md` tells why the last three rules hold.
 
-### Redraft
+### The `redraft` step writes the cards again
 
-`python -m tutor redraft start` drafts every module's cards again with
-Fable (backup first; matched cards keep their id, taught state and due
-date); `status`, `report` and the rehearsal on a copy:
-`DOCS-contract-redraft.md`.
+`python -m tutor redraft start` drafts the cards of each module again with Fable.
+It makes a backup first.
+Each card that it can match keeps its ID, taught state, and due date.
+`DOCS-contract-redraft.md` shows `status`, `report`, and the copy test run.
 
-### Merge subjects
+### The `merge-subjects` step joins subjects
 
-`python -m tutor merge-subjects --into ID --title TITLE SRC SRC...` makes
-one subject of several that have no history yet; `--dry-run` prints the
-changes, `--data DIR` works on a copy. The sources move to
-`backups/merge-<time>-<ID>/` with an `UNDO.txt` (`DOCS-contract-merge.md`).
+`python -m tutor merge-subjects --into ID --title TITLE SRC SRC...` makes one subject of a few.
+Those subjects must have no past yet.
+`--dry-run` prints each change, and `--data DIR` works on a copy.
+The tool moves the source subjects to `backups/merge-<time>-<ID>/`.
+It leaves an `UNDO.txt` file there (`DOCS-contract-merge.md`).
 
-## Practice
+## Tasks make you use what you learned
 
-Cards teach what a module's sources say; practice makes you use it. The
-dumbbell on a module (Plan screen, or `/practice/<subject>/<module>`) opens
-one task of three kinds (`DOCS-contract-practice.md`):
+Cards teach what the source of a module says.
+Tasks make you use it.
+The weight sign on a module starts one task.
+You find it on the Plan screen, or at `/practice/<subject>/<module>`.
+Each task takes one of three kinds (`DOCS-contract-practice.md`).
 
-- **Scenario**: a concrete situation (a PR to review, an estimate, a design
-  to choose). You say what you would do and why; the tutor judges it against
-  the module's cards and sources.
-- **My code**: the same on one of your git repos under `~/src`
-  (`TUTOR_PRACTICE_ROOT`); the PC reads tracked text files only (never
-  `.env`, keys or binaries), the model sees text, never the disk. Attach a
-  file path or a commit sha to an answer.
-- **Lab**: a Python experiment (numpy allowed) that you edit and run in the
-  `code_runner` sandbox (no network, 30 s, 1 GiB), then explain.
+- `Scenario` gives you a real case, like a `PR` to check.
+- It may ask you to guess a job's time, or pick a design.
+- You say what you would do and why.
+- The tutor then weighs your words with the cards and source of the module.
+- `My code` does the same with one of your git repos in `~/src` (`TUTOR_PRACTICE_ROOT`).
+- The PC reads just the text files that git tracks.
+- It never reads `.env` files, keys, or bin files.
+- The model sees the text and never sees the disk.
+- You can add a file path or a commit `sha` to an answer.
+- `Lab` gives you a `Python` test that you edit and run.
+- It runs the test in the `code_runner` sandbox, with `numpy` on hand.
+- That sandbox has no net, 30 seconds of time, and `1 GiB` of RAM.
+- You then tell what the code did and why.
 
-A task passes once your answer meets every criterion; the dumbbell's badge
-counts passed tasks. Tasks stay on the PC (`<data>/practice/`) and write no
-cards, log rows or earned time. Drafting also opens a card about how to act,
-design, review, estimate or decide with a short scenario.
+A task gets a pass once your answer meets each test of the task.
+The badge on the weight sign counts the tasks that you passed.
+The PC keeps the tasks in `<data>/practice/`.
+They write no cards, no log rows, and no earned time.
+A draft run also makes a card with a short case.
+It asks how to act, design, check, choose, or guess a job's time.
 
-## Fallback
+## The tutor has a plan for when Claude fails
 
-**Pregeneration.** While Claude is up, the worker keeps one module of drafted
-cards in stock for read mode: every minute, when no reply is in flight, each
-subject studied in the last 7 days gets its next locked module drafted ahead.
-The module stays locked (`DOCS-relay.md`, "Curriculum").
+**The worker drafts cards in stock.**
+While Claude is up, the worker stocks one module of cards for read mode.
+It checks each minute when no chat turn is in flight.
+It drafts the next locked module of each subject used in the last 7 days.
+The worker keeps that module locked (`DOCS-relay.md`, `Curriculum`).
 
-**Free and local models.** A free-model chat (OmniRoute) or a local-model
-turn (Claude down) gets extra rules at the end of its system prompt
-(`tutor/weak_model.py`), and code repairs what it can: an empty `check`
-becomes null, a grade with no open check is dropped, a free model cannot end
-a card without a passed check. Tutor rows carry `backend: claude|free|local`;
-a card these models taught is marked `unchecked` (`src` free or local) for
-Claude to re-check next session (`python -m tutor backfill-local [--write]`
-marks older local ones). A free turn with no valid structured output is
-re-asked once (`tutor/free_schema.py`), then the app offers the
-free-unavailable retry; nothing is filed on the error board. Review of the
-2–3 Dec 2026 sessions: `DOCS-free-model-review-2026-12.md`.
+**Free and local models get more rules.**
+A chat with a free model (OmniRoute) gets more rules.
+The tutor puts them at the end of its system prompt.
+A turn with a local model gets them too, when Claude is down (`tutor/weak_model.py`).
+Code then sets right what it can.
+It turns an empty `check` to `null`.
+It drops a grade that has no live check.
+A free model can't end a card until a check has passed.
+Tutor rows hold `backend: claude|free|local`.
+These models mark each card they taught as `unchecked` (`src` free or local).
+Claude checks that card again in the next session.
+`python -m tutor backfill-local [--write]` marks the old local cards the same way.
+A free turn may give no good text in the right form.
+The tutor then asks the model again (`tutor/free_schema.py`).
+If that fails too, the app shows the `free-unavailable` screen to try again.
+The tutor files no fault on the board then.
+`DOCS-free-model-review-2026-12.md` checks the sessions of 2026-12-02 and 2026-12-03.
 
-## Evening gate
+## The tutor guards one step of the night chain
 
-The tutor rung of the evening chain: `DOCS-evening-gate.md`.
+`DOCS-evening-gate.md` shows the tutor step of the night chain.
 
-## Licence
+## These terms let you use the code and cards
 
-- The code is under the MIT licence (`LICENSE`).
-- The card text is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/),
-  because many excerpts are quoted from Wikipedia.
-- Every other excerpt is a short attributed quotation that stays its
-  owner's. Each card links to its source.
+- We put the code out on the `MIT` terms (`LICENSE`).
+- We put the card text out on the [`CC BY-SA 4.0`](https://creativecommons.org/licenses/by-sa/4.0/) terms.
+- We chose those terms, since we quote a lot of excerpts from Wikipedia.
+- Each other excerpt makes a short quote that names its source.
+- The one who wrote each such quote still owns it.
