@@ -12,6 +12,7 @@ List<PopupMenuEntry<String>> homeMenuItems({
   _entry('mock', Icons.quiz_outlined, 'Mock test'),
   _entry('history', Icons.history, 'History'),
   _entry('progress', Icons.show_chart, 'Progress'),
+  _entry('stats', Icons.query_stats, 'Statistics'),
   _entry('editor', Icons.edit_note, 'Edit cards'),
   _entry('display', Icons.zoom_in, 'Display size'),
   _entry('report', Icons.bug_report_outlined, 'Report a problem'),

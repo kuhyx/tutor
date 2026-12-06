@@ -142,8 +142,30 @@ bool isDrill(LoggedEvent e, Set<String> workers) {
   return event is ReviewEvent && (event.isDrill || workers.contains(e.dev));
 }
 
-/// Folds [events] against [cards] (keyed `subject/card`).
-FoldResult fold(Iterable<LoggedEvent> events, Map<String, CardInfo> cards) {
+/// One FSRS step the fold applied: a `taught` ([before] null: a new card)
+/// or a kept review of a taught card ([before] its state just before).
+class FoldStep {
+  /// Creates the step.
+  const new(this.event, this.before, this.after);
+
+  /// The `taught` or `review` event.
+  final LoggedEvent event;
+
+  /// The card before a review; null for a `taught`.
+  final FsrsCard? before;
+
+  /// The card after the step.
+  final FsrsCard after;
+}
+
+/// Folds [events] against [cards] (keyed `subject/card`); [onStep] hears
+/// every FSRS step in fold order (Stats replays reviews through it, so its
+/// numbers can never drift from the schedule).
+FoldResult fold(
+  Iterable<LoggedEvent> events,
+  Map<String, CardInfo> cards, {
+  void Function(FoldStep step)? onStep,
+}) {
   final scheduled = <String, FsrsCard>{};
   final flagged = <String>{};
   final taughtAt = <String, int>{};
@@ -160,7 +182,8 @@ FoldResult fold(Iterable<LoggedEvent> events, Map<String, CardInfo> cards) {
     switch (event) {
       case TaughtEvent(:final at):
         // Taught (or re-taught): a new FSRS card reviewed Good at `at`.
-        scheduled[key] = scheduler.first(Grade.good, _utc(at));
+        final card = scheduled[key] = scheduler.first(Grade.good, _utc(at));
+        onStep?.call(FoldStep(e, null, card));
         taughtAt[key] = at;
         latest.remove(key);
         reviewed.remove(key);
@@ -182,7 +205,8 @@ FoldResult fold(Iterable<LoggedEvent> events, Map<String, CardInfo> cards) {
       case ReviewEvent(:final at, :final grade):
         final card = scheduled[key];
         if (card == null) continue; // a review of an untaught card
-        scheduled[key] = scheduler.review(card, grade, _utc(at));
+        final next = scheduled[key] = scheduler.review(card, grade, _utc(at));
+        onStep?.call(FoldStep(e, card, next));
         latest[key] = event;
         // A drill pick schedules, but only an app rating marks `reviewed`.
         if (grade.value >= Grade.good.value && !isDrill(e, workers)) {

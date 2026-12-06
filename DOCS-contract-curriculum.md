@@ -209,4 +209,6 @@ is clear (the 5-minute stats tick republishes it).
 - **History**: `session_index` (archived toggle, auto-archived hidden), past
   transcript view, Repeat, Continue (`session_resume`), mark card done/not done.
 - **Progress**: `stats.days` timeline + per-module recall. **Editor**: subject -> module -> cards, `card_edit`, flag. **Review**: §5, offline.
+- **Stats** (Home menu, `/stats`): Anki's statistics, computed on the device from the log
+  and the cached catalog by replaying the fold (`app/lib/progress/anki_stats.dart`); writes nothing.
 - **Report a problem**: `feedback/`, optionally tied to one message.

@@ -114,6 +114,14 @@ class Fsrs6 {
     at,
   );
 
+  /// py-fsrs `get_card_retrievability`: the recall probability of [card]
+  /// at [at], over whole days since its last review (as [review] uses it).
+  double retrievability(FsrsCard card, DateTime at) =>
+      _recall(at.difference(card.lastReview).inDays, card.stability);
+
+  double _recall(int days, double s) =>
+      math.pow(1 + _factor * math.max(0, days) / s, _decay).toDouble();
+
   /// A later review of [card].
   FsrsCard review(FsrsCard card, Grade grade, DateTime at) {
     final g = grade.value;
@@ -126,7 +134,7 @@ class Fsrs6 {
       if (g > 1) inc = math.max(inc, 1.0);
       next = s * inc;
     } else {
-      final r = math.pow(1 + _factor * math.max(0, days) / s, _decay);
+      final r = _recall(days, s);
       next = g == 1
           ? math.min(
               w[11] *

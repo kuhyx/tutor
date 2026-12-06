@@ -199,6 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
             'mock' => _go(() => openMock(context, _s)),
             'history' => _go(() => openHistory(context, _s)),
             'progress' => _go(() => openProgress(context, _s)),
+            'stats' => _go(() => openStats(context, _s)),
             'editor' => _go(() => openEditor(context, _s)),
             'report' => showReport(context, _s, route: '/'),
             'display' => showDisplaySize(context),
