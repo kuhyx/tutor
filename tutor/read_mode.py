@@ -7,8 +7,10 @@ unlocked modules C3 does not refuse; cards not suspended, flagged or held by
 the module gate's review hold (reading may start a module a session could
 not yet), but never opens a new module while an earlier one holds cards
 read without Claude and not checked yet: new reading does not pile up on
-unchecked cards (spec Q10/Q11). Only
-curriculum subjects are read (the unmigrated deck has no event log).
+unchecked cards (spec Q10/Q11). While a finished subject's card is due (the
+retained gate, ``curriculum/retained.py``) nothing is read: ``{"empty":
+true, "retained_due": n}``. Only curriculum subjects are read (the
+unmigrated deck has no event log).
 
 :meth:`ReadMode.rate` ("got_it" / "again") writes, 1 ms apart so the fold's
 ``(at, eid)`` order is fixed: ``taught`` (``SubjectSource.mark``, session
@@ -27,7 +29,7 @@ import logging
 from typing import TYPE_CHECKING, Any, Final
 
 from tutor import ledger_pay, unavailable
-from tutor.curriculum import card_rules
+from tutor.curriculum import card_rules, retained
 from tutor.curriculum import pick as picking
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.eventlog import READ, review_event, unchecked_event
@@ -75,7 +77,13 @@ class ReadMode:
         self.runs = Runs(store.root, "read")
 
     def next(self, subject: str | None, at: float) -> dict[str, Any]:
-        """The next card to read (it replaces any open one), or ``{"empty": True}``."""
+        """The next card to read (it replaces any open one), or ``{"empty": True}``.
+
+        Held by the retained gate: ``retained_due`` too, and nothing opens.
+        """
+        held = retained.hold(self.ctx, self.ctx.fold(), int(at * 1000))
+        if held.held:
+            return {"empty": True, "retained_due": len(held.cards)}
         found = self._first(subject, at)
         if found is None:
             return {"empty": True}

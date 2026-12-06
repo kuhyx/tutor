@@ -10,12 +10,16 @@ without Claude blocks until Claude has checked it (``unchecked``, spec Q11;
 the refusal names those apart, ``gate_unchecked``). Under C3 the guard's unit
 order beats the plan order (:func:`unit_order_wins`), for a card's required
 cards too (:func:`_open`).
+
+The retained gate (``View.retained``, :mod:`tutor.curriculum.retained`) holds
+every new card, started module or not: a finished subject's due card is
+reviewed first. Its cards lead ``gate_cards`` as ``subject/card`` keys.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from tutor import gating
 from tutor.curriculum.errors import UNKNOWN_CARD, RequestError
@@ -25,8 +29,10 @@ from tutor.curriculum.no_card import (
     due_now,
     locked,
     no_card_left,
+    retained_left,
     unchecked_of,
 )
+from tutor.curriculum.retained import NOT_HELD
 from tutor.curriculum.rules import OPEN, counted, reviewed, unlocked
 
 if TYPE_CHECKING:
@@ -68,6 +74,9 @@ class Gate:
     def clear(self) -> bool:
         """Nothing to review and nothing being written."""
         return not self.cards and not self.writing
+
+
+_NO_GATE: Final = Gate(None, [], writing=False, untaught=False)
 
 
 def started(view: View, fold: Fold, module_id: str) -> bool:
@@ -139,14 +148,15 @@ def _first(view: View, fold: Fold, skip: str, now_ms: int) -> tuple[str, Module]
     if found is None:
         return None
     cid, module = found
+    ahead = None
     if not started(view, fold, module.id):
         ahead = gate(view, fold, now_ms, before=module.id)
         if ahead.untaught and skip and not ahead.cards:
             # Next skipped a module's last card: offer it again
             # rather than jump to the next module.
             return _first(view, fold, "", now_ms)
-        if not ahead.clear:
-            raise _no_card(view, fold, now_ms, ahead)
+    if view.retained.held or (ahead is not None and not ahead.clear):
+        raise _no_card(view, fold, now_ms, ahead or _NO_GATE, retained=True)
     return cid, module
 
 
@@ -160,20 +170,33 @@ def _due_at(view: View, fold: Fold) -> int | None:
 
 
 def _no_card(
-    view: View, fold: Fold, now_ms: int, ahead: Gate | None = None
+    view: View,
+    fold: Fold,
+    now_ms: int,
+    ahead: Gate | None = None,
+    *,
+    retained: bool = False,
 ) -> RequestError:
-    """``no_card_left`` with the subject's title, its next step and its gate."""
+    """``no_card_left`` with the subject's title, its next step and its gate.
+
+    ``retained``: a new card was there, so the retained gate holds it too.
+    """
     ahead = ahead or gate(view, fold, now_ms)
-    err = no_card_left(
-        view.title,
-        module=ahead.blocker,
-        due_at=_due_at(view, fold),
-        writing=ahead.writing,
-        now_ms=now_ms,
-    )
+    held = view.retained if retained else NOT_HELD
+    if held.held:
+        count, writing = len(held.cards), ahead.writing
+        err = retained_left(view.title, count, held.due_at, writing=writing)
+    else:
+        err = no_card_left(
+            view.title,
+            module=ahead.blocker,
+            due_at=_due_at(view, fold),
+            writing=ahead.writing,
+            now_ms=now_ms,
+        )
     err.extra["subject_id"] = view.subject
     err.extra["due_in_subject"] = due_in_subject(view, fold, now_ms)
-    err.extra["gate_cards"] = ahead.cards
+    err.extra["gate_cards"] = [*held.cards, *ahead.cards]
     err.extra["gate_unchecked"] = unchecked_of(view, fold, ahead.cards)
     return err
 
@@ -217,17 +240,24 @@ def _explicit(view: View, fold: Fold, card_id: str, now_ms: int) -> tuple[str, M
         )
     if module.id in view.refused:  # C3, before the gate: a review opens nothing
         raise _no_card(view, fold, now_ms)
-    if not started(view, fold, module.id):
-        ahead = gate(view, fold, now_ms, before=module.id)
-        if ahead.cards or ahead.writing or ahead.untaught:
-            due, held = _due_at(view, fold), unchecked_of(view, fold, ahead.cards)
-            raise locked(
-                view.title,
-                card_id,
-                subject=view.subject,
-                module=module,
-                held=Held(ahead.blocker, ahead.cards, due, held),
-            )
+    fresh = card_id not in fold.taught_ids(view.subject)  # re-teaching is free
+    hold = view.retained if fresh else NOT_HELD
+    ahead = (
+        None if started(view, fold, module.id) else gate(view, fold, now_ms, module.id)
+    )
+    shut = ahead is not None and bool(ahead.cards or ahead.writing or ahead.untaught)
+    if shut or hold.held:
+        ahead = ahead or _NO_GATE
+        due = hold.due_at if hold.held else _due_at(view, fold)
+        unchecked = unchecked_of(view, fold, ahead.cards)
+        cards = [*hold.cards, *ahead.cards]
+        raise locked(
+            view.title,
+            card_id,
+            subject=view.subject,
+            module=module,
+            held=Held(ahead.blocker, cards, due, unchecked, len(hold.cards)),
+        )
     return card_id, module
 
 

@@ -8,7 +8,8 @@ reply on the live card, a resume, a follow-up and the tutor's own
 ``no_card_left``, a resume that "cannot be continued", a refused
 ``card_done``). A refused ``card_done`` is shown as the model's rewrite or
 the lock bubble with the module title (``tutor.done_refusal``), never as
-the draft that called the card done.
+the draft that called the card done. :func:`hold_resume` carries the
+retained gate (``retained.py``) to a resume the learner asks for.
 """
 
 from __future__ import annotations
@@ -48,6 +49,17 @@ def blockers(src: CardSource, card: Card) -> list[str]:
     """
     need = gating.missing(card, src.done(), src.waived())
     return need or ([card.topic.stem] if refuses(src, card.id) else [])
+
+
+def hold_resume(src: CardSource, path: Path) -> None:
+    """The retained gate on a resume: a session on an untaught card waits.
+
+    Raises the pick's ``locked`` (+ ``gate_cards``) while a finished
+    subject's card is due; a taught card (follow-up, re-teach) never waits.
+    """
+    state = resume.replay(path)
+    if state is not None and isinstance(src, SubjectSource):
+        src.hold_new(state.conversation.card_id)
 
 
 def open_session(sessions_dir: Path, src: CardSource) -> Path | None:

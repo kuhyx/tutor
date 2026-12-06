@@ -91,6 +91,10 @@ class SubjectMeta {
   /// What kind of failure [error] is (`error_kind`); unknown = other.
   final ErrorKind errorKind;
 
+  /// Finished (every module mastered): a retained subject, whose due cards
+  /// come before anything new (`DOCS-contract-retained.md`).
+  bool get retained => status == SubjectStatus.completed;
+
   /// Wire form.
   Json toJson() => compact({
     'title': title,

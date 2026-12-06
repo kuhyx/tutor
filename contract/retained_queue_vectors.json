@@ -1,0 +1,415 @@
+[
+ {
+  "name": "a finished subject's due cards come first, each part oldest due first",
+  "subjects": {
+   "car": {
+    "status": "active",
+    "cards": {
+     "a": {
+      "rev": 1,
+      "suspended": false
+     },
+     "b": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   },
+   "taste": {
+    "status": "completed",
+    "cards": {
+     "x": {
+      "rev": 1,
+      "suspended": false
+     },
+     "y": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   }
+  },
+  "events": [
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000001",
+    "k": "taught",
+    "s": "car",
+    "c": "b",
+    "at": 1800010800000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000002",
+    "k": "taught",
+    "s": "taste",
+    "c": "y",
+    "at": 1800007200000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000003",
+    "k": "taught",
+    "s": "car",
+    "c": "a",
+    "at": 1800000000000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000004",
+    "k": "taught",
+    "s": "taste",
+    "c": "x",
+    "at": 1800003600000
+   }
+  ],
+  "checks": [
+   {
+    "now": 1800174600000,
+    "queue": [
+     "car/a"
+    ],
+    "retained": []
+   },
+   {
+    "now": 1800176400000,
+    "queue": [
+     "taste/x",
+     "car/a"
+    ],
+    "retained": [
+     "taste/x"
+    ]
+   },
+   {
+    "now": 1800259200000,
+    "queue": [
+     "taste/x",
+     "taste/y",
+     "car/a",
+     "car/b"
+    ],
+    "retained": [
+     "taste/x",
+     "taste/y"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "the same due: by subject/card key, finished subjects still first",
+  "subjects": {
+   "car": {
+    "status": "active",
+    "cards": {
+     "c": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   },
+   "taste": {
+    "status": "completed",
+    "cards": {
+     "b": {
+      "rev": 1,
+      "suspended": false
+     },
+     "a": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   },
+   "zen": {
+    "status": "completed",
+    "cards": {
+     "a": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   }
+  },
+  "events": [
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000005",
+    "k": "taught",
+    "s": "taste",
+    "c": "b",
+    "at": 1800000000000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000006",
+    "k": "taught",
+    "s": "zen",
+    "c": "a",
+    "at": 1800000000000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000007",
+    "k": "taught",
+    "s": "car",
+    "c": "c",
+    "at": 1800000000000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000008",
+    "k": "taught",
+    "s": "taste",
+    "c": "a",
+    "at": 1800000000000
+   }
+  ],
+  "checks": [
+   {
+    "now": 1800172800000,
+    "queue": [
+     "taste/a",
+     "taste/b",
+     "zen/a",
+     "car/c"
+    ],
+    "retained": [
+     "taste/a",
+     "taste/b",
+     "zen/a"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "flagged at the current rev, suspended and untaught cards are not in it",
+  "subjects": {
+   "car": {
+    "status": "active",
+    "cards": {
+     "a": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   },
+   "taste": {
+    "status": "completed",
+    "cards": {
+     "f": {
+      "rev": 1,
+      "suspended": false
+     },
+     "old": {
+      "rev": 2,
+      "suspended": false
+     },
+     "s": {
+      "rev": 1,
+      "suspended": true
+     },
+     "u": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   }
+  },
+  "events": [
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000009",
+    "k": "taught",
+    "s": "car",
+    "c": "a",
+    "at": 1800003600000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000010",
+    "k": "taught",
+    "s": "taste",
+    "c": "f",
+    "at": 1800000000000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000011",
+    "k": "taught",
+    "s": "taste",
+    "c": "old",
+    "at": 1800000000000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000012",
+    "k": "taught",
+    "s": "taste",
+    "c": "s",
+    "at": 1800000000000
+   },
+   {
+    "dev": "p",
+    "eid": "00000000000000000000000013",
+    "k": "flag",
+    "s": "taste",
+    "c": "f",
+    "at": 1800086400000,
+    "rev": 1,
+    "reason": "r"
+   },
+   {
+    "dev": "p",
+    "eid": "00000000000000000000000014",
+    "k": "flag",
+    "s": "taste",
+    "c": "old",
+    "at": 1800086400000,
+    "rev": 1,
+    "reason": "r"
+   }
+  ],
+  "checks": [
+   {
+    "now": 1800259200000,
+    "queue": [
+     "taste/old",
+     "car/a"
+    ],
+    "retained": [
+     "taste/old"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "only completed counts: review_only, active and draft keep the due order",
+  "subjects": {
+   "car": {
+    "status": "active",
+    "cards": {
+     "a": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   },
+   "ro": {
+    "status": "review_only",
+    "cards": {
+     "a": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   },
+   "dr": {
+    "status": "draft",
+    "cards": {
+     "a": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   }
+  },
+  "events": [
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000015",
+    "k": "taught",
+    "s": "ro",
+    "c": "a",
+    "at": 1800007200000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000016",
+    "k": "taught",
+    "s": "car",
+    "c": "a",
+    "at": 1800003600000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000017",
+    "k": "taught",
+    "s": "dr",
+    "c": "a",
+    "at": 1800000000000
+   }
+  ],
+  "checks": [
+   {
+    "now": 1800259200000,
+    "queue": [
+     "dr/a",
+     "car/a",
+     "ro/a"
+    ],
+    "retained": []
+   }
+  ]
+ },
+ {
+  "name": "a Good review takes a finished subject's card out until its new due",
+  "subjects": {
+   "car": {
+    "status": "active",
+    "cards": {
+     "a": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   },
+   "taste": {
+    "status": "completed",
+    "cards": {
+     "x": {
+      "rev": 1,
+      "suspended": false
+     }
+    }
+   }
+  },
+  "events": [
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000018",
+    "k": "taught",
+    "s": "taste",
+    "c": "x",
+    "at": 1800000000000
+   },
+   {
+    "dev": "a",
+    "eid": "00000000000000000000000019",
+    "k": "taught",
+    "s": "car",
+    "c": "a",
+    "at": 1800003600000
+   },
+   {
+    "dev": "p",
+    "eid": "00000000000000000000000020",
+    "k": "review",
+    "s": "taste",
+    "c": "x",
+    "at": 1800172800000,
+    "r": 3,
+    "rev": 1
+   }
+  ],
+  "checks": [
+   {
+    "now": 1800180000000,
+    "queue": [
+     "car/a"
+    ],
+    "retained": []
+   }
+  ]
+ }
+]

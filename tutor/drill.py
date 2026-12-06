@@ -3,8 +3,9 @@
 
 :meth:`Drill.next` picks a card already taught (the curriculum fold's taught
 set, plus ``progress.json`` ``cards_done`` for ``automation``), due first and
-oldest due first, and offers its ``back`` among up to three other backs,
-the closest cards first (:mod:`tutor.distractors`).
+oldest due first, a finished subject's due card before any other (the
+retained gate, ``curriculum/retained.py``), and offers its ``back`` among up
+to three other backs, the closest cards first (:mod:`tutor.distractors`).
 :meth:`Drill.answer` grades it in code and appends one ``review`` event (Good
 / Again) to the event log in the app's shape, so the app's FSRS fold sees it
 once the relay has pushed it.
@@ -28,6 +29,7 @@ import logging
 from typing import TYPE_CHECKING, Any, Final
 
 from tutor import ledger_pay, unavailable
+from tutor.curriculum import retained
 from tutor.curriculum.deck_source import DEFAULT_SUBJECT
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.eventlog import DRILL, review_event
@@ -105,7 +107,17 @@ class Drill:
         found = self._taught(subject)
         if not found:
             return {"empty": True}
-        item = min(found, key=lambda t: (t.due_ms, t.subject, t.card.id))
+        # A finished subject's due card first (the retained gate), then by due.
+        kept, now = set(retained.subjects(self.ctx)), int(at * 1000)
+        item = min(
+            found,
+            key=lambda t: (
+                not (t.subject in kept and t.due_ms <= now),
+                t.due_ms,
+                t.subject,
+                t.card.id,
+            ),
+        )
         card, pid = item.card, ulid(int(at * 1000))
         shown, answer = options_for(card, item.pool, pid)
         self.pending = Prompt(pid, item.subject, card, shown, answer, at, item.rev)

@@ -136,7 +136,7 @@ class _PlanScreenState extends State<PlanScreen> {
         GlyphButton(
           icon: Icons.refresh,
           semanticLabel: 'Reload',
-          tooltip: (l) => l.tooltip_reload,
+          tooltip: (l) => l.tooltip_refresh,
           onPressed: _reload,
         ),
       ],

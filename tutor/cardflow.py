@@ -135,10 +135,13 @@ class CardFlow:
     async def resume_session(self, path: Path) -> dict[str, Any]:
         """Continue the session in ``path``; the live one is left, not stopped.
 
-        Raises ``ValueError`` when it cannot be resumed (stopped, card gone).
+        Raises ``ValueError`` when it cannot be resumed (stopped, card gone),
+        and the pick's ``locked`` while the retained gate holds its card.
         """
         async with self._lock:
             old = self._session
+            # Asked for (History, Continue): a finished subject's due card first.
+            phase_gate.hold_resume(self._resume_source(path), path)
             if not self.resume_path(path):
                 msg = "this session cannot be continued (stopped, or its card is gone)"
                 raise ValueError(msg)

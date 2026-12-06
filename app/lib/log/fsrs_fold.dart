@@ -244,12 +244,17 @@ FoldResult fold(
 }
 
 /// Due cards from every subject: taught, `due <= now`, not flagged, not
-/// suspended, in the catalog; oldest due first, no cap.
+/// suspended, in the catalog; no cap. The [retained] subjects' cards (the
+/// finished ones, `retainedSubjects`) come first; each part oldest due
+/// first, then by key (`contract/retained_queue_vectors.json`, the worker's
+/// `retained.queue`).
 List<DueCard> reviewQueue(
   FoldResult result,
   Map<String, CardInfo> cards,
-  DateTime now,
-) {
+  DateTime now, {
+  Set<String> retained = const {},
+}) {
+  bool kept(DueCard d) => retained.contains(subjectOf(d.key));
   final due =
       <DueCard>[
         for (final entry in result.scheduled.entries)
@@ -258,11 +263,15 @@ List<DueCard> reviewQueue(
               !(cards[entry.key]?.suspended ?? true))
             DueCard(entry.key, entry.value.due),
       ]..sort((a, b) {
+        if (kept(a) != kept(b)) return kept(a) ? -1 : 1;
         final byDue = a.due.compareTo(b.due);
         return byDue != 0 ? byDue : a.key.compareTo(b.key);
       });
   return due;
 }
+
+/// The subject id of a `subject/card` key.
+String subjectOf(String key) => key.substring(0, key.indexOf('/'));
 
 /// Subject id -> how many of [queue] are its (subjects with none absent).
 Map<String, int> dueBySubject(List<DueCard> queue) {

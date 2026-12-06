@@ -126,6 +126,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltip_review => 'Review';
 
   @override
+  String get tooltip_retained => 'Retained';
+
+  @override
   String get tooltip_drill => 'Drill';
 
   @override
@@ -172,9 +175,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tooltip_redraft => 'Redraft';
-
-  @override
-  String get tooltip_reload => 'Reload';
 
   @override
   String get tooltip_refresh => 'Refresh';

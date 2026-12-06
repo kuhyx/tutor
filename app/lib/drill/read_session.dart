@@ -54,6 +54,9 @@ class ReadSession extends ChangeNotifier {
   /// Cards rated in this run.
   int rated = 0;
 
+  /// Empty because the finished subjects' due cards come first (how many).
+  int retainedDue = 0;
+
   /// Text for the failed stage.
   String? error;
 
@@ -68,8 +71,9 @@ class ReadSession extends ChangeNotifier {
     final data = await _call(readNext(subject: subject));
     if (data == null) return;
     switch (ReadNext.fromJson(data)) {
-      case ReadEmpty():
+      case ReadEmpty(retainedDue: final held):
         prompt = null;
+        retainedDue = held;
         _stage(ReadStage.empty);
       case final ReadPrompt p:
         prompt = p;

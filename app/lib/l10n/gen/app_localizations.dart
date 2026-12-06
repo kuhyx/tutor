@@ -298,6 +298,12 @@ abstract class AppLocalizations {
   /// **'Review'**
   String get tooltip_review;
 
+  /// No description provided for @tooltip_retained.
+  ///
+  /// In en, this message translates to:
+  /// **'Retained'**
+  String get tooltip_retained;
+
   /// No description provided for @tooltip_drill.
   ///
   /// In en, this message translates to:
@@ -393,12 +399,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Redraft'**
   String get tooltip_redraft;
-
-  /// No description provided for @tooltip_reload.
-  ///
-  /// In en, this message translates to:
-  /// **'Reload'**
-  String get tooltip_reload;
 
   /// No description provided for @tooltip_refresh.
   ///

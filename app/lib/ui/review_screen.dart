@@ -50,9 +50,14 @@ class ReviewScreen extends StatefulWidget {
     this.gate,
     this.subject,
     this.subjectTitle,
+    this.retained = false,
     this.now,
     super.key,
   });
+
+  /// Only the finished subjects' due cards (Home's retained button, the
+  /// retained gate).
+  final bool retained;
 
   /// The module gate's cards: Again/Hard requeued, and the screen closes
   /// with `true` once every card is passed (the Session then sends Next).
@@ -116,6 +121,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             events: s.events,
             now: now().toUtc(),
             subject: widget.subject,
+            retainedOnly: widget.retained,
           )
         : widget.dueOnly
         ? await moduleDueItems(

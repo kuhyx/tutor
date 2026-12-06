@@ -4,6 +4,8 @@
 /// the next module's first card starts with no extra click. Cards read
 /// without Claude (`gate_unchecked`) pass by its check only: when they are
 /// all that is left, the list of them opens instead and nothing is resent.
+/// The retained gate (`retained_due`) rides on the same review: its cards
+/// are other subjects' (`subject/card` keys) and come first.
 library;
 
 import 'dart:developer';
@@ -76,8 +78,10 @@ Future<GateOutcome> runGate(
     now: now().toUtc(),
   );
   if (items.isEmpty || !context.mounted) return GateOutcome.empty;
-  final title =
-      blocked.moduleTitle ?? blocked.subjectTitle ?? subjects[id]?.meta.title;
+  // The retained gate's cards lead: the review is named after their subject.
+  final title = blocked.retainedDue > 0
+      ? items.first.subjectTitle
+      : blocked.moduleTitle ?? blocked.subjectTitle ?? subjects[id]?.meta.title;
   final passed = await openGateReview(
     context,
     s,

@@ -54,9 +54,6 @@ DateTime dateOfDay(int day) {
 /// Whole days from [card]'s last review to its due (its interval).
 int intervalOf(FsrsCard card) => card.due.difference(card.lastReview).inDays;
 
-/// The subject of a `subject/card` key.
-String subjectOf(String key) => key.substring(0, key.indexOf('/'));
-
 /// One study entry: a `taught` ([grade] null) or a kept review.
 class StudyEntry {
   /// Creates the entry.
