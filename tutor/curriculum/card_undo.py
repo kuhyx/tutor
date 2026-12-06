@@ -7,9 +7,12 @@
   tutor-added card the Editor suspended before that was recorded has no
   record: it is only un-suspended. A split original (``card_split``) comes
   back the same way and its children are suspended again: the whole split is
-  undone in one step.
+  undone in one step. A live card the tutor moved or re-required
+  (``card_moves``) gets its old module, order and ``requires`` back.
 - ``card_remove``: a card the tutor added is suspended (never deleted), with
-  ``card_ops.remove``'s rules: refused below 3 live cards in its module.
+  ``card_ops.remove``'s rules: refused below 3 live cards in its module. A
+  card of a ``prereq`` edit takes every live card of that edit with it
+  (``card_prereq.remove_edit``).
 
 A tutor rewrite needs no undo of its own: the Editor edits the text back.
 Refusals are ``edit_refused``; nothing is written then.
@@ -20,7 +23,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from tutor.cards import CardError
-from tutor.curriculum import card_ops, card_rules, card_split
+from tutor.curriculum import card_moves, card_prereq, card_rules, card_split
 from tutor.curriculum.errors import EDIT_REFUSED, RequestError
 from tutor.curriculum.ids import valid_id
 from tutor.curriculum.records import bad
@@ -44,9 +47,12 @@ def _refuse(message: str) -> RequestError:
 
 
 def _restorable(rec: CardRec) -> bool:
-    """Suspended with a removal record, or a tutor-added card (older Remove)."""
+    """Suspended with a removal record, or a tutor-added card (older Remove).
+
+    Live: one the tutor moved or re-required (``card_moves.MARKS``).
+    """
     if not rec.suspended:
-        return False
+        return any(k in rec.tutor for k in card_moves.MARKS)
     marks = ("removed", "editor_removed", "added", card_split.SPLIT)
     return any(k in rec.tutor for k in marks)
 
@@ -61,8 +67,22 @@ def _unsplit(cards: dict[str, CardRec], cid: str, now: int) -> None:
         other.requires = [r for r in other.requires if r not in children]
 
 
+def _unremove(cards: dict[str, CardRec], cid: str, now: int) -> None:
+    """Un-suspend ``cid`` (and undo its split) with its ``requires`` edges."""
+    rec = cards[cid]
+    if card_split.SPLIT in rec.tutor:
+        _unsplit(cards, cid, now)
+    for other, at in dict(rec.tutor.get("requires_of") or {}).items():
+        dep = cards.get(other)
+        if dep is not None and cid not in dep.requires:
+            dep.requires.insert(min(int(at), len(dep.requires)), cid)
+    rec.suspended = False
+    keep = {"added", "source", card_prereq.PREREQ_FOR, *card_moves.MARKS}
+    rec.tutor = {k: v for k, v in rec.tutor.items() if k in keep}
+
+
 def restore(ctx: Context, subject: str, cid: str) -> CardRec:
-    """Un-suspend a removed ``cid`` and put back its ``requires`` edges."""
+    """Un-suspend a removed ``cid`` with its ``requires`` edges, or revert a move."""
     with LOCK:
         meta = ctx.subjects.need_meta(subject)
         plan = ctx.subjects.plan(subject)
@@ -76,23 +96,18 @@ def restore(ctx: Context, subject: str, cid: str) -> CardRec:
                 f"{cid} was not removed by the tutor or the Editor; nothing to restore"
             )
             raise _refuse(msg)
-        if card_split.SPLIT in rec.tutor:
-            _unsplit(cards, cid, ctx.clock())
-        for other, at in dict(rec.tutor.get("requires_of") or {}).items():
-            dep = cards.get(other)
-            if dep is not None and cid not in dep.requires:
-                dep.requires.insert(min(int(at), len(dep.requires)), cid)
-        rec.suspended = False
-        rec.tutor = {k: v for k, v in rec.tutor.items() if k in {"added", "source"}}
+        if rec.suspended:
+            _unremove(cards, cid, ctx.clock())
+        else:
+            card_moves.revert(cards, cid)
         try:
             card_rules.check_set(cards, {m.id: m for m in plan.modules})
         except CardError as err:  # e.g. an Editor edit since made a cycle
             raise _refuse(str(err)) from err
-        for module in plan.modules:  # a split also changes its children's count
-            if module.id == rec.module:
-                module.cards = sum(
-                    c.module == module.id and not c.suspended for c in cards.values()
-                )
+        for module in plan.modules:  # a split or a move changes more counts
+            module.cards = sum(
+                c.module == module.id and not c.suspended for c in cards.values()
+            )
         ctx.subjects.commit(subject, meta, Change(plan=plan, cards=cards))
     return rec
 
@@ -111,5 +126,5 @@ def card_remove(body: dict[str, Any], ctx: Context) -> dict[str, Any]:
     if found is not None and "added" not in found.tutor:
         msg = f"only a card the tutor added can be removed here, not {cid}"
         raise _refuse(msg)
-    card_ops.remove(ctx, subject, cid, by_tutor=False)
+    card_prereq.remove_edit(ctx, subject, cid)
     return {"card": cid}

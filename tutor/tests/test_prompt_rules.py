@@ -12,7 +12,7 @@ import re
 
 import pytest
 
-from tutor import research
+from tutor import prompt, research
 from tutor.cards import Card, Topic
 from tutor.curriculum import profiles
 from tutor.prompt import system_prompt
@@ -200,3 +200,34 @@ def test_dont_know_button_gets_a_short_explanation_and_an_easier_question(
     assert "If a check is open it is not graded and stays open" in rule
     # Rule 6 points at the exception instead of contradicting it.
     assert 'the "I don\'t know" button (rule 12)' in _rule(text, 6)
+
+
+# Live 2026-12-06: asked for basic cards on two terms, the tutor said "I'll
+# adjust" and edited nothing, then claimed it could not order the deck.
+@PROFILES
+def test_the_deck_is_the_tutors(profile: profiles.Profile) -> None:
+    text = system_prompt(CARD, [], profile)
+    rule = _rule(text, 17)
+    for op in ('"prereq"', '"requires"', '"move"', '"next"'):
+        assert op in rule
+    assert "in THIS SAME turn" in rule
+    assert "switch to it and come back to this card" in rule
+    assert "Never say you cannot change the order" in rule
+    assert "say exactly what cannot be done and offer the closest op" in rule
+    assert "Never claim an edit you did not emit" in rule
+    assert "never promise what comes next" in rule
+    assert text.index("17. THE DECK") < text.index("# Output")
+
+
+def test_other_topics_list_their_card_ids() -> None:
+    other = Topic(stem="tls", title="TLS", prefixes=("tls",))
+    deck = [
+        CARD,
+        Card("tls-a", "A?", "A.", CARD.source, CARD.excerpt, other),
+        Card("tls-b", "B?", "B.", CARD.source, CARD.excerpt, other),
+    ]
+    section = prompt.other_topics(deck, CARD.topic)
+    assert section == "# Other topics of this subject\n- tls (TLS): tls-a, tls-b\n\n"
+    assert prompt.other_topics([CARD], CARD.topic) == ""
+    text = system_prompt(CARD, [], others=section)
+    assert text.index("# Other topics") < text.index(f"# {HEADING}")

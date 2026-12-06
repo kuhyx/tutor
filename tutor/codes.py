@@ -55,8 +55,14 @@ MNEMONIC_SET: Final = "mnemonic_set"
 MNEMONIC_CLEARED: Final = "mnemonic_cleared"
 SPLIT: Final = "split"
 UPDATED: Final = "updated"
+# The structure ops (``DOCS-contract-deck-edits.md``).
+PREREQ: Final = "prereq"
+REQUIRES: Final = "requires"
+MOVED: Final = "moved"
+NEXT: Final = "next"
 NOTICE_KIND: Final = frozenset(
     {REMOVED, ADDED, MNEMONIC_SET, MNEMONIC_CLEARED, SPLIT, UPDATED, OTHER}
+    | {PREREQ, REQUIRES, MOVED, NEXT}
 )
 # ``clock.paused_reason`` is already a fixed sentence; the app keys on it.
 PAUSE_REASON: Final = {

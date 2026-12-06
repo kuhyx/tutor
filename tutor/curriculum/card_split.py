@@ -53,27 +53,34 @@ def _refuse(message: str) -> RequestError:
     return RequestError(EDIT_REFUSED, message)
 
 
-def _live(ctx: Context, subject: str, cid: str) -> CardRec:
+def live(ctx: Context, subject: str, cid: str) -> CardRec:
+    """``cid``'s card, refused when unknown or removed."""
     found = ctx.subjects.cards(subject).get(cid)
     if found is None:
         msg = f"unknown card {cid!r} in {subject}"
         raise _refuse(msg)
     if found.suspended:
-        msg = f"{cid} is removed; only a live card can be split"
+        msg = f"{cid} is removed; only a live card can be split or get prerequisites"
         raise _refuse(msg)
     return found
 
 
-def _drafts(ctx: Context, old: CardRec, parts: Sequence[Part]) -> list[CardRec]:
-    """The children, quoted from their pages (no id or order yet)."""
-    if not MIN_PARTS <= len(parts) <= MAX_PARTS:
-        msg = f"a split makes {MIN_PARTS}-{MAX_PARTS} cards, not {len(parts)}"
+def drafts(
+    ctx: Context, old: CardRec, parts: Sequence[Part], bounds: tuple[int, int, str]
+) -> list[CardRec]:
+    """The new cards, quoted from their pages (no id or order yet).
+
+    ``bounds``: the least and most cards the edit makes, and its name.
+    """
+    low, high, what = bounds
+    if not low <= len(parts) <= high:
+        msg = f"a {what} makes {low}-{high} cards, not {len(parts)}"
         raise _refuse(msg)
     out = []
     for part in parts:
         front, back = " ".join(part.front.split()), " ".join(part.back.split())
         if not front or not back:
-            msg = "every card of a split needs a front and back"
+            msg = f"every card of a {what} needs a front and back"
             raise _refuse(msg)
         url = part.source.strip() or old.source
         excerpt = card_ops.quoted(ctx, url, (front, back), part.quote)
@@ -103,9 +110,7 @@ def _stage(
     return ids
 
 
-def _verify(
-    ctx: Context, found: dict[str, CardRec], plan: Plan, ids: list[str]
-) -> None:
+def verify(ctx: Context, found: dict[str, CardRec], plan: Plan, ids: list[str]) -> None:
     """Every deck rule over the staged subject, then each child's excerpt check."""
     try:
         card_rules.check_set(found, {m.id: m for m in plan.modules})
@@ -122,17 +127,18 @@ def split(
     ctx: Context, subject: str, cid: str, parts: Sequence[Part]
 ) -> tuple[CardRec, list[str]]:
     """Split ``cid`` into ``parts``; returns the suspended original and the new ids."""
-    children = _drafts(ctx, _live(ctx, subject, cid), parts)
+    bounds = (MIN_PARTS, MAX_PARTS, "split")
+    children = drafts(ctx, live(ctx, subject, cid), parts, bounds)
     with LOCK:
         meta, plan = ctx.subjects.need_meta(subject), card_ops.need_plan(ctx, subject)
         found = ctx.subjects.cards(subject)
         # A card's module is always in the plan (``check_set`` holds it so).
-        module = {m.id: m for m in plan.modules}[_live(ctx, subject, cid).module]
+        module = {m.id: m for m in plan.modules}[live(ctx, subject, cid).module]
         for child in children:
             child.created = ctx.clock()
         ids = _stage(found, cid, module, children)
         found[cid].tutor[SPLIT] = ctx.clock()
-        _verify(ctx, found, plan, ids)
+        verify(ctx, found, plan, ids)
         module.cards = sum(
             c.module == module.id and not c.suspended for c in found.values()
         )

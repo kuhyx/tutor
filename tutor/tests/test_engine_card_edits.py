@@ -172,7 +172,7 @@ def test_apply_edits_adds_to_the_live_cards_topic(tmp_path: Path) -> None:
             "at least 3 live cards"
         )
     ]
-    assert done.removed_live is None
+    assert done.leave is None
     added = [c for c in ctx.subjects.cards("car").values() if c.source == url]
     assert [c.module for c in added] == ["b"]
 

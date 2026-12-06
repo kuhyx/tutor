@@ -67,3 +67,35 @@ def test_the_schema_names_the_new_ops_and_fields() -> None:
     assert isinstance(required, list)
     assert {"text", "into"} <= set(required)
     assert props["into"]["items"]["required"] == ["front", "back", "source", "quote"]
+
+
+def test_the_structure_ops_parse() -> None:
+    child = {"front": "F?", "back": "B.", "source": "", "quote": "q"}
+    edits = parse(
+        [
+            {"op": "prereq", "card": "c1", "into": [child], "ids": ["x"]},
+            {"op": "requires", "card": "c1", "ids": [" c2 ", "", 3, "c 4"]},
+            {"op": "requires", "ids": "c2"},
+            {"op": "move", "card": "c1", "topic": "b", "before": "c2", "after": ""},
+            {"op": "next", "card": "c3", "into": [child]},
+        ]
+    )
+    assert edits == (
+        CardEdit(
+            "prereq", card="c1", into=(SplitPart("F?", "B.", "", "q"),), ids=("x",)
+        ),
+        CardEdit("requires", card="c1", ids=("c2", "3", "c 4")),
+        CardEdit("requires"),
+        CardEdit("move", card="c1", topic="b", before="c2"),
+        CardEdit("next", card="c3"),
+    )
+
+
+def test_the_schema_names_the_structure_ops() -> None:
+    props = ITEM_SCHEMA["properties"]
+    assert isinstance(props, dict)
+    assert {"prereq", "requires", "move", "next"} <= set(props["op"]["enum"])
+    required = ITEM_SCHEMA["required"]
+    assert isinstance(required, list)
+    assert {"ids", "before", "after"} <= set(required)
+    assert props["ids"] == {"type": "array", "items": {"type": "string"}}

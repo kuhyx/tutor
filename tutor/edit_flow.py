@@ -3,8 +3,10 @@
 
 The tutor edits on the learner's criticism or on its own initiative (prompt
 rule 15). Each edit goes to the data-dir subject (``curriculum.card_ops``,
-``card_split``: edit / add / remove / mnemonic / split; an unmigrated subject
-on the repo deck is refused) in a worker thread, guarded by the subject
+``card_split``: edit / add / remove / mnemonic / split; ``card_prereq``,
+``card_moves``: the structure ops prereq / requires / move / next of
+``DOCS-contract-deck-edits.md``; an unmigrated subject on the repo deck is
+refused) in a worker thread, guarded by the subject
 store's lock, so it cannot clobber or be clobbered by a card generation's
 commit. Not on the relay's build lane: generation holds that lock for
 minutes, and the edit must land with the turn. Applied edits become
@@ -17,7 +19,10 @@ the session (``next_card`` + ``stop``, as Next card does) and opens the
 next card (after a split: its first part), whose first message carries the
 notice; with no card left the session stops. In follow-up mode
 (``follow_up``) it only stops: the card was done, and the learner was
-asking about it, not studying on. A rewrite of the live card reaches the
+asking about it, not studying on. A switch (deck-edits §2: ``prereq`` or
+``requires`` of the live card, ``next``) opens its card, in a follow-up too;
+after a ``prereq`` / ``requires`` switch the turn's ``card_done`` is dropped.
+A rewrite of the live card reaches the
 model from the card's next session (the prompt is per session). Undo: the Editor.
 ``Engine`` mixes this in.
 """
@@ -25,12 +30,12 @@ model from the card's next session (the prompt is per session). Undo: the Editor
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import logging
 from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
-from tutor import codes
-from tutor.curriculum import card_ops, card_split
+from tutor import card_requests, codes
+from tutor.curriculum import card_moves, card_ops, card_prereq, card_split
 from tutor.curriculum.errors import EDIT_REFUSED, RequestError
 
 if TYPE_CHECKING:
@@ -41,6 +46,7 @@ if TYPE_CHECKING:
     from tutor.conversation import Conversation
     from tutor.curriculum.context import Context
     from tutor.curriculum.source import CardSource
+    from tutor.done_refusal import Settled
     from tutor.models import TutorTurn
     from tutor.store import Store
 
@@ -58,6 +64,14 @@ class Notice(NamedTuple):
     kind: str  # codes.NOTICE_KIND
 
 
+class Leave(NamedTuple):
+    """The session leaves the live card (deck-edits §2)."""
+
+    notice: Notice  # carried onto the next session's first message
+    to: str = ""  # the card to open; "": the next pick, skipping the live card
+    hold: bool = False  # the live card now needs untaught cards: no card_done
+
+
 @dataclass
 class Applied:
     """What a turn's edits did."""
@@ -65,49 +79,111 @@ class Applied:
     notices: list[str] = field(default_factory=list)
     notice_kinds: list[str] = field(default_factory=list)  # same index
     refusals: list[str] = field(default_factory=list)
-    removed_live: Notice | None = None  # its notice, when the live card was removed
+    leave: Leave | None = None  # the last edit that moves the session
 
 
-def _one(ctx: Context, subject: str, live: str, edit: CardEdit) -> tuple[Notice, bool]:
-    """Apply ``edit``; returns its notice and whether it removed the live card."""
+def _leaving(notice: Notice, *, gone: bool) -> tuple[Notice, Leave | None]:
+    return notice, Leave(notice) if gone else None
+
+
+def _structure(
+    ctx: Context,
+    subject: str,
+    live: str,
+    edit: CardEdit,
+    opens: Callable[[str], object],
+) -> tuple[Notice, Leave | None]:
+    """The structure ops (deck-edits §1): prereq, requires, move, next."""
+    cid = edit.card or live
+    if edit.op == "prereq":
+        parts = [card_split.Part(p.front, p.back, p.source, p.quote) for p in edit.into]
+        rec, ids = card_prereq.prereq(ctx, subject, cid, parts)
+        notice = Notice(f"Prerequisites first ({len(ids)}): {rec.front}", codes.PREREQ)
+        return notice, Leave(notice, ids[0], hold=True) if cid == live else None
+    if edit.op == "requires":
+        rec, gained = card_moves.set_requires(ctx, subject, cid, edit.ids)
+        notice = Notice(f"Prerequisites set: {rec.front}", codes.REQUIRES)
+        taught = ctx.fold().taught_ids(subject) if cid == live else set()
+        owed = [g for g in gained if g not in taught] if cid == live else []
+        return notice, Leave(notice, owed[0], hold=True) if owed else None
+    if edit.op == "move":
+        rec = card_moves.move(ctx, subject, cid, edit.topic, (edit.before, edit.after))
+        return Notice(f"Card moved: {rec.front}", codes.MOVED), None
+    # next: any other live card the pick can open now (else refused here)
+    if not edit.card or edit.card == live:
+        msg = "next needs a card other than the one being taught"
+        raise RequestError(EDIT_REFUSED, msg)
+    opens(edit.card)
+    old = ctx.subjects.cards(subject)[live]
+    notice = Notice(f"Left for later: {old.front}", codes.NEXT)
+    return notice, Leave(notice, edit.card)
+
+
+def _mnemonic(ctx: Context, subject: str, cid: str, text: str) -> Notice:
+    rec = card_ops.mnemonic(ctx, subject, cid, text)
+    if rec.mnemonic:
+        return Notice(f"Mnemonic set: {rec.front}", codes.MNEMONIC_SET)
+    return Notice(f"Mnemonic cleared: {rec.front}", codes.MNEMONIC_CLEARED)
+
+
+def _one(
+    ctx: Context,
+    subject: str,
+    live: str,
+    edit: CardEdit,
+    opens: Callable[[str], object],
+) -> tuple[Notice, Leave | None]:
+    """Apply ``edit``; returns its notice and how it leaves the live card."""
     if ctx.subjects.meta(subject) is None:
         msg = f"{subject} still runs on the repo deck, which only kuhy edits by hand"
         raise RequestError(EDIT_REFUSED, msg)
+    if edit.op in card_requests.STRUCTURE:
+        return _structure(ctx, subject, live, edit, opens)
     cid = edit.card or live
     if edit.op == "remove":
         rec = card_ops.remove(ctx, subject, cid)
-        return Notice(f"Card removed: {rec.front}", codes.REMOVED), cid == live
+        return _leaving(
+            Notice(f"Card removed: {rec.front}", codes.REMOVED), gone=cid == live
+        )
     if edit.op == "add":
         topic = edit.topic or getattr(
             ctx.subjects.cards(subject).get(live), "module", ""
         )
         draft = card_ops.Draft(topic, edit.front, edit.back, edit.source, edit.quote)
         _, rec = card_ops.add(ctx, subject, draft)
-        return Notice(f"Card added: {rec.front}", codes.ADDED), False
+        return Notice(f"Card added: {rec.front}", codes.ADDED), None
     if edit.op == "mnemonic":
-        rec = card_ops.mnemonic(ctx, subject, cid, edit.text)
-        if rec.mnemonic:
-            return Notice(f"Mnemonic set: {rec.front}", codes.MNEMONIC_SET), False
-        return Notice(f"Mnemonic cleared: {rec.front}", codes.MNEMONIC_CLEARED), False
+        return _mnemonic(ctx, subject, cid, edit.text), None
     if edit.op == "split":  # the original is suspended: like a remove
         parts = [card_split.Part(p.front, p.back, p.source, p.quote) for p in edit.into]
         rec, ids = card_split.split(ctx, subject, cid, parts)
         notice = Notice(f"Card split into {len(ids)}: {rec.front}", codes.SPLIT)
-        return notice, cid == live
+        return _leaving(notice, gone=cid == live)
     change = card_ops.Rewrite(edit.front, edit.back, edit.source, edit.quote)
     rec = card_ops.rewrite(ctx, subject, cid, change)
-    return Notice(f"Card updated: {rec.front}", codes.UPDATED), False
+    return Notice(f"Card updated: {rec.front}", codes.UPDATED), None
+
+
+def _any_card(_cid: str) -> None:
+    """No pick to ask (a caller with no session): every card opens."""
 
 
 def apply_edits(
-    ctx: Context, subject: str, live: str, edits: tuple[CardEdit, ...]
+    ctx: Context,
+    subject: str,
+    live: str,
+    edits: tuple[CardEdit, ...],
+    opens: Callable[[str], object] = _any_card,
 ) -> Applied:
-    """Every edit in order; a refused one changes nothing and is reported."""
-    done = Applied()
+    """Every edit in order; a refused one changes nothing and is reported.
+
+    ``opens(cid)`` raises ``ValueError`` when a ``next`` card cannot open now.
+    """
+    done, hold = Applied(), False
     for edit in edits:
         target = edit.card or (edit.topic if edit.op == "add" else live)
         try:
-            notice, live_gone = _one(ctx, subject, live, edit)
+            notice, leave = _one(ctx, subject, live, edit, opens)
         except (ValueError, OSError, LookupError) as err:  # RequestError: a refusal
             why = getattr(err, "message", repr(err))
             _logger.warning("card edit %s %s refused: %s", edit.op, target, why)
@@ -115,9 +191,18 @@ def apply_edits(
             continue
         done.notices.append(notice.text)
         done.notice_kinds.append(notice.kind)
-        if live_gone:
-            done.removed_live = notice
+        if leave is not None:
+            done.leave, hold = leave, hold or leave.hold
+    if done.leave is not None and hold:  # a later next keeps the earlier hold
+        done.leave = done.leave._replace(hold=True)
     return done
+
+
+def kept_open(settled: Settled, leave: Leave | None) -> Settled:
+    """``settled`` without its ``card_done`` when ``leave`` holds the live card."""
+    if leave is None or not leave.hold or not settled.turn.card_done:
+        return settled
+    return replace(settled, turn=replace(settled.turn, card_done=False))
 
 
 class EditFlow:
@@ -141,42 +226,56 @@ class EditFlow:
         turn: TutorTurn,
         message: dict[str, Any],
         carried: Sequence[Notice] = (),
-    ) -> Notice | None:
+    ) -> Leave | None:
         """Apply the turn's edits: notices on ``message``, refusals in the notes.
 
-        ``carried``: notices from the session this one replaced. Returns the
-        notice of the live card's removal (None when it stays).
+        ``carried``: notices from the session this one replaced. Returns how
+        the session leaves the live card (None when it stays).
         """
         notices, gone = list(carried), None
         if turn.card_edits:
             args = (self.ctx, self.source.subject, conv.card_id, turn.card_edits)
-            done = await asyncio.to_thread(apply_edits, *args)
+            done = await asyncio.to_thread(apply_edits, *args, self._opens)
             notices += map(Notice, done.notices, done.notice_kinds, strict=True)
             if done.refusals:
                 conv.notes.append(_REFUSED + "; ".join(done.refusals))
-            gone = done.removed_live
+            gone = done.leave
         if notices:
             message["notices"] = [n.text for n in notices]
             message["notice_kinds"] = [n.kind for n in notices]
         return gone
 
+    def _opens(self, cid: str) -> cards_mod.Card:
+        """The explicit pick of ``cid``; the live card's module counts as started."""
+        stem: str = getattr(getattr(self.card, "topic", None), "stem", "")
+        return self.source.pick(cid, opened=stem)
+
+    def _next_of(self, conv: Conversation, gone: Leave) -> cards_mod.Card:
+        """The card a switch opens: ``gone.to``, else (or refused) the next pick."""
+        if gone.to:
+            try:
+                return self._opens(gone.to)
+            except ValueError as err:  # a race since the edit: the next pick then
+                _logger.warning("switch to %s refused: %s", gone.to, err)
+        return self.source.pick(None, skip=conv.card_id)
+
     async def _leave_removed(
-        self, conv: Conversation, gone: Notice | None, device: str
+        self, conv: Conversation, gone: Leave | None, device: str
     ) -> None:
-        """The live card was removed (``gone``): open the next card, or stop.
+        """The session leaves the live card (``gone``): open the next card, or stop.
 
         No card left: the session stops and the pick's error is raised.
         """
         if gone is None:
             return
         sid = conv.session_id
-        if conv.follow_up:  # a done card: no next card is pushed on the learner
+        if conv.follow_up and not gone.to:  # a done card: no next card is pushed
             self.store.log(sid, {"type": "stop"})
             await self.close()
             self._conv, self.card = None, None
             return
         try:
-            nxt = self.source.pick(None, skip=conv.card_id)
+            nxt = self._next_of(conv, gone)
         except ValueError as err:
             _logger.warning("removed the live card; no next card: %s", err)
             self.store.log(sid, {"type": "stop"})
@@ -188,4 +287,4 @@ class EditFlow:
             raise
         self.store.log(sid, {"type": "next_card", "card": nxt.id})
         self.store.log(sid, {"type": "stop"})
-        await self._open(self.source, nxt.id, device, [gone])
+        await self._open(self.source, nxt.id, device, [gone.notice])

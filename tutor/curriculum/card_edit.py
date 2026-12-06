@@ -95,7 +95,7 @@ def _verified(
     return staged
 
 
-def _card_rules(ctx: Context, body: dict[str, Any], fields: dict[str, str]) -> None:
+def check_rules(ctx: Context, body: dict[str, Any], fields: dict[str, str]) -> None:
     """Refuse a card that breaks one of the seven rules (before any lock).
 
     Code checks first; only a card passing them costs a judge call.
@@ -134,7 +134,7 @@ def card_edit(
     fields = _fields(body)
     requires = id_list(body.get("requires", []), "requires")
     if judged:
-        _card_rules(ctx, body, fields)
+        check_rules(ctx, body, fields)
     with LOCK:
         meta = ctx.subjects.need_meta(str(subject))
         plan = ctx.subjects.plan(str(subject))

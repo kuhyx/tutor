@@ -48,8 +48,11 @@ class CardSource(Protocol):
     def waived(self) -> frozenset[str]:
         """Card ids whose module C3 refuses now: they hold no card shut."""
 
-    def pick(self, card_id: str | None, skip: str = "") -> Card:
-        """The card a session opens (raises ``ValueError`` / ``RequestError``)."""
+    def pick(self, card_id: str | None, skip: str = "", opened: str = "") -> Card:
+        """The card a session opens (raises ``ValueError`` / ``RequestError``).
+
+        ``opened``: the live session's module, which counts as started.
+        """
 
     def mark(self, card_id: str, session: str, *, done: bool) -> None:
         """Record a card taught (``done``) or taken back."""
@@ -114,8 +117,13 @@ class SubjectSource:
         """The subject's view, with the modules C3 refuses now (read mode)."""
         return self._view(gated=True)
 
-    def pick(self, card_id: str | None, skip: str = "", module: str = "") -> Card:
+    def pick(
+        self, card_id: str | None, skip: str = "", module: str = "", opened: str = ""
+    ) -> Card:
         """``pick.pick`` over the subject (``skip`` left out; ``module``: only it).
+
+        ``opened``: the live session's module, which counts as started
+        (``DOCS-contract-deck-edits.md`` §2).
 
         An archived subject (``archive.py``) has nothing to teach. With no
         ``card_id``, an unchecked card (``check_marks``) comes first.
@@ -130,7 +138,11 @@ class SubjectSource:
             raise err
         # A card read without Claude is checked before any new card (spec Q10).
         card_id = card_id or first_unchecked(view, fold, skip)
-        chosen = picking.pick(view, fold, card_id, now, "" if card_id else skip)
+        chosen = (
+            picking.explicit(view, fold, card_id, now, opened)[0]
+            if card_id
+            else picking.pick(view, fold, None, now, skip)
+        )
         return next(c for c in self.cards() if c.id == chosen)
 
     def mark(self, card_id: str, session: str, *, done: bool) -> None:

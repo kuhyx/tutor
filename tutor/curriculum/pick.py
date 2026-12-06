@@ -198,8 +198,15 @@ def _to_unlock(view: View, module: Module, fold: Fold) -> Module | None:
     return need if need is not None and need.status == "ready" else None
 
 
-def _explicit(view: View, fold: Fold, card_id: str, now_ms: int) -> tuple[str, Module]:
-    """``card_id`` and its module, if it can be taught now."""
+def explicit(
+    view: View, fold: Fold, card_id: str, now_ms: int, opened: str = ""
+) -> tuple[str, Module]:
+    """``card_id`` and its module, if it can be taught now.
+
+    ``opened``: the live session's module, which counts as started, so a
+    tutor's switch inside it never trips the module gate
+    (``DOCS-contract-deck-edits.md`` §2).
+    """
     card = view.cards.get(card_id)
     if card is None:
         msg = f"unknown card {card_id!r} in {view.subject}"
@@ -217,7 +224,7 @@ def _explicit(view: View, fold: Fold, card_id: str, now_ms: int) -> tuple[str, M
         )
     if module.id in view.refused:  # C3, before the gate: a review opens nothing
         raise _no_card(view, fold, now_ms)
-    if not started(view, fold, module.id):
+    if module.id != opened and not started(view, fold, module.id):
         ahead = gate(view, fold, now_ms, before=module.id)
         if ahead.cards or ahead.writing or ahead.untaught:
             due, held = _due_at(view, fold), unchecked_of(view, fold, ahead.cards)
@@ -243,7 +250,7 @@ def pick(
     Re-teaching a taught card is free.
     """
     if card_id:
-        return _explicit(view, fold, card_id, now_ms)[0]
+        return explicit(view, fold, card_id, now_ms)[0]
     found = _first(view, fold, skip, now_ms)
     if found is None:
         raise _no_card(view, fold, now_ms)

@@ -29,8 +29,12 @@
     "added",
     "mnemonic_cleared",
     "mnemonic_set",
+    "moved",
+    "next",
     "other",
+    "prereq",
     "removed",
+    "requires",
     "split",
     "updated"
   ],

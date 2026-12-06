@@ -20,7 +20,7 @@ from tutor.curriculum import phase_gate
 from tutor.curriculum.source import CardSource, source_for
 from tutor.delivery import DESKTOP, Delivery, learner_message
 from tutor.done_refusal import Live, settle
-from tutor.edit_flow import EditFlow, Notice
+from tutor.edit_flow import EditFlow, Leave, Notice, kept_open
 from tutor.follow_up import FollowUpFlow
 from tutor.local_session import tutor_session
 from tutor.prompt import for_source, turn_prompt
@@ -209,8 +209,12 @@ class Engine(CardFlow, EditFlow, FollowUpFlow, Upkeep):
         msg_id: str = "",
         via: Delivery | None = None,
         notices: Sequence[Notice] = (),
-    ) -> Notice | None:
-        """One model turn; returns the notice when it removed the live card."""
+    ) -> Leave | None:
+        """One model turn; returns how its edits leave the live card (None: stay).
+
+        A switch that holds the live card (a ``prereq`` / ``requires``) drops
+        the turn's ``card_done``: the card is left untaught.
+        """
         session, conv = self._live()[:2]
         resume.reprime(conv, session.restarts)
         via = via or Delivery()
@@ -235,6 +239,7 @@ class Engine(CardFlow, EditFlow, FollowUpFlow, Upkeep):
         if settled.trace:  # display only: never sent back (resume.primer)
             message["trace"] = settled.trace
         gone = await self._edit_cards(conv, settled.turn, message, notices)
+        settled = kept_open(settled, gone)
         await media.attach(media.Turn(session, conv, self.store), settled.turn, message)
         # Stamped when the final message (after any image check) is ready, so
         # the check's model call never eats into the learner's reply window.

@@ -14,6 +14,7 @@ from tutor import check_flagged, path_prompt, picked, rework_context, struggle_r
 from tutor.conversation import MAX_CHECK_ATTEMPTS
 from tutor.curriculum import profiles
 from tutor.curriculum.theory_phase import GATED
+from tutor.deck_rules import DECK_RULE
 from tutor.delivery import note_lines
 from tutor.follow_up_rules import FOLLOW_UP
 from tutor.prompt_rules import render_system
@@ -22,7 +23,7 @@ from tutor.struggle import section
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from tutor.cards import Card
+    from tutor.cards import Card, Topic
     from tutor.conversation import Conversation
     from tutor.curriculum.profiles import Profile
     from tutor.curriculum.source import CardSource
@@ -48,6 +49,7 @@ class Extras(TypedDict, total=False):
     path: dict[str, Any] | None  # the card's interrogation path
     rework: str | None  # kuhy's history on a rework card's problem
     check: str  # a card taught without Claude: check it first (check_flagged)
+    others: str  # the subject's other topics and their card ids (rule 17)
 
 
 def _attempts(history: str | None) -> str:
@@ -80,7 +82,8 @@ def system_prompt(
         for cid, front in deck
     )
     cards = f"# Cards of this topic\n{listed}\n" if listed else ""
-    rule = struggle_rules.STRUGGLE_RULE if struggle else ""
+    # Rule 17 rides the rules' last slot, after rule 16 when there is one.
+    rule = (struggle_rules.STRUGGLE_RULE if struggle else "") + DECK_RULE
     rules = render_system(profile or profiles.automation(), rule)
     help_ = section(struggle) if struggle else ""
     aid = f"mnemonic: {card.mnemonic}\n" if card.mnemonic else ""
@@ -92,6 +95,7 @@ def system_prompt(
         f"source: {card.source}\nverbatim excerpt: {card.excerpt}\n{aid}\n"
         f"{path_prompt.section(path)}"
         f"{extras.get('check', '')}{help_}{_attempts(extras.get('rework'))}{cards}"
+        f"{extras.get('others', '')}"
         f"# Already mastered concepts\n{done}\n"
     )
 
@@ -106,9 +110,22 @@ or formula is named; build the card's answer from his number.
 the ones recalled without a lapse."""
 
 
+def other_topics(cards: Sequence[Card], topic: Topic) -> str:
+    """The section naming every other topic's card ids, the ids rule 17 may use."""
+    by_topic: dict[Topic, list[str]] = {}
+    for c in cards:
+        if c.topic != topic:
+            by_topic.setdefault(c.topic, []).append(c.id)
+    listed = "".join(
+        f"- {t.stem} ({t.title}): {', '.join(ids)}\n" for t, ids in by_topic.items()
+    )
+    return f"# Other topics of this subject\n{listed}\n" if listed else ""
+
+
 def for_source(src: CardSource, card: Card, struggle: Brief | None = None) -> str:
     """``src``'s system prompt for ``card``: its topic's deck and its path."""
-    deck = [(c.id, c.front) for c in src.cards() if c.topic == card.topic]
+    every = src.cards()
+    deck = [(c.id, c.front) for c in every if c.topic == card.topic]
     path = src.path(card.id)
     slug = rework_context.slug_of(card.source)
     rework = rework_context.gather(slug).text if slug else None
@@ -129,6 +146,7 @@ def for_source(src: CardSource, card: Card, struggle: Brief | None = None) -> st
         rework=rework,
         check=(TOY_OPENING if src.subject in GATED else "")
         + check_flagged.section(src, card.id),
+        others=other_topics(every, card.topic),
     )
 
 

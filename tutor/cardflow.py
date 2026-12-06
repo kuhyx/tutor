@@ -40,7 +40,7 @@ if TYPE_CHECKING:
     from tutor.conversation import Conversation
     from tutor.curriculum.source import CardSource
     from tutor.done_refusal import Settled
-    from tutor.edit_flow import Notice
+    from tutor.edit_flow import Leave
     from tutor.session import TutorSession
     from tutor.store import Store
 
@@ -78,7 +78,7 @@ class CardFlow:
         start: Callable[..., Awaitable[dict[str, Any]]]
         resume_path: Callable[[Path], bool]
         _live: Callable[[], tuple[TutorSession, Conversation, cards_mod.Card]]
-        _turn: Callable[..., Awaitable[Notice | None]]
+        _turn: Callable[..., Awaitable[Leave | None]]
 
     @property
     def minutes_today(self) -> int:
