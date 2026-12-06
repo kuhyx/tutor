@@ -203,4 +203,28 @@ void main() {
     ], _cards);
     expect(then.reviewed, {'s/x'});
   });
+
+  test('onStep hears each taught and kept review, with the prior state', () {
+    final steps = <FoldStep>[];
+    final undone = _e(_a, _rev(_t0 + 3 * _day, Grade.hard));
+    final r = fold(
+      [
+        _e(_pc, _taught(_t0)),
+        _e(_a, _rev(_t0 + 2 * _day, Grade.good)),
+        undone,
+        _e(
+          _a,
+          ReviewUndoEvent(subject: 's', card: 'x', at: _t0, of: undone.eid),
+        ),
+        _e(_a, _rev(_t0 + 2 * _day, Grade.easy, 'y')), // y is untaught
+      ],
+      _cards,
+      onStep: steps.add,
+    );
+    expect(steps, hasLength(2));
+    expect(steps.first.before, isNull);
+    expect(steps.first.event.event, isA<TaughtEvent>());
+    expect(steps.last.before, same(steps.first.after));
+    expect(steps.last.after, same(r.scheduled['s/x']));
+  });
 }

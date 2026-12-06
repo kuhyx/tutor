@@ -1,6 +1,6 @@
 /// Opening screens, and the route strings fixture builds and deep links use
 /// (`/plan/<subject>`, `/session`, `/history`, `/history/<sid>`,
-/// `/progress`, `/focus`, `/editor[/<subject>]`, `/review`, `/drill`,
+/// `/progress`, `/stats`, `/focus`, `/editor[/<subject>]`, `/review`, `/drill`,
 /// `/report`, `/sql`, `/coach`, `/mock`, `/read[/<subject>]`;
 /// `/focus?start=1` also starts the focus timer if it is not running;
 /// `/session/continue` opens the Session and asks for the open session;
@@ -34,6 +34,7 @@ import 'package:tutor/ui/report_dialog.dart';
 import 'package:tutor/ui/review_screen.dart';
 import 'package:tutor/ui/session/session_screen.dart';
 import 'package:tutor/ui/sql/sql_screen.dart';
+import 'package:tutor/ui/stats_screen.dart';
 import 'package:tutor/ui/transcript_screen.dart';
 
 Future<void> _push(
@@ -133,6 +134,10 @@ Future<void> openTranscript(
 /// Opens Progress.
 Future<void> openProgress(BuildContext context, TutorServices s) =>
     _push(context, ProgressScreen(services: s));
+
+/// Opens Stats (Anki's statistics).
+Future<void> openStats(BuildContext context, TutorServices s) =>
+    _push(context, StatsScreen(services: s));
 
 /// Opens the card editor.
 Future<void> openEditor(
@@ -246,6 +251,7 @@ Future<void> openRoute(BuildContext context, TutorServices s, String route) {
     'history' when arg != null => openTranscript(context, s, arg),
     'history' => openHistory(context, s),
     'progress' => openProgress(context, s),
+    'stats' => openStats(context, s),
     'editor' => openEditor(context, s, subject: arg),
     'review' => openReview(context, s),
     'drill' => openReview(context, s, drill: true),

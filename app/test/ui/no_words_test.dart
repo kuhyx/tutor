@@ -24,6 +24,7 @@ const _routes = [
   '/history/$fixtureLiveSid',
   '/history/20261011-090000-a1b2',
   '/progress',
+  '/stats',
   '/focus',
   '/sql',
   '/coach',

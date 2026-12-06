@@ -15,6 +15,25 @@ void main() {
     expect(roundHalfEven(-0.5), 0);
   });
 
+  test('retrievability: 1 at the review, 0.9 after S whole days', () {
+    final c = FsrsCard(
+      stability: 10,
+      difficulty: 5,
+      due: _t0.add(const Duration(days: 10)),
+      lastReview: _t0,
+    );
+    expect(f.retrievability(c, _t0), 1.0);
+    // Whole days only, as py-fsrs: 10 d 23 h is still 10 days.
+    expect(
+      f.retrievability(c, _t0.add(const Duration(days: 10, hours: 23))),
+      closeTo(0.9, 1e-12),
+    );
+    expect(
+      f.retrievability(c, _t0.add(const Duration(days: 30))),
+      lessThan(0.9),
+    );
+  });
+
   test('first review: py-fsrs 6.3.2 values (Good -> S=w2, due +2 d)', () {
     final c = f.first(Grade.good, _t0);
     expect(c.stability, 2.3065);
