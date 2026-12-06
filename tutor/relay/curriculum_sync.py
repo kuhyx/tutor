@@ -5,7 +5,9 @@
 another device writes to ``log/``: :mod:`tutor.relay.log_wake`) pulls every other
 device's new ``log/{dev}`` events into the local log, re-folds
 (``fold_and_advance``), publishes every subject whose local ``rev`` moved,
-deletes archived subjects (``curriculum/archive.py``), PATCHes this
+deletes archived subjects (``curriculum/archive.py``; also one whose files
+a merge moved away, ``curriculum/merge_cli.py``), points Home's pick of a
+merged-away subject at the one that took it in, PATCHes this
 worker's own ``taught``/``untaught`` events to ``log/{own}``,
 queues card generation, and pays new app-review minutes
 (:mod:`tutor.review_credit`; a failure there is logged, never blocks the
@@ -25,7 +27,8 @@ from typing import TYPE_CHECKING, Any, Final
 from tutor import carry, leftover, review_credit
 from tutor.credit import local_day
 from tutor.curriculum import handlers as cur
-from tutor.curriculum import log_order, outage_retry, theory_phase
+from tutor.curriculum import log_order, merge, outage_retry, theory_phase
+from tutor.curriculum.ids import valid_id
 from tutor.curriculum.subject_store import read_json
 from tutor.relay import hooks
 from tutor.relay.protocol import DEV
@@ -73,10 +76,29 @@ class CurriculumSync:
         self._catalog = catalog if isinstance(catalog, int) else 0
         mine = await rtdb.get(f"log/{self.w.worker}", {"shallow": "true"})
         self._pushed = set(mine) if isinstance(mine, dict) else set()
-        for subject in self.ctx.subjects.subjects(archived=True):
+        # An archived subject whose files a merge moved away is still known.
+        known = set(self.ctx.subjects.subjects(archived=True)) | self.ctx.archived()
+        for subject in sorted(known):
             rev = await rtdb.get(f"subjects/{subject}/meta/rev")
             self._revs[subject] = rev if isinstance(rev, int) else -1
+        await self.repoint()
         await self.sync()
+
+    async def repoint(self) -> bool:
+        """Point ``prefs.current_subject`` at the subject a merge moved it into.
+
+        Only when the pick has no files left and its merge target is a live
+        subject (``merge.resolve``); True when it was re-pointed.
+        """
+        pick = await self.w.rtdb.get("prefs/current_subject")
+        subjects = self.ctx.subjects
+        if not valid_id(pick) or subjects.meta(str(pick)) is not None:
+            return False
+        into = merge.resolve(self.ctx.data_dir, str(pick))
+        if into == pick or subjects.meta(into) is None or into in self.ctx.archived():
+            return False
+        await self.w.rtdb.put("prefs/current_subject", into)
+        return True
 
     async def pull(self) -> int:
         """Mirror every other device's new log events; returns how many."""
@@ -185,6 +207,8 @@ class CurriculumSync:
         if published or removed:
             self._catalog += 1
             await self.w.rtdb.patch("rev", {"catalog": self._catalog})
+        if removed:
+            await self.repoint()
         await self.push()
         for subject, module in outcome.get("generate", []):
             key = (subject, module)

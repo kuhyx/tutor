@@ -1,0 +1,42 @@
+# Tutor contract: merging subjects (PC only)
+
+Companion to `DOCS-contract-curriculum.md` §1a. Code:
+`tutor/curriculum/merge.py` (builds the merged subject) and
+`tutor/curriculum/merge_cli.py` (checks, writes, moves).
+
+`python -m tutor merge-subjects --into ID --title T [--goal G] [--dry-run]
+[--data DIR] SRC SRC...` makes one new subject of whole subjects that have
+no history. `--dry-run` prints the merged subject and every change; nothing
+is written.
+- Refused (exit 2, nothing written): any file of the data dir names a
+  source or `ID` as a value, key part or path part (`log.jsonl` events are
+  immutable and keyed on `s`; transcripts, rework sessions,
+  `module_state.json`, `review_due.json`, post-mortems, redraft runs...;
+  `subjects/` and `backups/` are not read); `ID` exists or was merged away;
+  a source is not `active` with an approved plan, has a `generating` module
+  or an unknown file; module or card ids clash. Not on `--dry-run`: a reply
+  is in flight (the deploy script's rule); on the live data dir, the live
+  release has no `merge.py` (deploy first: an older release caps a plan at
+  16 KB and its fold would fail on the merged plan); a source file changed
+  while merging.
+- The merged subject: modules concatenated in source `meta.created` order,
+  ids, `requires`, statuses, flags and cards unchanged; plan `rev` 1,
+  approved, `notes` name the sources; meta `active`, `rev` 1, `created` =
+  the oldest source's, `goal` = `T: <source titles>` (no URL). Every module
+  without `requires` stays `ready`: §6 unlocks such a module on approve, so a
+  `locked` one would be unlocked again and drafted twice; the module gate
+  (§6) teaches the open modules in plan order. Cards, `paths.json` and
+  concepts are kept (ids stable). Profiles: equal slots kept; `domain`,
+  `background`, `concepts` joined; other differing slots take a new
+  profile's generic wording. A merged plan may pass 12 modules (that bound
+  is a draft's, `plan_checks`) and 16 KB: a plan is capped at 48 KB
+  (`subject_store.MAX_PLAN_BYTES`, `DOCS-contract.md` §9).
+- Pinned pages: each module keeps its source's (goal URLs, or its own entry)
+  in `subjects/{id}/pinned.json` (`{"module id": [url...]}`, PC only); card
+  drafting uses a module's entry before the goal's URLs (`webpages.module_pins`).
+- Removal: the source dirs move unchanged to `backups/merge-<time>-<ID>/`
+  with `UNDO.txt`; one `subject_archive` event per source (the archive path:
+  the worker deletes `subjects/{src}` from RTDB, bumps `rev.catalog`, the
+  id stays taken, also after a restart); `subject_merges.json` (data dir)
+  maps each source to `ID`, and the worker PUTs `prefs/current_subject` = `ID`
+  when it names a merged-away source (its only write to `prefs`).

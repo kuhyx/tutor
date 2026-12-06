@@ -6,7 +6,8 @@ planner is shown them and every card is drafted from one of them, never from
 a wiki search. The page text comes from ``ctx.text`` (``sources.page_text``:
 fetched once, cached on disk), which is also what the excerpt check reads, so
 the model drafts from and the check verifies against one text. The hosts the
-learner typed are the allowlist; nothing else is fetched.
+learner typed are the allowlist; nothing else is fetched. A merged subject
+pins each module to its own pages instead (``pinned.json``, :func:`module_pins`).
 """
 
 from __future__ import annotations
@@ -18,11 +19,14 @@ from urllib.parse import urlsplit
 
 from tutor.curriculum import wiki
 from tutor.curriculum.errors import BAD_REQUEST, RequestError
+from tutor.curriculum.subject_store import read_json
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
 MAX_PINNED: Final = 20
+PINS_FILE: Final = "pinned.json"  # module id -> its pinned URLs (``merge``)
 # Essays run long (a Paul Graham essay is ~7000 words); a wiki extract's
 # 2500-word clip would hide most of one, and at most 3 are sent per module.
 MAX_WORDS: Final = 8000
@@ -44,6 +48,19 @@ def pinned(goal: str) -> list[str]:
     """The ``https`` URLs in ``goal``, in order, each once, at most 20."""
     found = [m.group().rstrip(_TRAILING) for m in _URL.finditer(goal)]
     return list(dict.fromkeys(found))[:MAX_PINNED]
+
+
+def module_pins(where: Path, module_id: str) -> tuple[str, ...]:
+    """The pages ``pinned.json`` pins one module to (``()``: the goal's, if any).
+
+    A merged subject (``merge``) keeps each module's own pages there: one
+    goal cannot hold six subjects' URLs. PC only, never published.
+    """
+    raw = read_json(where / PINS_FILE, {})
+    urls = raw.get(module_id) if isinstance(raw, dict) else None
+    if not isinstance(urls, list):
+        return ()
+    return tuple(pinned(" ".join(u for u in urls if isinstance(u, str))))
 
 
 def without_urls(goal: str) -> str:

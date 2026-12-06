@@ -17,7 +17,7 @@ from dataclasses import asdict, dataclass, field
 import logging
 from typing import TYPE_CHECKING, Any
 
-from tutor.curriculum import judge, paths, vet
+from tutor.curriculum import judge, paths, vet, webpages
 from tutor.curriculum.draft_prompt import CARDS_SCHEMA, with_lessons
 from tutor.curriculum.errors import MODEL_ERROR, RequestError
 from tutor.curriculum.plan_context import Scope
@@ -159,7 +159,8 @@ def build(ctx: Context, snap: Before, module_id: str) -> Result:
     if module is None:
         msg = f"{snap.subject}/{module_id} is not in the snapshot"
         raise RequestError(MODEL_ERROR, msg)
-    scope = Scope(snap.meta, module, snap.plan)
+    pins = webpages.module_pins(ctx.subjects.dir(snap.subject), module_id)
+    scope = Scope(snap.meta, module, snap.plan, pins)
     old = snap.live(module_id)
     out = Result(snap.subject, module_id)
     found = gather.gather(ctx, scope, old)

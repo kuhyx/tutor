@@ -5,6 +5,7 @@
 ``python -m tutor sql-cards``: seed the SQL lesson cards (``sql_cards_cli``).
 ``python -m tutor sql-pack`` / ``mock-prebuild``: drill pack, pre-built mocks.
 ``python -m tutor subject archive|unarchive ID``: hide a subject, or undo it.
+``python -m tutor merge-subjects --into ID --title T SRC...``: merge subjects.
 ``python -m tutor review-due SUBJECT``: re-publish its ``review_due.json`` rows.
 ``python -m tutor redraft start|status|drain|report``: the Fable backfill.
 ``python -m tutor postmortem UNIT --dry-run|--retry``: a unit's post-mortem;
@@ -30,6 +31,7 @@ from tutor import local_backfill
 from tutor.curriculum import (
     archive,
     coverage,
+    merge_cli,
     migrate,
     module_state_cli,
     regen,
@@ -57,6 +59,7 @@ TOOLS: Final[dict[str, ModuleType]] = {
     "sql-pack": sql_pack_cli,
     "mock-prebuild": mock_prebuild,
     "subject": archive,
+    "merge-subjects": merge_cli,
     "review-due": review_due_cli,
     "postmortem": postmortem_cli,
     "apply-postmortem": postmortem_future,

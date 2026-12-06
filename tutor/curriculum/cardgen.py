@@ -2,8 +2,9 @@
 """Just-in-time cards for a module that unlocked (status ``generating``).
 
 Sources: a pinned subject (URLs in the goal, ``webpages``) uses only those
-pages, the model keeping the ones that fit the module. Otherwise the model
-names canonical Wikipedia articles, code looks them up
+pages, the model keeping the ones that fit the module; a module listed in
+the subject's ``pinned.json`` (a merged subject) uses its own pages.
+Otherwise the model names canonical Wikipedia articles, code looks them up
 and searches for more (``wiki.candidates``), drops loosely matching hits and
 ranks the rest (``relevance``), and the model keeps only the on-topic pages
 (``judge.pick_sources``) BEFORE drafting. The model (no tools) drafts cards
@@ -90,7 +91,7 @@ def _pinned(ctx: Context, scope: Scope, urls: list[str]) -> list[wiki.Source] | 
 def sources(ctx: Context, scope: Scope) -> list[wiki.Source] | str:
     """The on-topic sources (seeded for the excerpt check), or why none."""
     meta, module = scope.meta, scope.module
-    urls = webpages.pinned(meta.goal)
+    urls = list(scope.pins) or webpages.pinned(meta.goal)
     if urls:  # the learner named the pages: no wiki search, one page may do
         return _pinned(ctx, scope, urls)
     titles = judge.propose_titles(ctx, scope)
@@ -114,7 +115,10 @@ def _outcome(
 ) -> tuple[dict[str, CardRec], str | None, str | None]:
     """Draft and check the cards: (kept cards, error, its ``error_kind``)."""
     # Every call sees the other modules, so each card lands in the right one.
-    scope = Scope(ctx.subjects.need_meta(subject), module, ctx.subjects.plan(subject))
+    pins = webpages.module_pins(ctx.subjects.dir(subject), module.id)
+    scope = Scope(
+        ctx.subjects.need_meta(subject), module, ctx.subjects.plan(subject), pins
+    )
     existing = ctx.subjects.cards(subject)
     try:
         found = sources(ctx, scope)

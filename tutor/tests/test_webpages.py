@@ -11,7 +11,7 @@ from tutor import sources
 from tutor.curriculum import cardgen, judge, plan_ops, planner, webpages, wiki
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.records import Meta, Plan
-from tutor.curriculum.subject_store import Change
+from tutor.curriculum.subject_store import Change, write_json
 from tutor.tests._cur import T0, make_ctx, module
 from tutor.tests.test_cardgen import drafted
 
@@ -123,3 +123,13 @@ def test_a_pinned_page_gone_at_card_time_fails_the_module(tmp_path: Path) -> Non
     error = cardgen.generate(ctx, "taste", "a")["error"]
     assert error == f"cannot fetch {DS}: no text for {DS}"
     assert fakes.prompts == []
+
+
+def test_a_modules_own_pinned_pages_beat_the_goals(tmp_path: Path) -> None:
+    ctx, fakes = _pinned(tmp_path)  # a merged subject's module (``merge``)
+    write_json(ctx.subjects.dir("taste") / webpages.PINS_FILE, {"a": [DS]})
+    fakes.replies.append({"keep": [], "why": ""})
+    error = cardgen.generate(ctx, "taste", "a")["error"]
+    assert error == "none of the 1 pinned page(s) covers this module"
+    assert "Do Things" in fakes.prompts[0][1]
+    assert "Taste for Makers" not in fakes.prompts[0][1]
