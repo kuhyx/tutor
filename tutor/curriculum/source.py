@@ -12,10 +12,11 @@ step, so the history and progress views read the same done-set.
 
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 from typing import TYPE_CHECKING, Any, Protocol
 
-from tutor.curriculum import card_rules, paths, profiles, rules, theory_phase
+from tutor.curriculum import card_rules, paths, profiles, retained, rules, theory_phase
 from tutor.curriculum import pick as picking
 from tutor.curriculum.check_marks import first_unchecked
 from tutor.curriculum.deck_source import DEFAULT_SUBJECT, DeckSource
@@ -118,7 +119,8 @@ class SubjectSource:
         """``pick.pick`` over the subject (``skip`` left out; ``module``: only it).
 
         An archived subject (``archive.py``) has nothing to teach. With no
-        ``card_id``, an unchecked card (``check_marks``) comes first.
+        ``card_id``, an unchecked card (``check_marks``) comes first. A
+        finished subject's due card holds every new one (``retained``).
         """
         view = self._view(gated=True, only=module)
         fold, now = self.ctx.fold(), self.ctx.clock()
@@ -130,8 +132,21 @@ class SubjectSource:
             raise err
         # A card read without Claude is checked before any new card (spec Q10).
         card_id = card_id or first_unchecked(view, fold, skip)
+        view = replace(view, retained=retained.hold(self.ctx, fold, now))
         chosen = picking.pick(view, fold, card_id, now, "" if card_id else skip)
         return next(c for c in self.cards() if c.id == chosen)
+
+    def hold_new(self, card_id: str) -> None:
+        """Refuse ``card_id`` if untaught while a finished subject's card is due.
+
+        The pick's own refusal (``locked`` + ``gate_cards``): the retained gate
+        on a path that never picks (a resumed session, ``phase_gate``).
+        """
+        fold = self.ctx.fold()
+        if card_id in fold.taught_ids(self.subject):
+            return
+        if retained.hold(self.ctx, fold, self.ctx.clock()).held:
+            self.pick(card_id)  # an untaught card while held: always raises
 
     def mark(self, card_id: str, session: str, *, done: bool) -> None:
         """A ``taught`` / ``untaught`` event, mirrored into ``progress.json``.

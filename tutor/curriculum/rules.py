@@ -17,9 +17,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
+from tutor.curriculum.retained import NOT_HELD
+
 if TYPE_CHECKING:
     from tutor.curriculum.fold import CardFold, Fold
     from tutor.curriculum.records import CardRec, Module, Plan
+    from tutor.curriculum.retained import Retained
 
 GOOD_GAP_MS: Final = 20 * 3600 * 1000
 GOOD_RATING: Final = 3
@@ -37,6 +40,7 @@ class View:
     title: str = ""  # shown instead of the slug (``no_card_left``)
     refused: frozenset[str] = frozenset()  # C3: modules never taught now
     only: str = ""  # C4: the next-card scan stays in this module
+    retained: Retained = NOT_HELD  # finished subjects' due cards: nothing new
 
     @property
     def waived(self) -> frozenset[str]:

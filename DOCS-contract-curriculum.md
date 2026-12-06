@@ -145,7 +145,8 @@ pass the same vectors.
   (`review`), null fields for an untaught card. Unlock never reads FSRS
   state (§6), so a divergence only shifts due dates.
 - Review queue (client, offline): all subjects; taught, `due <= now`, not
-  flagged, not suspended; sorted by `due`; no cap.
+  flagged, not suspended; `completed` subjects' cards first, then by `due`
+  (`DOCS-contract-retained.md`); no cap.
 - Review screen: front -> reveal back + excerpt + source host (link) -> 4
   rating buttons + "Flag". Client caches derived FSRS state, rebuildable from the log.
 
@@ -167,7 +168,10 @@ pass the same vectors.
   only once every earlier open module has each counted card taught (unless C3
   refuses that module now: `DOCS-contract-theory-phase.md`) and `reviewed`, no
   counted card of the subject is due (§5) and no earlier module is `generating`.
-  Started modules and other subjects are never held. The app reviews `gate_cards` (earlier unreviewed, then due; re-taught: again) before Next;
+  Started modules and other subjects are never held by it; the retained gate
+  holds every new card while a `completed` subject's card is due
+  (`DOCS-contract-retained.md`, `subject/card` keys first in `gate_cards`).
+  The app reviews `gate_cards` (earlier unreviewed, then due; re-taught: again) before Next;
   `gate_unchecked`, those read without Claude, pass by its check only: the app lists them (mockup F5).
 - Next-card pick (worker): subject = `body.subject` or
   `prefs.current_subject`; first card in (module order, card order) that is

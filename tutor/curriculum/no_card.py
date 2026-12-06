@@ -10,8 +10,10 @@ the app can offer the step itself; ``no_card_left`` adds
 ``due_in_subject`` and ``writing``. Both add ``gate_cards`` when the module
 gate refused (``rules.gate``): the exact cards to review before the next
 module, which the app opens at once, and ``gate_unchecked``: those of them
-read without Claude, which only its check passes (spec Q11). ``pick.pick``
-decides which one.
+read without Claude, which only its check passes (spec Q11). The retained
+gate (``retained.py``) puts a finished subject's due cards first in
+``gate_cards``, as ``subject/card`` keys, and adds ``retained_due`` (their
+count) with ``next`` ``reviews_due``. ``pick.pick`` decides which one.
 """
 
 from __future__ import annotations
@@ -115,18 +117,40 @@ def no_card_left(
     return RequestError(NO_CARD_LEFT, msg, extra=extra)
 
 
+def _retained(count: int) -> str:
+    """The step for ``count`` due cards of finished subjects."""
+    cards = "card" if count == 1 else "cards"
+    return f"review the finished subjects' {count} due {cards}"
+
+
+def retained_left(
+    title: str, count: int, due_at: int | None, *, writing: bool
+) -> RequestError:
+    """``no_card_left`` for a new card the retained gate holds (``retained.py``).
+
+    ``count`` finished subjects' cards are due, the earliest at ``due_at``:
+    ``next`` is ``reviews_due`` and ``retained_due`` is ``count``.
+    """
+    extra: dict[str, object] = {"subject_title": title, "writing": writing}
+    extra |= {"next": REVIEWS_DUE, "due_at": due_at, "retained_due": count}
+    msg = f"{title or 'This subject'} — {_retained(count)} first."
+    return RequestError(NO_CARD_LEFT, msg, extra=extra)
+
+
 class Held(NamedTuple):
     """Why an explicit card waits.
 
     ``need``: the module to review first; for the module gate, ``cards`` to
     review, ``due_at``, when the earliest is due, and ``unchecked``, the
-    cards among them only Claude's check passes.
+    cards among them only Claude's check passes; ``retained``: how many of
+    ``cards`` (the first ones) are finished subjects' due cards.
     """
 
     need: Module | None = None
     cards: list[str] | None = None
     due_at: int | None = None
     unchecked: list[str] | None = None
+    retained: int = 0
 
 
 def unchecked_of(view: View, fold: Fold, cards: list[str]) -> list[str]:
@@ -147,7 +171,8 @@ def locked(
     ``held.need``: the module to review first (``review_module``), when
     reviewing it is what opens ``module``; ``held.cards`` (the module gate):
     ``gate_cards`` to review first, ``reviews_due`` when only due cards
-    block; else ``next`` is ``none``.
+    block (or ``held.retained``: finished subjects' due cards, first); else
+    ``next`` is ``none``.
     """
     extra: dict[str, object] = {
         "subject_id": subject,
@@ -158,7 +183,11 @@ def locked(
     need, cards = held.need, held.cards
     if cards is not None:
         extra |= {"gate_cards": cards, "gate_unchecked": held.unchecked or []}
-    if module is not None and need is not None:
+    if module is not None and held.retained:
+        extra |= {"next": REVIEWS_DUE, "due_at": held.due_at}
+        extra["retained_due"] = held.retained
+        msg = f"{name} — “{module.title}” waits: {_retained(held.retained)} first."
+    elif module is not None and need is not None:
         extra |= {"next": REVIEW_MODULE, "module": need.id}
         extra["module_title"] = need.title
         msg = f"{name} — “{module.title}” opens once “{need.title}” is reviewed."
