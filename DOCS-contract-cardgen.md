@@ -23,7 +23,7 @@ rules and redraft: `DOCS-contract-redraft.md`.
      each), each fitting THIS module better than any other: another
      module's part or system only as what it is and does for the whole;
   6. code keeps the cards that pass the rules and the verbatim excerpt
-     check; 6a. the seven card rules (`DOCS-contract-redraft.md`); 7. model gates each card against the module summary and names
+     check; 6a. the card rules (`DOCS-contract-redraft.md`); 7. model gates each card against the module summary and names
      the plan module it fits best (`module`, enum of the plan's ids); code
      keeps it only for `on_topic:true` AND `module` = this module (fail
      closed: no verdict -> refused; an earlier module -> "duplicates", a

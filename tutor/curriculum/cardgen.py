@@ -8,7 +8,7 @@ and searches for more (``wiki.candidates``), drops loosely matching hits and
 ranks the rest (``relevance``), and the model keeps only the on-topic pages
 (``judge.pick_sources``) BEFORE drafting. The model (no tools) drafts cards
 from those texts; a card is kept only if it passes the deck's rules
-(``card_rules``), the verbatim excerpt check, the seven card rules (``vet``:
+(``card_rules``), the verbatim excerpt check, the card rules (``vet``:
 code checks, a judge, up to three repairs) and the per-card relevance gate
 (``judge.gate``). A new module is written by the draft tier (``tiers``), a
 requested regeneration (``Module.repeat``) by the repeat tier. No card

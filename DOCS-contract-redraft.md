@@ -3,16 +3,21 @@
 PC-only: nothing here is published to the phone. Part of
 `DOCS-contract-cardgen.md` (the generation pipeline of `DOCS-contract-curriculum.md` §3).
 
-- The seven card rules (`curriculum/quality.py`): one question per card; no
+- The ten card rules (`curriculum/quality.py`): one question per card; no
   unguessable name or number; an abbreviation card asks only for the
   expansion and carries a `mnemonic`; one term per card; a maths card answers
   with the formula; nothing subjective or hedged; a card the learner found
-  hard carries a `mnemonic`. Code checks, then a judge call; a failing card
-  is repaired by the model at most 3 times, then dropped
-  (`curriculum/vet.py`).
+  hard carries a `mnemonic`; a list card ("which three ...") comes after one
+  card per item and `requires` them (code only, where `requires` is known:
+  drafting, not `card_edit`); never the source's exact words ("in two
+  words", "what question does X say to ask"); a plain front (no source
+  sentence turned into a question, no hiding negation, an outside term
+  explained). The last three: `DOCS-cardgen-lessons-product-and-design-taste.md`.
+  Code checks, then a judge call; a failing card is repaired by the model at
+  most 3 times, then dropped (`curriculum/vet.py`).
 - Model tiers (`tutor/tiers.py`, PC-only): the draft tier (`claude-fable-5-2`,
   effort `xhigh`) writes a new module's cards (steps 1-7), drafts ahead,
-  judges the seven rules, writes interrogation paths and runs the redraft;
+  judges the card rules, writes interrogation paths and runs the redraft;
   the repeat tier (`claude-sonnet-5-5`, effort `high`) serves the live tutor,
   plans, profiles, `card_edit`, card splits and a requested regeneration
   (`python -m tutor regenerate`; the module carries `repeat:true` until it
@@ -20,7 +25,10 @@ PC-only: nothing here is published to the phone. Part of
   (`model_failed` / `claude_unavailable`), retried by `plan_approve`.
 - Interrogation paths (PC-only, never published): `subjects/<id>/paths.json`,
   card id -> `{rev, path}`; `path` = `opening`, `probes`, `misconception`,
-  `correction`, `hints`, `tell`, `pass_criterion`, `typed_follow_up`. Written
+  `correction`, `hints`, `tell` (what to state, never ask: names, numbers,
+  who a named person is, the source's own definitions, claims and coined
+  terms), `pass_criterion` (the excerpt's point; a list card: every item in
+  one uncued answer), `typed_follow_up`. Written
   by the draft tier per card revision; a path of another `rev` is stale and
   ignored, and the worker rewrites it in the background
   (`relay/redraft_task.py`). The tutor reads it as suggestions before its
@@ -40,3 +48,10 @@ PC-only: nothing here is published to the phone. Part of
   passing card keeps its old cards. State in `$TUTOR_DATA/redraft/`; the
   live queue is drained by the server, which waits while a reply is in
   flight.
+  CLI: `start` drafts archived subjects too and backs up `subjects/` to
+  `~/.local/share/tutor/backups/subjects-<time>/` first; `status` lists the
+  modules (exit 75 while any is pending); `report` writes
+  `~/.local/state/tutor/redraft/<time>/report.md` (flagged cards before and
+  after, rule violations per subject, suspended cards, modules that could not
+  be redrafted). Rehearse on a copy: `start --data DIR`, then
+  `drain --data DIR` (refuses the live data dir).

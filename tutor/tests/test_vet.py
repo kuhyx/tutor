@@ -146,6 +146,27 @@ def test_judge_edges(tmp_path: Path) -> None:
     assert said["c"][0].rule == quality_judge.NO_VERDICT
 
 
+def test_a_list_card_is_repaired_into_item_cards_and_the_list(tmp_path: Path) -> None:
+    ctx, fakes, batch = _batch(tmp_path)
+    listed = item("parts", "Which two parts does a crank have?")
+    fixed = [
+        item("arm", "What does a crank's arm do?", fixes="parts"),
+        item("pin", "What does a crank's pin do?", fixes="parts"),
+        item("parts", listed["front"], requires=["arm", "pin"], fixes="parts"),
+    ]
+    fakes.replies = [{"cards": fixed}, ok("arm", "pin", "parts")]
+    out = vet.vet(ctx, batch, [listed])
+    assert list(out.kept) == ["arm", "pin", "parts"]
+    assert out.kept["parts"].requires == ["arm", "pin"]
+    system, repair_prompt = fakes.prompts[0]
+    assert system == quality_judge.REPAIR_SYSTEM
+    assert "list_recall: a list card needs one card per item first" in repair_prompt
+    assert "A list card without its item cards" in system
+    judged = quality_judge.judge_schema(["x"])["properties"]["verdicts"]["items"]
+    assert quality.LIST not in judged["properties"]["broken"]["items"]["enum"]
+    assert f"so is `{quality.LIST}`" in quality_judge.JUDGE_SYSTEM
+
+
 def test_as_item_numbers_the_source() -> None:
     rec = card("a", 1, source=FOUND[0].url, mnemonic="m")
     assert vet.as_item("x", rec, FOUND)["source"] == 1

@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
 """What the card-drafting model call is told (``cardgen``): schema, rules, prompt.
 
-The seven card rules (``quality.RULES``) are part of it: the drafter reads
-the same wording the judge and the code checks enforce afterwards (``vet``).
+The card rules (``quality.RULES``) are part of it: the drafter reads the
+same wording the judge and the code checks enforce afterwards (``vet``).
 """
 
 from __future__ import annotations
@@ -27,7 +27,8 @@ FIELDS: Final = """\
 - `front`: ONE question, at most 25 words.
 - `back`: the answer, paraphrased, at most 30 words: exactly what the \
 `front` asks, nothing it does not (a "why" front gets the reason, not a \
-list of who else uses it or which stack it belongs to).
+list of who else uses it or which stack it belongs to), and nothing its \
+`excerpt` does not support: the tutor grades the learner against it.
 - `mnemonic`: a one-line memory aid of at most 40 words where the card \
 rules ask for one or it truly helps; "" otherwise.
 - `code`: only when the learner's goal asks for code on the cards, a short \
@@ -38,7 +39,8 @@ the goal names; "" otherwise. The whole card must stay under 2000 bytes.
 source text, one contiguous span that supports the answer (code checks it).
 - `id`: lowercase words joined by dashes, at most 40 characters.
 - `requires`: ids of cards (listed or earlier in your answer) the learner \
-must know first; [] for none."""
+must know first; [] for none. A list card requires its item cards, which \
+come before it in your answer."""
 SCOPE: Final = f"""\
 Every card must serve what the module covers (its description), for the \
 subject the learner asked for; skip source passages about anything else. \

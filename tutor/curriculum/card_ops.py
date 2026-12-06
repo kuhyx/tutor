@@ -172,7 +172,7 @@ class Draft:
     source: str
     quote: str = ""  # words the supporting sentence holds (``quote``)
     # Built by code from a fixed bank (the LeetCode toolbox), in a format of
-    # its own: the seven card rules judge written cards, not these.
+    # its own: the card rules judge written cards, not these.
     code_built: bool = False
     # What made it, beyond its URL (``rework:<slug>``): the mark's ``source``.
     origin: str = ""

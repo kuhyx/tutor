@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""The seven card rules' code checks, on the cards kuhy flagged."""
+"""The card rules' code checks, on the cards kuhy flagged or kept failing."""
 
 from __future__ import annotations
 
@@ -94,3 +94,64 @@ def test_counts_and_text() -> None:
     }
     assert all(rule in quality.RULES for rule in quality.RULE_IDS)
     assert quality.describe(found).startswith("one_question:")
+
+
+# product-and-design-taste (2026-11/12): the seven list cards ("which three
+# traits ...") drew 8 Again in 23 reviews (35%), the rest 9%; kuhy's flag on
+# one: "create 4 questions in total, 1 per item, then the list".
+@pytest.mark.parametrize(
+    "front",
+    [
+        "Which three traits do the very best startup ideas have in common?",
+        "What two components make up a startup idea?",
+        "In which three ways does being good help a startup?",
+        "What are Goedecke's four basic principles of playing politics?",
+        "What are the two main arguments of the reduce callback?",
+        "Jakie trzy polityki może ogłosić domena w DMARC?",
+    ],
+)
+def test_a_list_card_needs_its_item_cards_first(front: str) -> None:
+    rules = quality.problems(front, "A, b and c.", requires=[])
+    assert [p.rule for p in rules] == [quality.LIST]
+    assert "one card per item" in rules[0].why
+    assert quality.problems(front, "A, b and c.", requires=["item-a"]) == []
+    assert _rules(front, "A, b and c.") == set()  # requires unknown: not checked
+
+
+@pytest.mark.parametrize(
+    "front",
+    [
+        "Which of the two sort orders was applied?",
+        "What does the two-pointer scan do first?",
+        "What does two do?",
+        "Why does 5% weekly growth give 12.6x a year?",
+    ],
+)
+def test_one_answer_fronts_are_no_list(front: str) -> None:
+    assert quality.problems(front, "One thing.", requires=[]) == []
+
+
+# Asked for the source's own words, 4 cards drew 5 Again in 14 reviews.
+@pytest.mark.parametrize(
+    "front",
+    [
+        "What question does the essay say to ask yourself to test an idea?",
+        "Which question does the author recommend asking to spot such ideas?",
+        "In two words, what does it take to be a good founder?",
+        "What is the author's one-line answer to how a startup avoids dying?",
+    ],
+)
+def test_a_card_never_asks_for_the_sources_exact_words(front: str) -> None:
+    rules = quality.problems(front, "An answer.")
+    assert [p.rule for p in rules] == [quality.WORDING]
+    assert "asks for the source's words" in rules[0].why
+
+
+def test_a_question_as_the_answer_is_not_exact_wording() -> None:
+    front = "What question decides whether a startup is default alive?"
+    assert _rules(front, "Does it reach profit on the money it has left?") == set()
+
+
+def test_the_judge_rules_on_all_but_the_list_rule() -> None:
+    assert quality.LIST not in quality.JUDGED
+    assert set(quality.JUDGED) | {quality.LIST} == set(quality.RULE_IDS)

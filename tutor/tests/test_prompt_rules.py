@@ -200,3 +200,64 @@ def test_dont_know_button_gets_a_short_explanation_and_an_easier_question(
     assert "If a check is open it is not graded and stays open" in rule
     # Rule 6 points at the exception instead of contradicting it.
     assert 'the "I don\'t know" button (rule 12)' in _rule(text, 6)
+
+
+# product-and-design-taste, 128 sessions (DOCS-cardgen-lessons-...): 23 first
+# turns asked "what do you know about" a portrait, a company or its founders,
+# and one asked what a word only the answer held means ("maker").
+@PROFILES
+def test_diagnosis_never_asks_about_names_or_coined_terms(
+    profile: profiles.Profile,
+) -> None:
+    rule = _rule(system_prompt(CARD, [], profile), 1)
+    assert "a proper name (a person, company, product, work, event)" in rule
+    assert "a term the source coins is introduced in one plain sentence" in rule
+    assert "a word that appears only in the card's answer" in rule
+    assert "one entry in `questions` per term" in rule  # rule 1 still diagnoses
+
+
+# 2026-11-20: eleven "is this company a startup?" questions before the
+# author's definition; 2026-12-05: "I do not see how this line of questioning
+# is supposed to lead me to the answer"; "calculate compound growth in my
+# head, which is crazy".
+@PROFILES
+def test_the_sources_own_view_is_stated_not_extracted(
+    profile: profiles.Profile,
+) -> None:
+    rule = _rule(system_prompt(CARD, [], profile), 3)
+    assert "Never state the target card's answer until" in rule  # still Socratic
+    assert "Reasoning cannot reach the source's own definition" in rule
+    assert "after at most one question" in rule
+    assert "Never ask the learner to guess what the author thinks" in rule
+    assert "told it is the source's view" in rule
+    assert "gets the answer at once" in rule
+    assert "No mental arithmetic beyond one step" in rule
+
+
+# 2026-12-02: "so it can get funding more easily" failed, the same idea passed
+# two days later; a list card passed on items drawn out one by one, then was
+# rated Again at its first review and flagged.
+@PROFILES
+def test_checks_hold_the_excerpts_point_and_lists_uncued(
+    profile: profiles.Profile,
+) -> None:
+    rule = _rule(system_prompt(CARD, [], profile), 5)
+    assert "The pass bar is the excerpt's point" in rule
+    assert "beyond its excerpt is never required" in rule
+    assert "one reply names them all without cues" in rule
+    assert "never stands in for the answer" in rule
+
+
+@PROFILES
+def test_judgement_questions_name_their_standard(profile: profiles.Profile) -> None:
+    rule = _rule(system_prompt(CARD, [], profile), 11)
+    assert "has a right answer only under a standard you have stated" in rule
+    assert "without choices" in rule
+
+
+# 2026-12-04: "I've added a separate card", then the add was refused.
+@PROFILES
+def test_an_edit_is_not_announced_as_done(profile: profiles.Profile) -> None:
+    rule = _rule(system_prompt(CARD, [], profile), 15)
+    assert "what you are changing, never that it is done" in rule
+    assert "the app confirms each edit in the chat" in rule

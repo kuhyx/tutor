@@ -5,7 +5,7 @@
 too) into ``$TUTOR_DATA/redraft/`` and queues one unit per module that has
 cards. A drainer (``drain``; the live server runs one, a sandbox runs
 ``redraft drain`` on a copy) builds each unit from the snapshot alone
-(``unit``: sources, draft, the seven card rules, the relevance gate, the
+(``unit``: sources, draft, the card rules, the relevance gate, the
 old-to-new match, an audit, the cut into modules of at most 12 cards, the
 interrogation paths) and swaps it into the subject atomically (``swap``).
 Every model reply is cached on disk by its prompt (``replies``), so a

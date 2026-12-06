@@ -7,7 +7,9 @@ probes that separate knowing from guessing, the likely misconception and its
 correction, a hint ladder, facts to state instead of asking the learner to
 guess them, the pass criterion, and whether a typed follow-up after a
 correct pick adds anything. They are suggestions (``path_prompt``): the
-tutor may leave the path whenever the learner does.
+tutor may leave the path whenever the learner does. What goes in ``tell``
+and the openings' limits come from the product-and-design-taste sessions
+(``DOCS-cardgen-lessons-product-and-design-taste.md``).
 
 PC-only: ``subjects/<subj>/paths.json`` maps a card id to ``{"rev", "path"}``.
 It is never published (the phone and the 2 KB card budget are untouched) and
@@ -60,19 +62,25 @@ specific to the card. The learner has no background in the subject. For \
 every card return:
 - `id`: the card's id.
 - `opening`: the first question to ask, diagnosing what the learner already \
-knows; answerable by reasoning, never by guessing a name or a number. When \
-the card is about how to act, design, review, estimate or decide, make it a \
-short concrete scenario (who, what, the numbers) that the learner must decide \
-in, rather than asking for the claim back.
+knows; answerable by reasoning, never by guessing a name or a number, and \
+never "what do you know about" a person, company, work or a term the source \
+coins (put those in `tell`). When the card is about how to act, design, \
+review, estimate or decide, make it a short concrete scenario (who, what, \
+the numbers) that the learner must decide in, rather than asking for the \
+claim back.
 - `probes`: 1-3 follow-up questions that tell knowing from guessing (a \
 changed case, a "what if", a why).
 - `misconception`: the wrong idea a beginner most likely holds here.
 - `correction`: how to correct it, in one or two sentences.
 - `hints`: 2-3 hints, weakest first; none states the answer outright.
 - `tell`: facts the tutor must STATE and never ask the learner to guess \
-(arbitrary names, numbers, record names, syntax); [] when there are none.
+(arbitrary names, numbers, record names, syntax, who a named person or \
+company is, and the source's own definitions, claims, coined terms and what \
+it stresses most: reasoning cannot reach an author's view, so it is stated \
+early and the learner then applies it); [] when there are none.
 - `pass_criterion`: what the learner must say or show for the card to count \
-as understood.
+as understood: the excerpt's point, never more. For a card asking for \
+several items: every item, named in one answer without cues.
 - `typed_follow_up`: true only when, after the learner picks the right \
 option of a multiple-choice question, a typed explanation would show \
 understanding the pick cannot (a "why" or mechanism card). false when the \
