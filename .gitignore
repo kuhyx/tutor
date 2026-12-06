@@ -8,3 +8,5 @@ coverage.lcov
 .ruff_cache/
 .demo/
 build/
+# stray uv lock: setup_dev.sh installs with pip from pyproject pins
+uv.lock
