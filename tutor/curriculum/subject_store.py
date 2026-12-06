@@ -26,7 +26,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 LOCK: Final = threading.RLock()
-MAX_PLAN_BYTES: Final = 16_000
+# Six ten-module plans merged into one (``merge``) are ~26 KB; room to go deeper.
+MAX_PLAN_BYTES: Final = 48_000
 
 
 @dataclass
@@ -48,7 +49,7 @@ def meta_json(meta: Meta) -> dict[str, Any]:
 
 
 def plan_json(plan: Plan) -> dict[str, Any]:
-    """The plan's contract shape (flags only when set); <= 16 KB."""
+    """The plan's contract shape (flags only when set); <= 48 KB."""
     out = asdict(plan)
     for module in out["modules"]:  # an unset flag keeps the old shape
         for flag in ("pregenerated", "repeat"):

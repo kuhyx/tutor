@@ -147,7 +147,9 @@ archived subject (or unarchiving a live one) appends nothing and is ok.
   `subjects/{id}` and bumps `rev.catalog` before it writes the result, so
   Home drops it on every device (the app hides it already at the tap). A
   Home pick (`prefs.current_subject`) of an archived subject is ignored.
-  Undo re-PUTs every part.
+  Undo re-PUTs every part. A starting worker also checks archived ids whose
+  files are gone (a merge moved them, `DOCS-contract-merge.md`), so their
+  copies go even when it was down meanwhile.
 - **Kept.** Its files under `subjects/{id}/`, its transcripts and its ids
   stay. A new `subject_new` with the same text gets a new id (`car-2`),
   even when the archived draft had failed.

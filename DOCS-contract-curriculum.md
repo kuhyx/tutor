@@ -31,6 +31,9 @@ pass the same vectors.
   one drafted with the plan. Only electrical subjects get schemdraw diagrams;
   the engine drops `diagram` for the others.
 
+## 1a. Merging subjects
+`python -m tutor merge-subjects` (PC only): `DOCS-contract-merge.md`.
+
 ## 2. Plan: `subjects/{subj}/plan` (worker)
 ```json
 {"rev":2,"status":"draft","notes":"why this order (<=600 ch)",

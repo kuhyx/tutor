@@ -34,6 +34,7 @@ class Scope:
     meta: Meta
     module: Module
     plan: Plan | None
+    pins: tuple[str, ...] = ()  # the module's own pinned pages (``webpages``)
 
     def about(self) -> str:
         """The learner's goal, the module and the plan around it, as text."""

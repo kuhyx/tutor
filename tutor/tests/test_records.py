@@ -86,9 +86,9 @@ def test_plan_round_trip() -> None:
 
 def test_plan_size_cap() -> None:
     plan = Plan(
-        1, "draft", "n", [Module(f"m{i}", "x" * 120, "s" * 300) for i in range(60)]
+        1, "draft", "n", [Module(f"m{i}", "x" * 120, "s" * 300) for i in range(110)]
     )
-    with pytest.raises(RequestError, match="16000 bytes"):
+    with pytest.raises(RequestError, match="48000 bytes"):
         plan_json(plan)
 
 
