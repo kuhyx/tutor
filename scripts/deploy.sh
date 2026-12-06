@@ -16,5 +16,5 @@ readonly REPO
 # is off. Under machine load the plain build overran 60 s.
 "$REPO/scripts/check_web_build_config.sh" --source-only "$REPO/app"
 (cd "$REPO/app" && fvm flutter pub get)
-(cd "$REPO/app" && fvm flutter build web --release --no-pub --no-wasm-dry-run --base-href /app/)
+(cd "$REPO/app" && fvm flutter build web --release --no-pub -O1 --no-wasm-dry-run --no-source-maps --no-tree-shake-icons --base-href /app/)
 exec "$REPO/scripts/tutor_deploy.sh" "$@"

@@ -33,7 +33,7 @@ if [[ -f "$stamp_file" && -f "build/web_fixture/main.dart.js" ]]; then
 fi
 
 # Build the fixture.
-fvm flutter build web --release --no-pub --no-wasm-dry-run -O1 --no-source-maps -t tool/fixture/main.dart -o build/web_fixture --base-href "$href"
+fvm flutter build web --release --no-pub -O1 --no-wasm-dry-run --no-source-maps --no-tree-shake-icons -t tool/fixture/main.dart -o build/web_fixture --base-href "$href"
 
 # Write stamp after successful build.
 echo "$stamp" > "$stamp_file"
