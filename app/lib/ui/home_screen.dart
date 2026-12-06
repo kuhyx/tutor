@@ -231,6 +231,8 @@ class _HomeScreenState extends State<HomeScreen> {
           presence: _presence.state,
           runner: _runner,
           onReview: () => _go(() => openReview(context, _s)),
+          onReviewRetained: () =>
+              _go(() => openReview(context, _s, retained: true)),
           onDrill: () => _go(() => openReview(context, _s, drill: true)),
           onReviewModule: (m) => _go(() => openReview(context, _s, module: m)),
           onReviewSubject: (id, title) =>

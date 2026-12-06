@@ -138,6 +138,7 @@ class HomeLoader {
       cardTally: snap.cardTally,
       dueBySubject: snap.dueBySubject,
       dueByModule: snap.dueByModule,
+      retainedDue: snap.retainedDue,
     );
   }
 
@@ -199,7 +200,11 @@ class HomeLoader {
     entries.sort((a, b) => a.meta.title.compareTo(b.meta.title));
     final folded = fold(await events.all(), cards);
     final now = _now().toUtc();
-    final queue = reviewQueue(folded, cards, now);
+    final retained = {
+      for (final e in entries)
+        if (e.meta.retained) e.id,
+    };
+    final queue = reviewQueue(folded, cards, now, retained: retained);
     // One fold per subject feeds the review button, the tally and the
     // badge's module sheet.
     final progress = {
@@ -227,6 +232,9 @@ class HomeLoader {
               if (t.due > 0) m: t.due,
           },
       },
+      retainedDue: queue
+          .where((d) => retained.contains(subjectOf(d.key)))
+          .length,
     );
   }
 }

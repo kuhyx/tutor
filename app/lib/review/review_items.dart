@@ -1,6 +1,7 @@
-/// What a review run shows: the due queue (all subjects, or one), a
-/// module's cards not yet passed, a module's due cards, and the module
-/// gate's cards (`gate_cards`, curriculum §6), from the folded event log.
+/// What a review run shows: the due queue (all subjects, or one; the
+/// finished subjects' cards first, or only them), a module's cards not yet
+/// passed, a module's due cards, and the module gate's cards (`gate_cards`,
+/// curriculum §6), from the folded event log.
 /// The module and gate lists pull the log first, so a card taught on another
 /// device a minute ago is in, and one rated Good since never comes back.
 library;
@@ -52,28 +53,38 @@ class GateReview {
   final String? title;
 }
 
+/// The retained subjects (the retained gate, `DOCS-contract-retained.md`):
+/// the finished ones (`completed`, every module mastered). Their due cards
+/// lead the queue, and the worker opens no new card while one is due.
+Set<String> retainedSubjects(Iterable<SubjectData> subjects) => {
+  for (final s in subjects)
+    if (s.meta.retained) s.id,
+};
+
 /// Builds the due queue across all subjects, or only [subject]'s (a
-/// Review button inside a subject never mixes in another subject's cards).
+/// Review button inside a subject never mixes in another subject's cards),
+/// or with [retainedOnly] only the finished subjects' (Home's retained
+/// button). The finished subjects' cards come first.
 Future<List<ReviewItem>> dueItems({
   required Catalog catalog,
   required EventLog events,
   required DateTime now,
   String? subject,
+  bool retainedOnly = false,
 }) async {
   final subjects = await catalog.cached();
-  final infos = <String, CardInfo>{};
-  for (final s in subjects.values) {
-    for (final MapEntry(:key, :value) in s.cards.entries) {
-      infos['${s.id}/$key'] = CardInfo(
-        rev: value.rev,
-        suspended: value.suspended,
-      );
-    }
-  }
-  final queue = reviewQueue(fold(await events.all(), infos), infos, now);
+  final infos = cardInfos(subjects.values);
+  final retained = retainedSubjects(subjects.values);
+  final queue = reviewQueue(
+    fold(await events.all(), infos),
+    infos,
+    now,
+    retained: retained,
+  );
   return [
     for (final due in queue)
-      if (subject == null || due.key.startsWith('$subject/'))
+      if ((subject == null || due.key.startsWith('$subject/')) &&
+          (!retainedOnly || retained.contains(subjectOf(due.key))))
         ?_item(subjects, due.key),
   ];
 }
@@ -125,7 +136,8 @@ Future<List<ReviewItem>> moduleDueItems({
 }
 
 /// The module gate's review: [cards] (the worker's `gate_cards` of
-/// [subject], its order) minus the ones the newest log shows passed and
+/// [subject], its order; a `subject/card` key is another subject's card,
+/// the retained gate's) minus the ones the newest log shows passed and
 /// not due at [now] (rated since the worker answered); unknown, flagged and
 /// suspended cards are left out.
 Future<List<ReviewItem>> gateItems({
@@ -146,9 +158,10 @@ Future<List<ReviewItem>> gateItems({
     return !folded.reviewed.contains(key) || !memory.due.isAfter(now);
   }
 
+  String key(String id) => id.contains('/') ? id : '$subject/$id';
   return [
     for (final id in cards)
-      if (open('$subject/$id')) ?_item(subjects, '$subject/$id'),
+      if (open(key(id))) ?_item(subjects, key(id)),
   ];
 }
 

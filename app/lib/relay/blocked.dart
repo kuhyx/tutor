@@ -6,7 +6,9 @@
 /// and `gate_cards` (the module gate, curriculum §6: the exact cards to
 /// review before the next module; the app opens that review at once) with
 /// `gate_unchecked` (those of them read without Claude: only its check
-/// passes them, so the app lists them instead, mockup F5). The
+/// passes them, so the app lists them instead, mockup F5) and
+/// `retained_due` (the retained gate: that many of the first `gate_cards`
+/// are finished subjects' due cards, `subject/card` keys). The
 /// app builds its own one-line "why" from those, never the worker's `error`
 /// text. A result without `next` reads as `none`. An old `daily_new_cap`
 /// (the cap is gone) is no block any more.
@@ -52,6 +54,7 @@ class Blocked {
     this.gateCards = const [],
     this.gateUnchecked = const [],
     this.writing = false,
+    this.retainedDue = 0,
   });
 
   /// Reads the fields from the result node (or its `data`, to be safe).
@@ -92,6 +95,7 @@ class Blocked {
       gateCards: ids('gate_cards'),
       gateUnchecked: ids('gate_unchecked'),
       writing: field('writing') == true,
+      retainedDue: number('retained_due') ?? 0,
     );
   }
 
@@ -130,6 +134,10 @@ class Blocked {
   /// passes them; an older worker sends none).
   final List<String> gateUnchecked;
 
+  /// The retained gate: how many finished subjects' cards are due (they
+  /// lead [gateCards]); 0 when it does not hold.
+  final int retainedDue;
+
   /// The module gate holds the next card for a review.
   bool get gated => gateCards.isNotEmpty;
 
@@ -142,6 +150,9 @@ class Blocked {
   /// The line for kuhy: why, and what is next; [now] decides whether the
   /// due time needs its date.
   String text({DateTime? now}) => switch (code) {
+    _ when retainedDue > 0 =>
+      "Review the finished subjects' $retainedDue due "
+          '${retainedDue == 1 ? 'card' : 'cards'} first.',
     lockedCode =>
       reviewsModule
           ? 'That is locked until “${moduleTitle ?? module}” is reviewed.'

@@ -1,5 +1,7 @@
 /// Where Start goes while Claude is out (kuhy, 2026-11-26; plan e79be0be-0
-/// step 2): due cards in the scope Start was pressed for -> the FSRS Review
+/// step 2): a finished subject's due card, in any scope (the retained gate:
+/// the PC reads nothing new meanwhile) -> the Review of those; else due
+/// cards in the scope Start was pressed for -> the FSRS Review
 /// (due queue only); else an untaught drafted card -> read mode; else a
 /// taught card -> the drill; else read mode's empty glyph.
 ///
@@ -35,8 +37,11 @@ import 'package:tutor/ui/nav_read.dart';
 export 'package:tutor/session/session_entry.dart' show SessionEntry;
 export 'package:tutor/ui/free_chat.dart' show openFreeChat;
 
-/// The chooser's four answers.
+/// The chooser's five answers.
 enum FallbackRoute {
+  /// The FSRS Review on the finished subjects' due cards.
+  retained,
+
   /// The FSRS Review on the due queue.
   review,
 
@@ -50,13 +55,17 @@ enum FallbackRoute {
   empty,
 }
 
-/// The order itself: [due] cards, [readable] (an untaught card to read),
-/// [taught] (a card the drill can ask).
+/// The order itself: [retained] (finished subjects' due cards), [due]
+/// cards, [readable] (an untaught card to read), [taught] (a card the drill
+/// can ask).
 FallbackRoute chooseFallback({
   required int due,
   required bool readable,
   required bool taught,
-}) => due > 0
+  int retained = 0,
+}) => retained > 0
+    ? FallbackRoute.retained
+    : due > 0
     ? FallbackRoute.review
     : readable
     ? FallbackRoute.read
@@ -76,6 +85,13 @@ Future<FallbackRoute> decideFallback(
   RequestRunner? runner,
   DateTime Function() now = DateTime.now,
 }) async {
+  final retained = await dueItems(
+    catalog: s.catalog,
+    events: s.events,
+    now: now().toUtc(),
+    retainedOnly: true,
+  );
+  if (retained.isNotEmpty) return FallbackRoute.retained;
   final due = await dueItems(
     catalog: s.catalog,
     events: s.events,
@@ -136,6 +152,12 @@ Future<void> openFallback(
       : (await s.catalog.cached())[subject]?.meta.title;
   if (!context.mounted) return;
   await switch (route) {
+    FallbackRoute.retained => openReview(
+      context,
+      s,
+      retained: true,
+      unavailable: unavailable,
+    ),
     FallbackRoute.review => openReview(
       context,
       s,

@@ -38,6 +38,7 @@
   "doneStep": "Done",
   "tooltip_sync": "Sync",
   "tooltip_review": "Review",
+  "tooltip_retained": "Review finished subjects first",
   "tooltip_drill": "Drill",
   "tooltip_plan": "Plan",
   "tooltip_cards": "Cards",

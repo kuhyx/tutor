@@ -40,6 +40,7 @@ class HomeBody extends StatelessWidget {
     required this.onFinish,
     this.onReviewModule,
     this.onReviewSubject,
+    this.onReviewRetained,
     this.archiver,
     this.onFreeChat,
     super.key,
@@ -59,6 +60,9 @@ class HomeBody extends StatelessWidget {
 
   /// Reviews one subject's due cards (id, title).
   final void Function(String subject, String title)? onReviewSubject;
+
+  /// Reviews the finished subjects' due cards (the retained gate).
+  final VoidCallback? onReviewRetained;
 
   /// Starts a done module's review.
   final ValueChanged<ModuleRef>? onReviewModule;
@@ -100,6 +104,7 @@ class HomeBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = data.today;
     final entry = sessionEntry(data.live, data.currentSubject);
+    final retained = data.retainedDue > 0 && onReviewRetained != null;
     final scheme = Theme.of(context).colorScheme;
     // Wide: today on the left; subjects and a new one on the right.
     final first = <Widget>[
@@ -138,11 +143,24 @@ class HomeBody extends StatelessWidget {
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
                 children: [
+                  // The retained gate: a finished subject's due cards come
+                  // before anything new, so reviewing them is the main
+                  // button (the PC refuses new cards meanwhile).
+                  if (retained)
+                    GlyphButton(
+                      icon: Icons.history_edu,
+                      semanticLabel:
+                          'Review retained cards (${data.retainedDue})',
+                      count: data.retainedDue,
+                      tooltip: (l) => l.tooltip_retained,
+                      filled: true,
+                      onPressed: onReviewRetained,
+                    ),
                   GlyphButton(
                     icon: entry.kind.glyph,
                     semanticLabel: entry.semanticLabel,
                     tooltip: entry.kind.word,
-                    filled: true,
+                    filled: !retained,
                     onPressed: () => onSession(entry),
                   ),
                   // Every subject's due cards. Nothing due: no button (kuhy,

@@ -158,7 +158,8 @@ Future<bool> openGateReview(
 /// with [unavailable] as the "Claude limit" banner; [module] reviews that
 /// module's taught cards instead of the due queue (with [dueOnly]: only the
 /// module's cards in the due queue); [subject] (titled
-/// [subjectTitle]) keeps the due queue to that subject.
+/// [subjectTitle]) keeps the due queue to that subject; [retained] to the
+/// finished subjects' due cards (the retained gate).
 Future<void> openReview(
   BuildContext context,
   TutorServices s, {
@@ -168,6 +169,7 @@ Future<void> openReview(
   bool dueOnly = false,
   String? subject,
   String? subjectTitle,
+  bool retained = false,
   bool replace = false,
 }) => _push(
   context,
@@ -179,6 +181,7 @@ Future<void> openReview(
     dueOnly: dueOnly,
     subject: subject,
     subjectTitle: subjectTitle,
+    retained: retained,
   ),
   replace: replace,
 );

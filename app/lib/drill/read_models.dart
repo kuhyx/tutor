@@ -1,5 +1,6 @@
-/// Read mode (no model, DOCS-relay.md "read_next" / "read_rate"): the next
-/// untaught card with its back and source, rated "got it" or "again".
+/// Read mode (no model, DOCS-relay-fallback.md "read_next" / "read_rate"):
+/// the next untaught card with its back and source, rated "got it" or
+/// "again".
 library;
 
 import 'package:tutor/drill/drill_models.dart';
@@ -81,15 +82,21 @@ class ReadCard {
 sealed class ReadNext {
   const new();
 
-  /// Parses a `read_next` result: `{empty:true}` or a card to read.
-  factory fromJson(Json j) =>
-      flag(j, 'empty') ? const ReadEmpty() : ReadPrompt.fromJson(j);
+  /// Parses a `read_next` result: `{empty:true}` (with `retained_due`
+  /// when the retained gate holds) or a card to read.
+  factory fromJson(Json j) => flag(j, 'empty')
+      ? ReadEmpty(retainedDue: intOr(j, 'retained_due') ?? 0)
+      : ReadPrompt.fromJson(j);
 }
 
 /// Nothing left to read.
 class ReadEmpty extends ReadNext {
   /// Creates the value.
-  const new();
+  const new({this.retainedDue = 0});
+
+  /// The retained gate: finished subjects' due cards hold every new card
+  /// (0: nothing holds, every open card is read).
+  final int retainedDue;
 }
 
 /// One open card.

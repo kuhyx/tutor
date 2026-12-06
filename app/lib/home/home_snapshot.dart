@@ -36,7 +36,12 @@ class HomeSnapshot {
     this.cardTally = const {},
     this.dueBySubject = const {},
     this.dueByModule = const {},
+    this.retainedDue = 0,
   });
+
+  /// The finished subjects' cards due now (the retained gate): while any
+  /// is, Home's main button reviews them and the PC teaches nothing new.
+  final int retainedDue;
 
   /// Subject id -> module id -> its due cards, only modules with some (the
   /// badge's module sheet; off-plan cards are in no module).

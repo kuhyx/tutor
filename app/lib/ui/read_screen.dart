@@ -18,6 +18,7 @@ import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/ui/code_glyphs.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/drill_parts.dart';
+import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/read_parts.dart';
 import 'package:tutor/ui/relay_cue.dart';
 import 'package:tutor/widgets/spoken_label.dart';
@@ -137,6 +138,24 @@ class _ReadScreenState extends State<ReadScreen> {
       ReadDots(_run.rated),
       const SizedBox(height: AppSpacing.md),
       switch (_run.stage) {
+        ReadStage.empty when _run.retainedDue > 0 => SizedBox(
+          height: 360,
+          child: Center(
+            child: GlyphButton(
+              icon: Icons.history_edu,
+              semanticLabel:
+                  'Review retained cards (${_run.retainedDue}): the finished '
+                  'subjects come first',
+              count: _run.retainedDue,
+              size: 96,
+              filled: true,
+              tooltip: (l) => l.tooltip_retained,
+              onPressed: () => unawaited(
+                openReview(context, widget.services, retained: true),
+              ),
+            ),
+          ),
+        ),
         ReadStage.empty => SizedBox(
           height: 360,
           child: Center(

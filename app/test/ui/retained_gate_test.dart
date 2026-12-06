@@ -1,0 +1,197 @@
+// The retained gate in the app (kuhy, 2026-12-06): while a finished
+// subject's card is due, Home's main button reviews those cards, the PC's
+// refusal (`retained_due`, `subject/card` keys in `gate_cards`) opens their
+// review inline, read mode offers them instead of new cards, and the outage
+// chooser sends to them first.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tutor/app/services.dart';
+import 'package:tutor/drill/read_models.dart';
+import 'package:tutor/home/catalog.dart';
+import 'package:tutor/model/log_event.dart';
+import 'package:tutor/relay/blocked.dart';
+import 'package:tutor/session/fallback_route.dart';
+import 'package:tutor/sync/json_tree.dart';
+import 'package:tutor/ui/home_screen.dart';
+import 'package:tutor/ui/read_screen.dart';
+import 'package:tutor/ui/review_screen.dart';
+import 'package:tutor/ui/session/session_screen.dart';
+import 'package:tutor/widgets/spoken_label.dart';
+
+import '../support/fake_rtdb.dart';
+import '../support/fake_stream.dart';
+import '../support/label_finders.dart';
+import '../support/ui.dart';
+
+final int _month = DateTime.now().millisecondsSinceEpoch - 30 * 86400000;
+
+/// The fixture plus `taste`, a finished subject whose card x was taught a
+/// month ago (so it is due now, whatever the clock).
+Future<(FakeRtdb, FakeStream, TutorServices)> _setUp() async {
+  final db = fixtureDb();
+  db.root = setAt(db.root, 'tutor/v1-e2e/subjects/taste', {
+    'meta': {
+      'title': 'Product taste',
+      'goal': 'taste',
+      'status': 'completed',
+      'created': 1,
+      'plan_rev': 1,
+      'rev': 1,
+      'origin': 'generated',
+    },
+    'cards': {
+      'x': {
+        'module': 't',
+        'order': 1,
+        'front': 'What is taste?',
+        'back': 'Knowing what is good.',
+        'source': 'https://paulgraham.com/taste.html',
+        'excerpt': 'taste is knowing what is good',
+        'requires': <String>[],
+        'rev': 1,
+        'origin': 'generated',
+        'created': 1,
+        'suspended': false,
+      },
+    },
+  });
+  final stream = FakeStream();
+  final s = await fixtureServices(db, stream);
+  await Catalog(client: db.client(), kv: s.kv).fetch('taste');
+  await s.events.record(TaughtEvent(subject: 'taste', card: 'x', at: _month));
+  return (db, stream, s);
+}
+
+// A request in flight spins forever: pump a while instead of settling.
+Future<void> _settle(WidgetTester t) async {
+  for (var i = 0; i < 10; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  test("the refusal: how many finished subjects' cards hold it", () {
+    final one = Blocked.fromResult({
+      'next': 'reviews_due',
+      'retained_due': 1,
+      'gate_cards': ['taste/x'],
+    });
+    expect(one.retainedDue, 1);
+    expect(one.gated, isTrue);
+    expect(one.text(), "Review the finished subjects' 1 due card first.");
+    final two = Blocked.fromResult({'code': 'locked', 'retained_due': 2});
+    expect(two.text(), "Review the finished subjects' 2 due cards first.");
+    expect(Blocked.fromResult(const {}).retainedDue, 0);
+  });
+
+  test('read mode: an empty reply may say the retained gate holds it', () {
+    final held = ReadNext.fromJson({'empty': true, 'retained_due': 3});
+    expect((held as ReadEmpty).retainedDue, 3);
+    final empty = ReadNext.fromJson({'empty': true});
+    expect((empty as ReadEmpty).retainedDue, 0);
+  });
+
+  test('the outage chooser: finished subjects first', () {
+    expect(
+      chooseFallback(retained: 1, due: 1, readable: true, taught: true),
+      FallbackRoute.retained,
+    );
+  });
+
+  testWidgets("outage: a finished subject's due card beats any scope", (
+    t,
+  ) async {
+    final (db, _, s) = await _setUp();
+    final out = <FallbackRoute>[];
+    await pumpScreen(
+      t,
+      Builder(
+        builder: (context) => IconButton(
+          icon: const Icon(Icons.play_arrow),
+          onPressed: () async =>
+              out.add(await decideFallback(s, subject: 'garden')),
+        ),
+      ),
+    );
+    await t.tap(find.byType(IconButton));
+    await t.pumpAndSettle();
+    expect(out, [FallbackRoute.retained]);
+    expect(db.root.toString().contains('read_next'), isFalse);
+  });
+
+  testWidgets('Home: the main button reviews the finished subjects', (t) async {
+    final (_, _, s) = await _setUp();
+    await pumpScreen(t, HomeScreen(services: s, onSignedOut: () {}));
+    final button = glyphsLabelled('Review retained cards (1)');
+    expect(button, findsOneWidget);
+    expect(t.widget<GlyphButton>(button).filled, isTrue);
+    // The session button stays, no longer the main one.
+    final session = glyphsLabelled('Continue session');
+    expect(t.widget<GlyphButton>(session).filled, isFalse);
+    await t.tap(button);
+    await t.pumpAndSettle();
+    final review = t.widget<ReviewScreen>(find.byType(ReviewScreen));
+    expect(review.retained, isTrue);
+    expect(find.text('What is taste?'), findsOneWidget);
+  });
+
+  testWidgets('Home: nothing due in a finished subject, no such button', (
+    t,
+  ) async {
+    final s = await fixtureServices(fixtureDb(), FakeStream());
+    await pumpScreen(t, HomeScreen(services: s, onSignedOut: () {}));
+    expect(glyphsLabelled('Review retained cards (1)'), findsNothing);
+    final session = glyphsLabelled('Continue session');
+    expect(t.widget<GlyphButton>(session).filled, isTrue);
+  });
+
+  testWidgets("a retained refusal opens those cards' review inline", (t) async {
+    final (db, stream, s) = await _setUp();
+    await pumpScreen(
+      t,
+      SessionScreen(
+        services: s,
+        subject: 'car',
+        resume: true,
+        now: () => DateTime.fromMillisecondsSinceEpoch(fixtureNow),
+      ),
+      settle: false,
+    );
+    await sent(t);
+    await answer(
+      t,
+      db,
+      stream,
+      code: 'no_card_left',
+      extra: const {
+        'subject_id': 'car',
+        'subject_title': 'How a car works',
+        'next': 'reviews_due',
+        'due_at': 1,
+        'retained_due': 1,
+        'gate_cards': ['taste/x'],
+        'gate_unchecked': <String>[],
+        'writing': false,
+      },
+      settle: false,
+    );
+    await _settle(t);
+    expect(controlByLabel('Review: Product taste'), findsOneWidget);
+    expect(find.text('What is taste?'), findsOneWidget);
+  });
+
+  testWidgets('read mode held: one glyph opens the finished subjects', (
+    t,
+  ) async {
+    final (db, stream, s) = await _setUp();
+    await pumpScreen(t, ReadScreen(services: s), settle: false);
+    await answer(t, db, stream, data: const {'empty': true, 'retained_due': 1});
+    final glyph = glyphsLabelled(
+      'Review retained cards (1): the finished subjects come first',
+    );
+    expect(glyph, findsOneWidget);
+    await t.tap(glyph);
+    await t.pumpAndSettle();
+    expect(t.widget<ReviewScreen>(find.byType(ReviewScreen)).retained, isTrue);
+  });
+}

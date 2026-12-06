@@ -126,6 +126,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltip_review => 'Review';
 
   @override
+  String get tooltip_retained => 'Review finished subjects first';
+
+  @override
   String get tooltip_drill => 'Drill';
 
   @override

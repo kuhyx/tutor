@@ -298,6 +298,12 @@ abstract class AppLocalizations {
   /// **'Review'**
   String get tooltip_review;
 
+  /// No description provided for @tooltip_retained.
+  ///
+  /// In en, this message translates to:
+  /// **'Review finished subjects first'**
+  String get tooltip_retained;
+
   /// No description provided for @tooltip_drill.
   ///
   /// In en, this message translates to:
