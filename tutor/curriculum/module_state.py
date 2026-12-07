@@ -48,7 +48,7 @@ from tutor.ledger_io import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Callable, Iterable, Iterator
 
     from tutor.curriculum.records import Meta
     from tutor.curriculum.subject_store import Change
@@ -80,6 +80,7 @@ class Status:
     untaught: list[str] = field(default_factory=list)
     unreviewed: list[str] = field(default_factory=list)  # taught, 0 reviews
     flagged: list[str] = field(default_factory=list)  # as unreviewed, but flagged
+    help: list[str] = field(default_factory=list)  # as unreviewed, help asked
 
     @property
     def done(self) -> bool:
@@ -94,6 +95,8 @@ class Status:
         the review queue skips it until an edit (rev + 1) clears the flag, and
         a broken card needs that fix, not a review. Once edited, it holds the
         gate again until reviewed, unless the module is already signed done.
+        A card kuhy asked struggle help for (:func:`helped`) does not hold it
+        either: nothing the tutor still owes blocks the guard (kuhy, same day).
         """
         return self.done and not self.unreviewed
 
@@ -107,15 +110,51 @@ class Status:
             parts.append(f"taught with 0 reviews: {ids}")
         if self.flagged:
             parts.append(f"flagged with 0 reviews: {', '.join(self.flagged)}")
+        if self.help:
+            parts.append(f"help asked, 0 reviews: {', '.join(self.help)}")
         return "; ".join(parts)
 
     def held(self) -> dict[str, list[str]]:
-        """The three id lists of :data:`HELD_FILE` (each id in one list only)."""
+        """The four id lists of :data:`HELD_FILE` (each id in one list only)."""
         return {
             "untaught": list(self.untaught),
             "unreviewed": list(self.unreviewed),
             "flagged": list(self.flagged),
+            "help": list(self.help),
         }
+
+
+def _starts(sessions: Path) -> Iterator[dict[str, Any]]:
+    """The ``start`` event of every transcript (a bad first line is logged)."""
+    for path in sorted(sessions.glob("*.jsonl")) if sessions.is_dir() else []:
+        with path.open(encoding="utf-8") as handle:
+            line = handle.readline()
+        try:
+            first = json.loads(line or "{}")
+        except json.JSONDecodeError as exc:
+            _logger.warning("held: %s has a bad first line: %s", path.name, exc)
+            continue
+        if isinstance(first, dict) and first.get("type") == "start":
+            yield {**first, "sid": path.stem}
+
+
+def helped(root: Path, subject: str) -> tuple[set[str], dict[str, int]]:
+    """Struggle-help sessions of ``subject``: their ids, and card -> last start.
+
+    A struggle session (``tutor.struggle``) starts with ``"struggle": true``;
+    its start time is ``logged_at`` in ms.
+    """
+    sids: set[str] = set()
+    asked: dict[str, int] = {}
+    for start in _starts(root / "sessions"):
+        if start.get("struggle") is not True or start.get("subject") != subject:
+            continue
+        sids.add(start["sid"])
+        logged = start.get("logged_at")
+        if isinstance(logged, str) and isinstance(card := start.get("card"), str):
+            at = int(datetime.fromisoformat(logged).timestamp() * 1000)
+            asked[card] = max(asked.get(card, 0), at)
+    return sids, asked
 
 
 def statuses(root: Path, subject: str) -> dict[str, Status]:
@@ -128,6 +167,7 @@ def statuses(root: Path, subject: str) -> dict[str, Status]:
     out: dict[str, Status] = {m.id: Status() for m in plan.modules} if plan else {}
     events = [e for e in EventLog(root).read() if e.get("s") == subject]
     folded = fold(events)
+    sids, asked = helped(root, subject)
     for cid, rec in sorted(store.cards(subject).items()):
         if rec.suspended or rec.module not in out:
             continue
@@ -137,6 +177,10 @@ def statuses(root: Path, subject: str) -> dict[str, Status]:
             found.untaught.append(cid)
         elif not card.reviews and card.flagged(rec.rev):
             found.flagged.append(cid)
+        elif not card.reviews and (
+            card.session in sids or asked.get(cid, -1) >= (card.taught_at or 0)
+        ):
+            found.help.append(cid)  # re-taught in, or asked for, struggle help
         elif not card.reviews:
             found.unreviewed.append(cid)
     return out

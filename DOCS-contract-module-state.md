@@ -34,6 +34,8 @@ of a unit is done. The tutor writes it; the guard only reads it. C1 (the
 - `python -m tutor module-state SUBJECT` prints each module's latest row
   (`done`, `not done`, `no row`) and, when held, why: `N untaught`,
   `taught with 0 reviews: <ids>`. It writes nothing.
+- The why line also names `flagged with 0 reviews: <ids>` and
+  `help asked, 0 reviews: <ids>`.
 - The latest verified row per (subject, module), in file order, wins. No
   verified row means not done.
 
@@ -44,7 +46,8 @@ No one signs it, and no gate reads it.
 
 ```json
 {"version": 1, "subjects": {"<slug>": {"<module id>": {
-  "untaught": ["<id>"], "unreviewed": ["<id>"], "flagged": ["<id>"]}}}}
+  "untaught": ["<id>"], "unreviewed": ["<id>"], "flagged": ["<id>"],
+  "help": ["<id>"]}}}}
 ```
 
 - The file holds a key for each module with cards and no done row.
@@ -52,11 +55,16 @@ No one signs it, and no gate reads it.
 - `untaught` lists each card the tutor has not taught.
 - `unreviewed` lists each taught card that you have not yet seen in `Review`.
 - `flagged` lists each such card with a flag on its rev.
-- The three lists share no card.
+- `help` lists each such card that you asked help for.
+- The tutor puts a card in `help` when a help chat taught it last.
+- The tutor also puts it there when you ask help after its last teach.
+- The four lists share no card.
 - A flag takes the card out of the queue, so it needs an edit.
 - The edit bumps its rev, and then you can grade the card.
 - A flag does not hold a module; the card just needs a fix.
 - After the edit, the card holds the module till you see it in `Review`.
+- A `help` card does not hold a module.
+- The tutor owes that card work, and tutor work never blocks the guard.
 
 ## Who writes, and when (`tutor/curriculum/module_state.py`)
 Rows are written only for the three subjects of the LeetCode course:
