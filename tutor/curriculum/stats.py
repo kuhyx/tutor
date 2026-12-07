@@ -3,7 +3,8 @@
 
 ``{"today": {"day","credited_minutes","active_minutes","target","new",
 "banked","prepaid","unavailable","own_minutes","lc_minutes"},
-"days": {day: {"minutes","taught","reviews"}}}``. Minutes are the verified
+"days": {day: {"minutes","taught","reviews"}},
+"forecast": {...}}``. Minutes are the verified
 ledger's (``progress.ledger_minutes_by_day``, the rows the earner pays);
 ``taught`` counts cards newly taught that day and ``reviews`` the reviews the
 fold kept, both on the PC-local date. ``active_minutes`` sums the engaged
@@ -15,14 +16,25 @@ Claude outage window (``{"until": <unix s>, "reason"}``) or None, so Start
 picks the model-free fallback before it sends (``README.md`` "Fallback").
 ``own_minutes`` / ``lc_minutes``: today's own tutor minutes (no carry) and
 LeetCode minutes (``today_minutes``), so the counter moves when kuhy works.
+``forecast``: the inputs of the unlock forecast (:func:`tutor.forecast.node`),
+the own minutes the gate asks today and on each of the next two weeks.
 """
 
 from __future__ import annotations
 
 from collections import Counter
+from datetime import date
 from typing import TYPE_CHECKING, Any
 
-from tutor import carry, history, progress, resume, today_minutes, unavailable
+from tutor import (
+    carry,
+    forecast,
+    history,
+    progress,
+    resume,
+    today_minutes,
+    unavailable,
+)
 from tutor.cardflow import TARGET_MINUTES
 from tutor.credit import local_day, target_minutes
 
@@ -59,7 +71,9 @@ def stats(ctx: Context, minutes: dict[str, int] | None = None) -> dict[str, Any]
     taught = Counter(_day(at) for s in folded.cards.values() for at in s.new_at)
     reviews = Counter(_day(e["at"]) for e in folded.kept if e["k"] == "review")
     today = _day(now)
-    bank = carry.bank_now(now / 1000)
+    paid = carry.paid_now()
+    bank = carry.bank_of(paid, date.fromisoformat(today))
+    ahead = forecast.inputs_of(carry.met_exactly(paid, date.fromisoformat(today)))
     mine = today_minutes.today(now / 1000)
     days = {
         day: {
@@ -83,4 +97,5 @@ def stats(ctx: Context, minutes: dict[str, int] | None = None) -> dict[str, Any]
             "lc_minutes": mine.leetcode,
         },
         "days": days,
+        "forecast": forecast.node(ahead),
     }

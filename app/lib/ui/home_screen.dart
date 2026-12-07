@@ -200,6 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
             'history' => _go(() => openHistory(context, _s)),
             'progress' => _go(() => openProgress(context, _s)),
             'stats' => _go(() => openStats(context, _s)),
+            'unlock' => _go(() => openUnlock(context, _s)),
             'editor' => _go(() => openEditor(context, _s)),
             'report' => showReport(context, _s, route: '/'),
             'display' => showDisplaySize(context),

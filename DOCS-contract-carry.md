@@ -122,3 +122,33 @@ far modulo 60 (`carry_in` on its `start` event), and the live worker writes
 back-pay counts in today's `paid_d`, so what passes today's quota is banked.
 Startup pays every day; the curriculum sync pays today and yesterday, before
 the carry spend.
+
+## The lock view shows the next two weeks
+
+The lock view shows the own minutes that the gate asks each day.
+The view lists the minutes for this day and the next 14 days.
+It copies the pace view of `book-guard`.
+It writes no row to `ledger.json`.
+`tutor/forecast.py` and `carry.met_exactly` hold the code.
+`app/lib/progress/unlock_forecast.dart` holds the port in the app.
+`contract/forecast_vectors.json` holds the tests that both must pass.
+
+- Each day meets its quota, no more and no less.
+- The bank pays `max(target, prepaid)` on this day.
+- The worker may not have paid it yet, but it still will.
+- `left` holds the own minutes that this day still asks.
+- `bank` holds what the bank keeps at the end of this day.
+- On a day past this one, the bank pays `min(bank, quota)`.
+- Your own work must fill the rest of the quota.
+- One test day can add or drop `N` minutes.
+- The bank keeps each minute past the ask, up to `BANK_CAP`.
+- A day with too few minutes keeps the gate shut, and banks none.
+
+`stats.forecast` holds the facts that the walk needs.
+So the app runs the test day with no trip to the PC.
+The node has these keys: `day`, `quota`, `carry`, `left`, `bank`, `cap`, `quotas`.
+`quotas` lists the quota of each day from the next day on.
+`carry.quota_for` sets them.
+This repo keeps no copy of the rule.
+An old worker sends no node, and then the view shows no days.
+`python -m tutor forecast [--days N] [--sim ±N[@YYYY-MM-DD]]` prints the same walk.

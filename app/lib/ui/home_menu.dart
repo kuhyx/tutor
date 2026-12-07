@@ -13,6 +13,7 @@ List<PopupMenuEntry<String>> homeMenuItems({
   _entry('history', Icons.history, 'History'),
   _entry('progress', Icons.show_chart, 'Progress'),
   _entry('stats', Icons.query_stats, 'Statistics'),
+  _entry('unlock', Icons.lock_clock, 'Unlock forecast'),
   _entry('editor', Icons.edit_note, 'Edit cards'),
   _entry('display', Icons.zoom_in, 'Display size'),
   _entry('report', Icons.bug_report_outlined, 'Report a problem'),

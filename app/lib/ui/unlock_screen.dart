@@ -1,0 +1,374 @@
+/// Unlock forecast (Home menu, `/unlock`): the own minutes the evening gate
+/// asks today and on each of the next two weeks, every day assumed to meet
+/// its quota exactly, with one `±N` simulation on a tapped day (book-guard's
+/// pace view, for the tutor gate). Computed on this device from
+/// `stats.forecast` (`progress/unlock_forecast.dart`); writes nothing.
+library;
+
+import 'package:design_system/design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:tutor/app/services.dart';
+import 'package:tutor/home/remote_bits.dart';
+import 'package:tutor/model/stats.dart';
+import 'package:tutor/model/unlock_forecast.dart';
+import 'package:tutor/progress/unlock_forecast.dart';
+import 'package:tutor/ui/common.dart';
+import 'package:tutor/ui/learn_bits.dart';
+import 'package:tutor/widgets/count_badge.dart';
+import 'package:tutor/widgets/cue_chip.dart';
+import 'package:tutor/widgets/date_num.dart';
+import 'package:tutor/widgets/spoken_label.dart';
+
+/// Minutes one tap of − / + moves the simulation.
+const int unlockSimStep = 5;
+
+/// The Unlock forecast screen.
+class UnlockScreen extends StatefulWidget {
+  /// Creates the screen.
+  const new({required this.services, super.key});
+
+  /// Services.
+  final TutorServices services;
+
+  @override
+  State<UnlockScreen> createState() => _UnlockScreenState();
+}
+
+class _UnlockScreenState extends State<UnlockScreen> {
+  late final Future<Stats?> _data = fetchStats(
+    widget.services.client,
+    widget.services.kv,
+  );
+  DateTime? _simDay;
+  int _delta = 0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const SpokenLabel(
+        semanticLabel: 'Unlock forecast',
+        child: Icon(Icons.lock_clock),
+      ),
+    ),
+    body: FutureBuilder<Stats?>(
+      future: _data,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snap.hasError) {
+          return PageList(
+            children: [
+              CueChip(
+                kind: CueKind.error,
+                semanticLabel: 'Could not load: ${snap.error}',
+              ),
+            ],
+          );
+        }
+        final inputs = snap.data?.forecast;
+        if (inputs == null) {
+          return const PageList(
+            children: [
+              SizedBox(
+                height: 240,
+                child: GlyphEmpty(
+                  icon: Icons.lock_clock,
+                  semanticLabel:
+                      'No forecast yet. The PC sends one with its stats.',
+                ),
+              ),
+            ],
+          );
+        }
+        return PageList(children: _body(inputs));
+      },
+    ),
+  );
+
+  List<Widget> _body(UnlockInputs inputs) {
+    final today = utcDayOf(inputs.day);
+    final simDay = _simDay ?? today;
+    final days = walkUnlock(
+      inputs,
+      sim: _delta == 0 ? null : (day: simDay, delta: _delta),
+    );
+    final widest = days.fold(1, (m, d) => d.quota > m ? d.quota : m);
+    return [
+      UnlockSummary(days: days),
+      const SizedBox(height: AppSpacing.sm),
+      _simBar(simDay),
+      const SizedBox(height: AppSpacing.sm),
+      for (final d in days)
+        UnlockRow(
+          day: d,
+          today: d.day == today,
+          widest: widest,
+          selected: d.day == simDay,
+          onTap: () => setState(() => _simDay = d.day),
+        ),
+    ];
+  }
+
+  Widget _simBar(DateTime simDay) {
+    final warn = _delta == 0 ? null : AppPalette.warning;
+    return Wrap(
+      spacing: AppSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        SpokenLabel(
+          semanticLabel: 'Simulate: tap a day, then add or take minutes',
+          child: Icon(Icons.science_outlined, color: warn),
+        ),
+        GlyphButton(
+          icon: Icons.remove,
+          semanticLabel: '$unlockSimStep minutes fewer',
+          onPressed: () => setState(() => _delta -= unlockSimStep),
+        ),
+        SpokenLabel(
+          semanticLabel: 'Simulated ${signedNum(_delta)} minutes',
+          child: Text(
+            signedNum(_delta),
+            style: TextStyle(fontWeight: FontWeight.w600, color: warn),
+          ),
+        ),
+        GlyphButton(
+          icon: Icons.add,
+          semanticLabel: '$unlockSimStep minutes more',
+          onPressed: () => setState(() => _delta += unlockSimStep),
+        ),
+        SpokenLabel(
+          semanticLabel: 'On ${dateNum(simDay)}',
+          child: GlyphStat(Icons.event, dateNum(simDay), color: warn),
+        ),
+        if (_delta != 0)
+          GlyphButton(
+            icon: Icons.restart_alt,
+            semanticLabel: 'Clear the simulation',
+            onPressed: () => setState(() => _delta = 0),
+          ),
+      ],
+    );
+  }
+}
+
+/// `+5`, `-10`, `0`.
+String signedNum(int n) => n > 0 ? '+$n' : '$n';
+
+/// The fortnight at a glance: own minutes asked in all, and the days the
+/// bank pays in full.
+class UnlockSummary extends StatelessWidget {
+  /// Creates the summary.
+  const new({required this.days, super.key});
+
+  /// The projected days.
+  final List<UnlockDay> days;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = days.fold(0, (s, d) => s + d.required);
+    final free = days.where((d) => d.required == 0).length;
+    return Wrap(
+      spacing: AppSpacing.lg,
+      runSpacing: AppSpacing.xs,
+      children: [
+        SpokenLabel(
+          semanticLabel: '$total own minutes over ${days.length} days',
+          child: GlyphStat(
+            Icons.timer_outlined,
+            minutesNum(total),
+            size: AppTextSize.title,
+          ),
+        ),
+        SpokenLabel(
+          semanticLabel: '$free days the bank pays in full',
+          child: GlyphStat(
+            Icons.lock_open,
+            '$free',
+            size: AppTextSize.title,
+            color: free > 0 ? AppPalette.success : null,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// One day: its date, a bar of the quota split into the bank's part and
+/// the own minutes asked, the minutes asked, the carry and the bank after.
+class UnlockRow extends StatelessWidget {
+  /// Creates the row.
+  const new({
+    required this.day,
+    required this.today,
+    required this.widest,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  /// The projected day.
+  final UnlockDay day;
+
+  /// Whether it is today ([UnlockDay.required] is then what is left).
+  final bool today;
+
+  /// The largest quota shown: the full bar width.
+  final int widest;
+
+  /// The simulation's day.
+  final bool selected;
+
+  /// Picks it as the simulation's day.
+  final VoidCallback onTap;
+
+  String get _spoken {
+    final sim = day.simulated == 0
+        ? ''
+        : ', simulated ${signedNum(day.simulated)}'
+              '${day.unmet ? ', gate stays shut' : ''}';
+    final need = today ? 'still to do' : 'to do';
+    return '${dateNum(day.day)}: quota ${day.quota}, bank pays ${day.carry}, '
+        '${day.required} $need, bank after ${day.bank}$sim';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final needColor = day.unmet
+        ? AppPalette.danger
+        : day.required == 0
+        ? AppPalette.success
+        : null;
+    final muted = scheme.onSurfaceVariant;
+    return SpokenLabel(
+      semanticLabel: _spoken,
+      button: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.sm),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.sm),
+            border: Border.all(
+              color: selected ? AppPalette.warning : Colors.transparent,
+            ),
+          ),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 96,
+                // Scales down (never overflows) under a large UI zoom.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        dateNum(day.day),
+                        style: TextStyle(
+                          fontWeight: today ? FontWeight.w700 : null,
+                        ),
+                      ),
+                      if (today) ...[
+                        const SizedBox(width: AppSpacing.xs),
+                        const DueMark(DueKind.today),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: QuotaBar(day: day, widest: widest),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              SizedBox(
+                width: 64,
+                child: GlyphStat(
+                  day.unmet
+                      ? Icons.lock
+                      : day.required == 0
+                      ? Icons.lock_open
+                      : Icons.lock_clock,
+                  '${day.required}',
+                  color: needColor,
+                  size: AppTextSize.title,
+                ),
+              ),
+              SizedBox(
+                width: 56,
+                child: GlyphStat(
+                  Icons.savings_outlined,
+                  '${day.carry}',
+                  color: muted,
+                ),
+              ),
+              SizedBox(
+                width: 56,
+                child: GlyphStat(
+                  Icons.account_balance_outlined,
+                  '${day.bank}',
+                  color: muted,
+                ),
+              ),
+              SizedBox(
+                width: 48,
+                child: day.simulated == 0
+                    ? null
+                    : Text(
+                        signedNum(day.simulated),
+                        style: const TextStyle(color: AppPalette.warning),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The day's quota as a bar: the bank's minutes, then the own minutes
+/// asked; the bar's length is the quota against the widest one shown.
+class QuotaBar extends StatelessWidget {
+  /// Creates the bar.
+  const new({required this.day, required this.widest, super.key});
+
+  /// The projected day.
+  final UnlockDay day;
+
+  /// The quota of a full-width bar.
+  final int widest;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final own = day.quota - day.carry;
+    return SizedBox(
+      height: AppSpacing.md,
+      child: Row(
+        children: [
+          if (day.carry > 0)
+            Expanded(
+              flex: day.carry,
+              child: const ColoredBox(color: AppPalette.success),
+            ),
+          if (own > 0)
+            Expanded(
+              flex: own,
+              child: ColoredBox(
+                color: day.unmet ? AppPalette.danger : scheme.primary,
+              ),
+            ),
+          if (widest > day.quota) Spacer(flex: widest - day.quota),
+        ],
+      ),
+    );
+  }
+}

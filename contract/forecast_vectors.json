@@ -1,0 +1,439 @@
+[
+ {
+  "name": "an empty bank: each day asks its whole quota",
+  "forecast": {
+   "day": "2026-12-07",
+   "quota": 30,
+   "carry": 0,
+   "left": 12,
+   "bank": 0,
+   "cap": 100,
+   "quotas": [
+    15,
+    15,
+    15,
+    30,
+    50,
+    50
+   ]
+  },
+  "sim": null,
+  "days": [
+   {
+    "day": "2026-12-07",
+    "quota": 30,
+    "carry": 0,
+    "required": 12,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-08",
+    "quota": 15,
+    "carry": 0,
+    "required": 15,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-09",
+    "quota": 15,
+    "carry": 0,
+    "required": 15,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-10",
+    "quota": 15,
+    "carry": 0,
+    "required": 15,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-11",
+    "quota": 30,
+    "carry": 0,
+    "required": 30,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-12",
+    "quota": 50,
+    "carry": 0,
+    "required": 50,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-13",
+    "quota": 50,
+    "carry": 0,
+    "required": 50,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   }
+  ]
+ },
+ {
+  "name": "a bank drains day by day; the day it runs out asks the rest",
+  "forecast": {
+   "day": "2026-12-07",
+   "quota": 30,
+   "carry": 30,
+   "left": 0,
+   "bank": 40,
+   "cap": 100,
+   "quotas": [
+    15,
+    15,
+    15,
+    30
+   ]
+  },
+  "sim": null,
+  "days": [
+   {
+    "day": "2026-12-07",
+    "quota": 30,
+    "carry": 30,
+    "required": 0,
+    "bank": 40,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-08",
+    "quota": 15,
+    "carry": 15,
+    "required": 0,
+    "bank": 25,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-09",
+    "quota": 15,
+    "carry": 15,
+    "required": 0,
+    "bank": 10,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-10",
+    "quota": 15,
+    "carry": 10,
+    "required": 5,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-11",
+    "quota": 30,
+    "carry": 0,
+    "required": 30,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   }
+  ]
+ },
+ {
+  "name": "minutes past today's quota bank for the days after",
+  "forecast": {
+   "day": "2026-12-07",
+   "quota": 30,
+   "carry": 0,
+   "left": 0,
+   "bank": 10,
+   "cap": 100,
+   "quotas": [
+    15,
+    15,
+    15
+   ]
+  },
+  "sim": {
+   "day": "2026-12-07",
+   "delta": 20
+  },
+  "days": [
+   {
+    "day": "2026-12-07",
+    "quota": 30,
+    "carry": 0,
+    "required": 0,
+    "bank": 30,
+    "simulated": 20,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-08",
+    "quota": 15,
+    "carry": 15,
+    "required": 0,
+    "bank": 15,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-09",
+    "quota": 15,
+    "carry": 15,
+    "required": 0,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-10",
+    "quota": 15,
+    "carry": 0,
+    "required": 15,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   }
+  ]
+ },
+ {
+  "name": "extra minutes on a later day pay the days after it",
+  "forecast": {
+   "day": "2026-12-07",
+   "quota": 30,
+   "carry": 0,
+   "left": 5,
+   "bank": 0,
+   "cap": 100,
+   "quotas": [
+    15,
+    15,
+    15,
+    30
+   ]
+  },
+  "sim": {
+   "day": "2026-12-08",
+   "delta": 25
+  },
+  "days": [
+   {
+    "day": "2026-12-07",
+    "quota": 30,
+    "carry": 0,
+    "required": 5,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-08",
+    "quota": 15,
+    "carry": 0,
+    "required": 15,
+    "bank": 25,
+    "simulated": 25,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-09",
+    "quota": 15,
+    "carry": 15,
+    "required": 0,
+    "bank": 10,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-10",
+    "quota": 15,
+    "carry": 10,
+    "required": 5,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-11",
+    "quota": 30,
+    "carry": 0,
+    "required": 30,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   }
+  ]
+ },
+ {
+  "name": "the bank never holds more than the cap",
+  "forecast": {
+   "day": "2026-12-07",
+   "quota": 30,
+   "carry": 0,
+   "left": 0,
+   "bank": 90,
+   "cap": 100,
+   "quotas": [
+    15,
+    15
+   ]
+  },
+  "sim": {
+   "day": "2026-12-07",
+   "delta": 30
+  },
+  "days": [
+   {
+    "day": "2026-12-07",
+    "quota": 30,
+    "carry": 0,
+    "required": 0,
+    "bank": 100,
+    "simulated": 30,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-08",
+    "quota": 15,
+    "carry": 15,
+    "required": 0,
+    "bank": 85,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-09",
+    "quota": 15,
+    "carry": 15,
+    "required": 0,
+    "bank": 70,
+    "simulated": 0,
+    "unmet": false
+   }
+  ]
+ },
+ {
+  "name": "fewer minutes than asked leave the quota unmet and bank nothing",
+  "forecast": {
+   "day": "2026-12-07",
+   "quota": 30,
+   "carry": 0,
+   "left": 0,
+   "bank": 40,
+   "cap": 100,
+   "quotas": [
+    15,
+    15,
+    15
+   ]
+  },
+  "sim": {
+   "day": "2026-12-10",
+   "delta": -3
+  },
+  "days": [
+   {
+    "day": "2026-12-07",
+    "quota": 30,
+    "carry": 0,
+    "required": 0,
+    "bank": 40,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-08",
+    "quota": 15,
+    "carry": 15,
+    "required": 0,
+    "bank": 25,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-09",
+    "quota": 15,
+    "carry": 15,
+    "required": 0,
+    "bank": 10,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-10",
+    "quota": 15,
+    "carry": 10,
+    "required": 5,
+    "bank": 0,
+    "simulated": -3,
+    "unmet": true
+   }
+  ]
+ },
+ {
+  "name": "a weekend eats the bank faster",
+  "forecast": {
+   "day": "2026-12-11",
+   "quota": 30,
+   "carry": 30,
+   "left": 0,
+   "bank": 60,
+   "cap": 100,
+   "quotas": [
+    50,
+    50,
+    30
+   ]
+  },
+  "sim": null,
+  "days": [
+   {
+    "day": "2026-12-11",
+    "quota": 30,
+    "carry": 30,
+    "required": 0,
+    "bank": 60,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-12",
+    "quota": 50,
+    "carry": 50,
+    "required": 0,
+    "bank": 10,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-13",
+    "quota": 50,
+    "carry": 10,
+    "required": 40,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   },
+   {
+    "day": "2026-12-14",
+    "quota": 30,
+    "carry": 0,
+    "required": 30,
+    "bank": 0,
+    "simulated": 0,
+    "unmet": false
+   }
+  ]
+ }
+]

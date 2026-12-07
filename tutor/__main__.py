@@ -15,6 +15,8 @@
 coverage; ``--prune`` suspends earlier untaught cards no family names.
 ``python -m tutor worker`` runs the RTDB relay alone, ``publish-all`` publishes
 every transcript once (``tutor.relay.cli``).
+``python -m tutor forecast [--days N] [--sim ±N[@DAY]]``: own minutes the gate
+will ask on each coming day (``tutor.forecast``).
 """
 
 from __future__ import annotations
@@ -27,7 +29,7 @@ from typing import TYPE_CHECKING, Final
 
 import uvicorn
 
-from tutor import local_backfill
+from tutor import forecast, local_backfill
 from tutor.curriculum import (
     archive,
     coverage,
@@ -66,6 +68,7 @@ TOOLS: Final[dict[str, ModuleType]] = {
     "module-state": module_state_cli,
     "coverage": coverage,
     "backfill-local": local_backfill,
+    "forecast": forecast,
 }
 
 

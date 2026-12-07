@@ -42,7 +42,18 @@ from tutor.ledger_pay import BANK_CAP, CREDIT, DAILY_CAP_MINUTES, paying
 if TYPE_CHECKING:
     from tutor.ledger_io import Paths
 
-__all__ = ["BANK_CAP", "CARRY_FROM", "Bank", "bank_now", "bank_of", "spend"]
+__all__ = [
+    "BANK_CAP",
+    "CARRY_FROM",
+    "Bank",
+    "Met",
+    "bank_now",
+    "bank_of",
+    "met_exactly",
+    "met_now",
+    "paid_now",
+    "spend",
+]
 
 # The first day whose extra minutes are banked (kuhy, 2026-10-23).
 CARRY_FROM: Final = date(2026, 10, 23)
@@ -107,21 +118,66 @@ def bank_of(paid_rows: dict[str, tuple[float, int]], today: date) -> Bank:
     return Bank(iso, balance, min(balance, quota_for(today)), prepaid, after)
 
 
+@dataclass(frozen=True)
+class Met:
+    """``day`` met its quota exactly, as :mod:`tutor.forecast` assumes.
+
+    ``carry``: the day's carry target (paid or still to come); ``left``: own
+    minutes the quota still asks after that carry; ``bank``: the balance the
+    next day starts with.
+    """
+
+    day: date
+    quota: int
+    carry: int
+    left: int
+    bank: int
+
+
+def met_exactly(paid_rows: dict[str, tuple[float, int]], today: date) -> Met:
+    """``today`` topped up to its quota (pure): the spend still due counted.
+
+    A worker that has not spent today's carry yet still will, so the carry is
+    ``max(target, prepaid)``; own minutes already past the quota stay banked.
+    """
+    quota = quota_for(today)
+    if today < CARRY_FROM:
+        paid = _per_day(paid_rows)[0].get(today.isoformat(), 0)
+        return Met(today, quota, 0, max(0, quota - paid), 0)
+    bank = bank_of(paid_rows, today)
+    totals, _ = _per_day(paid_rows)
+    due = max(0, bank.target - bank.prepaid)
+    paid = totals.get(bank.day, 0) + due
+    left = max(0, quota - paid)
+    spent = bank.prepaid + due
+    after = _after(bank.before, paid + left, spent, today)
+    return Met(today, quota, spent, left, after)
+
+
 def _today(moment: float) -> date:
     return date.fromisoformat(local_day(moment)[0])
 
 
-def bank_now(moment: float, *, paths: Paths | None = None) -> Bank:
-    """The bank on ``moment``'s local day; empty when the ledger is unreadable."""
+def paid_now(paths: Paths | None = None) -> dict[str, tuple[float, int]]:
+    """The ledger's paying rows; none when the ledger is unreadable."""
     where = paths or default_paths()
     key = read_key(where.key_file)
-    today = _today(moment)
     try:
         rows = read_rows(where.ledger) if key else []
     except LedgerError as exc:
         _logger.warning("ledger unreadable, carry-over unknown: %s", exc)
         rows = []
-    return bank_of(paying(rows, key) if key else {}, today)
+    return paying(rows, key) if key else {}
+
+
+def bank_now(moment: float, *, paths: Paths | None = None) -> Bank:
+    """The bank on ``moment``'s local day; empty when the ledger is unreadable."""
+    return bank_of(paid_now(paths), _today(moment))
+
+
+def met_now(moment: float, *, paths: Paths | None = None) -> Met:
+    """:func:`met_exactly` on ``moment``'s local day, from the ledger."""
+    return met_exactly(paid_now(paths), _today(moment))
 
 
 def carry_row(bank: Bank, key: bytes, *, now: float) -> dict[str, Any]:

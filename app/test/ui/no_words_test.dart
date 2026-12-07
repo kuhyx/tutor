@@ -25,6 +25,7 @@ const _routes = [
   '/history/20261011-090000-a1b2',
   '/progress',
   '/stats',
+  '/unlock',
   '/focus',
   '/sql',
   '/coach',

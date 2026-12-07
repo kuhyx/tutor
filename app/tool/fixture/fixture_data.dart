@@ -76,6 +76,16 @@ Map<String, Object?> fixtureTree(int now) {
             'reviews': (i * 5) % 17,
           },
       },
+      // Mon 10-12: 20 banked from the weekend pays Tue and part of Wed.
+      'forecast': {
+        'day': '2026-10-12',
+        'quota': 30,
+        'carry': 10,
+        'left': 0,
+        'bank': 20,
+        'cap': 100,
+        'quotas': [15, 15, 15, 30, 50, 50, 30, 15, 15, 15, 30, 50, 50, 30],
+      },
     },
     'subjects': {
       'car': {

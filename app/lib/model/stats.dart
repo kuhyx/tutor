@@ -3,6 +3,7 @@ library;
 
 import 'package:tutor/model/json.dart';
 import 'package:tutor/model/outage_window.dart';
+import 'package:tutor/model/unlock_forecast.dart';
 
 /// `stats.today`: the header counters.
 class Today {
@@ -125,12 +126,16 @@ class DayStats {
 /// `stats`.
 class Stats {
   /// Creates the record.
-  const new({required this.today, required this.days});
+  const new({required this.today, required this.days, this.forecast});
 
   /// Parses `stats`.
   factory fromJson(Json j) => Stats(
     today: Today.fromJson(asJson(j['today'], 'today')),
     days: mapOf(j, 'days', DayStats.fromJson),
+    forecast: switch (objOr(j, 'forecast')) {
+      final f? => UnlockInputs.fromJson(f),
+      null => null,
+    },
   );
 
   /// Today's counters.
@@ -139,10 +144,14 @@ class Stats {
   /// Per-day timeline keyed by date.
   final Map<String, DayStats> days;
 
+  /// The unlock forecast's inputs (null: an older worker).
+  final UnlockInputs? forecast;
+
   /// Wire form.
   Json toJson() => {
     'today': today.toJson(),
     'days': {for (final e in days.entries) e.key: e.value.toJson()},
+    'forecast': ?forecast?.toJson(),
   };
 }
 

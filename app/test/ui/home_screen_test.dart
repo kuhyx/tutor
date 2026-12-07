@@ -10,6 +10,7 @@ import 'package:tutor/ui/history_screen.dart';
 import 'package:tutor/ui/home_screen.dart';
 import 'package:tutor/ui/plan_screen.dart';
 import 'package:tutor/ui/progress_screen.dart';
+import 'package:tutor/ui/unlock_screen.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 
 import '../support/fake_stream.dart';
@@ -178,6 +179,7 @@ void main() {
     for (final (item, screen) in [
       ('History', HistoryScreen),
       ('Edit cards', EditorScreen),
+      ('Unlock forecast', UnlockScreen),
     ]) {
       await t.tap(find.byIcon(Icons.more_vert));
       await t.pumpAndSettle();

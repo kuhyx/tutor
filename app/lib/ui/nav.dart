@@ -36,6 +36,7 @@ import 'package:tutor/ui/session/session_screen.dart';
 import 'package:tutor/ui/sql/sql_screen.dart';
 import 'package:tutor/ui/stats_screen.dart';
 import 'package:tutor/ui/transcript_screen.dart';
+import 'package:tutor/ui/unlock_screen.dart';
 
 Future<void> _push(
   BuildContext context,
@@ -138,6 +139,10 @@ Future<void> openProgress(BuildContext context, TutorServices s) =>
 /// Opens Stats (Anki's statistics).
 Future<void> openStats(BuildContext context, TutorServices s) =>
     _push(context, StatsScreen(services: s));
+
+/// Opens the Unlock forecast.
+Future<void> openUnlock(BuildContext context, TutorServices s) =>
+    _push(context, UnlockScreen(services: s));
 
 /// Opens the card editor.
 Future<void> openEditor(
@@ -262,6 +267,7 @@ Future<void> openRoute(BuildContext context, TutorServices s, String route) {
     'history' => openHistory(context, s),
     'progress' => openProgress(context, s),
     'stats' => openStats(context, s),
+    'unlock' => openUnlock(context, s),
     'editor' => openEditor(context, s, subject: arg),
     'review' => openReview(context, s),
     'drill' => openReview(context, s, drill: true),
