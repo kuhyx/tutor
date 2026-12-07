@@ -1,5 +1,5 @@
 // `stats.today`'s own minutes, LeetCode minutes and the open outage window
-// (DOCS-contract-carry.md "Stats", DOCS-contract-curriculum.md §7).
+// (DOCS-contract-carry.md "Stats", DOCS-contract-stats.md part 7).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutor/model/codes.dart';
 import 'package:tutor/model/stats.dart';

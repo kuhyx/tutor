@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""The ``stats`` node (``DOCS-contract-curriculum.md`` §7).
+"""The ``stats`` node (``DOCS-contract-stats.md`` part 7).
 
 ``{"today": {"day","credited_minutes","active_minutes","target","new",
 "banked","prepaid","unavailable","own_minutes","lc_minutes"},

@@ -4,7 +4,8 @@
 #
 # The live server runs from a frozen release copy, never from the working
 # tree, so half-finished edits in ~/src/tutor are never served. A deploy:
-#   1. copies a new release,
+#   1. copies a new release (refused while the source tree has uncommitted
+#      work, which the copy would ship; deploy.sh copies a clean snapshot),
 #   2. smoke-tests it on a scratch port against a copy of today's sessions
 #      and the guard's C3 row (it must start, resume the session the live
 #      release resumes on the same copy, redirect / to /app/ and serve the
@@ -30,6 +31,7 @@ readonly PORT=8778
 readonly WEB_BUILD="fvm flutter pub get && fvm flutter build web --release --no-pub -O1 --no-wasm-dry-run --no-source-maps --no-tree-shake-icons --base-href /app/"
 SRC="$REPO"
 WAIT_LIMIT=300
+ALLOW_DIRTY=0
 KEEP_RELEASES=5
 TEMP_DIR=""
 SMOKE_PID=""
@@ -46,8 +48,9 @@ cleanup() {
 trap cleanup EXIT
 
 usage() {
-    echo "Usage: $SCRIPT_NAME [--src DIR] [--wait SECONDS]"
+    echo "Usage: $SCRIPT_NAME [--src DIR] [--wait SECONDS] [--allow-dirty]"
     echo "  --src DIR   copy the release from DIR instead of this repo"
+    echo "  --allow-dirty  copy uncommitted work in DIR too (refused by default)"
     echo "  --wait S    longest wait for an in-flight reply to finish (default 300)"
     exit 0
 }
@@ -107,6 +110,7 @@ wait_listening() {
 copy_release() {
     # A bundle built without the Firebase config paints one error glyph.
     "$REPO/scripts/check_web_build_config.sh" "$SRC/app"
+    ((ALLOW_DIRTY)) || "$REPO/scripts/check_release_src.sh" "$SRC"
     mkdir -p "$1"
     rsync -a --exclude .venv --exclude .git --exclude __pycache__ \
         --exclude node_modules --exclude build "$SRC/" "$1/"
@@ -227,6 +231,7 @@ while [[ $# -gt 0 ]]; do
     case $1 in
         --src) SRC="$(cd "$2" && pwd)"; shift 2 ;;
         --wait) WAIT_LIMIT="$2"; shift 2 ;;
+        --allow-dirty) ALLOW_DIRTY=1; shift ;;
         -h | --help) usage ;;
         *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac

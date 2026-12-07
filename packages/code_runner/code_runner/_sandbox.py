@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass
 import functools
+import json
 import math
 import os
 from pathlib import Path
+import select
 import signal
 import subprocess
 import tempfile
@@ -16,6 +19,8 @@ from code_runner._model import MAX_CAPTURE, Limits, RunnerError
 WORK = "/work"
 PRLIMIT = "/usr/bin/prlimit"
 _ROOT_LINKS = ("bin", "sbin", "lib", "lib64")
+# Longest wait for a killed sandbox's last process to go after a timeout.
+_DRAIN_S = 5.0
 
 
 @dataclass(frozen=True)
@@ -118,6 +123,44 @@ def _read(handle: IO[bytes]) -> str:
     return handle.read(MAX_CAPTURE).decode("utf-8", errors="replace")
 
 
+def _sandbox_init(info: int) -> int | None:
+    """The host pid of the sandbox's pid 1, from bwrap's ``--info-fd`` JSON."""
+    os.set_blocking(info, False)
+    try:
+        payload = json.loads(os.read(info, 4096))
+    except BlockingIOError, ValueError:  # nothing written yet, or a torn write
+        return None
+    pid = payload.get("child-pid") if isinstance(payload, dict) else None
+    return pid if isinstance(pid, int) and not isinstance(pid, bool) else None
+
+
+def _kill_box(leader: int, info: int) -> None:
+    """SIGKILL bwrap and its pid namespace; return once that namespace is empty.
+
+    Killing bwrap alone left the sandbox's processes to die a moment later
+    (``--die-with-parent`` is asynchronous): under load a fork bomb's children
+    kept writing ``.result-*`` files into the scratch dir while the caller
+    removed it (``OSError: Directory not empty``). The namespace's pid 1 only
+    reports its exit once the kernel has reaped every process in it.
+    """
+    init = _sandbox_init(info)
+    pidfd = None
+    if init is not None:
+        try:  # opened while bwrap lives, so the pid is still the sandbox's
+            pidfd = os.pidfd_open(init)
+        except ProcessLookupError:
+            pidfd = None
+    os.killpg(leader, signal.SIGKILL)
+    if pidfd is None:
+        return
+    try:
+        with contextlib.suppress(ProcessLookupError):  # it is gone already
+            signal.pidfd_send_signal(pidfd, signal.SIGKILL)
+            select.select([pidfd], [], [], _DRAIN_S)
+    finally:
+        os.close(pidfd)
+
+
 def execute(
     command: list[str],
     scratch: Path,
@@ -127,21 +170,33 @@ def execute(
 ) -> BoxResult:
     check_sandbox()
     argv = bwrap_argv(command, scratch, limits, memory_bytes, ro_binds)
-    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-        started = time.monotonic()
-        with subprocess.Popen(
-            argv,
-            stdin=subprocess.DEVNULL,
-            stdout=out,
-            stderr=err,
-            env={"PATH": "/usr/bin:/bin"},
-            start_new_session=True,
-        ) as proc:
-            timed_out = False
+    info_r, info_w = os.pipe()
+    argv[1:1] = ["--info-fd", str(info_w)]
+    try:
+        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+            started = time.monotonic()
             try:
-                proc.wait(timeout=limits.timeout_s)
-            except subprocess.TimeoutExpired:
-                timed_out = True
-                os.killpg(proc.pid, signal.SIGKILL)
-        elapsed = (time.monotonic() - started) * 1000
-        return BoxResult(proc.returncode, timed_out, _read(out), _read(err), elapsed)
+                proc = subprocess.Popen(
+                    argv,
+                    stdin=subprocess.DEVNULL,
+                    stdout=out,
+                    stderr=err,
+                    env={"PATH": "/usr/bin:/bin"},
+                    start_new_session=True,
+                    pass_fds=(info_w,),
+                )
+            finally:
+                os.close(info_w)  # bwrap holds its own copy
+            with proc:
+                timed_out = False
+                try:
+                    proc.wait(timeout=limits.timeout_s)
+                except subprocess.TimeoutExpired:
+                    timed_out = True
+                    _kill_box(proc.pid, info_r)
+            elapsed = (time.monotonic() - started) * 1000
+            return BoxResult(
+                proc.returncode, timed_out, _read(out), _read(err), elapsed
+            )
+    finally:
+        os.close(info_r)

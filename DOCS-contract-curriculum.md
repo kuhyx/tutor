@@ -191,35 +191,6 @@ pass the same vectors.
   `card_done` -> `taught` event, then Next card / Stop here. First FSRS review
   due from Good-at-taught.
 
-## 7. Stats: `stats` (worker)
-```json
-{"today":{"day":"2026-10-12","credited_minutes":23,"active_minutes":31,"target":60,"new":4},
- "days":{"2026-10-12":{"minutes":23,"taught":4,"reviews":31}}}
-```
-`minutes` from the verified ledger (`progress.ledger_minutes_by_day`). Backs
-the Progress view and the header counter. `target` = earned_time's weekday
-quota (`tutor_quota_for`: 15 Tue-Thu, 30 Mon/Fri, 50 weekend; 60 before
-2026-10-12), the minutes the full reward takes. `active_minutes` = engaged time of
-the sessions started today: the Session header shows the DAY (a new card is
-a new session); that session's own minutes are secondary.
-`banked`/`prepaid` (the carry-over bank): `DOCS-contract-carry.md`.
-`unavailable` = the open outage window `{"until": <unix s>, "reason"}` or null:
-Start reads it to pick the model-free fallback before sending; a past `until`
-is clear (the 5-minute stats tick republishes it).
+## `DOCS-contract-stats.md` holds parts 7 and 8
 
-## 8. Client screens (parity with the retired `static/*.js` page) and their data
-- **Home**: subjects with `status`/progress; "new subject" free text; due
-  review count; PC presence; credited x/60.
-- **Plan**: draft view + editing (rename, reorder, add, remove module without
-  cards, edit requires); comment -> `plan_revise`; Approve. Live on
-  `rev.catalog`; unsaved draft edits are kept behind a "Plan changed" banner.
-- **Session**: chat from projection; per-question answer boxes (joined into
-  one `message` text as `questions.js` does); check banner; images with
-  attribution; diagrams; busy phase; Card done -> Next card / Stop here; Mark
-  card done; Switch card; mastered list; stalled/paused pill.
-- **History**: `session_index` (archived toggle, auto-archived hidden), past
-  transcript view, Repeat, Continue (`session_resume`), mark card done/not done.
-- **Progress**: `stats.days` timeline + per-module recall. **Editor**: subject -> module -> cards, `card_edit`, flag. **Review**: §5, offline.
-- **Stats** (Home menu, `/stats`): Anki's statistics, computed on the device from the log
-  and the cached catalog by replaying the fold (`app/lib/progress/anki_stats.dart`); writes nothing.
-- **Report a problem**: `feedback/`, optionally tied to one message.
+Part 7 holds the `stats` node, and part 8 holds the app screens.

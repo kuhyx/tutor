@@ -1,5 +1,5 @@
 /// `stats.today.unavailable`: the open Claude outage window the worker
-/// republishes on its stats tick (DOCS-contract-curriculum.md §7).
+/// republishes on its stats tick (DOCS-contract-stats.md part 7).
 library;
 
 import 'package:tutor/model/codes.dart';
