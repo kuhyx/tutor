@@ -64,7 +64,7 @@ app_url() {
 # answer in 2 s, or no i3 at all: the launch goes on as before.
 show_open_window() {
     [[ "$APP_ROUTE" == /learn/* || "$APP_ROUTE" == /review/* \
-        || "$APP_ROUTE" == /rework/* ]] || return 0
+        || "$APP_ROUTE" == /rework/* || "$APP_ROUTE" == /edit/* ]] || return 0
     timeout 2 i3-msg '[class="^tutor$"] focus' >/dev/null 2>&1 || true
 }
 

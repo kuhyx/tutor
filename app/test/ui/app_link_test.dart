@@ -1,6 +1,6 @@
-// `kuhytutor://learn|review|rework/...` (leetcode-guard's phone app):
+// `kuhytutor://learn|review|rework|edit/...` (leetcode-guard's phone app):
 // MainActivity hands the launch link once (`initialLink`) and each later
-// intent's link (the event channel); only those three hosts open a route.
+// intent's link (the event channel); only those four hosts open a route.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutor/ui/deep_link.dart';

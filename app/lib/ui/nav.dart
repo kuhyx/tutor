@@ -144,7 +144,8 @@ Future<void> openEditor(
   BuildContext context,
   TutorServices s, {
   String? subject,
-}) => _push(context, EditorScreen(services: s, subject: subject));
+  String? card,
+}) => _push(context, EditorScreen(services: s, subject: subject, card: card));
 
 /// Opens the module gate's review; true once every card was passed (false:
 /// left early).
@@ -230,6 +231,12 @@ Future<void> openRoute(BuildContext context, TutorServices s, String route) {
       parts[1],
       parts[2],
       parts[3],
+    ),
+    'edit' when parts.length == 3 => openEditor(
+      context,
+      s,
+      subject: parts[1],
+      card: parts[2],
     ),
     'practice' when parts.length == 3 => openPractice(
       context,

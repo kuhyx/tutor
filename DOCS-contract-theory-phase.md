@@ -133,10 +133,10 @@ close itself, so the new window gives its route to the old one:
 4. The new window closes itself. With no answer within 1 s, or when the
    browser refuses the close, it boots and opens the route itself.
 
-Only `/learn/...`, `/review/...` and `/rework/...` routes are handed over
-(`deep_link.handedOffer`, `web/index.html` and `run.sh`'s i3 focus step all
-list the same three prefixes). The channel is per origin, so a sandbox on
-another port never hears the live window.
+The old window takes only the `/learn/...`, `/review/...`, `/rework/...` and `/edit/...` routes.
+`deep_link.handedOffer`, `web/index.html` and `run.sh` list the same four routes.
+Each port has its own `BroadcastChannel`.
+So a sandbox on a second port never hears the live window.
 
 ## C5: `/review/<subject>/<module>`, the lock's review of a module
 The guard runs `~/.local/bin/tutor --route /review/<subject>/<module>`. It is
@@ -165,6 +165,13 @@ disagree with what the window shows.
 `TUTOR_DESKTOP_PORT` points `run.sh` at a sandbox server instead of
 `tutor.service`'s 8778 (`scripts/e2e_i3_handover.sh`). `run.sh` never starts
 a sandbox: it exits 1 when nothing answers on that port.
+
+## `/edit/<subject>/<card>` takes you to a flagged card (2026-12-07)
+The guard runs `tutor --route /edit/<subject>/<card>` for a flagged card.
+The app shows `EditorScreen` on that subject, with the card's form in front.
+The app takes the link like `/learn/...`, on a cold start and on Android.
+With no such card, `EditorScreen` stays on the subject's list and shows a note.
+The tutor takes each edit, in any module state, and `C3` never stops one.
 
 ## Plan payload (for the plan screen's lock glyph)
 `subjects/<subject>/plan` in RTDB gives each module of a gated subject a boolean

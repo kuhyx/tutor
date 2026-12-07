@@ -7,7 +7,7 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * `kuhytutor://learn|review|rework/...` links (leetcode-guard's phone app;
+ * `kuhytutor://learn|review|rework|edit/...` links (leetcode-guard's phone app;
  * Dart side `ui/deep_link_io.dart`). The launch intent's link goes out once
  * through `initialLink`; each later intent's link through the event channel,
  * held until Dart listens (the app may still be on sign-in or the e2e lock).

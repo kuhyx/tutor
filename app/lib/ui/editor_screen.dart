@@ -37,14 +37,18 @@ part 'editor_parts.dart';
 
 /// The card editor.
 class EditorScreen extends StatefulWidget {
-  /// Creates the editor, optionally opened on [subject].
-  const new({required this.services, this.subject, super.key});
+  /// Creates the editor, optionally opened on [subject] (and on its [card]'s
+  /// form: the guard's `/edit/<subject>/<card>` link to a flagged card).
+  const new({required this.services, this.subject, this.card, super.key});
 
   /// Services.
   final TutorServices services;
 
   /// Subject to open first.
   final String? subject;
+
+  /// Card of [subject] whose form opens once the subject is loaded.
+  final String? card;
 
   @override
   State<EditorScreen> createState() => _EditorScreenState();
@@ -57,6 +61,7 @@ class _EditorScreenState extends State<EditorScreen> {
   FoldResult? _fold;
   String? _subject;
   final _open = <String>{};
+  bool _cardOpened = false;
 
   @override
   void initState() {
@@ -99,6 +104,24 @@ class _EditorScreenState extends State<EditorScreen> {
       _fold = folded;
       _subject ??= all.keys.firstOrNull;
     });
+    _openCard();
+  }
+
+  /// Opens [EditorScreen.card]'s form once; an unknown card leaves the list.
+  void _openCard() {
+    final id = widget.card;
+    final s = _subjects[widget.subject];
+    if (_cardOpened || id == null || s == null) return;
+    _cardOpened = true;
+    final card = s.cards[id];
+    final m = s.plan?.modules.where((m) => m.id == card?.module).firstOrNull;
+    if (card == null || m == null) {
+      log('editor: no card $id in ${s.id}', level: 900);
+      showCueSnack(context, CueKind.error, 'No card $id in this subject.');
+      return;
+    }
+    _open.add(m.id);
+    unawaited(_edit(s, m, MapEntry(id, card)));
   }
 
   Future<void> _edit(
