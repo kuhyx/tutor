@@ -43,9 +43,19 @@ one bare signed row, rewritten by the guard when the phase changes:
 A card of a gated module that is not in `teachable` is never taught and never
 marked taught. Each refusal reuses an existing state; no new text is shown.
 
+A taught card skips this gate (2026-12-07).
+You may teach a taught card once more in any module.
+If you fail a card, you did not learn it well.
+So we teach it once more, and that needs no gate.
+You get help on a hard card in each phase.
+You may pick up a chat on a taught card once more.
+The tutor may mark the card done once more.
+The guard still picks the minutes it pays.
+`pick.explicit`, `SubjectSource.mark` and `phase_gate.refuses` hold this rule.
+
 | Entry point | Refusal |
 |---|---|
-| `Engine.start` (`/api/start`, relay `session_start`), struggle help included | `SubjectSource.pick`: the next-card scan skips the module; an explicit card raises `no_card_left`, checked before the module gate: passing a review does not open it |
+| `Engine.start` (`/api/start`, relay `session_start`) starts a new card | `SubjectSource.pick` skips the module and holds back the card with `no_card_left` first |
 | relay `session_start` with `module` (C4 below, `learn_module.start`) | the same pick, kept to that module: `no_card_left`; an open session on a refused module's card is not reused |
 | `CardFlow.next_card`, `EditFlow._leave_removed` | the same pick |
 | `Engine.reply` on a live card whose module became refused | the pick's `no_card_left`, before the model runs |

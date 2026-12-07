@@ -1,9 +1,11 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
 """C3 at the engine's entry points: start, reply, resume, follow-up, card_done.
 
-Every way into teaching a card of a gated module, or marking one taught,
-refuses while the guard does not list the module; refused is the existing
-"nothing to teach" (``no_card_left``) or ``locked`` state, never new text.
+Every way into teaching a card of a gated module for the FIRST time, or
+marking one taught, refuses while the guard does not list the module; refused
+is the existing "nothing to teach" (``no_card_left``) or ``locked`` state,
+never new text. A card already taught is always revisitable (re-teach,
+struggle help, follow-up): failing it means its teaching needs rework.
 """
 
 from __future__ import annotations
@@ -72,15 +74,38 @@ def _sessions(root: Path) -> list[Path]:
     return sorted((root / "sessions").glob("*.jsonl"))
 
 
-def test_start_and_struggle_refuse_a_refused_module(tmp_path: Path) -> None:
+def test_start_refuses_an_untaught_card_of_a_refused_module(tmp_path: Path) -> None:
     write_phase(SOLVE)
     engine = _engine(tmp_path, FakeSession())
     taught(engine.ctx, LC, "a0", 1_800_000_000_000)
     assert _code(engine.start(subject=LC)) == NO_CARD_LEFT
     assert _code(engine.start("a1", subject=LC)) == NO_CARD_LEFT
-    assert _code(engine.start("a0", subject=LC, struggling=True)) == NO_CARD_LEFT
     assert engine.source.subject == "automation"
     assert _sessions(tmp_path) == []
+
+
+def test_struggle_help_on_a_taught_card_ignores_the_phase(tmp_path: Path) -> None:
+    write_phase(SOLVE)
+    engine = _engine(tmp_path, FakeSession(turn(), turn("Done.", **DONE)))
+    taught(engine.ctx, LC, "a0", 1_800_000_000_000)
+    state = asyncio.run(engine.start("a0", subject=LC, struggling=True))
+    assert state["card"]["id"] == "a0"
+    assert asyncio.run(engine.reply("the answer"))["card_done"]
+    events = [json.loads(x) for x in _sessions(tmp_path)[0].read_text().splitlines()]
+    assert events[0]["struggle"] is True
+    assert not any(e.get("type") == "card_done_refused" for e in events)
+    assert engine.ctx.fold().taught_ids(LC) == {"a0"}
+
+
+def test_re_teach_and_manual_mark_of_a_taught_card_ignore_the_phase(
+    tmp_path: Path,
+) -> None:
+    write_phase(SOLVE)
+    engine = _engine(tmp_path, FakeSession(turn()))
+    taught(engine.ctx, LC, "a0", 1_800_000_000_000)
+    assert asyncio.run(engine.start("a0", subject=LC))["card"]["id"] == "a0"
+    asyncio.run(engine.set_card_done("a0", done=True, subject=LC))
+    assert engine.ctx.fold().taught_ids(LC) == {"a0"}
 
 
 def test_next_card_skips_a_refused_module(tmp_path: Path) -> None:
@@ -141,7 +166,9 @@ def test_resume_and_continue_refuse_a_refused_module(tmp_path: Path) -> None:
     assert again.card.id == "a0"
 
 
-def test_follow_up_on_a_refused_module_is_refused(tmp_path: Path) -> None:
+def test_follow_up_on_a_taught_card_of_a_refused_module_opens(
+    tmp_path: Path,
+) -> None:
     grant((LC, "a"))
     engine = _engine(tmp_path, FakeSession(turn(), turn("Done.", **DONE)))
     asyncio.run(engine.start("a0", subject=LC))
@@ -149,9 +176,8 @@ def test_follow_up_on_a_refused_module_is_refused(tmp_path: Path) -> None:
     asyncio.run(engine.stop())
     write_phase(SOLVE)
     path = _sessions(tmp_path)[0]
-    with pytest.raises(ValueError, match="cannot be continued"):
-        asyncio.run(engine.follow_up_open(path))
-    assert "follow_up_open" not in path.read_text()
+    assert asyncio.run(engine.follow_up_open(path))["card"]["id"] == "a0"
+    assert "follow_up_open" in path.read_text()
 
 
 def test_manual_mark_done_is_refused_but_undo_is_not(tmp_path: Path) -> None:

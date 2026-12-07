@@ -28,8 +28,14 @@ if TYPE_CHECKING:
 
 
 def refuses(src: CardSource, card_id: str) -> bool:
-    """Whether ``card_id``'s module is one C3 does not let the tutor teach now."""
+    """Whether C3 keeps the tutor from teaching ``card_id`` now.
+
+    Only a card's first teaching is gated: a taught card (re-teach, struggle
+    help, its follow-up) is always revisitable, whatever its module.
+    """
     if not isinstance(src, SubjectSource) or src.subject not in theory_phase.GATED:
+        return False
+    if card_id in src.ctx.fold().taught_ids(src.subject):
         return False
     rec = src.ctx.subjects.cards(src.subject).get(card_id)
     return rec is not None and bool(theory_phase.refused(src.subject, [rec.module]))

@@ -247,11 +247,13 @@ def explicit(
         raise locked(
             view.title, card_id, subject=view.subject, module=module, held=Held(need)
         )
-    if module.id in view.refused:  # C3, before the gate: a review opens nothing
+    fresh = card_id not in fold.taught_ids(view.subject)
+    # C3 gates a card's FIRST teaching only, before the gate: a review opens
+    # nothing. A taught card (re-teach, struggle help) is always revisitable.
+    if fresh and module.id in view.refused:
         raise _no_card(view, fold, now_ms)
     # Re-teaching is free; a tutor's switch inside a live session (``opened``)
     # is never held by the retained gate, which applies when a session starts.
-    fresh = card_id not in fold.taught_ids(view.subject)
     hold = view.retained if fresh and not opened else NOT_HELD
     begun = module.id == opened or started(view, fold, module.id)
     ahead = None if begun else gate(view, fold, now_ms, module.id)
@@ -279,8 +281,8 @@ def pick(
     ``skip`` (no ``card_id``): never that card (Next card leaves it).
 
     Raises ``unknown_card``, ``locked`` or ``no_card_left`` (the module
-    gate among them; also for a card of a ``view.refused`` module, C3).
-    Re-teaching a taught card is free.
+    gate among them; also for an untaught card of a ``view.refused`` module,
+    C3). Re-teaching a taught card is free, in any module.
     """
     if card_id:
         return explicit(view, fold, card_id, now_ms)[0]

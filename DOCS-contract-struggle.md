@@ -47,3 +47,6 @@ keeps failing, then offers a mnemonic, a rewrite (`edit`), a split or a
 re-teach, and the learner picks in the chat. Never held by the module gate (a
 re-teach). Pays active minutes like any session. Ends like any session:
 `card_done` writes `taught`, which resets the streak.
+
+Help on a taught card skips the module gate and the phase gate.
+It gives an old card a new pass.

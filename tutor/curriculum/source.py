@@ -163,11 +163,13 @@ class SubjectSource:
     def mark(self, card_id: str, session: str, *, done: bool) -> None:
         """A ``taught`` / ``untaught`` event, mirrored into ``progress.json``.
 
-        Never ``taught`` in a ``locked`` module (pre-generated cards): one
-        taught card would open the module before its requires are mastered;
-        nor in one C3 refuses now (``theory_phase``).
+        Never a FIRST ``taught`` in a ``locked`` module (pre-generated cards):
+        one taught card would open the module before its requires are
+        mastered; nor in one C3 refuses now (``theory_phase``). A card taught
+        before is taught again freely (re-teach, struggle help): it opens
+        nothing new.
         """
-        if done:
+        if done and card_id not in self.ctx.fold().taught_ids(self.subject):
             self._refuse_locked_module(card_id)
         kind = "taught" if done else "untaught"
         ref = (self.subject, card_id)
