@@ -136,3 +136,24 @@ def test_a_bad_held_file_is_rewritten(tmp_path: Path) -> None:
     assert _held(tmp_path)["subjects"] == {
         LC: {"a": {"untaught": [], "unreviewed": ["a0"], "flagged": []}}
     }
+
+
+def test_a_flagged_card_alone_does_not_hold_the_module(tmp_path: Path) -> None:
+    ctx = _ctx(tmp_path, a0=card("a", 0), a1=card("a", 1))
+    _teach(ctx, "a0")
+    _teach(ctx, "a1")
+    review(ctx, LC, "a0", T0 + 1_000, 3)
+    assert _flips(tmp_path) == []  # a1: taught, 0 reviews
+    _flag(ctx, "a1", T0 + 2_000)
+    assert _flips(tmp_path) == [("a", True)]  # the flag lets it through
+    assert _held(tmp_path)["subjects"] == {LC: {}}
+
+
+def test_an_edited_flagged_card_holds_again_until_reviewed(tmp_path: Path) -> None:
+    ctx = _ctx(tmp_path, a0=card("a", 0), a1=card("a", 1), b0=card("b", 0))
+    _teach(ctx, "a0")
+    _teach(ctx, "a1")
+    _flag(ctx, "a1", T0 + 500, rev=5)  # a flag on another wording: not this one
+    (status,) = [s for m, s in module_state.statuses(tmp_path, LC).items() if m == "a"]
+    assert (status.unreviewed, status.flagged) == (["a0", "a1"], [])
+    assert not status.ready

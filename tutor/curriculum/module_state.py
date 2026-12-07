@@ -90,10 +90,12 @@ class Status:
     def ready(self) -> bool:
         """:attr:`done` and every taught card reviewed at least once (the gate).
 
-        A card flagged at its current rev holds the gate too: the review
-        queue skips it until an edit (rev + 1) clears the flag.
+        A card flagged at its current rev does not hold it (kuhy, 2026-12-07):
+        the review queue skips it until an edit (rev + 1) clears the flag, and
+        a broken card needs that fix, not a review. Once edited, it holds the
+        gate again until reviewed, unless the module is already signed done.
         """
-        return self.done and not self.unreviewed and not self.flagged
+        return self.done and not self.unreviewed
 
     def why(self) -> str:
         """Why the module is held; "" when it is ready."""

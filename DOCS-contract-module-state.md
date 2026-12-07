@@ -55,6 +55,8 @@ No one signs it, and no gate reads it.
 - The three lists share no card.
 - A flag takes the card out of the queue, so it needs an edit.
 - The edit bumps its rev, and then you can grade the card.
+- A flag does not hold a module; the card just needs a fix.
+- After the edit, the card holds the module till you see it in `Review`.
 
 ## Who writes, and when (`tutor/curriculum/module_state.py`)
 Rows are written only for the three subjects of the LeetCode course:
