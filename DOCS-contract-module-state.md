@@ -37,6 +37,25 @@ of a unit is done. The tutor writes it; the guard only reads it. C1 (the
 - The latest verified row per (subject, module), in file order, wins. No
   verified row means not done.
 
+## The tutor lists held cards in `module_held.json` (2026-12-07)
+The tutor writes `$TUTOR_DATA/module_held.json` each time it checks a module.
+The guard reads it to show why a module waits.
+No one signs it, and no gate reads it.
+
+```json
+{"version": 1, "subjects": {"<slug>": {"<module id>": {
+  "untaught": ["<id>"], "unreviewed": ["<id>"], "flagged": ["<id>"]}}}}
+```
+
+- The file holds a key for each module with cards and no done row.
+- A done module has no key.
+- `untaught` lists each card the tutor has not taught.
+- `unreviewed` lists each taught card that you have not yet seen in `Review`.
+- `flagged` lists each such card with a flag on its rev.
+- The three lists share no card.
+- A flag takes the card out of the queue, so it needs an edit.
+- The edit bumps its rev, and then you can grade the card.
+
 ## Who writes, and when (`tutor/curriculum/module_state.py`)
 Rows are written only for the three subjects of the LeetCode course:
 `leetcode-easy-algorithms-in-typescript`, `javascript-and-pandas-for-leetcode-easy`

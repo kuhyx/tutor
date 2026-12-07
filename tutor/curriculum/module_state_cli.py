@@ -3,7 +3,8 @@
 
 One line per plan module: the latest signed row (what leetcode-guard reads),
 then the cards' truth and, when the module is held, why (``N untaught``,
-``taught with 0 reviews: <ids>``; see the review gate in :mod:`module_state`).
+``taught with 0 reviews: <ids>``, ``flagged with 0 reviews: <ids>``; see
+the review gate in :mod:`module_state`).
 Reads only; writes nothing.
 """
 

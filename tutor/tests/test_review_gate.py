@@ -86,3 +86,53 @@ def test_module_state_cli_names_why_a_module_is_held(tmp_path: Path) -> None:
         "a: no row (held: 1 untaught; taught with 0 reviews: a0)  [2 live]",
         "b: done  [1 live]",
     ]
+
+
+def _flag(ctx: Context, cid: str, at: int, rev: int = 0) -> None:
+    from tutor.curriculum.ids import ulid
+
+    event = {"dev": "d1", "eid": ulid(at, bytes([7] * 10)), "k": "flag"}
+    ctx.log.append([{**event, "s": LC, "c": cid, "at": at, "rev": rev}])
+
+
+def _held(root: Path) -> dict[str, Any]:
+    return json.loads((root / module_state.HELD_FILE).read_text())
+
+
+def test_a_flagged_unreviewed_card_is_listed_apart(tmp_path: Path) -> None:
+    ctx = _ctx(tmp_path, a0=card("a", 0), a1=card("a", 1), b0=card("b", 0))
+    _teach(ctx, "a0")
+    _teach(ctx, "a1")
+    _flag(ctx, "a1", T0 + 500)
+    (status,) = [s for m, s in module_state.statuses(tmp_path, LC).items() if m == "a"]
+    assert status.why() == "taught with 0 reviews: a0; flagged with 0 reviews: a1"
+    assert _held(tmp_path) == {
+        "version": 1,
+        "subjects": {
+            LC: {
+                "a": {"untaught": [], "unreviewed": ["a0"], "flagged": ["a1"]},
+                "b": {"untaught": ["b0"], "unreviewed": [], "flagged": []},
+            }
+        },
+    }
+
+
+def test_the_held_file_drops_a_done_module_and_keeps_other_subjects(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / module_state.HELD_FILE).write_text(
+        '{"version": 1, "subjects": {"x": {}}}'
+    )
+    ctx = _ctx(tmp_path, a0=card("a", 0))
+    _teach(ctx, "a0")
+    review(ctx, LC, "a0", T0 + 1_000, 3)
+    assert _held(tmp_path)["subjects"] == {"x": {}, LC: {}}
+
+
+def test_a_bad_held_file_is_rewritten(tmp_path: Path) -> None:
+    (tmp_path / module_state.HELD_FILE).write_text("[1]")
+    ctx = _ctx(tmp_path, a0=card("a", 0))
+    _teach(ctx, "a0")
+    assert _held(tmp_path)["subjects"] == {
+        LC: {"a": {"untaught": [], "unreviewed": ["a0"], "flagged": []}}
+    }

@@ -25,7 +25,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+import json
 import logging
+import os
+from pathlib import Path
+import tempfile
 from typing import TYPE_CHECKING, Any, Final
 
 import earned_time
@@ -45,7 +49,6 @@ from tutor.ledger_io import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
-    from pathlib import Path
 
     from tutor.curriculum.records import Meta
     from tutor.curriculum.subject_store import Change
@@ -60,7 +63,9 @@ SUBJECTS: Final = frozenset(
 )
 KIND: Final = "module_state"
 VERSION: Final = 1
-_TEACHING: Final = frozenset({"taught", "untaught", "review"})
+_TEACHING: Final = frozenset({"taught", "untaught", "review", "flag"})
+HELD_FILE: Final = "module_held.json"  # display-only, unsigned (C2 "Held")
+HELD_VERSION: Final = 1
 # The review gate is on in production; most tests about other rules turn it
 # off (``tutor/tests/conftest.py``) so "taught" alone still flips a module.
 REVIEW_GATE = True
@@ -74,6 +79,7 @@ class Status:
     live: list[str] = field(default_factory=list)
     untaught: list[str] = field(default_factory=list)
     unreviewed: list[str] = field(default_factory=list)  # taught, 0 reviews
+    flagged: list[str] = field(default_factory=list)  # as unreviewed, but flagged
 
     @property
     def done(self) -> bool:
@@ -82,8 +88,12 @@ class Status:
 
     @property
     def ready(self) -> bool:
-        """:attr:`done` and every taught card reviewed at least once (the gate)."""
-        return self.done and not self.unreviewed
+        """:attr:`done` and every taught card reviewed at least once (the gate).
+
+        A card flagged at its current rev holds the gate too: the review
+        queue skips it until an edit (rev + 1) clears the flag.
+        """
+        return self.done and not self.unreviewed and not self.flagged
 
     def why(self) -> str:
         """Why the module is held; "" when it is ready."""
@@ -93,7 +103,17 @@ class Status:
         if self.unreviewed:
             ids = ", ".join(self.unreviewed)
             parts.append(f"taught with 0 reviews: {ids}")
+        if self.flagged:
+            parts.append(f"flagged with 0 reviews: {', '.join(self.flagged)}")
         return "; ".join(parts)
+
+    def held(self) -> dict[str, list[str]]:
+        """The three id lists of :data:`HELD_FILE` (each id in one list only)."""
+        return {
+            "untaught": list(self.untaught),
+            "unreviewed": list(self.unreviewed),
+            "flagged": list(self.flagged),
+        }
 
 
 def statuses(root: Path, subject: str) -> dict[str, Status]:
@@ -113,6 +133,8 @@ def statuses(root: Path, subject: str) -> dict[str, Status]:
         found.live.append(cid)
         if not card.taught:
             found.untaught.append(cid)
+        elif not card.reviews and card.flagged(rec.rev):
+            found.flagged.append(cid)
         elif not card.reviews:
             found.unreviewed.append(cid)
     return out
@@ -180,18 +202,49 @@ def reconcile(
         rows = read_rows(path)
         latest = _latest(rows, key)
         fresh: list[dict[str, Any]] = []
+        held: dict[str, dict[str, list[str]]] = {}
         for module, status in statuses(root, subject).items():
             was = latest.get((subject, module))
             # Signed done stays done while every live card is taught; a flip
             # to done also needs a review of every taught card (the gate).
             done = status.done if was is True or not REVIEW_GATE else status.ready
+            if not done and status.live:  # no cards yet: nothing holds it
+                held[module] = status.held()
             if was == done or (was is None and not done and not backfill_all):
                 continue  # no flip (no row already reads as not done)
             ref = (subject, module)
             fresh.append(_row([*rows, *fresh], ref, done=done, at=at, key=key))
         if fresh:
             write_rows(path, [*rows, *fresh], version=VERSION)
+        _write_held(root, subject, held)
     return fresh
+
+
+def _write_held(
+    root: Path, subject: str, held: dict[str, dict[str, list[str]]]
+) -> None:
+    """Replace ``subject``'s part of :data:`HELD_FILE` (lock held by the caller).
+
+    Display-only for leetcode-guard: the modules not done now (no row, or
+    a not-done row), each with the cards that hold it. A module that is
+    done, or has no live card yet, is left out. An unreadable file is
+    rewritten from scratch.
+    """
+    path = root / HELD_FILE
+    subjects: object = {}
+    if path.exists():
+        try:
+            body = json.loads(path.read_text(encoding="utf-8"))
+            subjects = body["subjects"] if body.get("version") == HELD_VERSION else {}
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            _logger.warning("%s unreadable, rewritten: %s", path, exc)
+    if not isinstance(subjects, dict):
+        subjects = {}
+    subjects[subject] = held
+    fd, tmp = tempfile.mkstemp(dir=root, suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        json.dump({"version": HELD_VERSION, "subjects": subjects}, handle, indent=1)
+    Path(tmp).replace(path)
 
 
 def record(root: Path, subject: str, at: float, *, backfill_all: bool = False) -> None:
