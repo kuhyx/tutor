@@ -24,13 +24,13 @@ File backupFileFor(String packageName) {
 
 /// The package name of this process: on Android the process name, which
 /// `/proc/self/cmdline` holds up to the first NUL, is the application id.
+// coverage:ignore-start
 String _packageName() {
-  // coverage:ignore-start
   final raw = File('/proc/self/cmdline').readAsBytesSync();
   final end = raw.indexOf(0);
   return utf8.decode(end < 0 ? raw : raw.sublist(0, end)).split(':').first;
-  // coverage:ignore-end
 }
+// coverage:ignore-end
 
 /// Opens shared_preferences, wrapped on Android in a [BackupKv] that mirrors
 /// the locally-held state that is not re-fetched from the PC (`log.queue`,
