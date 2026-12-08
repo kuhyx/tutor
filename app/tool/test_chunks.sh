@@ -13,6 +13,7 @@
 # tool/ and pubspec.lock: any edit starts over, an unchanged tree resumes.
 #
 # Usage (from anywhere): app/tool/test_chunks.sh [--fresh]
+# The compact reporter keeps the "All tests passed!" verdict on CI (auto picks github there).
 # Needs: fvm (CI has plain flutter: used when fvm is absent), lcov, sha256sum; ~/.claude/scripts/capped.sh when present.
 # ============================================================================
 
@@ -48,7 +49,7 @@ run_chunk() {
     [[ -x "$CAPPED" ]] && runner=(env CAP_CPU_PCT=20 CAP_MEM=4G "$CAPPED")
     echo "chunk $((i + 1))/$CHUNKS: ${#files[@]} files"
     local rc=0
-    (cd "$APP_DIR" && "${runner[@]}" "${FLUTTER[@]}" test --no-pub --no-dds --concurrency=4 \
+    (cd "$APP_DIR" && "${runner[@]}" "${FLUTTER[@]}" test --reporter=compact --no-pub --no-dds --concurrency=4 \
         --coverage --coverage-path "$state/chunk_$i.info" "${files[@]}") >"$log" 2>&1 || rc=$?
     # A SIGTERMed run can exit 0: trust only the reporter's last verdict.
     if [[ $rc -ne 0 ]] || ! grep -q 'All tests passed!' "$log"; then
