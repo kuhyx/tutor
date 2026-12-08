@@ -46,6 +46,12 @@ sign-in button that can never work. A placeholder build compiles and shows
 - `lib/relay/` request relay (§4); `lib/presence/` PC presence (§5).
 - `lib/log/` offline event log and the FSRS fold (curriculum §4/§5).
 - `lib/storage/` per-install key-value store and device id.
+- `lib/storage/backup_kv.dart` saves four keys: `log.queue`, `outbox.puts`, `ui.zoom` and `home.current_subject`.
+  The app keeps a copy in `/sdcard/Tutor/backup.json`.
+  An app wipe keeps the copy.
+  A new install reads the copy at its first launch.
+  A slot build keeps its own copy in a second folder.
+  The copy holds no sign-in keys.
 - `lib/home/` Home data (catalog cache by `rev.catalog`, due count).
 - `lib/session/` the live session feed, answer boxes, the tiny markdown.
 - `lib/plan/`, `lib/history/`, `lib/progress/`, `lib/review/`,

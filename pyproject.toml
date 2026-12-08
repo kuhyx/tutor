@@ -18,7 +18,7 @@ dependencies = [
     "claude-agent-sdk==0.2.190",
     "fsrs==6.3.4",
     "starlette==1.10.0",
-    "uvicorn==0.55.0",
+    "uvicorn==0.56.0",
     "schemdraw==0.23",
     "earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.24.0#subdirectory=earned_time",
     "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdirectory=focus_project",

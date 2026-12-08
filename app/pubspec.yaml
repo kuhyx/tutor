@@ -34,7 +34,7 @@ dependencies:
       ref: design_system-v0.3.1
       path: design_system
   # The rules screenshot of an interview project (Android picker / web input).
-  file_picker: 13.4.1
+  file_picker: 13.6.0
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -51,7 +51,7 @@ dependencies:
       path: google_account_token
   http: 1.6.0
   # Device id and the offline event queue on web live in IndexedDB.
-  idb_shim: 2.11.3
+  idb_shim: 2.11.4
   intl: 0.20.3
   # kuhy's logo credit, top-left of the home screen.
   kuhy_credit:
