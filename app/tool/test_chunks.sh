@@ -13,7 +13,7 @@
 # tool/ and pubspec.lock: any edit starts over, an unchanged tree resumes.
 #
 # Usage (from anywhere): app/tool/test_chunks.sh [--fresh]
-# Needs: fvm, lcov, sha256sum; ~/.claude/scripts/capped.sh when present.
+# Needs: fvm (CI has plain flutter: used when fvm is absent), lcov, sha256sum; ~/.claude/scripts/capped.sh when present.
 # ============================================================================
 
 set -euo pipefail
@@ -24,6 +24,8 @@ readonly CHUNKS="${TEST_CHUNKS:-12}"  # ~19 files, ~15 s each with coverage
 readonly BUDGET_S="${TEST_CHUNK_BUDGET_S:-55}"  # start another chunk only below this
 readonly CAPPED="$HOME/.claude/scripts/capped.sh"
 readonly PENDING=75
+# fvm pins the SDK on the dev box; CI installs it directly, so no fvm there.
+if command -v fvm >/dev/null; then FLUTTER=(fvm flutter) DART=(fvm dart); else FLUTTER=(flutter) DART=(dart); fi
 
 die() { echo "test_chunks: $*" >&2; exit 1; }
 
@@ -46,7 +48,7 @@ run_chunk() {
     [[ -x "$CAPPED" ]] && runner=(env CAP_CPU_PCT=20 CAP_MEM=4G "$CAPPED")
     echo "chunk $((i + 1))/$CHUNKS: ${#files[@]} files"
     local rc=0
-    (cd "$APP_DIR" && "${runner[@]}" fvm flutter test --no-pub --no-dds --concurrency=4 \
+    (cd "$APP_DIR" && "${runner[@]}" "${FLUTTER[@]}" test --no-pub --no-dds --concurrency=4 \
         --coverage --coverage-path "$state/chunk_$i.info" "${files[@]}") >"$log" 2>&1 || rc=$?
     # A SIGTERMed run can exit 0: trust only the reporter's last verdict.
     if [[ $rc -ne 0 ]] || ! grep -q 'All tests passed!' "$log"; then
@@ -61,7 +63,7 @@ finish() {
     local -a merge=()
     for ((i = 0; i < CHUNKS; i++)); do merge+=(-a "$state/chunk_$i.info"); done
     lcov --quiet "${merge[@]}" -o "$APP_DIR/coverage/lcov.info" --ignore-errors empty,inconsistent >/dev/null
-    (cd "$APP_DIR" && fvm dart run tool/check_coverage.dart coverage/lcov.info) || die "coverage gate failed"
+    (cd "$APP_DIR" && "${DART[@]}" run tool/check_coverage.dart coverage/lcov.info) || die "coverage gate failed"
     echo "All tests passed ($CHUNKS chunks, key $(basename "$state"))"
 }
 
