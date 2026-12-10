@@ -24,14 +24,14 @@ dependencies = [
     "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdirectory=focus_project",
     "crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync",
     "gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.16.3#subdirectory=gatelock",
-    "rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.2.3#subdirectory=rtdb_relay",
+    "rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.2.4#subdirectory=rtdb_relay",
     "sql-drills @ git+https://github.com/kuhyx/utils@sql-drills-v0.2.2#subdirectory=sql_drills",
     "leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.8#subdirectory=leetcode_coach",
     "httpx==0.29.0",
 ]
 
 [project.optional-dependencies]
-dev = ["mypy==2.4.1", "pylint==4.1.5", "pytest==9.2.0", "pytest-cov==7.1.0", "pytest-xdist==3.8.0", "ruff==0.17.6"]
+dev = ["mypy==2.4.1", "pylint==4.2.0", "pytest==9.2.0", "pytest-cov==7.1.0", "pytest-xdist==3.8.0", "ruff==0.17.6"]
 
 [build-system]
 requires = ["setuptools>=61"]

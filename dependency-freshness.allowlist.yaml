@@ -27,15 +27,6 @@ exceptions:
     blocked_by: "migration:flutter-3.50-material_ui"
     expires: "2026-12-17"
   - ecosystem: pub
-    package: material_ui
-    pinned: "1.11.1"
-    latest_known: "1.12.0"
-    reason: >-
-      crdt_sync_flutter-v0.9.2 (the newest tag, a git dependency) pins
-      material_ui to exactly 1.11.1, so pub cannot resolve 1.12.0 until
-      crdt_sync_flutter publishes a release that allows it.
-    blocked_by: "transitive:crdt_sync_flutter@0.9.2"
-  - ecosystem: pub
     package: very_good_analysis
     pinned: "^11.0.0"
     latest_known: "11.1.0"
@@ -45,3 +36,12 @@ exceptions:
       it and the deploy fails. It lands with the Flutter 3.50 migration.
     blocked_by: "migration:flutter-3.50-material_ui"
     expires: "2026-12-17"
+  - ecosystem: pub
+    package: uuid
+    pinned: "4.6.0"
+    latest_known: "4.7.0"
+    reason: >-
+      crdt_sync_flutter-v0.10.0 (the newest tag, a git dependency) pins uuid
+      to exactly 4.6.0, so pub cannot resolve 4.7.0 until crdt_sync_flutter
+      publishes a release that allows it.
+    blocked_by: "transitive:crdt_sync_flutter@0.10.0"
