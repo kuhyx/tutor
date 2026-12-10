@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-from tutor import research, session
+from tutor import model_login, research, session
 from tutor.engine import Engine
 from tutor.relay import phases
 from tutor.tests.test_model_login import copied, host_login
@@ -183,7 +183,11 @@ def test_remote_subagents_are_denied_at_any_time() -> None:
         )
 
 
-def test_each_prompt_refreshes_the_login_copy_first(tutor_sandbox: Path) -> None:
+def test_each_prompt_refreshes_the_login_copy_first(
+    tutor_sandbox: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The fake login is long expired; never run the real CLI to renew it.
+    monkeypatch.setattr(model_login, "refresh_host_login", lambda _cwd: None)
     opts = research.research_options("p")  # no host login yet
     box = research.sandbox_root() / "home"
     assert not (box / ".claude/.credentials.json").exists()
