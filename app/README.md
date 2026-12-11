@@ -32,7 +32,7 @@ sign-in button that can never work. A placeholder build compiles and shows
 - deps: `fvm flutter pub get`
 - analyze: `fvm flutter analyze`
 - test: `fvm flutter test` (one file: `fvm flutter test test/<path>_test.dart`)
-- coverage: `fvm flutter test --coverage` (writes `coverage/lcov.info`)
+- coverage: `tool/test_chunks.sh` (writes `coverage/lcov.info`; one `flutter test --coverage` of everything takes 1-5 min)
 - build (desktop web, served by the tutor server at `/app/`):
   `fvm flutter pub get && fvm flutter build web --release --no-pub --no-wasm-dry-run --base-href /app/`
   (what `scripts/deploy.sh` runs)
@@ -88,7 +88,8 @@ Routes: `-` (Home), `/plan/<subject>`, `/session`, `/history[/<sid>]`,
 ## Coverage
 
 Logic files (everything in `lib/` except `lib/ui/` and `main.dart`) are held
-to 100%: `fvm flutter test --coverage && dart run tool/check_coverage.dart`.
+to 100%: `tool/test_chunks.sh` (repeat while it exits 75; chunks of ~5 files so no
+`flutter test` holds a build slot over 60 s, then runs `tool/check_coverage.dart`).
 The checker honours `// coverage:ignore-*` markers, which `flutter test`
 itself ignores; only platform-channel code carries them.
 

@@ -15,7 +15,7 @@ license = "MIT"
 # runner) is in-repo at packages/code_runner: scripts/setup_dev.sh installs
 # it editable before tutor, so it is not listed here.
 dependencies = [
-    "claude-agent-sdk==0.2.190",
+    "claude-agent-sdk==0.2.192",
     "fsrs==6.3.4",
     "starlette==1.10.0",
     "uvicorn==0.56.0",
@@ -31,7 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["mypy==2.4.1", "pylint==4.2.0", "pytest==9.2.0", "pytest-cov==7.1.0", "pytest-xdist==3.8.0", "ruff==0.17.6"]
+dev = ["mypy==2.4.1", "pylint==4.2.0", "pytest==9.2.0", "pytest-cov==7.1.0", "pytest-xdist==3.9.0", "ruff==0.17.7"]
 
 [build-system]
 requires = ["setuptools>=61"]

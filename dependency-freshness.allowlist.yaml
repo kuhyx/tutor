@@ -45,3 +45,12 @@ exceptions:
       to exactly 4.6.0, so pub cannot resolve 4.7.0 until crdt_sync_flutter
       publishes a release that allows it.
     blocked_by: "transitive:crdt_sync_flutter@0.10.0"
+  - ecosystem: pub
+    package: http
+    pinned: "1.6.0"
+    latest_known: "1.7.0"
+    reason: >-
+      rtdb_relay-v0.2.4 (the newest tag, a git dependency) pins http to
+      exactly 1.6.0, so pub cannot resolve 1.7.0 until rtdb_relay publishes a
+      release that allows it.
+    blocked_by: "transitive:rtdb_relay@0.2.4"
