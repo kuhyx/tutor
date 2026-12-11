@@ -5,12 +5,14 @@
 #
 # Why not `flutter build apk --release`: it is one ~2-4 minute action, and
 # kuhy's agent sessions cap every action at 60 s. This runs the same Gradle
-# build Flutter would, as five steps that each finish well under the cap and
+# build Flutter would, as eight steps that each finish well under the cap and
 # reuse each other's outputs (Gradle up-to-date checks + Flutter's assemble
 # cache), and makes it leaner on the way:
 #   * arm64 only (the Pixel 6a): one AOT snapshot instead of three, no fat APK;
 #   * lintVital* skipped (minutes of lint on every release, nothing it checks
 #     is acted on here);
+#   * C1-only JIT and serial GC for both Gradle JVMs (startup + configuration of
+#     a no-op step: 41-47 s -> 13 s at load 15);
 #   * the Gradle JVM sized to fit capped.sh's 4 GiB scope. ~/.gradle/
 #     gradle.properties (daemon=false, -Xmx5120m) wins over the project file,
 #     so the heap has to be set on the command line.
@@ -20,9 +22,12 @@
 #
 # Usage (one step per invocation, in order; each prints the next):
 #   scripts/build_apk.sh prep [--phone SERIAL]   # pub get, Gradle config, versionCode
-#   scripts/build_apk.sh dart                    # Dart kernel + arm64 AOT
-#   scripts/build_apk.sh jvm                     # Kotlin/Java, resources, native libs
-#   scripts/build_apk.sh r8                      # shrink + dex
+#   scripts/build_apk.sh kernel                  # Dart -> kernel (the slow half of the Dart compile)
+#   scripts/build_apk.sh dart                    # arm64 AOT snapshot + assets (reuses the kernel)
+#   scripts/build_apk.sh res                     # resources and assets
+#   scripts/build_apk.sh jvm                     # Kotlin/Java, native libs
+#   scripts/build_apk.sh libs                    # R8 inputs: library jars, duplicate-class check, profiles
+#   scripts/build_apk.sh r8                      # shrink + dex (R8 alone)
 #   scripts/build_apk.sh apk                     # package, sign, verify the signer
 # Locally wrap each in: CAP_MEM=4G CAP_CPU_PCT=20 ~/.claude/scripts/capped.sh
 #
@@ -41,7 +46,7 @@ readonly APP_DIR="$REPO_DIR/app"
 readonly ANDROID_DIR="$APP_DIR/android"
 readonly APK="$APP_DIR/build/app/outputs/flutter-apk/app-release.apk"
 readonly TARGET_PLATFORM="android-arm64"
-readonly STEPS=(prep dart jvm r8 apk)
+readonly STEPS=(prep kernel dart res jvm libs r8 apk)
 # The shared kuhy release key (CN=kuhy); anything else must not ship.
 readonly CANONICAL_SHA256="9dcc2e6c053c44bb0507903b9dd351015ea7d4315b6ee6c853dd8d807b98f846"
 readonly PHONE_VERSION_LIB="$HOME/.claude/scripts/lib/phone_deploy_version.sh"
@@ -142,8 +147,11 @@ gradle_args() {
     ndks=$(find "$sdk/ndk" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort -V | paste -sd, -)
     GRADLE_ARGS=(
         --console=plain --build-cache
-        "-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+        "-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:CICompilerCount=2 -XX:ReservedCodeCacheSize=256m -Dfile.encoding=UTF-8"
         "-Ptarget-platform=$TARGET_PLATFORM" -Ptarget=lib/main.dart
+        # Without it the jni plugin's CMake build runs for all four ABIs, three of
+        # which the arm64-only APK drops again.
+        -Pandroid.injected.build.abi=arm64-v8a
         -Pbase-application-name=android.app.Application
         "-Pdart-defines=$encoded" -Pdart-obfuscation=false
         -Ptrack-widget-creation=true -Ptree-shake-icons=true
@@ -151,6 +159,30 @@ gradle_args() {
         "-Pflutter.installedNdkVersions=$ndks"
         "-Pflutter.sdkManagerPath=$sdk/cmdline-tools/latest/bin/sdkmanager"
     )
+}
+
+# One `flutter assemble` target, run alone and without Gradle. It is the same
+# command Flutter's Gradle plugin runs (BaseFlutterTaskHelper.kt) with the same
+# defines and output dir, so Flutter's build cache (.dart_tool/flutter_build,
+# keyed by the defines) treats the later Gradle run of compileFlutterBuildRelease
+# as up to date. Gradle itself costs 30+ s of start-up under load for a task
+# that is 13 s of work, and a cold Dart compile is another ~20 s: so the Dart
+# half is split in two calls (kernel, aot) that each stay far below the cap.
+assemble_target() {
+    local flutter encoded a
+    flutter=$(flutter_bin)
+    gradle_args
+    for a in "${GRADLE_ARGS[@]}"; do
+        [[ $a == -Pdart-defines=* ]] && encoded=${a#-Pdart-defines=}
+    done
+    local inter="$APP_DIR/build/app/intermediates/flutter/release"
+    mkdir -p "$inter"
+    (cd "$APP_DIR" && "$flutter" --quiet assemble --no-version-check \
+        --depfile "$inter/flutter_build.d" --output "$inter" \
+        -dTargetFile=lib/main.dart -dTargetPlatform=android -dBuildMode=release \
+        -dTrackWidgetCreation=true -dTreeShakeIcons=true \
+        "--DartDefines=$encoded" \
+        -dFlavor= -dAndroidArchs="$TARGET_PLATFORM" -dMinSdkVersion=24 "$1")
 }
 
 run_gradle() {
@@ -197,14 +229,27 @@ main() {
         esac
         shift
     done
+    # C1-only, serial-GC JVMs for the Gradle client and the forked build JVM: a
+    # fresh JVM never gets far enough to profit from C2, and under load its
+    # compiler threads were the build. Measured on an all-up-to-date step at
+    # load 15: 41-47 s -> 13 s.
+    export GRADLE_OPTS="-XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=256m -XX:+UseSerialGC ${GRADLE_OPTS:-}"
     if [[ -z ${JAVA_HOME:-} && -d /usr/lib/jvm/java-21-openjdk ]]; then
         export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
     fi
     case "$step" in
         prep) step_prep "$serial" ;;
-        dart) run_gradle :app:compileFlutterBuildRelease ;;
-        jvm) run_gradle :app:compileReleaseJavaWithJavac :app:processReleaseResources \
-                :app:mergeReleaseNativeLibs :app:mergeReleaseAssets :app:mergeReleaseJavaResource ;;
+        kernel) assemble_target kernel_snapshot_program ;;
+        dart) assemble_target "android_aot_bundle_release_$TARGET_PLATFORM" ;;
+        res) run_gradle :app:processReleaseResources :app:mergeReleaseAssets ;;
+        jvm) run_gradle :app:compileReleaseJavaWithJavac \
+                :app:mergeReleaseNativeLibs :app:mergeReleaseJavaResource ;;
+        # Everything :minifyReleaseWithR8 depends on, so the r8 call is R8 alone
+        # (cold, the two together were 41-59 s under load: too close to 60).
+        libs) run_gradle :app:checkReleaseDuplicateClasses :app:mergeReleaseArtProfile \
+                :app:expandReleaseArtProfileWildcards :app:extractProguardFiles \
+                :app:mergeReleaseGeneratedProguardFiles :app:mergeReleaseStartupProfile \
+                :app:mergeReleaseJavaResource ;;
         r8) run_gradle :app:minifyReleaseWithR8 ;;
         apk) step_apk ;;
         -h|--help) usage 0 ;;

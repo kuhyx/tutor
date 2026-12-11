@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from importlib import metadata
 from pathlib import Path
 import runpy
 import sys
@@ -52,8 +53,9 @@ def test_main_prints_the_missing_pins(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     toml = tmp_path / "pyproject.toml"
+    ruff = metadata.version("ruff")
     toml.write_text(
-        '[project]\nname = "t"\ndependencies = ["pytest==0.0.1", "ruff==0.17.6"]\n'
+        f'[project]\nname = "t"\ndependencies = ["pytest==0.0.1", "ruff=={ruff}"]\n'
     )
     assert live_deps.main([str(toml)]) == 0
     assert capsys.readouterr().out.splitlines() == ["pytest==0.0.1"]

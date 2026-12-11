@@ -36,7 +36,7 @@ sign-in button that can never work. A placeholder build compiles and shows
 - build (desktop web, served by the tutor server at `/app/`):
   `fvm flutter pub get && fvm flutter build web --release --no-pub --no-wasm-dry-run --base-href /app/`
   (what `scripts/deploy.sh` runs)
-- build (Android): `fvm flutter build apk --release` (takes minutes)
+- build (Android): `scripts/build_apk.sh prep|kernel|dart|res|jvm|libs|r8|apk` from the repo root, one step per call, each < 60 s (arm64 only, no lint, same Gradle build and release key). Never the bare `fvm flutter build apk --release`: it is one 2-4 minute action (CI's release-apk.yml still runs it)
 
 ## Layout
 
