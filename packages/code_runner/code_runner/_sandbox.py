@@ -1,21 +1,31 @@
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass
 import functools
+import logging
 import math
 import os
 from pathlib import Path
+import shutil
 import signal
 import subprocess
 import tempfile
 import time
-from typing import IO
+from typing import IO, TYPE_CHECKING
 
 from code_runner._model import MAX_CAPTURE, Limits, RunnerError
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+_logger = logging.getLogger(__name__)
 
 WORK = "/work"
 PRLIMIT = "/usr/bin/prlimit"
 _ROOT_LINKS = ("bin", "sbin", "lib", "lib64")
+_REMOVE_TRIES = 40
+_REMOVE_PAUSE_S = 0.05
 
 
 @dataclass(frozen=True)
@@ -145,3 +155,32 @@ def execute(
                 os.killpg(proc.pid, signal.SIGKILL)
         elapsed = (time.monotonic() - started) * 1000
         return BoxResult(proc.returncode, timed_out, _read(out), _read(err), elapsed)
+
+
+def _remove(path: Path) -> None:
+    """Delete ``path``; a sandbox just killed (a fork bomb) may still be exiting.
+
+    Its last processes can add or hold files for a few ms, so the first
+    ``rmtree`` may find the directory not empty: try again for about 2 s.
+    """
+    for _ in range(_REMOVE_TRIES):
+        try:
+            shutil.rmtree(path)
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            _logger.warning("scratch %s not removable yet: %s", path, exc)
+            time.sleep(_REMOVE_PAUSE_S)
+        else:
+            return
+    shutil.rmtree(path)
+
+
+@contextlib.contextmanager
+def scratch_dir() -> Iterator[Path]:
+    """A private scratch directory, removed even when the sandbox dies slowly."""
+    path = Path(tempfile.mkdtemp(prefix="code-runner-"))
+    try:
+        yield path
+    finally:
+        _remove(path)

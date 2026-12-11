@@ -5,12 +5,13 @@ from __future__ import annotations
 import dataclasses
 import os
 from pathlib import Path
+import shutil
 import subprocess
 from typing import TYPE_CHECKING
 
 import pytest
 
-from code_runner import Example, Limits, RunnerError, run
+from code_runner import Example, Limits, RunnerError, _sandbox, run
 from code_runner._examples import parse_examples
 from code_runner._languages import JAVASCRIPT, PYTHON, get_language
 from code_runner._run import Box, _read_result
@@ -233,3 +234,40 @@ def test_typescript_class_entry_is_exported(tmp_path: Path) -> None:
     assert "__entry: Solution" in (tmp_path / "solution.cts").read_text()
     JAVASCRIPT.prepare(tmp_path, "x", entry, [1])
     assert (tmp_path / "solution.js").read_text() == "x"
+
+
+def test_scratch_dir_retries_while_a_killed_sandbox_exits(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    real = shutil.rmtree
+    calls: list[int] = []
+
+    def flaky(path: Path) -> None:
+        calls.append(1)
+        if len(calls) < 3:
+            raise OSError(39, "Directory not empty")
+        real(path)
+
+    monkeypatch.setattr(_sandbox.shutil, "rmtree", flaky)
+    monkeypatch.setattr(_sandbox, "_REMOVE_PAUSE_S", 0)
+    with _sandbox.scratch_dir() as scratch:
+        (scratch / "late").write_text("x")
+    assert len(calls) == 3
+    assert not scratch.exists()
+
+
+def test_scratch_dir_already_gone_and_never_removable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with _sandbox.scratch_dir() as scratch:
+        scratch.rmdir()  # the body removed it: nothing left to do
+    assert not scratch.exists()
+
+    def stuck(path: Path) -> None:
+        raise OSError(39, "Directory not empty")
+
+    monkeypatch.setattr(_sandbox.shutil, "rmtree", stuck)
+    monkeypatch.setattr(_sandbox, "_REMOVE_TRIES", 2)
+    monkeypatch.setattr(_sandbox, "_REMOVE_PAUSE_S", 0)
+    with pytest.raises(OSError, match="not empty"), _sandbox.scratch_dir():
+        pass
