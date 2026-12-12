@@ -1,7 +1,7 @@
 name: tutor
 description: "Tutor: learn any subject with a PC tutor and offline spaced review."
 publish_to: 'none'
-version: 1.0.7+1
+version: 1.0.8+1
 
 environment:
   sdk: ^3.13.5
