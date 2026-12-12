@@ -13,6 +13,7 @@ import 'package:tutor/review/review_session.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/sql/rich_md.dart';
 import 'package:tutor/widgets/content_text.dart';
+import 'package:tutor/widgets/math_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
 /// The rating's glyph: shape and tint both differ per rating.
@@ -73,17 +74,17 @@ class CardFace extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ContentText(card.front, style: text.titleLarge),
+            MathText(card.front, style: text.titleLarge),
             if (revealed) ...[
               const Divider(height: AppSpacing.xl),
-              ContentText(card.back, style: text.bodyLarge),
+              MathText(card.back, style: text.bodyLarge),
               if (card.code case final c? when c.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.sm),
                 CodeBlock(c),
               ],
               if (card.mnemonic case final m? when m.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.sm),
-                ContentText(m, style: text.bodyMedium),
+                MathText(m, style: text.bodyMedium),
               ],
               const SizedBox(height: AppSpacing.md),
               ContentText(

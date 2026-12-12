@@ -17,7 +17,7 @@ from dataclasses import asdict, dataclass, field
 import logging
 from typing import TYPE_CHECKING, Any
 
-from tutor.curriculum import judge, paths, vet, webpages
+from tutor.curriculum import card_style, judge, lean_check, paths, vet, webpages
 from tutor.curriculum.draft_prompt import CARDS_SCHEMA, with_lessons, with_style
 from tutor.curriculum.errors import MODEL_ERROR, RequestError
 from tutor.curriculum.plan_context import Scope
@@ -124,10 +124,18 @@ def _draft(
     limit = prompts.most(len(snap.live(scope.module.id)))
     system = prompts.draft_system(limit)
     text = with_lessons(prompts.draft(scope, snap, found), snap.subject)
-    text = with_style(text, ctx.subjects.profile_raw(snap.subject))
+    profile = ctx.subjects.profile_raw(snap.subject)
+    text = with_style(text, profile)
     raw = ctx.model(system, text, CARDS_SCHEMA)
     items = raw.get("cards")
-    batch = vet.Batch(scope, found, frozenset(snap.cards), limit=limit)
+    batch = vet.Batch(
+        scope,
+        found,
+        frozenset(snap.cards),
+        limit=limit,
+        style=card_style.of(profile),
+        lean=lean_check.wanted(profile),
+    )
     return batch, vet.vet(ctx, batch, items if isinstance(items, list) else [])
 
 

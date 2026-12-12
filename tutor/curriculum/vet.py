@@ -3,8 +3,9 @@
 
 Every drafted card goes through, in order: the deck's own rules and the
 verbatim excerpt check (:func:`one`), the code checks of the card rules
-(``quality.problems``, with the card's ``requires`` for the list rule) and
-the model judge (``quality_judge.judge``).
+(``quality.problems``, with the card's ``requires`` for the list rule), the
+Lean compile of the card's proof on a ``code_check: lean`` subject
+(``lean_check``) and the model judge (``quality_judge.judge``).
 Cards that fail anything are handed back to the model with what is wrong
 (``quality_judge.repair``) at most :data:`REPAIR_ROUNDS` times; a card that
 still fails is dropped and reported, never published. A passing card is
@@ -19,7 +20,7 @@ import re
 from typing import TYPE_CHECKING, Final
 
 from tutor.cards import CardError
-from tutor.curriculum import card_rules, quality, quality_judge
+from tutor.curriculum import card_rules, card_style, lean_check, quality, quality_judge
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.ids import slug
 from tutor.curriculum.records import CardRec
@@ -53,6 +54,12 @@ class Batch:
     hard: frozenset[str] = frozenset()  # ids the learner found hard (rule g)
     limit: int = 12
     gated: bool = False  # a LeetCode subject: no bare "What is X?" front
+    style: str = ""  # the subject's card_style: the judge and repair read it
+    lean: bool = False  # profile code_check "lean": each card's code must compile
+
+    def about(self) -> str:
+        """The scope as the judge and repair call see it, the style last."""
+        return card_style.add(self.scope.about(), self.style)
 
 
 DEFINITION: Final = "definition"
@@ -166,8 +173,12 @@ def _round(
             failing[cid] = (item, quality.describe(broken))
         else:
             checked[cid] = (item, rec)
+    if batch.lean and checked:  # before the judge: Lean's error is the repair hint
+        refused = lean_check.check({cid: rec.code for cid, (_, rec) in checked.items()})
+        for cid, why in refused.items():
+            failing[cid] = (checked.pop(cid)[0], why)
     cards = {cid: rec for cid, (_, rec) in checked.items()}
-    said = quality_judge.judge(ctx, batch.scope.about(), cards, set(batch.hard))
+    said = quality_judge.judge(ctx, batch.about(), cards, set(batch.hard))
     for cid, (item, rec) in checked.items():
         if said[cid]:
             failing[cid] = (item, quality.describe(said[cid]))
@@ -190,9 +201,9 @@ def vet(ctx: Context, batch: Batch, items: list[object]) -> Vetted:
             break
         out.rounds += 1
         room = max(batch.limit - len(out.kept), 0)
-        pending = quality_judge.repair(
-            ctx, batch.scope.about(), texts(batch.found), failing
-        )[:room]
+        pending = quality_judge.repair(ctx, batch.about(), texts(batch.found), failing)[
+            :room
+        ]
         fixed = {item["fixes"] for item in pending if isinstance(item, dict)}
         out.dropped += [  # the model left it out: an opinion, an unsupported fact
             f"{key}: {why}" for key, (_, why) in failing.items() if key not in fixed

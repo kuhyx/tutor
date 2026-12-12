@@ -10,7 +10,7 @@ import 'package:tutor/presence/presence_watcher.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/review/review_session.dart';
 import 'package:tutor/ui/common.dart';
-import 'package:tutor/widgets/content_text.dart';
+import 'package:tutor/widgets/math_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
 /// The offer for [item].
@@ -59,7 +59,7 @@ class StruggleOffer extends StatelessWidget {
                   semanticLabel: 'Struggling with this card?',
                   child: Icon(Icons.support_outlined, size: 32),
                 ),
-                ContentText(item.card.front, style: text.bodySmall),
+                MathText(item.card.front, style: text.bodySmall),
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
                   spacing: AppSpacing.sm,

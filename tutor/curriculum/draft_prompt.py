@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any, Final
 
-from tutor.curriculum import quality, quality_judge, vet
+from tutor.curriculum import card_style, quality, quality_judge, vet
 from tutor.curriculum.modelcall import STRING, array_of, strict_object
 from tutor.curriculum.plan_context import SCOPE_RULE
 from tutor.postmortem import lessons
@@ -151,10 +151,7 @@ def with_lessons(text: str, subject: str) -> str:
     return f"{text}\n\n{LESSONS_HEAD}:\n{found}" if found else text
 
 
-STYLE_HEAD: Final = (
-    "Card style the learner asked for on this subject (it wins over the "
-    "rules above where they clash; excerpt and budget rules still hold)"
-)
+STYLE_HEAD: Final = card_style.HEAD
 
 
 def with_style(text: str, profile: dict[str, Any] | None) -> str:
@@ -163,7 +160,4 @@ def with_style(text: str, profile: dict[str, Any] | None) -> str:
     kuhy's flags on a subject (e.g. formal "Prove that" fronts, LaTeX, Lean
     proofs) become one standing rule for every later draft of it.
     """
-    style = (profile or {}).get("card_style")
-    if not isinstance(style, str) or not style.strip():
-        return text
-    return f"{text}\n\n{STYLE_HEAD}:\n{style.strip()}"
+    return card_style.add(text, card_style.of(profile))

@@ -55,7 +55,8 @@ characters) for any further card split off from it.
 - `front`: one question, at most 25 words. `back`: exactly its answer, at \
 most 30 words. `mnemonic`: a one-line memory aid of at most 40 words, or "".
 - `code`: the failing card's code skeleton as it was (shortened when the \
-card is over its byte budget), or "".
+card is over its byte budget; corrected when what is wrong is a Lean error \
+or a missing proof the card style asks for), or "".
 - `source`: the number of the source text; `excerpt`: 6-40 words copied \
 EXACTLY, character for character, from that source text, one contiguous \
 span that supports the answer (code checks it).

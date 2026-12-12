@@ -23,6 +23,7 @@ import 'package:tutor/ui/relay_cue.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/cue_chip.dart';
+import 'package:tutor/widgets/math_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
 part 'drill_view_parts.dart';
@@ -141,7 +142,7 @@ class _DrillViewState extends State<DrillView> {
         Card(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: ContentText(q.card.front, style: text.titleLarge),
+            child: MathText(q.card.front, style: text.titleLarge),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),

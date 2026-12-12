@@ -31,6 +31,7 @@ import 'package:tutor/ui/learn_bits.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/cue_chip.dart';
+import 'package:tutor/widgets/math_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
 part 'editor_parts.dart';
@@ -223,11 +224,11 @@ class _EditorScreenState extends State<EditorScreen> {
                   for (final c in s.cardsOf(m.id))
                     ListTile(
                       leading: CardStateIcon(progress?.cards[c.key]),
-                      title: ContentText(c.value.front),
+                      title: MathText(c.value.front),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ContentText(c.value.back),
+                          MathText(c.value.back),
                           Wrap(
                             spacing: AppSpacing.sm,
                             children: [

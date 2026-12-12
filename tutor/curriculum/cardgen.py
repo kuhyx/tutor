@@ -28,8 +28,10 @@ from typing import TYPE_CHECKING, Any, Final
 
 from tutor import codes
 from tutor.curriculum import (
+    card_style,
     coverage,
     judge,
+    lean_check,
     plan_context,
     relevance,
     rules,
@@ -140,7 +142,8 @@ def _outcome(
         if isinstance(found, str):  # the search failed or found too few
             return {}, found, codes.SOURCES_MISSING
         text = with_lessons(prompt(scope, existing, found), subject)
-        text = with_style(text, ctx.subjects.profile_raw(subject))
+        profile = ctx.subjects.profile_raw(subject)
+        text = with_style(text, profile)
         gated = subject in GATED
         report: dict[str, Any] = {}
         if gated:  # drafted against the guard's problem list (post-mortem prefix-sums)
@@ -148,7 +151,15 @@ def _outcome(
         else:
             items = ctx.model(SYSTEM, text, CARDS_SCHEMA).get("cards")
         limit = GATED_MOST if gated else MAX_CARDS
-        batch = vet.Batch(scope, found, frozenset(existing), limit=limit, gated=gated)
+        batch = vet.Batch(
+            scope,
+            found,
+            frozenset(existing),
+            limit=limit,
+            gated=gated,
+            style=card_style.of(profile),
+            lean=lean_check.wanted(profile),
+        )
         vetted = vet.vet(ctx, batch, items if isinstance(items, list) else [])
         known = plan_context.in_deck(scope.plan, module, existing, set())
         kept, refused = judge.gate(

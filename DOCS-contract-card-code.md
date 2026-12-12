@@ -19,6 +19,20 @@ then code.
 - You can set a `card_style` in `profile.json` (PC only) that asks for code.
   The tutor adds that style to each draft prompt.
 - The code has at most 20 lines, in the tongue the goal or style names.
-- The tutor gets it in the target card as `skeleton:` and teaches from it.
-- It reaches the phone in `subjects/{subj}/cards` like every card field;
-  `paths.json` (PC-only) never holds it.
+- A subject with `"code_check": "lean"` in `profile.json` needs a Lean 4
+  proof as each card's `code`.
+- `tutor/curriculum/lean_check.py` runs `lean` on each proof.
+  The tutor keeps only the cards with a good proof.
+- The model sees Lean's error and writes the proof again.
+- `vet` turns down a proof with `sorry`.
+- A PC with no Lean gives the module a `model_failed` error.
+- The judge reads the `card_style` too, and so does each new try.
+
+## A card can hold math
+
+- `$...$` marks math in a line, and `$$...$$` marks math on its own line.
+- The app draws that math (`app/lib/widgets/math_text.dart`).
+- It draws the rest of the text as before.
+- The app keeps the `$` in `$5` or `a $ b` as text.
+- `\$` gives a plain `$`.
+- The app shows math it cannot read as the raw text.

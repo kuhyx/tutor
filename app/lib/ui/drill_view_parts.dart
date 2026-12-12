@@ -22,7 +22,7 @@ extension on _DrillViewState {
       ),
     ),
     const SizedBox(height: AppSpacing.xs),
-    ContentText(a.back, style: text.bodyLarge),
+    MathText(a.back, style: text.bodyLarge),
     const SizedBox(height: AppSpacing.sm),
     ContentText(
       '"${a.excerpt}"',

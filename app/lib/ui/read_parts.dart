@@ -9,6 +9,7 @@ import 'package:tutor/editor/card_rules.dart';
 import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/widgets/content_text.dart';
+import 'package:tutor/widgets/math_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 import 'package:tutor/widgets/text_free_theme.dart';
 
@@ -77,7 +78,7 @@ class ReadCardView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ContentText(card.front, style: text.titleLarge),
+          MathText(card.front, style: text.titleLarge),
           if (!flipped) ...[
             const SizedBox(height: AppSpacing.lg),
             Center(
@@ -106,7 +107,7 @@ class ReadCardView extends StatelessWidget {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return [
       const Divider(height: AppSpacing.xl),
-      ContentText(card.back, style: text.bodyLarge),
+      MathText(card.back, style: text.bodyLarge),
       const SizedBox(height: AppSpacing.md),
       Container(
         padding: const EdgeInsets.symmetric(

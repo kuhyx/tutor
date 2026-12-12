@@ -13,6 +13,7 @@ call. ``counts`` keeps what the first pass found, for the report.
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Final
 
@@ -40,7 +41,7 @@ def _broken(
 ) -> dict[str, list[Problem]]:
     """Card id -> what the audit judge or the code checks found ([]: clean)."""
     said = quality_judge.judge(
-        ctx, batch.scope.about(), cards, hard, quality_judge.AUDIT_SYSTEM
+        ctx, batch.about(), cards, hard, quality_judge.AUDIT_SYSTEM
     )
     return {
         cid: said[cid]
@@ -59,7 +60,9 @@ def _repaired(
     """The failing cards after one more ``vet`` (only those that passed it)."""
     items: list[object] = [vet.as_item(cid, kept[cid], batch.found) for cid in failing]
     taken = frozenset({*batch.taken, *(c for c in kept if c not in failing)})
-    again = vet.Batch(batch.scope, batch.found, taken, frozenset(hard), len(items))
+    again = dataclasses.replace(
+        batch, taken=taken, hard=frozenset(hard), limit=len(items)
+    )
     done = vet.vet(ctx, again, items)
     return {cid: done.kept[cid] for cid in failing if cid in done.kept}
 
