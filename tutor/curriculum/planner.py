@@ -126,7 +126,7 @@ def draft(ctx: Context, goal: str, *, fixed: list[Module], comment: str = "") ->
     depth = max((m.depth for m in fixed), default=0) + 1 if fixed else 1
     lines = [f"<learner>\n{goal.replace('</learner', '< /learner')}\n</learner>"]
     urls = webpages.pinned(goal)
-    if urls:  # fetched before the model call: a dead link fails the draft
+    if urls:  # fetched before the model call: no readable page fails the draft
         lines.append(webpages.listing(webpages.fetch(ctx.text, urls)))
     if fixed:
         listed = json.dumps(

@@ -106,13 +106,17 @@ def error_kind(err: BaseException) -> str:
     """The ``error_kind`` of an exception, by its type, never its message.
 
     An outage wins (itself, or the cause a ``RequestError`` kept); then the
-    model's own failures; then a coded error's ``code``.
+    model's own failures; then the kind a coded error named itself; then its
+    ``code``.
     """
     for found in (err, err.__cause__):
         if isinstance(found, ClaudeUnavailableError):
             return _OUTAGE_KIND.get(found.reason, OTHER)
     if isinstance(err, (SessionError, ClaudeSDKError, TimeoutError)):
         return MODEL_FAILED
+    named = getattr(err, "error_kind", None)
+    if isinstance(named, str) and named in ERROR_KIND:
+        return named
     code = getattr(err, "code", None)
     extra = getattr(err, "extra", None)
     reason = extra.get("reason") if isinstance(extra, dict) else None

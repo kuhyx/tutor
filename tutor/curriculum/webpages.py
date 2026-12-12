@@ -13,10 +13,12 @@ pins each module to its own pages instead (``pinned.json``, :func:`module_pins`)
 from __future__ import annotations
 
 from dataclasses import dataclass
+import logging
 import re
 from typing import TYPE_CHECKING, Final
 from urllib.parse import urlsplit
 
+from tutor import codes
 from tutor.curriculum import wiki
 from tutor.curriculum.errors import BAD_REQUEST, RequestError
 from tutor.curriculum.subject_store import read_json
@@ -33,6 +35,7 @@ MAX_WORDS: Final = 8000
 MAX_TITLE: Final = 80
 _URL: Final = re.compile(r"https://[^\s<>\"'()\[\]{}]+")
 _TRAILING: Final = ".,;:!?"
+_logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -78,18 +81,30 @@ def title(text: str, url: str) -> str:
 
 
 def fetch(text: Callable[[str], str], urls: list[str]) -> list[WebPage]:
-    """Every pinned page, or a ``bad_request`` naming the one that failed."""
+    """The pinned pages that have text; ``sources_missing`` only if none has.
+
+    A dead link or a script-only page (a GitLab repo view) is skipped and
+    logged: one such link must not fail a goal that names fifteen good pages.
+    """
     pages: list[WebPage] = []
+    skipped: list[str] = []
     for url in urls:
         try:
             body = text(url)
         except OSError as err:
-            msg = f"cannot fetch {url}: {err}"
-            raise RequestError(BAD_REQUEST, msg) from err
+            skipped.append(f"cannot fetch {url}: {err}")
+            _logger.warning("pinned page skipped: %s", skipped[-1])
+            continue
         if len(body) < wiki.MIN_CHARS:
-            msg = f"{url} has too little text to teach from ({len(body)} chars)"
-            raise RequestError(BAD_REQUEST, msg)
+            skipped.append(
+                f"{url} has too little text to teach from ({len(body)} chars)"
+            )
+            _logger.warning("pinned page skipped: %s", skipped[-1])
+            continue
         pages.append(WebPage(url, title(body, url), body))
+    if skipped and not pages:
+        msg = "; ".join(skipped)
+        raise RequestError(BAD_REQUEST, msg, error_kind=codes.SOURCES_MISSING)
     return pages
 
 

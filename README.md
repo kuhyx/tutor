@@ -165,7 +165,8 @@ The plan step reads the head and first words of each page.
 For each module, the model keeps each page that deals with it.
 Each card quotes one such page (`tutor/curriculum/webpages.py`).
 A page may not load, or it may have less than 1500 signs of text.
-Then the draft fails, and it names that URL in its error.
+The tutor skips that page.
+With no page left, it fails the draft.
 A joined subject keeps the links of each module in a new place.
 It keeps them in `subjects/<id>/pinned.json` (PC only), not in its text.
 

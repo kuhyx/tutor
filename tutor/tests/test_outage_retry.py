@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""A module whose drafting hit Claude's spent limit is drafted again after it."""
+"""A module or plan draft that hit Claude's spent limit is drafted again after it."""
 
 from __future__ import annotations
 
@@ -9,8 +9,9 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from tutor import outage, unavailable
-from tutor.curriculum import cardgen, judge, outage_retry, wiki
+from tutor.curriculum import cardgen, judge, outage_retry, plan_ops, wiki
 from tutor.curriculum.errors import CLAUDE_UNAVAILABLE, RequestError
+from tutor.relay import curriculum_sync
 from tutor.relay.curriculum_sync import CurriculumSync
 from tutor.tests._cur import make_ctx, module, subject
 from tutor.tests._fake_rtdb import FakeRtdb
@@ -110,6 +111,66 @@ def test_sync_queues_the_module_once_the_window_closes(
         await sync.w.rtdb.aclose()
 
     asyncio.run(go())
+
+
+def test_a_spent_plan_draft_is_drafted_again_after_the_reset(
+    tmp_path: Path,
+) -> None:
+    made, fakes = make_ctx(tmp_path)
+    fakes.replies.append(_spent())
+    with pytest.raises(RequestError):
+        plan_ops.subject_new({"text": "learn cars"}, made)
+    (sid,) = made.subjects.subjects()
+    assert made.subjects.need_meta(sid).error_kind == "claude_limit"
+    recent: dict[tuple[str, str], float] = {}
+    assert outage_retry.spent_drafts(made, NOW + 60, recent) == []  # still open
+    assert outage_retry.spent_drafts(made, END + 1, recent) == [(sid, "")]
+    assert outage_retry.spent_drafts(made, END + 2, recent) == []  # one per span
+    mods = [{"id": m, "title": m, "summary": "s", "requires": []} for m in "xyz"]
+    fakes.replies.append(
+        {"title": "Cars", "notes": "n", "profile": {}, "modules": mods}
+    )
+    assert outage_retry.redraft(made, sid) == {"subject": sid}
+    assert made.subjects.need_meta(sid).status == "draft"
+    assert outage_retry.redraft(made, sid) is None  # kuhy's Retry got there first
+
+
+def test_other_failed_drafts_stay_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made, _ = make_ctx(tmp_path)
+    subject(made, "bad", status="failed", error="x", error_kind="sources_missing")
+    subject(made, "old", status="failed", error="x", error_kind="claude_limit")
+    subject(made, "ok", error_kind="claude_limit")  # active: not a failed draft
+    monkeypatch.setattr(type(made), "archived", lambda _self: {"old"})
+    assert outage_retry.spent_drafts(made, END + 1, {}) == []
+
+
+def test_sync_queues_a_spent_plan_draft_and_builds_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    eng, _ = engine(tmp_path)
+    subject(eng.ctx, status="failed", error="spent", error_kind="claude_limit")
+    sync = CurriculumSync(wiring(FakeRtdb(), eng, now=lambda: END + 1))
+    monkeypatch.setattr(sync, "pull", _noop)
+    monkeypatch.setattr(sync, "push", _noop)
+    built: list[tuple[str, ...]] = []
+    monkeypatch.setattr(outage_retry, "redraft", lambda _c, s: built.append((s,)))
+    monkeypatch.setattr(
+        curriculum_sync.cur, "generate", lambda _c, s, m: built.append((s, m))
+    )
+
+    async def go() -> None:
+        await sync.sync()
+        assert sync.queue.get_nowait() == ("car", outage_retry.PLAN)
+        await sync.sync()  # queued already: not twice
+        assert sync.queue.empty()
+        await sync.w.rtdb.aclose()
+
+    asyncio.run(go())
+    sync._build("car", outage_retry.PLAN)
+    sync._build("car", "a")
+    assert built == [("car",), ("car", "a")]
 
 
 async def _noop(*_: Any) -> None:

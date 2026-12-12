@@ -46,11 +46,18 @@ class RequestError(ValueError):
     """
 
     def __init__(
-        self, code: str, message: str, *, extra: dict[str, object] | None = None
+        self,
+        code: str,
+        message: str,
+        *,
+        extra: dict[str, object] | None = None,
+        error_kind: str | None = None,
     ) -> None:
         """``code`` must be one of :data:`CODES`.
 
         ``extra`` fields join the result node (``no_card_left``'s next step).
+        ``error_kind`` names the cause finer than ``code`` (a pinned page
+        that cannot be read is ``sources_missing``, not ``bad_request``).
         """
         if code not in CODES:
             msg = f"unknown error code {code!r}"
@@ -59,6 +66,7 @@ class RequestError(ValueError):
         self.code = code
         self.message = message
         self.extra = extra or {}
+        self.error_kind = error_kind
 
     def result(self, at: int) -> dict[str, object]:
         """The request's ``result`` node for this error."""

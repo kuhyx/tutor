@@ -59,6 +59,14 @@ def test_each_vocabulary_is_what_the_server_emits() -> None:
         (TimeoutError(), "model_failed"),
         (cur_errors.RequestError("model_error", "bad json"), "model_failed"),
         (cur_errors.RequestError("bad_request", "no"), "bad_request"),
+        (
+            cur_errors.RequestError("bad_request", "no", error_kind="sources_missing"),
+            "sources_missing",
+        ),
+        (
+            cur_errors.RequestError("bad_request", "no", error_kind="bogus"),
+            "bad_request",
+        ),
         (cur_errors.RequestError("plan_conflict", "rev"), "other"),
         (RuntimeError("boom"), "other"),
     ],

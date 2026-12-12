@@ -199,6 +199,13 @@ class CurriculumSync:
             outage_retry.retry, self.ctx, self.w.now(), self._retried
         ):  # the spent limit reset: draft again, even after it failed here
             self._failed.discard(key)
+        for key in await asyncio.to_thread(
+            outage_retry.spent_drafts, self.ctx, self.w.now(), self._retried
+        ):  # a plan draft the limit failed: draft it again, in the build lane
+            self._failed.discard(key)
+            if key not in self._queued:
+                self._queued.add(key)
+                self.queue.put_nowait(key)
         outcome: dict[str, Any] = await asyncio.to_thread(
             cur.fold_and_advance, self.ctx
         )
@@ -229,6 +236,13 @@ class CurriculumSync:
         # After them: yesterday's late reviews may have raised today's carry.
         await asyncio.to_thread(carry.spend, now=self.w.now())
 
+    def _build(self, subject: str, module: str) -> None:
+        """One queued unit: a module's cards, or an outage-failed plan draft."""
+        if module == outage_retry.PLAN:
+            outage_retry.redraft(self.ctx, subject)
+        else:
+            cur.generate(self.ctx, subject, module)
+
     async def generate_forever(self) -> None:
         """Generate queued modules' cards, one at a time, under the build lock."""
         while True:
@@ -236,7 +250,7 @@ class CurriculumSync:
             async with self.lock:
                 try:
                     if subject not in self.ctx.archived():  # not archived since
-                        await asyncio.to_thread(cur.generate, self.ctx, subject, module)
+                        await asyncio.to_thread(self._build, subject, module)
                 except hooks.BASE_ERRORS as err:
                     _logger.warning("generating %s/%s failed: %s", subject, module, err)
                     self._failed.add((subject, module))

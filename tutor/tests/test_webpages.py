@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tutor import sources
+from tutor import codes, sources
 from tutor.curriculum import cardgen, judge, plan_ops, planner, webpages, wiki
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.records import Meta, Plan
@@ -39,17 +39,23 @@ def test_title_is_the_first_line_else_the_url() -> None:
     assert webpages.title("", "https://a.example/") == "a.example"
 
 
-def test_fetch_refuses_a_missing_or_short_page_by_name() -> None:
-    texts = {PG: ESSAY, DS: "too short"}
-    with pytest.raises(RequestError, match=r"ds\.html.*too little text"):
-        webpages.fetch(texts.__getitem__, [PG, DS])
+def test_fetch_skips_a_missing_or_short_page() -> None:
+    texts = {PG: ESSAY, DS: "too short"}  # DS: a script-only page's few words
+    assert [p.url for p in webpages.fetch(texts.__getitem__, [PG, DS])] == [PG]
+    assert webpages.fetch(texts.__getitem__, []) == []
 
+
+def test_fetch_fails_by_name_when_no_page_reads() -> None:
     def offline(url: str) -> str:
         msg = "network down"
         raise OSError(msg)
 
-    with pytest.raises(RequestError, match=r"cannot fetch .*taste\.html"):
+    with pytest.raises(RequestError, match=r"cannot fetch .*taste\.html") as got:
         webpages.fetch(offline, [PG])
+    assert codes.error_kind(got.value) == codes.SOURCES_MISSING
+    texts = {PG: "short", DS: "too short"}
+    with pytest.raises(RequestError, match=r"taste\.html.*too little.*; .*ds\.html"):
+        webpages.fetch(texts.__getitem__, [PG, DS])
 
 
 def _pinned(tmp_path: Path) -> tuple[Context, Fakes]:
@@ -74,14 +80,29 @@ def test_planner_is_told_the_pinned_pages(tmp_path: Path) -> None:
     assert f'title="Do Things" url="{DS}"' in prompt
 
 
-def test_subject_new_fails_visibly_on_an_unreachable_page(tmp_path: Path) -> None:
+def test_subject_new_fails_visibly_when_no_page_reads(tmp_path: Path) -> None:
     ctx, fakes = make_ctx(tmp_path / "data")
     with pytest.raises(RequestError, match="cannot fetch"):
         plan_ops.subject_new({"text": GOAL}, ctx)
     meta = ctx.subjects.need_meta(next(iter(ctx.subjects.subjects())))
     assert meta.status == "failed"
     assert "cannot fetch" in (meta.error or "")
+    assert meta.error_kind == codes.SOURCES_MISSING  # the sources glyph
     assert fakes.prompts == []  # no model call for a plan it cannot source
+
+
+def test_subject_new_drafts_past_a_thin_page(tmp_path: Path) -> None:
+    ctx, fakes = make_ctx(tmp_path / "data")
+    fakes.texts = {PG: ESSAY, DS: "Sign in to GitLab"}  # a JS repo view
+    mods = [{"id": m, "title": m, "summary": "s", "requires": []} for m in "xyz"]
+    fakes.replies.append(
+        {"title": "Taste", "notes": "n", "profile": {}, "modules": mods}
+    )
+    subject = plan_ops.subject_new({"text": GOAL}, ctx)["subject"]
+    assert ctx.subjects.need_meta(subject).status == "draft"
+    prompt = fakes.prompts[0][1]
+    assert f'url="{PG}"' in prompt
+    assert DS not in prompt.split("ONLY from the pages below", 1)[1]
 
 
 def test_cards_come_only_from_pinned_pages(
@@ -117,11 +138,20 @@ def test_subject_id_leaves_the_urls_out() -> None:
     assert plan_ops.subject_id(PG, set()).startswith("https-paulgraham-com")
 
 
-def test_a_pinned_page_gone_at_card_time_fails_the_module(tmp_path: Path) -> None:
+def test_a_pinned_page_gone_at_card_time_is_skipped(tmp_path: Path) -> None:
     ctx, fakes = _pinned(tmp_path)
     del fakes.texts[DS]
+    fakes.replies.append({"keep": [], "why": ""})
     error = cardgen.generate(ctx, "taste", "a")["error"]
-    assert error == f"cannot fetch {DS}: no text for {DS}"
+    assert error == "none of the 1 pinned page(s) covers this module"  # PG only
+
+
+def test_no_pinned_page_reads_at_card_time(tmp_path: Path) -> None:
+    ctx, fakes = _pinned(tmp_path)
+    fakes.texts = {}
+    result = cardgen.generate(ctx, "taste", "a")
+    assert result["error"].startswith(f"cannot fetch {PG}")
+    assert result["error_kind"] == codes.SOURCES_MISSING
     assert fakes.prompts == []
 
 

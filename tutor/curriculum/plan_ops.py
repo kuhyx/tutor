@@ -74,7 +74,12 @@ def subject_new(body: dict[str, Any], ctx: Context) -> dict[str, Any]:
         for s in store.subjects(archived=True)
         if s in gone or store.need_meta(s).status != "failed"
     }
-    subject = subject_id(goal, live)
+    return subject_draft(ctx, subject_id(goal, live), goal)
+
+
+def subject_draft(ctx: Context, subject: str, goal: str) -> dict[str, Any]:
+    """Draft ``subject``'s plan toward ``goal`` (new, or a failed draft again)."""
+    store = ctx.subjects
     meta = Meta(title=goal[:60], goal=goal, status="drafting", created=ctx.clock())
     old = store.meta(subject)
     meta.rev = old.rev if old else 0
