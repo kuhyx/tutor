@@ -129,9 +129,17 @@ void main() {
       'tutor/v1-e2e/subjects/garden/meta/error',
       'no sources',
     );
+    db.root = setAt(
+      db.root,
+      'tutor/v1-e2e/subjects/garden/meta/error_kind',
+      'sources_missing',
+    );
     await t.tap(spoken('Reload'));
     await t.pumpAndSettle();
     expect(spokenHas('no sources'), findsOneWidget);
+    // The reason is painted (kuhy 2026-12-12), under its cause's glyph.
+    expect(find.widgetWithText(ContentText, 'no sources'), findsOneWidget);
+    expect(find.byIcon(Icons.travel_explore), findsOneWidget);
     await pumpScreen(
       t,
       PlanScreen(services: s, subject: 'nope', key: UniqueKey()),

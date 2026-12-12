@@ -24,24 +24,38 @@ extension on _PlanScreenState {
     ],
   );
 
-  // Drafting failed, or the tutor is still drafting.
-  Widget _pendingState(SubjectData data) => SizedBox(
-    height: 240,
-    child: data.meta.status == SubjectStatus.failed
-        ? GlyphEmpty(
-            icon: Icons.error_outline,
-            tint: Theme.of(context).colorScheme.error,
-            semanticLabel:
-                'Drafting the plan failed. '
-                '${data.meta.error ?? 'Try again from Home.'}',
-          )
-        : const GlyphEmpty(
-            icon: Icons.hourglass_empty,
-            semanticLabel:
-                'The tutor is drafting the plan. It appears here by itself '
-                'when the PC is done.',
+  // Drafting failed (its cause's glyph and the worker's reason, painted:
+  // kuhy 2026-12-12), or the tutor is still drafting.
+  Widget _pendingState(SubjectData data) {
+    if (data.meta.status != SubjectStatus.failed) {
+      return const SizedBox(
+        height: 240,
+        child: GlyphEmpty(
+          icon: Icons.hourglass_empty,
+          semanticLabel:
+              'The tutor is drafting the plan. It appears here by itself '
+              'when the PC is done.',
+        ),
+      );
+    }
+    final error = Theme.of(context).colorScheme.error;
+    final why = data.meta.error;
+    return GlyphEmpty(
+      icon: errorKindIcon(data.meta.errorKind),
+      tint: error,
+      semanticLabel:
+          'Drafting the plan failed. ${why ?? 'Try again from Home.'}',
+      stats: [
+        if (why != null && why.isNotEmpty)
+          ContentText(
+            why,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: error),
           ),
-  );
+      ],
+    );
+  }
 
   // Reload banner, refresh error, the subject's name (content), its goal,
   // a status glyph and the request's status.
