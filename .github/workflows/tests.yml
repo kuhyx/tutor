@@ -92,11 +92,15 @@ jobs:
           # local pass stamp, which a CI checkout never has.
           SKIP=dependency-freshness,flutter-analyze,pytest .venv/bin/pre-commit run --all-files
 
-  # The Flutter client: analyze + unit/widget tests. The Firebase identifiers
-  # are gitignored (public repo), so CI compiles against empty placeholders.
-  # Uses app/tool/test_chunks.sh as one chunk (see the step).
-  flutter:
+  # The Flutter client: unit/widget tests. The Firebase identifiers are
+  # gitignored (public repo), so CI compiles against empty placeholders.
+  flutter-shards:
+    name: flutter test ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2, 3]
     defaults:
       run:
         working-directory: app
@@ -111,18 +115,42 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lcov
       - run: flutter pub get
       - run: dart run tool/write_firebase_config.dart --placeholder
-      # One chunk: the 60 s call cap that splits the suite into 48 chunks is
-      # the dev box's, not CI's. Each chunk is its own `flutter test` that
-      # starts the tool and the test harness again, so 48 of them took 621 s
-      # here (release-apk run 49010381331); one run of every file pays that once.
-      - name: Run the tests as one chunk
+      # The suite is ~400 s of CPU on one 4-core runner (run 49013820992), so
+      # four runners each take every 4th file; flutter merges their lcov.
+      # (The 48 small chunks are for the dev box's 60 s call cap only.)
+      - name: Run this shard's tests
         env:
-          TEST_CHUNKS: "1"
-        run: |
-          until bash tool/test_chunks.sh; do
-            if [[ $? -eq 75 ]]; then
-              echo "Chunk budget hit, continuing..."
-              continue
-            fi
-            exit 1
-          done
+          TEST_CHUNKS: "4"
+        run: bash tool/test_chunks.sh --only ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.shard }}
+          path: app/coverage/chunk_${{ matrix.shard }}.info
+          retention-days: 1
+          if-no-files-found: error
+
+  flutter:
+    name: flutter
+    needs: flutter-shards
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+      - name: Install lcov for coverage merge
+        run: sudo apt-get update && sudo apt-get install -y lcov
+      - run: flutter pub get
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: app/shards
+      - name: Merge the shards' coverage and run the 100% gate
+        env:
+          TEST_CHUNKS: "4"
+        run: bash tool/test_chunks.sh --merge shards

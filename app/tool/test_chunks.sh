@@ -13,6 +13,9 @@
 # tool/ and pubspec.lock: any edit starts over, an unchanged tree resumes.
 #
 # Usage (from anywhere): app/tool/test_chunks.sh [--fresh]
+#   CI shards (one runner per chunk, then one merge):
+#   TEST_CHUNKS=4 app/tool/test_chunks.sh --only <i>   chunk i to coverage/chunk_<i>.info
+#   app/tool/test_chunks.sh --merge <dir>              every *.info under dir + the gate
 # The compact reporter keeps the "All tests passed!" verdict on CI (auto picks github there).
 # Every call ends under BUDGET_S: a started chunk is never one that would not fit (the slowest so far is the guess).
 # Needs: fvm (CI has plain flutter: used when fvm is absent), lcov, sha256sum; ~/.claude/scripts/capped.sh when present.
@@ -50,6 +53,8 @@ run_chunk() {
     log="$state/chunk_$i.log"
     local -a files runner=()
     mapfile -t files < <(chunk_files "$i")
+    # No files would make `flutter test` run the WHOLE suite instead.
+    ((${#files[@]})) || die "chunk $((i + 1))/$CHUNKS has no test files"
     [[ -x "$CAPPED" ]] && runner=(env CAP_CPU_PCT=20 CAP_MEM=4G "$CAPPED")
     echo "chunk $((i + 1))/$CHUNKS: ${#files[@]} files"
     local rc=0
@@ -70,15 +75,51 @@ run_chunk() {
 
 finish() {
     local state="$1" i
+    local -a infos=()
+    for ((i = 0; i < CHUNKS; i++)); do infos+=("$state/chunk_$i.info"); done
+    gate "${infos[@]}"
+    echo "All tests passed ($CHUNKS chunks, key $(basename "$state"))"
+}
+
+gate() {
+    # Merge the given lcov files into coverage/lcov.info and run the 100% gate.
+    local info
     local -a merge=()
-    for ((i = 0; i < CHUNKS; i++)); do merge+=(-a "$state/chunk_$i.info"); done
+    for info in "$@"; do merge+=(-a "$info"); done
+    mkdir -p "$APP_DIR/coverage"
     lcov --quiet "${merge[@]}" -o "$APP_DIR/coverage/lcov.info" --ignore-errors empty,inconsistent >/dev/null
     (cd "$APP_DIR" && "${DART[@]}" run tool/check_coverage.dart coverage/lcov.info) || die "coverage gate failed"
-    echo "All tests passed ($CHUNKS chunks, key $(basename "$state"))"
+}
+
+merge_shards() {
+    # --merge <dir>: the shards' chunk_*.info files, gathered by CI.
+    local dir="$1"
+    local -a infos
+    mapfile -t infos < <(find "$dir" -name 'chunk_*.info' | sort)
+    ((${#infos[@]} == CHUNKS)) || die "--merge: ${#infos[@]} chunk_*.info in $dir, want $CHUNKS"
+    gate "${infos[@]}"
+    echo "All tests passed ($CHUNKS shards merged)"
+}
+
+only_chunk() {
+    # --only <i>: one chunk, no budget, no resume; its lcov to coverage/.
+    local i="$1" state
+    if ! [[ $i =~ ^[0-9]+$ ]] || ((i >= CHUNKS)); then
+        die "--only: chunk index $i not in 0..$((CHUNKS - 1))"
+    fi
+    state="$APP_DIR/build/test_chunks/only-$i"
+    rm -rf "$state" && mkdir -p "$state" "$APP_DIR/coverage"
+    run_chunk "$i" "$state"
+    cp "$state/chunk_$i.info" "$APP_DIR/coverage/chunk_$i.info"
+    echo "chunk $((i + 1))/$CHUNKS passed: coverage/chunk_$i.info"
 }
 
 main() {
     command -v lcov >/dev/null || die "lcov missing: sudo pacman -S lcov"
+    case "${1:-}" in
+        --only) only_chunk "${2:?--only needs a chunk index}"; return ;;
+        --merge) merge_shards "${2:?--merge needs a directory}"; return ;;
+    esac
     local key state start i
     key="$(tree_key)"
     state="$APP_DIR/build/test_chunks/$key-k$CHUNKS"
