@@ -147,21 +147,23 @@ def _outcome(
         text = with_style(text, profile)
         gated = subject in GATED
         report: dict[str, Any] = {}
-        if gated:  # drafted against the guard's problem list (post-mortem prefix-sums)
-            items, report = coverage.draft(ctx, subject, module.id, text)
-        else:
-            items = outline.draft(ctx.model, SYSTEM, text, MAX_CARDS, ctx.planner())
-        limit = GATED_MOST if gated else MAX_CARDS
         batch = vet.Batch(
             scope,
             found,
             frozenset(existing),
-            limit=limit,
+            limit=GATED_MOST if gated else MAX_CARDS,
             gated=gated,
             style=card_style.of(profile),
             lean=lean_check.wanted(profile),
         )
-        vetted = vet.vet(ctx, batch, items if isinstance(items, list) else [])
+        if gated:  # drafted against the guard's problem list (post-mortem prefix-sums)
+            items, report = coverage.draft(ctx, subject, module.id, text)
+            vetted = vet.vet(ctx, batch, items if isinstance(items, list) else [])
+        else:  # each card checked as soon as it is written
+            planned, write = outline.plan(
+                ctx.model, SYSTEM, text, MAX_CARDS, ctx.planner()
+            )
+            vetted = vet.stream(ctx, batch, planned, write)
         known = plan_context.in_deck(scope.plan, module, existing, set())
         kept, refused = judge.gate(
             ctx, scope, vetted.kept, {s.url: s.title for s in found}, known

@@ -40,12 +40,15 @@ from tutor.curriculum.ids import slug
 from tutor.curriculum.records import CardRec
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
     from tutor.curriculum import wiki
     from tutor.curriculum.context import Context
     from tutor.curriculum.plan_context import Scope
     from tutor.curriculum.records import Module
 
 REPAIR_ROUNDS: Final = 3
+_PER_JOB: Final = 1000  # draft order: job n's k-th card sorts as n * 1000 + k
 TALL_REDRAFTS: Final = 2  # a too-tall card goes back to the model at most twice
 _logger = logging.getLogger(__name__)
 
@@ -303,8 +306,7 @@ def vet(
     place), at most ``batch.limit`` of them. A ``RequestError`` from the
     model propagates: nothing half-vetted is returned.
     """
-    out = Vetted()
-    run = _Run(ctx, batch, out)
+    run = _Run(ctx, batch, Vetted())
     fanout.each(
         lambda job: _card(run, job),
         [
@@ -312,6 +314,35 @@ def vet(
             for n, item in enumerate(items[: batch.limit])
         ],
     )
+    return _done(run)
+
+
+def stream[J](
+    ctx: Context,
+    batch: Batch,
+    jobs: Sequence[J],
+    write: Callable[[J], list[object]],
+) -> Vetted:
+    """:func:`vet` on cards still to be written.
+
+    ``write(job)`` drafts the cards of one job (``outline.plan``'s one-card
+    call), and each is checked in that job's own thread as soon as it
+    returns, so a slow card's draft holds up no other card's checks.
+    """
+    run = _Run(ctx, batch, Vetted())
+
+    def one(pair: tuple[int, J]) -> None:
+        n, job = pair
+        for k, item in enumerate(write(job)):
+            _card(run, ((n * _PER_JOB + k,), item, set(), ""))
+
+    fanout.each(one, list(enumerate(jobs[: batch.limit])))
+    return _done(run)
+
+
+def _done(run: _Run) -> Vetted:
+    """The kept cards in draft order, at most ``batch.limit``; the drops."""
+    out, batch = run.out, run.batch
     ranked = sorted(run.kept, key=lambda hit: hit[0])
     for _, cid, rec in ranked[: batch.limit]:
         out.kept[cid] = rec

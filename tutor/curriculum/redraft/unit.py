@@ -138,7 +138,7 @@ def _draft(
         ctx.subjects.profile_raw(snap.subject), scope.module.id
     )
     text = with_style(text, profile)
-    items = outline.draft(ctx.model, system, text, limit, ctx.planner())
+    planned, write = outline.plan(ctx.model, system, text, limit, ctx.planner())
     batch = vet.Batch(
         scope,
         found,
@@ -147,7 +147,7 @@ def _draft(
         style=card_style.of(profile),
         lean=lean_check.wanted(profile),
     )
-    return batch, vet.vet(ctx, batch, items)
+    return batch, vet.stream(ctx, batch, planned, write)
 
 
 def _about(scope: Scope, title: str) -> str:

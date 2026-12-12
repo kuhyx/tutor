@@ -20,6 +20,7 @@ PC-only: nothing here is published to the phone. Part of
   - Fable makes that list at `high`; it writes each card at `xhigh`.
   - Then each card gets its own call. The pool runs 12 calls at once.
   - Then each card gets its own Lean check, judge call and fix.
+  - Each card gets those checks right after its own draft call.
   - A card that needs a fix holds up no other card.
   - A fix for a bad card gets its own call too.
   - Each card's path gets its own call too.

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import threading
 from typing import TYPE_CHECKING, Any
 
 from tutor.curriculum import quality, quality_judge, vet, wiki
@@ -11,6 +12,8 @@ from tutor.tests._cur import card, make_ctx, module, subject
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    import pytest
 
     from tutor.curriculum.context import Context
     from tutor.tests._cur import Fakes
@@ -183,3 +186,33 @@ def test_as_item_numbers_the_source() -> None:
     rec = card("a", 1, source=FOUND[0].url, mnemonic="m")
     assert vet.as_item("x", rec, FOUND)["source"] == 1
     assert vet.as_item("x", card("a", 1), FOUND)["source"] == 0
+
+
+def test_stream_checks_a_card_while_a_slower_one_is_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tutor.curriculum import fanout
+
+    monkeypatch.setattr(fanout, "WIDTH", 4)  # side by side, as live
+    ctx, fakes, batch = _batch(tmp_path)
+    fakes.auto_judge = True
+    judged = threading.Event()
+    model = ctx.model
+
+    def watch(system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        if system == quality_judge.JUDGE_SYSTEM and '"id": "fast"' in prompt:
+            judged.set()
+        return model(system, prompt, schema)
+
+    ctx.model = watch
+
+    def write(job: str) -> list[object]:
+        if job == "slow":  # its draft returns only once the fast card is judged
+            assert judged.wait(timeout=10)
+        return [item(job)]
+
+    out = vet.stream(
+        ctx, batch, ["slow", "fast", "none"], lambda j: [] if j == "none" else write(j)
+    )
+    assert list(out.kept) == ["slow", "fast"]  # draft order, not finish order
+    assert out.dropped == []

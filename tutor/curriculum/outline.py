@@ -8,7 +8,9 @@ prompt and module prompt; at ``high`` effort, ``tiers.OUTLINE``) first lists the
 ``front`` only, in teaching order (:data:`OUTLINE`); then each card is written
 by its own call that sees the whole outline (:data:`ONE`), all at once
 (``fanout``), so the module takes about as long as its slowest card. The
-answers come back in outline order, as one drafted list for ``vet``.
+answers come back in outline order, as one drafted list for ``vet``; or
+:func:`plan` returns the outline and the one-card writer, and
+``vet.stream`` checks each card as soon as its own call returns.
 """
 
 from __future__ import annotations
@@ -20,6 +22,8 @@ from tutor.curriculum.draft_prompt import CARDS_SCHEMA
 from tutor.curriculum.modelcall import STRING, array_of, strict_object
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from tutor.curriculum.context import ModelFn
 
 OUTLINE_SCHEMA: Final = strict_object(
@@ -58,12 +62,15 @@ def _outline(raw: dict[str, Any], limit: int) -> list[tuple[str, str]]:
     return out[:limit]
 
 
-def draft(
-    model: ModelFn, system: str, text: str, limit: int, plan: ModelFn | None = None
-) -> list[object]:
-    """The module's drafted cards, outline first (by ``plan``, default
-    ``model``), then one call per card (by ``model``)."""
-    ask = plan or model
+def plan(
+    model: ModelFn, system: str, text: str, limit: int, planner: ModelFn | None = None
+) -> tuple[list[tuple[str, str]], Callable[[tuple[str, str]], list[object]]]:
+    """The outline and the writer of one outlined card.
+
+    ``planner`` (default ``model``) makes the outline; the writer makes one
+    call by ``model`` and returns [] or the one card it wrote.
+    """
+    ask = planner or model
     planned = _outline(ask(system, text + OUTLINE, OUTLINE_SCHEMA), limit)
     listed = "\n".join(f"- {cid}: {front}" for cid, front in planned)
 
@@ -73,4 +80,12 @@ def draft(
         cards = model(system, text + ask, CARDS_SCHEMA).get("cards")
         return list(cards[:1]) if isinstance(cards, list) else []
 
+    return planned, one
+
+
+def draft(
+    model: ModelFn, system: str, text: str, limit: int, planner: ModelFn | None = None
+) -> list[object]:
+    """The module's drafted cards: the outline, then one call per card."""
+    planned, one = plan(model, system, text, limit, planner)
     return [card for got in fanout.each(one, planned) for card in got]
