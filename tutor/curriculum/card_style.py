@@ -6,6 +6,10 @@ formal "Prove that ..." fronts, LaTeX math and a Lean 4 proof in ``code``.
 Every call that writes or checks the subject's cards reads it after its own
 rules: the draft prompts (``draft_prompt.with_style``), the judge and the
 repair call (``vet``), and the redraft audit.
+
+``module_style`` (``{"<module id>": {"card_style": ..., "code_check": ...}}``)
+overrides both keys for one module, e.g. Lean proofs only on the math
+module of a coding subject (:func:`for_module`).
 """
 
 from __future__ import annotations
@@ -22,6 +26,14 @@ def of(profile: dict[str, Any] | None) -> str:
     """The profile's ``card_style``, stripped; "" when unset."""
     style = (profile or {}).get("card_style")
     return style.strip() if isinstance(style, str) else ""
+
+
+def for_module(profile: dict[str, Any] | None, module_id: str) -> dict[str, Any]:
+    """``profile`` with ``module_style[module_id]`` laid over it."""
+    base = dict(profile or {})
+    table = base.get("module_style")
+    over = table.get(module_id) if isinstance(table, dict) else None
+    return base | over if isinstance(over, dict) else base
 
 
 def add(text: str, style: str) -> str:

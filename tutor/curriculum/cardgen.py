@@ -142,7 +142,7 @@ def _outcome(
         if isinstance(found, str):  # the search failed or found too few
             return {}, found, codes.SOURCES_MISSING
         text = with_lessons(prompt(scope, existing, found), subject)
-        profile = ctx.subjects.profile_raw(subject)
+        profile = card_style.for_module(ctx.subjects.profile_raw(subject), module.id)
         text = with_style(text, profile)
         gated = subject in GATED
         report: dict[str, Any] = {}

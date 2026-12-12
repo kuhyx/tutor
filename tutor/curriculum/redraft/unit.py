@@ -124,7 +124,9 @@ def _draft(
     limit = prompts.most(len(snap.live(scope.module.id)))
     system = prompts.draft_system(limit)
     text = with_lessons(prompts.draft(scope, snap, found), snap.subject)
-    profile = ctx.subjects.profile_raw(snap.subject)
+    profile = card_style.for_module(
+        ctx.subjects.profile_raw(snap.subject), scope.module.id
+    )
     text = with_style(text, profile)
     raw = ctx.model(system, text, CARDS_SCHEMA)
     items = raw.get("cards")

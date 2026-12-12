@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tutor.curriculum import cardgen, draft_prompt, judge, wiki
+from tutor.curriculum import card_style, cardgen, draft_prompt, judge, wiki
 from tutor.curriculum.subject_store import write_json
 from tutor.tests._cur import make_ctx, module, subject
 from tutor.tests.test_cardgen import drafted
@@ -38,3 +38,16 @@ def test_cardgen_drafts_with_the_subjects_style(
     fakes.replies.append(drafted(6))
     cardgen.generate(ctx, "car", "a")
     assert STYLE in fakes.prompts[0][1]
+
+
+def test_module_style_overrides_the_subject_for_its_module() -> None:
+    profile = {
+        "card_style": "plain",
+        "module_style": {"math": {"card_style": "LaTeX", "code_check": "lean"}},
+    }
+    math = card_style.for_module(profile, "math")
+    assert card_style.of(math) == "LaTeX"
+    assert math["code_check"] == "lean"
+    assert card_style.for_module(profile, "loops")["card_style"] == "plain"
+    assert card_style.for_module(None, "math") == {}
+    assert card_style.for_module({"module_style": []}, "math") == {"module_style": []}

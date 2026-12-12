@@ -44,6 +44,9 @@ then code.
 - `vet` turns down a proof with `sorry`.
 - A PC with no Lean gives the module a `model_failed` error.
 - The judge reads the `card_style` too, and so does each new try.
+- A `profile.json` can hold a `module_style` table, keyed by module.
+  It can set `card_style` and `code_check` for that one module.
+  So one math module can get Lean proofs in a subject on code.
 
 ## A card can hold math
 
