@@ -6,9 +6,19 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from tutor.curriculum import draft_prompt, judge, paths, quality_judge
+from tutor.curriculum import draft_prompt, judge, outline, paths, quality_judge
 from tutor.curriculum.redraft import prompts
-from tutor.tests._cur import T0, card, make_ctx, module, review, subject, taught
+from tutor.tests._cur import (
+    T0,
+    card,
+    make_ctx,
+    module,
+    one_card,
+    outlined,
+    review,
+    subject,
+    taught,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -51,11 +61,16 @@ class Fable:
         self, system: str, prompt: str, schema: dict[str, Any]
     ) -> dict[str, Any]:
         kind = self._kind(system)
+        step_two = one_card(prompt, self.cards) if kind == "draft" else None
+        if step_two is not None:  # ``outline``'s per-card calls go unrecorded
+            return step_two
         self.seen.append(kind)
         self.prompts[kind] = prompt
         if self.fail is not None:
             raise self.fail
         if kind == "draft":
+            if prompt.endswith(outline.OUTLINE):
+                return outlined(self.cards)
             return {"cards": self.cards}
         if kind == "repair":
             return {"cards": self.repairs}

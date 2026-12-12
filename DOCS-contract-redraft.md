@@ -15,6 +15,13 @@ PC-only: nothing here is published to the phone. Part of
   explained). The last three: `DOCS-cardgen-lessons-product-and-design-taste.md`.
   Code checks, then a judge call; a failing card is repaired by the model at
   most 3 times, then dropped (`curriculum/vet.py`).
+- `curriculum/outline.py` and `curriculum/fanout.py` give the draft its speed.
+  - The first call lists each card: its `id` and its `front`.
+  - Then each card gets its own call. The pool runs 6 calls at once.
+  - A fix for a bad card gets its own call too.
+  - Each card's path gets its own call too.
+  - Twelve Lean proofs in one call took 15 to 30 minutes.
+  - Now the worst card sets the time of the whole set.
 - Model tiers (`tutor/tiers.py`, PC-only): the draft tier (`claude-fable-5-2`,
   effort `xhigh`) writes a new module's cards (steps 1-7), drafts ahead,
   judges the card rules, writes interrogation paths and runs the redraft;

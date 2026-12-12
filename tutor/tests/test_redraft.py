@@ -46,7 +46,8 @@ def test_a_module_is_redrafted_and_swapped_in(tmp_path: Path) -> None:
     assert (tmp_path / "backups").is_dir()
     ended = drain.drain(ctx)
     assert [(u.state, u.tries) for u in ended] == [(run.DONE, 1)]
-    assert fable.seen == ["draft", "judge", "gate", "match", "audit", "paths"]
+    # The paths: one call per kept card, side by side (``fanout``).
+    assert fable.seen == ["draft", "judge", "gate", "match", "audit"] + ["paths"] * 3
     assert '"flag": ["two questions in one card"]' in fable.prompts["draft"]
     # The gate and the matcher read the flag too: a card a flag asks for is
     # never refused as off topic, and the flagged card's id goes to its fix.
@@ -96,7 +97,7 @@ def test_a_big_module_is_cut_and_a_mastered_one_reopens(tmp_path: Path) -> None:
     ctx.draft = fable
     run.start(ctx)
     assert [u.state for u in drain.drain(ctx)] == [run.DONE]
-    assert fable.seen.count("paths") == 2
+    assert fable.seen.count("paths") == 14  # one per card, both pieces
     plan = ctx.subjects.plan("car")
     assert plan is not None
     assert [m.id for m in plan.modules] == ["a", "engine-cycle", "b", "c"]

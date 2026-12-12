@@ -4,10 +4,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import re
 from typing import TYPE_CHECKING, Any
 
 from tutor import sources
-from tutor.curriculum import quality_judge
+from tutor.curriculum import outline, quality_judge
 from tutor.curriculum.context import Context
 from tutor.curriculum.records import CardRec, Meta, Module, Plan
 from tutor.curriculum.subject_store import Change
@@ -19,6 +20,25 @@ T0 = 1_800_000_000_000
 _JUDGES = (quality_judge.JUDGE_SYSTEM, quality_judge.AUDIT_SYSTEM)
 H = 3_600_000
 D = 24 * H
+
+
+_ONE = re.compile(r"Write ONLY card `#(\d+)`")
+
+
+def outlined(cards: object) -> dict[str, Any]:
+    """``outline``'s step 1 from a scripted reply of whole cards: one entry
+    per item, named by its index (``#0``, ...), so step 2 gets each item back."""
+    items = cards if isinstance(cards, list) else []
+    return {"cards": [{"id": f"#{n}", "front": ""} for n in range(len(items))]}
+
+
+def one_card(prompt: str, cards: object) -> dict[str, Any] | None:
+    """``outline``'s step 2: the scripted item the prompt asks for; None when
+    the prompt is not a step 2."""
+    hit = _ONE.search(prompt)
+    if hit is None or not isinstance(cards, list):
+        return None
+    return {"cards": [cards[int(hit[1])]]}
 
 
 @dataclass
@@ -33,6 +53,9 @@ class Fakes:
     now: list[int] = field(default_factory=lambda: [T0])
     # The card-rule judge passes every card and no repair is offered, unrecorded.
     auto_judge: bool = True
+    # A scripted draft reply serves both steps of ``outline`` (one recorded
+    # prompt and one reply, as when one call wrote every card).
+    drafted: object = None
 
     def model(self, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
         if self.auto_judge and system in _JUDGES:
@@ -42,10 +65,16 @@ class Fakes:
             }
         if self.auto_judge and system == quality_judge.REPAIR_SYSTEM:
             return {"cards": []}
+        step_two = one_card(prompt, self.drafted)
+        if step_two is not None:
+            return step_two
         self.prompts.append((system, prompt))
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
+        if prompt.endswith(outline.OUTLINE):
+            self.drafted = dict(reply).get("cards")
+            return outlined(self.drafted)
         return dict(reply)
 
     def fetch(self, url: str) -> bytes:

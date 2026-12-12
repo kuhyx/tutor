@@ -4,8 +4,8 @@
 ``judge`` asks, for every card of a batch, which of the card rules it
 breaks (all but the list rule, which only code checks: ``quality.JUDGED``);
 a card without a verdict counts as broken (fail closed). ``repair`` hands
-the broken cards back with what is wrong and the same numbered source
-texts, and takes replacements: one failing card may come back as one fixed
+each broken card back (one call per card, side by side) with what is
+wrong and the same numbered source texts, and takes replacements: one failing card may come back as one fixed
 card, as several (a two-question card becomes two cards, a list card its
 item cards and then itself) or not at all (a subjective card is dropped).
 Both run on whatever tier ``ctx.model`` is: the draft tier for new and
@@ -18,7 +18,7 @@ import json
 from typing import TYPE_CHECKING, Any, Final
 
 from tutor import card_fit
-from tutor.curriculum import quality
+from tutor.curriculum import fanout, quality
 from tutor.curriculum.modelcall import STRING, array_of, strict_object
 from tutor.curriculum.quality import Problem
 
@@ -147,6 +147,24 @@ def judge(
     return {cid: said.get(cid, missing) for cid in cards}
 
 
+def _repair_one(
+    ctx: Context, about: str, texts: str, key: str, failed: tuple[object, str]
+) -> list[object]:
+    """The replacements for one failing card (its own model call)."""
+    item, why = failed
+    listed = [{"id": key, "card": item, "wrong": why}]
+    prompt = (
+        f"{about}\n\nFailing cards:\n{json.dumps(listed, ensure_ascii=False)}"
+        f"\n\n{texts}"
+    )
+    cards = ctx.model(REPAIR_SYSTEM, prompt, REPAIR_SCHEMA).get("cards")
+    return [
+        got
+        for got in (cards if isinstance(cards, list) else [])
+        if isinstance(got, dict) and got.get("fixes") == key
+    ]
+
+
 def repair(
     ctx: Context, about: str, texts: str, failing: dict[str, tuple[object, str]]
 ) -> list[object]:
@@ -154,17 +172,9 @@ def repair(
 
     ``texts``: the numbered source texts as the drafter saw them. Every
     returned item carries ``fixes``; one naming no failing card is dropped.
+    Each failing card is fixed by its own call, side by side (``fanout``).
     """
-    listed = [
-        {"id": key, "card": item, "wrong": why} for key, (item, why) in failing.items()
-    ]
-    prompt = (
-        f"{about}\n\nFailing cards:\n{json.dumps(listed, ensure_ascii=False)}"
-        f"\n\n{texts}"
+    found = fanout.each(
+        lambda pair: _repair_one(ctx, about, texts, *pair), list(failing.items())
     )
-    cards = ctx.model(REPAIR_SYSTEM, prompt, REPAIR_SCHEMA).get("cards")
-    return [
-        item
-        for item in (cards if isinstance(cards, list) else [])
-        if isinstance(item, dict) and item.get("fixes") in failing
-    ]
+    return [got for one in found for got in one]

@@ -101,6 +101,15 @@ def no_review_gate(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def serial_fanout(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Per-card model calls run one at a time, in card order: a scripted
+    reply list is popped deterministically (``test_fanout`` runs them wide)."""
+    from tutor.curriculum import fanout
+
+    monkeypatch.setattr(fanout, "WIDTH", 1)
+
+
+@pytest.fixture(autouse=True)
 def fault(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FaultRig:
     """Model faults land in ``tmp_path``; no real spool, no real notify-send."""
     notices: list[str] = []

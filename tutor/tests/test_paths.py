@@ -50,12 +50,16 @@ def _car(tmp_path: Path) -> tuple[Context, Fakes]:
 def test_write_stores_a_path_per_card_rev(tmp_path: Path) -> None:
     ctx, fakes = _car(tmp_path)
     assert paths.pending(ctx) == [("car", "a")]  # b is locked, gone is suspended
-    fakes.replies = [{"paths": [path("x"), path("y"), path("zzz"), "junk"]}]
+    # One call per stale card; each keeps only its own card's path.
+    both = {"paths": [path("x"), path("y"), path("zzz"), "junk"]}
+    fakes.replies = [both, both]
     assert paths.write(ctx, "car", "a") == 2
-    system, prompt = fakes.prompts[0]
-    assert system == paths.SYSTEM
-    assert '"id": "x"' in prompt
-    assert "gone" not in prompt
+    assert [s for s, _ in fakes.prompts] == [paths.SYSTEM, paths.SYSTEM]
+    first, second = (p for _, p in fakes.prompts)
+    assert '"id": "x"' in first
+    assert '"id": "y"' not in first
+    assert '"id": "y"' in second
+    assert "gone" not in first + second
     got = paths.fresh(ctx, "car", "x")
     assert got is not None
     assert got["typed_follow_up"] is False
@@ -67,7 +71,7 @@ def test_write_stores_a_path_per_card_rev(tmp_path: Path) -> None:
 
 def test_a_rev_change_makes_the_path_stale(tmp_path: Path) -> None:
     ctx, fakes = _car(tmp_path)
-    fakes.replies = [{"paths": [path("x"), path("y")]}]
+    fakes.replies = [{"paths": [path("x")]}, {"paths": [path("y")]}]
     paths.write(ctx, "car", "a")
     found = ctx.subjects.cards("car")
     found["x"] = replace(found["x"], rev=2, front="What links engine and wheels?")
@@ -85,7 +89,7 @@ def test_paths_are_pc_only_and_tolerate_junk(tmp_path: Path) -> None:
     ctx, fakes = _car(tmp_path)
     assert paths.load(ctx, "car") == {}
     assert paths.fresh(ctx, "car", "nope") is None
-    fakes.replies = [{"paths": "none"}]
+    fakes.replies = [{"paths": "none"}, {"paths": [path("x")]}]  # x answers y's call
     assert paths.write(ctx, "car", "a") == 0
     where = tmp_path / "subjects/car/paths.json"
     where.write_text('["not a map"]')
@@ -142,7 +146,7 @@ def test_sources_hand_the_fresh_path_to_the_engine(tmp_path: Path) -> None:
     ctx, fakes = _car(tmp_path)
     src = SubjectSource(Store(tmp_path), ctx, "car")
     assert src.path("x") is None
-    fakes.replies = [{"paths": [path("x")]}]
+    fakes.replies = [{"paths": [path("x")]}, {"paths": []}]  # x, then y
     paths.write(ctx, "car", "a")
     assert (src.path("x") or {})["opening"].startswith("What do you think")
     assert DeckSource(Store(tmp_path), deck=[]).path("x") is None

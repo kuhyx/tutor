@@ -63,7 +63,8 @@ def test_a_pending_redraft_is_drained_then_paths_are_written(
 
 def test_stale_paths_are_written_one_module_at_a_time(tmp_path: Path) -> None:
     work, eng = _work(tmp_path)
-    eng.fakes.replies = [{"paths": [path("x"), path("y")]}]
+    both = {"paths": [path("x"), path("y")]}
+    eng.fakes.replies = [both, both]  # one call per card
 
     async def go() -> list[str]:
         out = [await work.once(), await work.once()]

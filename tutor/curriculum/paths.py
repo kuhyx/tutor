@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any, Final
 
+from tutor.curriculum import fanout
 from tutor.curriculum.modelcall import STRING, array_of, strict_object
 from tutor.curriculum.plan_context import Scope
 from tutor.curriculum.subject_store import LOCK, read_json, write_json
@@ -34,7 +35,7 @@ if TYPE_CHECKING:
     from tutor.curriculum.records import CardRec
 
 FILE: Final = "paths.json"
-BATCH: Final = 12  # cards per model call: one module's worth
+BATCH: Final = 12  # cards per write(): one module's worth, a call each
 _OPEN: Final = frozenset({"ready", "mastered"})
 _TEXTS: Final = ("opening", "misconception", "correction", "pass_criterion")
 _LISTS: Final = ("probes", "hints", "tell")
@@ -162,25 +163,32 @@ def pending(ctx: Context) -> list[tuple[str, str]]:
     return out
 
 
-def draft(ctx: Context, about: str, cards: dict[str, CardRec]) -> dict[str, Any]:
-    """Card id -> a clean path, from one draft-tier call (missing: left out)."""
+def _one(ctx: Context, about: str, cid: str, card: CardRec) -> dict[str, Any]:
+    """One card's path from its own draft-tier call ({} when left out)."""
     listed = [
         {
             "id": cid,
-            "front": c.front,
-            "back": c.back,
-            "mnemonic": c.mnemonic,
-            "excerpt": c.excerpt,
+            "front": card.front,
+            "back": card.back,
+            "mnemonic": card.mnemonic,
+            "excerpt": card.excerpt,
         }
-        for cid, c in cards.items()
     ]
     prompt = f"{about}\n\nCards:\n{json.dumps(listed, ensure_ascii=False)}"
     raw = ctx.draft(SYSTEM, prompt, SCHEMA).get("paths")
-    out: dict[str, Any] = {}
     for item in raw if isinstance(raw, list) else []:
         path = clean(item)
-        if path is not None and item.get("id") in cards:
-            out[item["id"]] = path
+        if path is not None and item.get("id") == cid:
+            return {cid: path}
+    return {}
+
+
+def draft(ctx: Context, about: str, cards: dict[str, CardRec]) -> dict[str, Any]:
+    """Card id -> a clean path, one draft-tier call per card side by side
+    (``fanout``); a card the model left out is missing."""
+    out: dict[str, Any] = {}
+    for got in fanout.each(lambda pair: _one(ctx, about, *pair), list(cards.items())):
+        out |= got
     return out
 
 

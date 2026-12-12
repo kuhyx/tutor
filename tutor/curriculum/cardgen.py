@@ -8,7 +8,8 @@ Otherwise the model names canonical Wikipedia articles, code looks them up
 and searches for more (``wiki.candidates``), drops loosely matching hits and
 ranks the rest (``relevance``), and the model keeps only the on-topic pages
 (``judge.pick_sources``) BEFORE drafting. The model (no tools) drafts cards
-from those texts; a card is kept only if it passes the deck's rules
+from those texts (``outline``: an outline, then each card in its own call,
+side by side); a card is kept only if it passes the deck's rules
 (``card_rules``), the verbatim excerpt check, the card rules (``vet``:
 code checks, a judge, up to three repairs) and the per-card relevance gate
 (``judge.gate``). A new module is written by the draft tier (``tiers``), a
@@ -32,6 +33,7 @@ from tutor.curriculum import (
     coverage,
     judge,
     lean_check,
+    outline,
     plan_context,
     relevance,
     rules,
@@ -40,7 +42,6 @@ from tutor.curriculum import (
     wiki,
 )
 from tutor.curriculum.draft_prompt import (
-    CARDS_SCHEMA,
     GATED_MOST,
     SYSTEM,
     prompt,
@@ -149,7 +150,7 @@ def _outcome(
         if gated:  # drafted against the guard's problem list (post-mortem prefix-sums)
             items, report = coverage.draft(ctx, subject, module.id, text)
         else:
-            items = ctx.model(SYSTEM, text, CARDS_SCHEMA).get("cards")
+            items = outline.draft(ctx.model, SYSTEM, text, MAX_CARDS)
         limit = GATED_MOST if gated else MAX_CARDS
         batch = vet.Batch(
             scope,

@@ -2,7 +2,8 @@
 """Build one unit: a module's new cards, from the snapshot and the sources.
 
 Pure with respect to the subject files (it reads ``before/`` only and
-writes nothing): sources (``gather``), the draft, the card rules
+writes nothing): sources (``gather``), the draft (``outline``: an outline,
+then every card in its own call, side by side), the card rules
 (``vet``), the relevance gate (``judge.gate``), the match to the old cards,
 the audit (``audit``: a separate judge pass over the whole final set, where
 a card replacing a hard one must carry a memory aid; a card it fails is
@@ -17,8 +18,16 @@ from dataclasses import asdict, dataclass, field
 import logging
 from typing import TYPE_CHECKING, Any
 
-from tutor.curriculum import card_style, judge, lean_check, paths, vet, webpages
-from tutor.curriculum.draft_prompt import CARDS_SCHEMA, with_lessons, with_style
+from tutor.curriculum import (
+    card_style,
+    judge,
+    lean_check,
+    outline,
+    paths,
+    vet,
+    webpages,
+)
+from tutor.curriculum.draft_prompt import with_lessons, with_style
 from tutor.curriculum.errors import MODEL_ERROR, RequestError
 from tutor.curriculum.plan_context import Scope
 from tutor.curriculum.records import CardRec
@@ -128,8 +137,7 @@ def _draft(
         ctx.subjects.profile_raw(snap.subject), scope.module.id
     )
     text = with_style(text, profile)
-    raw = ctx.model(system, text, CARDS_SCHEMA)
-    items = raw.get("cards")
+    items = outline.draft(ctx.model, system, text, limit)
     batch = vet.Batch(
         scope,
         found,
@@ -138,7 +146,7 @@ def _draft(
         style=card_style.of(profile),
         lean=lean_check.wanted(profile),
     )
-    return batch, vet.vet(ctx, batch, items if isinstance(items, list) else [])
+    return batch, vet.vet(ctx, batch, items)
 
 
 def _finish(ctx: Context, scope: Scope, kept: dict[str, CardRec], out: Result) -> None:

@@ -92,7 +92,7 @@ def test_structural_refusals_and_missing_verdicts(tmp_path: Path) -> None:
         item("quiet"),
         {"front": "No id here?", "source": 5},
     ]
-    fakes.replies = [{"verdicts": "none"}, {"cards": "none"}]
+    fakes.replies = [{"verdicts": "none"}] + [{"cards": "none"}] * 6  # a call each
     out = vet.vet(ctx, batch, items)
     assert out.kept == {}
     assert [d.split(":")[0] for d in out.dropped] == [
