@@ -256,7 +256,11 @@ jobs:
           name: apk
 
       # A tag run publishes that tag's release (never clobbering one); a
-      # manual run publishes a prerelease for the current commit.
+      # manual run publishes a prerelease for the current commit. A tag run
+      # passes no --target: the tag already names the commit, and a target
+      # behind main's head is refused (HTTP 403) when the commits since then
+      # touch .github/workflows, a `workflows` scope GITHUB_TOKEN never has
+      # (v1.0.10, run 49013537002).
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -267,12 +271,12 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             tag="$GITHUB_REF_NAME"; extra=()
           else
-            tag="v${{ needs.release.outputs.semver }}-build.$code"; extra=(--prerelease)
+            tag="v${{ needs.release.outputs.semver }}-build.$code"
+            extra=(--prerelease --target "${{ github.sha }}")
           fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "$tag already exists; leaving it as-is."; exit 0
           fi
           gh release create "$tag" "${{ needs.release.outputs.asset }}" "${extra[@]}" \
-            --target "${{ github.sha }}" \
             --title "$tag" \
             --notes "Build of ${{ github.sha }} (versionCode $code)."
