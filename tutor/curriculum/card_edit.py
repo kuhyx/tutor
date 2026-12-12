@@ -10,6 +10,9 @@ never renamed and a card never moves to another module. ``mnemonic``: absent
 keeps the card's, "" clears it (an Editor that does not know the field never
 wipes one); ``code`` (a skeleton) likewise, its layout kept; a card over
 the 2 KB budget is ``bad_request``; ``split_of`` is never taken from a request.
+A card too tall for one phone page (``tutor.card_fit``) is ``edit_refused``
+with exactly ``too tall for a phone: <field>``, before any model call; an
+edit is never redrafted.
 """
 
 from __future__ import annotations
@@ -85,7 +88,7 @@ def _verified(
 ) -> dict[str, CardRec]:
     """``staged`` once the deck rules and ``cid``'s excerpt check hold."""
     try:
-        card_rules.check_set(staged, {m.id: m for m in plan.modules})
+        card_rules.check_set(staged, {m.id: m for m in plan.modules}, [cid])
     except CardError as err:
         raise _refuse(str(err)) from err
     reason = card_rules.source_problem(ctx, cid, staged[cid])
@@ -93,6 +96,25 @@ def _verified(
         msg = f"excerpt check failed for {staged[cid].source}: {reason}"
         raise _refuse(msg)
     return staged
+
+
+def check_fit(ctx: Context, body: dict[str, Any], fields: dict[str, str]) -> None:
+    """Refuse a card too tall for a phone page, as it would be saved.
+
+    An absent ``mnemonic`` or ``code`` keeps the stored card's, as the save does.
+    """
+    given = body.get("card")
+    old = ctx.subjects.cards(str(body["subject"])).get(str(given)) if given else None
+    rec = CardRec(
+        "", 0, fields["front"], fields["back"], fields["source"], fields["excerpt"]
+    )
+    rec.mnemonic, rec.code = (old.mnemonic, old.code) if old else ("", "")
+    _mnemonic(body, rec)
+    if "code" in body:
+        rec.code = code(body["code"])
+    why = rec.too_tall()
+    if why:
+        raise _refuse(why)
 
 
 def check_rules(ctx: Context, body: dict[str, Any], fields: dict[str, str]) -> None:
@@ -133,6 +155,7 @@ def card_edit(
         raise bad(msg)
     fields = _fields(body)
     requires = id_list(body.get("requires", []), "requires")
+    check_fit(ctx, body, fields)
     if judged:
         check_rules(ctx, body, fields)
     with LOCK:

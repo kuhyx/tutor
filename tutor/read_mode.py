@@ -160,7 +160,7 @@ class ReadMode:
             if found is not None:
                 cid, module = found
                 rec = view.cards[cid]
-                card = card_rules.as_card(cid, rec, module)
+                card = card_rules.as_card(cid, rec, module, fit=False)
                 pid = ulid(int(at * 1000))
                 return Prompt(name, module.id, card, rec.rev, pid, at)
         return None

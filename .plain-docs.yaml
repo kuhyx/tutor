@@ -44,6 +44,24 @@ terms:
     means: The back of a card holds the answer.
   system:
     means: The system prompt sets the rules for a model before the chat starts.
+  drill:
+    forms: [drill, drills]
+    means: A drill asks a card with a few choices when Claude is out.
+  option:
+    forms: [option, options]
+    means: An option is one choice in a drill.
+  budget:
+    forms: [budget, budgets]
+    means: The budget sets how tall a card may grow on a phone.
+  margin:
+    forms: [margin, margins]
+    means: The margin keeps spare room on top of the budget.
+  padding:
+    forms: [padding]
+    means: The padding leaves blank space round a box.
+  dp:
+    forms: [dp]
+    means: A dp sets a size on a phone screen.
 names:
   PLC: A PLC runs the code that drives a plant.
   OT: OT means the tech that runs plants.

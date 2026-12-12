@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any, Final
 
+from tutor import card_fit
 from tutor.curriculum import quality
 from tutor.curriculum.modelcall import STRING, array_of, strict_object
 from tutor.curriculum.quality import Problem
@@ -54,12 +55,13 @@ question; a new id (lowercase words joined by dashes, at most 40 \
 characters) for any further card split off from it.
 - `front`: one question, at most 25 words. `back`: exactly its answer, at \
 most 30 words. `mnemonic`: a one-line memory aid of at most 40 words, or "".
-- `code`: the failing card's code skeleton as it was (shortened when the \
-card is over its byte budget), or "".
+- `code`: the failing card's code skeleton as it was, or "". When the card \
+is `{card_fit.TOO_TALL}: code`, rewrite it to {card_fit.CODE_RULE}.
 - `source`: the number of the source text; `excerpt`: 6-40 words copied \
 EXACTLY, character for character, from that source text, one contiguous \
 span that supports the answer (code checks it).
 - `requires`: as the failing card had them.
+{card_fit.PAGE_RULE}
 A card that asks two questions becomes two cards, each with its own \
 excerpt. A list card without its item cards becomes one card per item, \
 listed first, then the list card (it keeps the failing id) with those item \

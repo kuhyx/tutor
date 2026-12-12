@@ -43,7 +43,7 @@
   },
   {
     "id": "sec-62443-series-groups",
-    "front": "After the 'General' group, what do IEC 62443's policies-and-procedures, system and component groups each cover?",
+    "front": "What do IEC 62443's policy, system and component groups each cover?",
     "back": "Policies and procedures: managing industrial security. System: security functions of control systems. Components: requirements for developing automation products.",
     "source": "https://en.wikipedia.org/wiki/IEC_62443",
     "excerpt": "policies and procedures: this primarily describes a system for managing industrial it security. system: various specifications for security functions of control and automation systems are described here. components and requirements: the requirements for product development processes for components"

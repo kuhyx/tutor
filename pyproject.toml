@@ -65,6 +65,8 @@ ignore = [
 "tutor/curriculum/migrate.py" = ["T201"]
 # ``regenerate`` prints what it suspended and generated (the repair's record).
 "tutor/curriculum/regen.py" = ["T201"]
+# ``fit-cards`` prints one line per subject: what it rewrote, split and left.
+"tutor/curriculum/fit_cards.py" = ["T201"]
 # ``redraft`` prints the queue, each unit's state and the report's path.
 "tutor/curriculum/redraft/cli.py" = ["T201"]
 # ``postmortem`` prints the dry run's report and the CLI's outcome lines.

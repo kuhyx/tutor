@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutor/drill/anki_sync.dart';
 import 'package:tutor/drill/drill_models.dart';
+import 'package:tutor/ui/drill_parts.dart';
+import 'package:tutor/ui/fit_card.dart';
+import 'package:tutor/ui/fit_pages.dart';
 import 'package:tutor/ui/review_screen.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 
@@ -47,7 +50,7 @@ Future<(FakeRtdb, FakeStream)> _open(
 }
 
 void main() {
-  testWidgets('tap a wrong option: marked, back, source, Next; no scroll', (
+  testWidgets('tap a wrong option: marked, the right one, source, Next', (
     t,
   ) async {
     final (db, stream) = await _open(t, question: drillQuestion());
@@ -55,16 +58,19 @@ void main() {
     expect(find.text('What does the crankshaft do?'), findsOne);
     expect(find.byType(TextField), findsNothing);
     final first = find.widgetWithText(OutlinedButton, 'Opens valves');
-    expect(t.getSize(first).height, greaterThanOrEqualTo(56));
+    expect(t.getSize(first).height, greaterThanOrEqualTo(kDrillOptionMin));
     await t.tap(first);
     await sent(t);
     final pick = await answer(t, db, stream, data: drillGrade(0));
     expect(pick['kind'], 'drill_answer');
     expect(pick['body'], {'prompt_id': 'p1', 'choice': 0});
     expect(spoken('Not quite'), findsOne);
-    expect(find.byIcon(Icons.close), findsOne);
+    expect(find.byIcon(Icons.cancel_outlined), findsOne);
+    // Only the right option stays, marked; the wrong pick and the others go.
     expect(find.byIcon(Icons.check), findsOne);
-    expect(find.textContaining('turns the pistons'), findsOne);
+    expect(find.text('Turns pistons into rotation'), findsOne);
+    expect(find.text('Opens valves'), findsNothing);
+    expect(find.text('Mixes fuel'), findsNothing);
     expect(find.textContaining('translates reciprocating'), findsOne);
     expect(find.text('en.wikipedia.org'), findsOne);
     expect(spoken('Today: 23 min credited'), findsOne);
@@ -79,14 +85,16 @@ void main() {
     expect(spoken('Not quite'), findsNothing);
   });
 
-  testWidgets('a long excerpt pages; Next stays on screen', (t) async {
+  testWidgets('a long excerpt shrinks, then scrolls; never pages', (t) async {
     final (db, stream) = await _open(t, question: drillQuestion());
     await t.tap(find.widgetWithText(OutlinedButton, 'Opens valves'));
     await sent(t);
     final long = 'A long quoted excerpt from the source page. ' * 40;
     await answer(t, db, stream, data: {...drillGrade(0), 'excerpt': long});
-    expectFits(t);
-    expect(find.byKey(const ValueKey('fit-next')), findsOne);
+    expect(t.takeException(), isNull);
+    expect(find.byType(FitPages), findsNothing);
+    expect(find.byKey(const ValueKey('fit-next')), findsNothing);
+    expect(t.state<FitCardState>(find.byType(FitCard)).scale, kMinCardScale);
     final next = spoken('Next (Space)');
     expect(t.getRect(next).bottom, lessThanOrEqualTo(kPhone.height));
     await t.tap(next);
@@ -164,9 +172,7 @@ void main() {
     final (db, stream) = await _open(t);
     await answer(t, db, stream, data: {'empty': true});
     expect(spokenHas('Nothing to drill'), findsOne);
-    await t.tap(spoken('Review'));
-    await t.pumpAndSettle();
-    await t.tap(spoken('Drill').last);
+    await reopenDrill(t);
     await sent(t);
     await answer(t, db, stream, code: 'worker_error');
     expect(cueLabelled('Something broke on the PC', prefix: true), findsOne);
@@ -197,14 +203,10 @@ void main() {
     expect(spoken('Correct · +1 min credited'), findsOne);
   });
 
-  testWidgets('Review and Drill switch inside one screen', (t) async {
-    final (db, stream) = await _open(t, question: drillQuestion());
-    expect(spoken('Review'), findsOne);
-    await t.tap(spoken('Review'));
-    await t.pumpAndSettle();
-    expect(spokenHas('Nothing due'), findsOne);
-    expect(spoken('Drill'), findsWidgets);
-    expect(db.root, isNotNull);
-    expect(stream.listens, isNotEmpty);
+  testWidgets('phone: no app bar, no Review toggle, no status bar', (t) async {
+    await _open(t, question: drillQuestion());
+    expect(find.byType(AppBar), findsNothing);
+    expect(spoken('Review'), findsNothing);
+    expect(find.text('What does the crankshaft do?'), findsOne);
   });
 }

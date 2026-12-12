@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any, Final
 
+from tutor import card_fit
 from tutor.curriculum import quality, quality_judge, vet
 from tutor.curriculum.modelcall import STRING, array_of, strict_object
 from tutor.curriculum.plan_context import SCOPE_RULE
@@ -23,7 +24,7 @@ if TYPE_CHECKING:
 CARDS_SCHEMA: Final = strict_object(
     {"cards": array_of(strict_object(quality_judge.CARD_FIELDS))}
 )
-FIELDS: Final = """\
+FIELDS: Final = f"""\
 - `front`: ONE question, at most 25 words.
 - `back`: the answer, paraphrased, at most 30 words: exactly what the \
 `front` asks, nothing it does not (a "why" front gets the reason, not a \
@@ -32,15 +33,16 @@ list of who else uses it or which stack it belongs to), and nothing its \
 - `mnemonic`: a one-line memory aid of at most 40 words where the card \
 rules ask for one or it truly helps; "" otherwise.
 - `code`: only when the learner's goal asks for code on the cards, a short \
-skeleton (at most 20 lines, newlines and indentation kept) in the language \
-the goal names; "" otherwise. The whole card must stay under 2000 bytes.
+skeleton ({card_fit.CODE_RULE}), newlines and indentation kept, in the \
+language the goal names; "" otherwise.
 - `source`: the number of the source text the card is written from.
 - `excerpt`: 6-40 words copied EXACTLY, character for character, from that \
 source text, one contiguous span that supports the answer (code checks it).
 - `id`: lowercase words joined by dashes, at most 40 characters.
 - `requires`: ids of cards (listed or earlier in your answer) the learner \
 must know first; [] for none. A list card requires its item cards, which \
-come before it in your answer."""
+come before it in your answer.
+{card_fit.PAGE_RULE}"""
 SCOPE: Final = f"""\
 Every card must serve what the module covers (its description), for the \
 subject the learner asked for; skip source passages about anything else. \

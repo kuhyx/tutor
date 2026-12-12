@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tutor import credit, distractors, drill, unavailable
+from tutor import credit, distractors, drill, drill_fit, unavailable
 from tutor.curriculum import rules
 from tutor.curriculum.fold import fold
 from tutor.curriculum.source import source_for
@@ -122,6 +122,35 @@ def test_a_lost_prompt_after_restart_is_unknown(tmp_path: Path) -> None:
     with pytest.raises(drill.PromptGoneError) as err:
         fresh.answer(pid, 0, NOW + 10)
     assert err.value.code == "unknown_prompt"
+
+
+def test_a_question_too_tall_for_the_phone_waits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A small page (drill_fit): a2's 4-line back leaves no room for another
+    # option, so the next due card that fits (a1) is asked first (C17).
+    monkeypatch.setattr(drill_fit, "QUESTION_BUDGET", 200)
+    ctx, _ = make_ctx(tmp_path)
+    tall = "Line one.\nLine two.\nLine three.\nLine four."
+    found = {
+        "a1": card("a", 1, back="Answer one."),
+        "a2": card("a", 2, back=tall),
+        "b1": card("b", 1, back="Answer bee."),
+    }
+    subject(ctx, modules=[module("a", status="ready"), module("b")], found=found)
+    taught(ctx, "car", "a1", T0 + D, 1)
+    taught(ctx, "car", "a2", T0, 2)
+    taught(ctx, "car", "b1", T0 + D, 3)
+    run = drill.Drill(Store(tmp_path), ctx)
+    got = run.next(None, NOW)
+    assert got["card"]["id"] == "a1"
+    assert tall not in got["options"]
+    assert len(got["options"]) > 1
+    # When none fits, the first due card is asked anyway (the app shrinks it).
+    monkeypatch.setattr(drill_fit, "QUESTION_BUDGET", 100)
+    got = run.next(None, NOW + 5)
+    assert got["card"]["id"] == "a2"
+    assert got["options"] == [tall]
 
 
 def test_empty_when_nothing_is_taught(tmp_path: Path) -> None:

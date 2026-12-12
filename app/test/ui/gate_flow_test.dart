@@ -16,6 +16,7 @@ import 'package:tutor/widgets/spoken_label.dart';
 import '../support/fake_rtdb.dart';
 import '../support/fake_stream.dart';
 import '../support/label_finders.dart';
+import '../support/learn_finders.dart' show reviewLeft;
 import '../support/ui.dart';
 
 const _pc = '9c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f';
@@ -86,7 +87,7 @@ void main() {
     final (db, stream) = await _open(t);
     await answer(t, db, stream, code: 'no_card_left', extra: _gate);
     expect(controlByLabel('Review: The four-stroke engine'), findsOneWidget);
-    expect(controlByLabel('2 left'), findsOneWidget);
+    expect(reviewLeft(2), findsOneWidget);
     // Never the old panel: no chip, no book button.
     expect(find.byType(CueChip), findsNothing);
     expect(find.byIcon(Icons.menu_book_outlined), findsNothing);
@@ -135,7 +136,7 @@ void main() {
       settle: false,
     );
     await _settle(t);
-    expect(controlByLabel('1 left'), findsOneWidget); // the passed one is out
+    expect(reviewLeft(1), findsOneWidget); // the passed one is out
   });
 
   testWidgets('nothing to do: one glyph, no buttons; tap goes Home', (t) async {

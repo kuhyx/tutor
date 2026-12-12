@@ -5,7 +5,8 @@
 set, plus ``progress.json`` ``cards_done`` for ``automation``), due first and
 oldest due first, a finished subject's due card before any other (the
 retained gate, ``curriculum/retained.py``), and offers its ``back`` among up
-to three other backs, the closest cards first (:mod:`tutor.distractors`).
+to three other backs, the closest cards first (:mod:`tutor.distractors`),
+as many as fit one phone page (:mod:`tutor.drill_fit`).
 :meth:`Drill.answer` grades it in code and appends one ``review`` event (Good
 / Again) to the event log in the app's shape, so the app's FSRS fold sees it
 once the relay has pushed it.
@@ -28,7 +29,7 @@ from datetime import datetime
 import logging
 from typing import TYPE_CHECKING, Any, Final
 
-from tutor import ledger_pay, unavailable
+from tutor import distractors, ledger_pay, unavailable
 from tutor.curriculum import retained
 from tutor.curriculum.deck_source import DEFAULT_SUBJECT
 from tutor.curriculum.errors import RequestError
@@ -47,6 +48,8 @@ if TYPE_CHECKING:
 
 GOOD: Final = 3
 AGAIN: Final = 1
+FIT_TRIES: Final = 20
+"""Due cards tried for a question that fits one phone page before the first."""
 _logger = logging.getLogger(__name__)
 
 
@@ -92,6 +95,21 @@ def _iso_ms(value: object) -> int:
         return 0
 
 
+def _first_fitting(ordered: list[_Taught], pid: str) -> tuple[_Taught, list[str], int]:
+    """The first of ``ordered`` (up to :data:`FIT_TRIES`) asked on one phone page.
+
+    A card whose back leaves no room for even one other option on the
+    phone's page (``drill_fit``) waits for the next pick; when none of the
+    first few fits, the first is asked anyway and the app shrinks it.
+    """
+    for item in ordered[:FIT_TRIES]:
+        shown, answer = options_for(item.card, item.pool, pid)
+        if distractors.fits(item.card, shown):
+            return item, shown, answer
+    first = ordered[0]
+    return (first, *options_for(first.card, first.pool, pid))
+
+
 class Drill:
     """The drill of one data dir; at most one prompt is open at a time."""
 
@@ -109,7 +127,7 @@ class Drill:
             return {"empty": True}
         # A finished subject's due card first (the retained gate), then by due.
         kept, now = set(retained.subjects(self.ctx)), int(at * 1000)
-        item = min(
+        ordered = sorted(
             found,
             key=lambda t: (
                 not (t.subject in kept and t.due_ms <= now),
@@ -118,8 +136,9 @@ class Drill:
                 t.card.id,
             ),
         )
-        card, pid = item.card, ulid(int(at * 1000))
-        shown, answer = options_for(card, item.pool, pid)
+        pid = ulid(int(at * 1000))
+        item, shown, answer = _first_fitting(ordered, pid)
+        card = item.card
         self.pending = Prompt(pid, item.subject, card, shown, answer, at, item.rev)
         self.runs.log(
             self.runs.run_for(at), {"type": "prompt", "id": pid, "card": card.id}

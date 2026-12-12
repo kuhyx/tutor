@@ -12,16 +12,30 @@ import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/date_num.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
-/// Thumb-sized: 56 high, horizontal padding twice the vertical.
+/// Thumb-sized: 48 high (the phone page counts it, `tutor/drill_fit.py`),
+/// horizontal padding twice the vertical.
 final ButtonStyle drillButton = FilledButton.styleFrom(
-  minimumSize: const Size.fromHeight(56),
+  minimumSize: const Size.fromHeight(kDrillOptionMin),
   padding: const EdgeInsets.symmetric(
     horizontal: AppSpacing.lg,
     vertical: AppSpacing.sm + AppSpacing.xs,
   ),
 );
 
+/// An option button's least height (`OPTION_MIN` in `tutor/drill_fit.py`).
+const double kDrillOptionMin = 48;
+
+/// The front's card, inner padding (`FRONT_PAD`).
+const double kDrillFrontPad = 12;
+
+/// One line of an option's text (`OPTION_STYLE`).
+const double kDrillOptionLine = 20;
+
+/// Above and below an option's text (`OPTION_PAD`).
+const double kDrillOptionPad = AppSpacing.sm;
+
 /// One answer option; [mark] true = the right one, false = the wrong pick.
+/// Its text is 14 dp on a 20 dp line, as the server's page estimate counts it.
 class DrillOption extends StatelessWidget {
   /// Creates the option.
   const new(this.label, {required this.mark, required this.onTap, super.key});
@@ -45,7 +59,13 @@ class DrillOption extends StatelessWidget {
     final body = Row(
       children: [
         Expanded(
-          child: ContentText(label, style: const TextStyle(fontSize: 16)),
+          child: ContentText(
+            label,
+            style: const TextStyle(
+              fontSize: AppTextSize.label,
+              height: kDrillOptionLine / AppTextSize.label,
+            ),
+          ),
         ),
         if (mark != null)
           Icon(mark! ? Icons.check : Icons.close, color: AppPalette.onFill),
@@ -53,11 +73,16 @@ class DrillOption extends StatelessWidget {
     );
     final style =
         (fill == null ? OutlinedButton.styleFrom : FilledButton.styleFrom)(
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size.fromHeight(kDrillOptionMin),
           alignment: Alignment.centerLeft,
+          // A stadium's curve cut into the corners of a 3-4 line option on
+          // the Pixel (C17); a rounded rectangle keeps the text inside.
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm + AppSpacing.xs,
+            horizontal: AppSpacing.md,
+            vertical: kDrillOptionPad,
           ),
           disabledBackgroundColor: fill,
           disabledForegroundColor: fill == null ? null : AppPalette.onFill,
@@ -68,8 +93,8 @@ class DrillOption extends StatelessWidget {
   }
 }
 
-/// The Claude-out strip: a warning glyph and, when known, the HH:MM it is
-/// back; the old banner sentence is the spoken label.
+/// The Claude-out pill in the drill's header row: a warning glyph and, when
+/// known, the HH:MM it is back; the old banner sentence is the spoken label.
 class DrillBanner extends StatelessWidget {
   /// Creates the banner.
   const new(this.gone, {super.key});
@@ -82,10 +107,9 @@ class DrillBanner extends StatelessWidget {
     final at = gone.until;
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
       ),
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppPalette.warning,
         borderRadius: BorderRadius.circular(AppRadius.md),
@@ -94,6 +118,7 @@ class DrillBanner extends StatelessWidget {
         semanticLabel: gone.banner,
         liveRegion: true,
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(unavailableIcon(gone.kind), color: AppPalette.onFill),
             if (at != null) ...[

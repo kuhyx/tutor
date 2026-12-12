@@ -74,7 +74,8 @@ def _commit(
     """Every deck rule on the staged subject, then one commit (lock held)."""
     meta, plan = ctx.subjects.need_meta(subject), card_ops.need_plan(ctx, subject)
     try:
-        card_rules.check_set(found, {m.id: m for m in plan.modules})
+        # A move changes no card's content: the phone-page rule has nothing new.
+        card_rules.check_set(found, {m.id: m for m in plan.modules}, ())
     except CardError as err:
         raise _refuse(str(err)) from err
     problem = forward_problem(found, plan, touched)

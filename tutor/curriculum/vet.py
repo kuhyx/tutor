@@ -7,8 +7,10 @@ verbatim excerpt check (:func:`one`), the code checks of the card rules
 the model judge (``quality_judge.judge``).
 Cards that fail anything are handed back to the model with what is wrong
 (``quality_judge.repair``) at most :data:`REPAIR_ROUNDS` times; a card that
-still fails is dropped and reported, never published. A passing card is
-never judged twice.
+still fails is dropped and reported, never published. A card too tall for a
+phone page (``too tall for a phone: <field>``, ``tutor.card_fit``) is
+redrafted at most :data:`TALL_REDRAFTS` times, then dropped with a logged
+notice. A passing card is never judged twice.
 """
 
 from __future__ import annotations
@@ -18,6 +20,8 @@ import logging
 import re
 from typing import TYPE_CHECKING, Final
 
+from tutor import card_fit
+from tutor.card_fit import TOO_TALL
 from tutor.cards import CardError
 from tutor.curriculum import card_rules, quality, quality_judge
 from tutor.curriculum.errors import RequestError
@@ -31,6 +35,7 @@ if TYPE_CHECKING:
     from tutor.curriculum.records import Module
 
 REPAIR_ROUNDS: Final = 3
+TALL_REDRAFTS: Final = 2  # a too-tall card goes back to the model at most twice
 _logger = logging.getLogger(__name__)
 
 
@@ -41,6 +46,7 @@ class Vetted:
     kept: dict[str, CardRec] = field(default_factory=dict)
     dropped: list[str] = field(default_factory=list)
     rounds: int = 0  # repair calls made
+    tall: dict[str, int] = field(default_factory=dict)  # key -> times too tall
 
 
 @dataclass(frozen=True)
@@ -158,7 +164,8 @@ def _round(
         used = {*batch.taken, *out.kept, *checked}
         got = one(ctx, batch.scope.module, used, batch.found, item)
         if isinstance(got, str):
-            failing[_label(item, n)] = (item, got)
+            hint = card_fit.detail(item) if isinstance(item, dict) else ""
+            failing[_label(item, n)] = (item, f"{got} ({hint})" if hint else got)
             continue
         cid, rec = got
         broken = _code(rec, hard=cid in batch.hard, gated=batch.gated)
@@ -176,6 +183,20 @@ def _round(
     return failing
 
 
+def _too_tall(out: Vetted, failing: dict[str, tuple[object, str]]) -> None:
+    """Drop from ``failing`` each card too tall once more than it may be."""
+    for key, (_, why) in list(failing.items()):
+        if TOO_TALL not in why:
+            continue
+        out.tall[key] = out.tall.get(key, 0) + 1
+        if out.tall[key] > TALL_REDRAFTS:
+            _logger.warning(
+                "card %s dropped: still %s after %d redrafts", key, why, TALL_REDRAFTS
+            )
+            out.dropped.append(f"{key}: {why}")
+            del failing[key]
+
+
 def vet(ctx: Context, batch: Batch, items: list[object]) -> Vetted:
     """Check ``items`` (drafted cards), repairing failures up to 3 times.
 
@@ -186,6 +207,7 @@ def vet(ctx: Context, batch: Batch, items: list[object]) -> Vetted:
     pending = items[: batch.limit]
     while True:
         failing = _round(ctx, batch, pending, out)
+        _too_tall(out, failing)
         if not failing or out.rounds == REPAIR_ROUNDS:
             break
         out.rounds += 1

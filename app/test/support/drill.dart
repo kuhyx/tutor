@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutor/drill/anki_sync.dart';
 import 'package:tutor/sync/rtdb_event.dart';
+import 'package:tutor/ui/review_screen.dart';
 
 import 'fake_rtdb.dart';
 import 'fake_stream.dart';
@@ -85,4 +86,23 @@ class FakeLauncher implements AnkiLauncher {
     launches++;
     return ok;
   }
+}
+
+/// Leaves the open Drill and opens it again (Home's menu or button): a new
+/// run asks the PC for a question. The screen has no Review toggle.
+Future<void> reopenDrill(WidgetTester t) async {
+  final old = t.widget<ReviewScreen>(find.byType(ReviewScreen));
+  final size = t.view.physicalSize / t.view.devicePixelRatio;
+  await t.pumpWidget(const SizedBox());
+  await pumpScreen(
+    t,
+    ReviewScreen(
+      services: old.services,
+      drill: true,
+      unavailable: old.unavailable,
+      anki: old.anki,
+    ),
+    size: size,
+    settle: false,
+  );
 }

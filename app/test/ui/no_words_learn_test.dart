@@ -47,6 +47,9 @@ void main() {
       expectNoWords(t, 'review answer');
       await t.tap(spoken('3 Good'));
       await t.pumpAndSettle();
+      // Back sits on the answer side's bar.
+      await t.tap(spoken('Show answer (Space)'));
+      await t.pumpAndSettle();
       await t.tap(spoken('Back'));
       await t.pumpAndSettle();
       expectNoWords(t, 'review earlier rating');

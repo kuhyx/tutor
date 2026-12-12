@@ -58,7 +58,7 @@ void main() {
     });
     await sent(t);
     await _probe(t, db, stream);
-    expect(bySpoken('Drill'), findsWidgets);
+    expect(find.byType(DrillView), findsWidgets);
     expect(bySpoken('Claude limit — back at ${hhmm(kResetsAt)}'), findsOne);
     // It asks the PC for a question at once.
     expect(lastRequest(db).$2['kind'], 'drill_next');
@@ -86,17 +86,18 @@ void main() {
     await reply(t, db, stream, settle: false, limit);
     await sent(t);
     await _probe(t, db, stream);
-    expect(bySpoken('Drill'), findsWidgets);
-    await t.pageBack();
+    expect(find.byType(DrillView), findsWidgets);
+    // The system back: a phone Drill has no back arrow.
+    await t.binding.handlePopRoute();
     await t.pump(const Duration(seconds: 1));
     await t.pump(const Duration(seconds: 1)); // the route leaves after its fade
-    expect(bySpoken('Drill'), findsNothing);
+    expect(find.byType(DrillView), findsNothing);
     await t.tap(controlByLabel('Retry'));
     await sent(t);
     await reply(t, db, stream, settle: false, limit);
     await sent(t);
     await _probe(t, db, stream);
-    expect(bySpoken('Drill'), findsWidgets);
+    expect(find.byType(DrillView), findsWidgets);
   });
 
   testWidgets('due cards of that subject open Review, with no probe', (
@@ -149,6 +150,6 @@ void main() {
     );
     await sent(t);
     await answer(t, db, stream, code: 'model_error', settle: false);
-    expect(bySpoken('Drill'), findsNothing);
+    expect(find.byType(DrillView), findsNothing);
   });
 }

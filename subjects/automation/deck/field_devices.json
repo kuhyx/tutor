@@ -8,7 +8,7 @@
   },
   {
     "id": "io-fd-limit-switch-nc-broken-wire",
-    "front": "What does a machine controller conclude when the wire to a normally closed limit switch breaks?",
+    "front": "What does a controller conclude when the wire to an NC limit switch breaks?",
     "back": "That the limit has been reached: the circuit opens exactly as if the switch were actuated, so the machine stops immediately.",
     "source": "https://en.wikipedia.org/wiki/Limit_switch",
     "excerpt": "if a wire breaks or a connector becomes unplugged, the circuit opens and the machine controller interprets the signal as the limit being reached, causing an immediate stop",

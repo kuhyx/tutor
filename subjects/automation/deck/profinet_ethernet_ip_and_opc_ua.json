@@ -36,7 +36,7 @@
   },
   {
     "id": "net-proto-profinet-irt-reserved-phase",
-    "front": "How does PROFINET Isochronous Real-Time (IRT) keep ordinary Ethernet traffic from delaying its real-time data?",
+    "front": "How does PROFINET IRT stop ordinary Ethernet traffic delaying its real-time data?",
     "back": "Bandwidth reservation: each fixed cycle is split into phases, and one phase is reserved exclusively for IRT real-time data.",
     "source": "https://en.wikipedia.org/wiki/PROFINET",
     "excerpt": "The bandwidth is divided into fixed cycle times, which in turn are divided into phases. The red phase is reserved exclusively for class C real-time data",

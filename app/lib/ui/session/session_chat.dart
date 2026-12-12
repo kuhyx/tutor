@@ -237,7 +237,6 @@ class _SessionChatState extends State<SessionChat> {
   // The height share the composer may take (the chat stays the scroller).
   // The wide desktop's panel holds Q1-Q3 whole (no scroll inside it); the
   // reply above it scrolls instead.
-  double get _share => widget.keyboard
-      ? 0.7
-      : (widget.phone ? 0.5 : (widget.desk ? 0.8 : 0.4));
+  double get _share =>
+      widget.keyboard ? 0.7 : (widget.phone ? 0.5 : (widget.desk ? 0.8 : 0.4));
 }

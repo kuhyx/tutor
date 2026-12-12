@@ -96,12 +96,13 @@ def restore(ctx: Context, subject: str, cid: str) -> CardRec:
                 f"{cid} was not removed by the tutor or the Editor; nothing to restore"
             )
             raise _refuse(msg)
+        back = [cid] if rec.suspended else []  # a card back on the page must fit
         if rec.suspended:
             _unremove(cards, cid, ctx.clock())
         else:
             card_moves.revert(cards, cid)
         try:
-            card_rules.check_set(cards, {m.id: m for m in plan.modules})
+            card_rules.check_set(cards, {m.id: m for m in plan.modules}, back)
         except CardError as err:  # e.g. an Editor edit since made a cycle
             raise _refuse(str(err)) from err
         for module in plan.modules:  # a split or a move changes more counts

@@ -55,7 +55,7 @@ void main() {
     await t.tap(controlByLabel('Review all (1 due)'));
     await t.pumpAndSettle();
     expect(spoken('Review: Vegetable gardening'), findsOneWidget);
-    expect(spoken('1 left'), findsOneWidget);
+    expect(reviewLeft(1), findsOneWidget);
     expect(
       find.text('How many hours of sun do tomatoes need?'),
       findsOneWidget,

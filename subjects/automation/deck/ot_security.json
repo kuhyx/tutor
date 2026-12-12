@@ -108,7 +108,7 @@
   },
   {
     "id": "sec-dmz-purpose",
-    "front": "Why is a demilitarized zone (DMZ) with firewalls placed between a company's corporate network and its operational technology network?",
+    "front": "Why sit a DMZ with firewalls between the corporate and OT networks?",
     "back": "So that no network traffic passes directly between the corporate network and the operational technology network.",
     "source": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf",
     "excerpt": "utilizing a demilitarized zone (DMZ) network architecture with firewalls to prevent network traffic from passing directly between the corporate and OT networks",

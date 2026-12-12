@@ -41,7 +41,8 @@ Future<void> _tap(WidgetTester t, Finder f) async {
 }
 
 Future<void> _back(WidgetTester t) async {
-  await t.pageBack();
+  // The system back (a phone Review has no back arrow).
+  await t.binding.handlePopRoute();
   await t.pumpAndSettle();
 }
 
@@ -63,14 +64,14 @@ void main() {
     // A module row: only that module's due cards, as many as it said.
     await _tap(t, controlByLabel(_engine));
     expect(find.byType(ReviewScreen), findsOneWidget);
-    expect(spoken('2 left'), findsOneWidget);
+    expect(reviewLeft(2), findsOneWidget);
     await _back(t);
 
     // The subject row: every due card of the subject.
     await _tap(t, controlByLabel('Review by module (3 due)'));
     await _tap(t, controlByLabel(_all));
     expect(find.byType(ReviewScreen), findsOneWidget);
-    expect(spoken('3 left'), findsOneWidget);
+    expect(reviewLeft(3), findsOneWidget);
   });
 
   testWidgets('desktop: the subject tile review glyph opens it', (t) async {
@@ -83,7 +84,7 @@ void main() {
     expect(controlByLabel(_engine), findsOneWidget);
     await _tap(t, controlByLabel(_fuel));
     expect(find.byType(ReviewScreen), findsOneWidget);
-    expect(spoken('1 left'), findsOneWidget);
+    expect(reviewLeft(1), findsOneWidget);
     expect(find.text('What ignites the mixture?'), findsOneWidget);
   });
 }

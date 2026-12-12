@@ -13,11 +13,18 @@ final _rule = RegExp(r'^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$');
 
 /// A selectable monospace block.
 class CodeBlock extends StatelessWidget {
-  /// Creates the block.
-  const new(this.code, {super.key});
+  /// Creates the block; [style] and [textScaler] replace [sqlMono] and the
+  /// ambient scale (a review card's code, sized to its width).
+  const new(this.code, {this.style, this.textScaler, super.key});
 
   /// The text.
   final String code;
+
+  /// Its style; null = [sqlMono].
+  final TextStyle? style;
+
+  /// Its text scale; null = the ambient one.
+  final TextScaler? textScaler;
 
   @override
   Widget build(BuildContext context) => ContentScope(
@@ -29,7 +36,11 @@ class CodeBlock extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.sm),
         // Wraps: a query clipped at the screen edge cannot be answered.
-        child: SelectableText(code.trimRight(), style: sqlMono),
+        child: SelectableText(
+          code.trimRight(),
+          style: style ?? sqlMono,
+          textScaler: textScaler,
+        ),
       ),
     ),
   );

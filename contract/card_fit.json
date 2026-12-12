@@ -1,0 +1,258 @@
+{
+ "about": "Golden vectors of the phone-page rule (DOCS-contract-card-code.md section 2): tutor/card_fit.py and app/lib/editor/card_rules.dart must agree on every row. height = answer-side dp; fits = height <= budget and the code limit holds; error = 'too tall for a phone: <field>' or null.",
+ "budget": 421,
+ "cards": [
+  {
+   "name": "minimal",
+   "card": {
+    "front": "What is a rung?",
+    "back": "One line of ladder logic.",
+    "excerpt": "a rung is one line of a ladder program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 124,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "no source, no excerpt",
+   "card": {
+    "front": "What is a rung?",
+    "back": "One line."
+   },
+   "height": 68,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "code 10x40",
+   "card": {
+    "front": "Which loop finds the next greater element?",
+    "back": "A stack of indices, popped while smaller.",
+    "code": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 380,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "code 11 lines",
+   "card": {
+    "front": "Q?",
+    "back": "A.",
+    "code": "y\ny\ny\ny\ny\ny\ny\ny\ny\ny\ny",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 344,
+   "fits": false,
+   "error": "too tall for a phone: code"
+  },
+  {
+   "name": "code line of 41",
+   "card": {
+    "front": "Q?",
+    "back": "A.",
+    "code": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 184,
+   "fits": false,
+   "error": "too tall for a phone: code"
+  },
+  {
+   "name": "code tab counts 4",
+   "card": {
+    "front": "Q?",
+    "back": "A.",
+    "code": "\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 184,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "code tab over 40",
+   "card": {
+    "front": "Q?",
+    "back": "A.",
+    "code": "\tyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 184,
+   "fits": false,
+   "error": "too tall for a phone: code"
+  },
+  {
+   "name": "code trailing blank lines dropped",
+   "card": {
+    "front": "Q?",
+    "back": "A.",
+    "code": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n\n   \n",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 328,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "largest allowed (420 of 421)",
+   "card": {
+    "front": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "back": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "code": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "mnemonic": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "excerpt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 420,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "largest with 10x40 code",
+   "card": {
+    "front": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "back": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "code": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "mnemonic": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "excerpt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 408,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "one line over: code tallest",
+   "card": {
+    "front": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "back": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "code": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "mnemonic": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "excerpt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 440,
+   "fits": false,
+   "error": "too tall for a phone: code"
+  },
+  {
+   "name": "long back",
+   "card": {
+    "front": "What does the PLC scan cycle do?",
+    "back": "abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef abcdef",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 436,
+   "fits": false,
+   "error": "too tall for a phone: back"
+  },
+  {
+   "name": "tie names the earlier field",
+   "card": {
+    "front": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "back": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 428,
+   "fits": false,
+   "error": "too tall for a phone: front"
+  },
+  {
+   "name": "word longer than a line",
+   "card": {
+    "front": "a zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz b",
+    "back": "A.",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 256,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "empty paragraphs count",
+   "card": {
+    "front": "Q?",
+    "back": "one\n\ntwo\n",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 216,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "excerpt quotes push a line",
+   "card": {
+    "front": "Q?",
+    "back": "A.",
+    "excerpt": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 144,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "excerpt quotes fit",
+   "card": {
+    "front": "Q?",
+    "back": "A.",
+    "excerpt": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 124,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "greedy wrap at 28",
+   "card": {
+    "front": "aaaaaaaaaaaaa bbbbbbbbbbbbbb c",
+    "back": "A.",
+    "excerpt": "ladder logic is a programming language that represents a program",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 172,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "long excerpt",
+   "card": {
+    "front": "Q?",
+    "back": "A.",
+    "excerpt": "excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp excerp",
+    "mnemonic": "m",
+    "source": "https://en.wikipedia.org/wiki/Ladder_logic"
+   },
+   "height": 412,
+   "fits": true,
+   "error": null
+  }
+ ],
+ "drill": {
+  "about": "The largest drill question tutor/drill_fit.py allows (lines broken by hand): a 3-line front, three 3-line options and a 2-line one fill the question page (433 of 452; one more line of the front or of the short option does not fit). After a pick the page is the card's answer side (the card budget) with the right option, a 7-line excerpt and the source. app/test/ui/drill_layout_test.dart renders both at 360x640 dp and checks one page.",
+  "front": "Front one\nFront two\nFront three",
+  "right": "Right one\nRight two\nRight three",
+  "wrong": [
+   "Wrong A one\nWrong A two\nWrong A three",
+   "Wrong B one\nWrong B two\nWrong B three",
+   "Wrong C one\nWrong C two"
+  ],
+  "excerpt": "Quote one\nQuote two\nQuote 3\nQuote 4\nQuote 5\nQuote 6\nQuote 7",
+  "source": "https://example.com/a",
+  "question_height": 433
+ }
+}

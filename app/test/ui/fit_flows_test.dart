@@ -126,7 +126,7 @@ void main() {
     await _tap(t, controlByLabel('Review (1 due)').last);
     await _tap(t, controlByLabel('Review all (1 due)'));
     expect(find.byType(ReviewScreen), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute(); // the phone Review has no back arrow
     await t.pumpAndSettle();
 
     db.root = setAt(

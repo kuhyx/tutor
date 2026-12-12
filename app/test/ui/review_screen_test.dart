@@ -26,13 +26,13 @@ void main() {
       );
     }
     await pumpScreen(t, ReviewScreen(services: s, now: () => then));
-    expect(spoken('3 left'), findsOneWidget);
+    expect(reviewLeft(3), findsOneWidget);
     await t.sendKeyEvent(LogicalKeyboardKey.space);
     await t.pumpAndSettle();
     expect(find.textContaining('crankshaft revolution'), findsOneWidget);
     await t.sendKeyEvent(LogicalKeyboardKey.digit3);
     await t.pumpAndSettle();
-    expect(spoken('2 left'), findsOneWidget);
+    expect(reviewLeft(2), findsOneWidget);
     await t.tap(spoken('Show answer (Space)'));
     await t.pumpAndSettle();
     await t.tap(spoken('1 Again'));

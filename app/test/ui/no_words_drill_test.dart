@@ -53,9 +53,7 @@ void main() {
       await sent(t);
       await answer(t, db, stream, data: {'empty': true});
       expectNoWords(t, 'drill empty');
-      await t.tap(spoken('Review'));
-      await t.pumpAndSettle();
-      await t.tap(spoken('Drill').last);
+      await reopenDrill(t);
       await sent(t);
       await answer(t, db, stream, code: 'worker_error');
       expectNoWords(t, 'drill failed');

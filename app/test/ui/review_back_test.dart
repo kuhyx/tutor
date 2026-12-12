@@ -35,12 +35,16 @@ void main() {
     await t.pumpAndSettle();
     await t.sendKeyEvent(LogicalKeyboardKey.digit3); // Good, by mistake
     await t.pumpAndSettle();
-    expect(spoken('1 left'), findsOneWidget);
+    expect(reviewLeft(1), findsOneWidget);
 
+    // The question side is Flag and the eye only: Back sits on the answer.
+    expect(spoken('Back'), findsNothing);
+    await t.sendKeyEvent(LogicalKeyboardKey.space);
+    await t.pumpAndSettle();
     await t.tap(spoken('Back'));
     await t.pumpAndSettle();
     expect(first, findsOneWidget);
-    expect(spoken('2 left'), findsOneWidget);
+    expect(reviewLeft(2), findsOneWidget);
     // Revealed, the earlier Good highlighted.
     expect(spoken('3 Good'), findsOneWidget);
     expect(gradeFilled(t, Grade.good), isTrue);
@@ -48,7 +52,7 @@ void main() {
     expect(spoken('Earlier: Good'), findsOneWidget);
     await t.tap(spoken('1 Again'));
     await t.pumpAndSettle();
-    expect(spoken('1 left'), findsOneWidget);
+    expect(reviewLeft(1), findsOneWidget);
 
     // The last card: rate, then Ctrl+Z from the end screen.
     await t.sendKeyEvent(LogicalKeyboardKey.space);

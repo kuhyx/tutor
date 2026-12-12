@@ -2,27 +2,8 @@ part of 'drill_view.dart';
 
 // The graded answer, the day's credit and the Anki sync line.
 extension on _DrillViewState {
+  // Under the right option: the excerpt and the source.
   List<Widget> _graded(TextTheme text, DrillAnswer a) => [
-    SpokenLabel(
-      semanticLabel: a.correct
-          ? 'Correct${a.minuteCredited ? ' · +1 min credited' : ''}'
-          : 'Not quite',
-      liveRegion: true,
-      child: Row(
-        children: [
-          Icon(
-            a.correct ? Icons.check_circle : Icons.cancel_outlined,
-            color: a.correct ? AppPalette.success : AppPalette.danger,
-          ),
-          if (a.correct && a.minuteCredited) ...[
-            const SizedBox(width: AppSpacing.sm),
-            const GlyphStat(Icons.timer_outlined, '+1'),
-          ],
-        ],
-      ),
-    ),
-    const SizedBox(height: AppSpacing.xs),
-    ContentText(a.back, style: text.bodyLarge),
     const SizedBox(height: AppSpacing.sm),
     ContentText(
       '"${a.excerpt}"',
@@ -32,12 +13,41 @@ extension on _DrillViewState {
     LinkText(hostOf(a.source), a.source),
   ];
 
-  // One line: the day's credited minutes; on Android the Anki sync beside it.
+  // Right or wrong, and the minute it earned, at the start of the header.
+  Widget _result(DrillAnswer a) => SpokenLabel(
+    semanticLabel: a.correct
+        ? 'Correct${a.minuteCredited ? ' · +1 min credited' : ''}'
+        : 'Not quite',
+    liveRegion: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          a.correct ? Icons.check_circle : Icons.cancel_outlined,
+          color: a.correct ? AppPalette.success : AppPalette.danger,
+        ),
+        if (a.correct && a.minuteCredited) ...[
+          const SizedBox(width: AppSpacing.xs),
+          const GlyphStat(Icons.timer_outlined, '+1'),
+        ],
+        const SizedBox(width: AppSpacing.sm),
+      ],
+    ),
+  );
+
+  // One row (48 dp on Android, `HEADER` in `tutor/drill_fit.py`): the
+  // Claude-out pill, the pick's mark, the day's credited minutes and, on
+  // Android, the Anki sync.
   Widget _header(DrillToday? today) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Row(
         children: [
+          if (_run.unavailable ?? _anki.unavailable case final gone?) ...[
+            DrillBanner(gone),
+            const SizedBox(width: AppSpacing.sm),
+          ],
+          if (_run.answer case final a?) _result(a),
           Expanded(
             child: today == null
                 ? const SizedBox.shrink()

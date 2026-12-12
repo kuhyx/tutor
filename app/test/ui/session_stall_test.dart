@@ -59,7 +59,8 @@ void main() {
     // reply that was only late lands once.
     await t.tap(send);
     await sent(t);
-    final reqs = getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>;
+    final reqs =
+        getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>;
     expect(reqs.keys, [rid]);
     expect(cueLabelled(stalled), findsNothing);
     expect(pressOf(t, 'Send'), isNull);
