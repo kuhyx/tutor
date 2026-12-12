@@ -58,7 +58,9 @@ class _CollapsedTileState extends State<CollapsedTile> {
           ),
           // No chevron (kuhy, 2026-11-10): the whole tile is the tap.
           child: ContentText.rich(
-            TextSpan(children: mdInlineSpans(parseInline(line), scheme)),
+            TextSpan(
+              children: mdInlineSpans(parseInline(line), scheme, inline: true),
+            ),
             key: const ValueKey('collapsed-line'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

@@ -1,13 +1,15 @@
 /// The tutor's tiny markdown, ported from `static/app.js` (`markdown`,
 /// `inline`): paragraphs split on blank lines, a block whose every line
 /// starts with `- `/`* `/`1. ` is a list, and inline `**bold**`, `*em*`,
-/// `` `code` ``.
+/// `` `code` ``, and LaTeX math (`$...$`, `$$...$$`, `util/math_parts.dart`)
+/// as [MdStyle.math] / [MdStyle.display] spans the view draws as math.
 ///
 /// There is no HTML path at all (DOCS-contract §10): every span is plain
 /// text with a style, so model output can never become markup or a link.
 library;
 
 import 'package:flutter/foundation.dart' show immutable;
+import 'package:tutor/util/math_parts.dart';
 
 /// Inline style of a [MdSpan].
 enum MdStyle {
@@ -22,6 +24,12 @@ enum MdStyle {
 
   /// `` `code` ``.
   code,
+
+  /// `$...$`: inline LaTeX, [MdSpan.text] without its dollars.
+  math,
+
+  /// `$$...$$`: LaTeX on its own line.
+  display,
 }
 
 /// A run of text in one style.
@@ -83,7 +91,7 @@ List<MdBlock> parseMarkdown(String text) => [
 ];
 
 MdBlock _block(String block) {
-  final lines = block.split('\n');
+  final lines = _joinDisplay(block.split('\n'));
   if (lines.every(_item.hasMatch)) {
     return MdBlock(
       _numbered.hasMatch(lines.first)
@@ -97,8 +105,80 @@ MdBlock _block(String block) {
   ]);
 }
 
-/// Splits one line into styled spans.
+/// [lines] with a `$$` block that spans several lines joined into one, so
+/// its math draws as one formula.
+List<String> _joinDisplay(List<String> lines) {
+  final out = <String>[];
+  for (final l in lines) {
+    final open = out.isNotEmpty && r'$$'.allMatches(out.last).length.isOdd;
+    if (open) {
+      out.last = '${out.last} $l';
+    } else {
+      out.add(l);
+    }
+  }
+  return out;
+}
+
+/// First character of the private-use run that stands for the line's math
+/// while the inline markers are read.
+const _slot = 0xE000;
+
+/// Splits one line into styled spans. Math is cut out first (a `*` or a
+/// backtick in TeX stays TeX) and put back as math spans; inside `code`
+/// it is put back as its source.
 List<MdSpan> parseInline(String line) {
+  if (!line.contains(r'$')) return _inlineMarkers(line);
+  final maths = <MathPart>[];
+  final masked = StringBuffer();
+  for (final p in mathParts(line)) {
+    if (p.tex) {
+      masked.writeCharCode(_slot + maths.length);
+      maths.add(p);
+    } else {
+      masked.write(p.text);
+    }
+  }
+  if (maths.isEmpty) return _inlineMarkers(line);
+  return [
+    for (final s in _inlineMarkers(masked.toString())) ..._unmask(s, maths),
+  ];
+}
+
+/// [s] with its math slots put back from [maths].
+List<MdSpan> _unmask(MdSpan s, List<MathPart> maths) {
+  MathPart? at(int unit) {
+    final i = unit - _slot;
+    return i >= 0 && i < maths.length ? maths[i] : null;
+  }
+
+  if (s.style == MdStyle.code) {
+    final text = s.text.codeUnits.map(
+      (u) => at(u)?.toString() ?? String.fromCharCode(u),
+    );
+    return [MdSpan(text.join(), MdStyle.code)];
+  }
+  final out = <MdSpan>[];
+  final words = StringBuffer();
+  void flush() {
+    if (words.isNotEmpty) out.add(MdSpan(words.toString(), s.style));
+    words.clear();
+  }
+
+  for (final u in s.text.codeUnits) {
+    final m = at(u);
+    if (m == null) {
+      words.writeCharCode(u);
+    } else {
+      flush();
+      out.add(MdSpan(m.text, m.display ? MdStyle.display : MdStyle.math));
+    }
+  }
+  flush();
+  return out;
+}
+
+List<MdSpan> _inlineMarkers(String line) {
   final out = <MdSpan>[];
   var at = 0;
   for (final m in _inline.allMatches(line)) {

@@ -56,3 +56,25 @@ def test_generated_profile_defaults_and_electrical() -> None:
     assert "assume NO background in this subject" in text
     assert '"key term"' in text
     assert "concrete everyday analogies." in text
+
+
+def test_card_style_reaches_the_session_rules_per_subject_and_topic() -> None:
+    raw = profiles.automation().to_json() | {
+        "card_style": "Prove that ...; LaTeX.",
+        "module_style": {
+            "math": {"card_style": "Lean 4 proofs."},
+            "gone": {"card_style": "no such module"},
+        },
+    }
+    prof = profiles.Profile.from_json(raw).with_topics(raw, {"math": "Number theory"})
+    text = render_system(prof)
+    assert "Prove that ...; LaTeX." in text
+    assert "on the topic 'Number theory' only:\nLean 4 proofs." in text
+    assert "no such module" not in text
+    assert prof.to_json()["card_style"] == "Prove that ...; LaTeX."
+    assert "card_style" not in profiles.automation().to_json()
+
+
+def test_session_rules_ask_for_latex_math() -> None:
+    text = render_system(profiles.automation())
+    assert "as LaTeX: `$...$` inline, `$$...$$` on a line of its own" in text

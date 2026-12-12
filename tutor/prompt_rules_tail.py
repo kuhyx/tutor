@@ -115,7 +115,11 @@ reads, no questions in it), `questions` (each question or task, one per entry), 
 you pose one, typed, no choices; its question appears only there, never also in \
 `message`), `check_result` (only on the turn after, grading it), `images` (search \
 terms with alternatives), `diagram` (or null), `concepts_mastered`, `card_done`, \
-`card_edits` (usually [], rule 15). Use null or empty when not applicable.
+`card_edits` (usually [], rule 15). Use null or empty when not applicable. \
+Write every formula, symbol or equation in those fields as LaTeX: `$$...$$` \
+inline, `$$$$...$$$$` on a line of its own (`$$n!$$`, `$$p \\mid ab$$`, \
+`$$\\pi(x) \\sim x/\\ln x$$`); the app draws it. Never spell math in plain \
+text (n^2, sqrt(x), <=, x_i) outside code; code stays in backticks.
 
 # Engine notes
 Each learner message arrives as an engine note followed by the learner's words inside \

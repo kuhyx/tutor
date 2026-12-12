@@ -35,6 +35,9 @@ rules ask for one or it truly helps; "" otherwise.
 - `code`: only when the learner's goal or card style asks for code on the \
 cards, a short skeleton or proof ({card_fit.CODE_RULE}), newlines and \
 indentation kept, in the language it names; "" otherwise.
+- Math in `front`, `back` and `mnemonic` is LaTeX: `$...$` inline, \
+`$$...$$` on its own line (`$n!$`, `$\\gcd(a,b)=1$`); the app draws it. \
+Never spell math in plain text (n^2, sqrt(x), <=); code stays in `code`.
 - `source`: the number of the source text the card is written from.
 - `excerpt`: 6-40 words copied EXACTLY, character for character, from that \
 source text, one contiguous span that supports the answer (code checks it).

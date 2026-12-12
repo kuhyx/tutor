@@ -131,11 +131,13 @@ class _StepView extends StatelessWidget {
               children: [
                 Icon(_icon(step.name), size: 16, color: muted),
                 const SizedBox(width: AppSpacing.xs),
-                // The verb is the glyph; the query, url or command is content.
+                // The verb is the glyph; the query, url or command is content
+                // (verbatim: a shell `$VAR` is no math).
                 Expanded(
                   child: ContentText(
                     step.input.isEmpty ? '' : step.input,
                     style: style,
+                    math: false,
                   ),
                 ),
               ],

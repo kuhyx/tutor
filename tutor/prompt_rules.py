@@ -163,6 +163,21 @@ def render_system(profile: Profile, struggle: str = "") -> str:
     ``research_seconds`` is the engine's (``research.RESEARCH_SECONDS``), not a
     profile's; ``struggle``: rule 16 in a struggle session (``struggle_rules``).
     """
-    return TEMPLATE.substitute(
+    text = TEMPLATE.substitute(
         profile.slots, research_seconds=RESEARCH_SECONDS, struggle=struggle
     )
+    return text + _styles(profile)
+
+
+STYLE_HEAD: Final = (
+    "# Card style the learner asked for\n"
+    "Every card you add or rewrite in `card_edits` (rule 15) follows it"
+)
+
+
+def _styles(profile: Profile) -> str:
+    """The subject's card_style and per-topic styles, for the card edits."""
+    out = f"\n{STYLE_HEAD}:\n{profile.card_style}\n" if profile.card_style else ""
+    for title, style in profile.topic_styles:
+        out += f"\n{STYLE_HEAD} on the topic {title!r} only:\n{style}\n"
+    return out

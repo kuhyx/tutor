@@ -54,12 +54,20 @@ then code.
 - A `profile.json` can hold a `module_style` table, keyed by module.
   It can set `card_style` and `code_check` for that one module.
   So one math module can get Lean proofs in a subject on code.
+- The tutor in a session reads the `card_style` and each `module_style`.
+  The tutor reads them when it edits a card.
 
 ## A card can hold math
 
 - `$...$` marks math in a line, and `$$...$$` marks math on its own line.
-- The app draws that math (`app/lib/widgets/math_text.dart`).
+- The app draws that math in all text from the tutor or a card.
+  It draws math in a chat, a card front and the plan.
+  `app/lib/widgets/math_spans.dart` draws it.
 - It draws the rest of the text as before.
+- The app keeps text in the code font as it is.
+- The app keeps the text of a tool call as it is.
+- The prompts tell the model to put math in `$...$`, not in plain text.
+  The card drafts, the session tutor and the card fit all get this rule.
 - The app keeps the `$` in `$5` or `a $ b` as text.
 - `\$` gives a plain `$`.
 - The app shows math it cannot read as the raw text.

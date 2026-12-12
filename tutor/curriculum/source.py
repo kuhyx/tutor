@@ -78,6 +78,10 @@ class SubjectSource:
         self.profile = (
             profiles.Profile.from_json(raw) if raw else profiles.generated(subject, {})
         )
+        plan = ctx.subjects.plan(subject) if raw else None
+        if raw and plan is not None:  # a module_style rides the topic's title
+            titles = {m.id: m.title for m in plan.modules}
+            self.profile = self.profile.with_topics(raw, titles)
 
     def _view(self, *, gated: bool = False, only: str = "") -> rules.View:
         """``gated``: with the modules C3 refuses now; ``only``: ``View.only``."""

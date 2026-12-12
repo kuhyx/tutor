@@ -42,4 +42,38 @@ void main() {
     expect(const MdSpan('a') == const MdSpan('a', MdStyle.em), isFalse);
     expect(const MdSpan('a', MdStyle.code).toString(), 'code(a)');
   });
+
+  test('math is its own span; a star or backtick in TeX stays TeX', () {
+    expect(parseInline(r'Is $a*b*c$ **odd** for $n$?'), [
+      const MdSpan('Is '),
+      const MdSpan('a*b*c', MdStyle.math),
+      const MdSpan(' '),
+      const MdSpan('odd', MdStyle.bold),
+      const MdSpan(' for '),
+      const MdSpan('n', MdStyle.math),
+      const MdSpan('?'),
+    ]);
+    expect(parseInline(r'**sum $s_n$**'), [
+      const MdSpan('sum ', MdStyle.bold),
+      const MdSpan('s_n', MdStyle.math),
+    ]);
+    expect(parseInline(r'run `echo $x$` then $$e^{i\pi}=-1$$'), [
+      const MdSpan('run '),
+      const MdSpan(r'echo $x$', MdStyle.code),
+      const MdSpan(' then '),
+      const MdSpan(r'e^{i\pi}=-1', MdStyle.display),
+    ]);
+    expect(parseInline(r'It costs $5 or $10.'), [
+      const MdSpan(r'It costs $5 or $10.'),
+    ]);
+  });
+
+  test(r'a $$ block over several lines is one formula', () {
+    final b = parseMarkdown('So\n\$\$\n\\sum_p 1/p\n\$\$\ndiverges');
+    expect(b.single.lines, [
+      [const MdSpan('So')],
+      [const MdSpan(r'\sum_p 1/p', MdStyle.display)],
+      [const MdSpan('diverges')],
+    ]);
+  });
 }

@@ -13,11 +13,13 @@ engine drops one anyway.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import functools
 import json
 from pathlib import Path
 from typing import Any, Final
+
+from tutor.curriculum import card_style
 
 SLOTS: Final = (
     "domain",
@@ -95,6 +97,10 @@ class Profile:
     subject: str
     diagrams: bool
     slots: dict[str, str]
+    # kuhy's card_style (``card_style.py``): the session's card edits follow
+    # it; ``topic_styles`` holds a module_style per topic title.
+    card_style: str = ""
+    topic_styles: tuple[tuple[str, str], ...] = ()
 
     @classmethod
     def from_json(cls, raw: dict[str, Any]) -> Profile:
@@ -110,11 +116,29 @@ class Profile:
             subject=str(raw.get("subject", "")),
             diagrams=raw.get("diagrams") is True,
             slots={n: str(v) for n, v in slots.items()},
+            card_style=card_style.of(raw),
         )
+
+    def with_topics(self, raw: dict[str, Any], titles: dict[str, str]) -> Profile:
+        """This profile plus ``raw``'s module_style, keyed by the module's title."""
+        table = raw.get("module_style")
+        if not isinstance(table, dict):
+            return self
+        styles = tuple(
+            (titles[mid], card_style.of(over))
+            for mid, over in table.items()
+            if mid in titles and isinstance(over, dict) and card_style.of(over)
+        )
+        return replace(self, topic_styles=styles)
 
     def to_json(self) -> dict[str, Any]:
         """The stored shape (``profile.json``)."""
-        return {"subject": self.subject, "diagrams": self.diagrams, **self.slots}
+        style = {"card_style": self.card_style} if self.card_style else {}
+        return {
+            "subject": self.subject,
+            "diagrams": self.diagrams,
+            **self.slots,
+        } | style
 
 
 @functools.cache

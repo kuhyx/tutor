@@ -7,7 +7,9 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:tutor/session/markdown.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
+import 'package:tutor/util/math_parts.dart';
 import 'package:tutor/widgets/content_text.dart';
+import 'package:tutor/widgets/math_spans.dart';
 
 /// Markdown text.
 class MarkdownText extends StatelessWidget {
@@ -75,8 +77,13 @@ class MarkdownText extends StatelessWidget {
   }
 }
 
-/// [spans] as text spans, styled as [MarkdownText] styles them.
-List<InlineSpan> mdInlineSpans(List<MdSpan> spans, ColorScheme scheme) {
+/// [spans] as text spans, styled as [MarkdownText] styles them; math as
+/// LaTeX ([inline]: `$$` math in the line too, for a one-line preview).
+List<InlineSpan> mdInlineSpans(
+  List<MdSpan> spans,
+  ColorScheme scheme, {
+  bool inline = false,
+}) {
   final code = TextStyle(
     fontFamily: kMonoFamily,
     fontFamilyFallback: const ['monospace'],
@@ -84,14 +91,21 @@ List<InlineSpan> mdInlineSpans(List<MdSpan> spans, ColorScheme scheme) {
   );
   return [
     for (final s in spans)
-      TextSpan(
-        text: s.text,
-        style: switch (s.style) {
-          MdStyle.plain => null,
-          MdStyle.bold => const TextStyle(fontWeight: FontWeight.w600),
-          MdStyle.em => const TextStyle(fontStyle: FontStyle.italic),
-          MdStyle.code => code,
-        },
-      ),
+      switch (s.style) {
+        MdStyle.math || MdStyle.display => mathSpan(
+          MathPart(s.text, tex: true, display: s.style == MdStyle.display),
+          inline: inline,
+        ),
+        MdStyle.plain => TextSpan(text: s.text),
+        MdStyle.bold => TextSpan(
+          text: s.text,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        MdStyle.em => TextSpan(
+          text: s.text,
+          style: const TextStyle(fontStyle: FontStyle.italic),
+        ),
+        MdStyle.code => TextSpan(text: s.text, style: code),
+      },
   ];
 }
