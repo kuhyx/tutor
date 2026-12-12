@@ -7,7 +7,8 @@ was offered watchdog and task-timing backs and the answer was obvious
 (kuhy, 2026-10-15). Candidates are ranked by word overlap (Jaccard over
 content words of front + back) with the right card, then same topic first,
 then a hash order fixed by the prompt id. No model, so it works while Claude
-is out.
+is out. An option is only offered while the question still fits one phone
+page (:mod:`tutor.drill_fit`): a long back gives way to the next closest.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from __future__ import annotations
 import hashlib
 from typing import TYPE_CHECKING, Final
 
+from tutor import drill_fit
 from tutor.curriculum.ids import tokenize
 
 if TYPE_CHECKING:
@@ -49,7 +51,11 @@ def mixed(seed: str, items: list[str]) -> list[str]:
 
 
 def options_for(card: Card, pool: list[Card], seed: str) -> tuple[list[str], int]:
-    """``card.back`` plus up to 3 distinct other backs, closest first, mixed."""
+    """``card.back`` plus up to 3 distinct other backs, closest first, mixed.
+
+    A back that would push the page past the phone's (``drill_fit``) is
+    passed over for the next closest one.
+    """
     mine = _words(card)
     others = [c for c in pool if c.id != card.id and c.back != card.back]
     ranked = sorted(
@@ -60,6 +66,17 @@ def options_for(card: Card, pool: list[Card], seed: str) -> tuple[list[str], int
             _hash(seed, c.back),
         ),
     )
-    chosen = list(dict.fromkeys(c.back for c in ranked))[: OPTIONS - 1]
+    chosen: list[str] = []
+    for back in dict.fromkeys(c.back for c in ranked):
+        if len(chosen) == OPTIONS - 1:
+            break
+        if drill_fit.fits(card.front, card.back, [*chosen, back]):
+            chosen.append(back)
     shown = mixed(seed, [card.back, *chosen])
     return shown, shown.index(card.back)
+
+
+def fits(card: Card, shown: list[str]) -> bool:
+    """Whether ``card`` asked with the options ``shown`` fits one phone page."""
+    wrong = [o for o in shown if o != card.back]
+    return len(shown) > 1 and drill_fit.fits(card.front, card.back, wrong)

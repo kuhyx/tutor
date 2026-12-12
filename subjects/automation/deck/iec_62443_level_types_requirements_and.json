@@ -56,14 +56,14 @@
   },
   {
     "id": "sec-foundational-requirements",
-    "front": "Which seven foundational requirements organize the technical security requirements of IEC 62443?",
+    "front": "Which seven foundational requirements does IEC 62443 define?",
     "back": "Identification and authentication control, use control, system integrity, data confidentiality, restricted data flow, timely response to events, resource availability.",
     "source": "https://exida.com/Blog/iec-62443-levels-levels-and-more-levels",
     "excerpt": "FR1 – Identification and Authentication Control FR2 – Use Control FR3 - System Integrity FR4 – Data Confidentiality FR5 – Restricted Data Flow FR6 – Timely Response to Events FR7 – Resource Availability",
     "requires": [
       "sec-iec-62443-what"
     ],
-    "mnemonic": "I Use Systems; Data Flows; Timely Resources: Identification, Use, System integrity, Data confidentiality, restricted data Flow, Timely response, Resource availability."
+    "mnemonic": "I Use Systems; Data Flows Timely to Resources."
   },
   {
     "id": "sec-62443-3-3-scope",

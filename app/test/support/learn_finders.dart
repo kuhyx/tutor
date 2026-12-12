@@ -96,3 +96,19 @@ List<String?> moduleTitles(WidgetTester t) => [
   for (final tile in t.widgetList<ListTile>(find.byType(ListTile)))
     if (tile.title case final ContentText title) title.data,
 ];
+
+/// A screen's spoken name [label] (a `Semantics` node, not a control).
+Finder screenSpoken(String label) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.label == label,
+  description: 'screen spoken "$label"',
+);
+
+/// The Review screen's spoken name when [n] cards are left: nothing on
+/// screen counts them (`Review: <name>, n left`).
+Finder reviewLeft(int n) => find.byWidgetPredicate(
+  (w) =>
+      w is Semantics &&
+      (w.properties.label?.startsWith('Review: ') ?? false) &&
+      (w.properties.label?.endsWith(', $n left') ?? false),
+  description: 'review with $n left',
+);

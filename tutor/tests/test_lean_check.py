@@ -15,7 +15,10 @@ from tutor.tests.test_vet import _batch, item, ok
 if TYPE_CHECKING:
     from pathlib import Path
 
-GOOD = "import Mathlib\n\ntheorem t (n : Nat) : ∃ p, n ≤ p ∧ Nat.Prime p :=\n  Nat.exists_infinite_primes n"
+GOOD = (
+    "import Mathlib\n\ntheorem t (n : Nat) :\n    ∃ p, n ≤ p ∧ p.Prime :=\n"
+    "  Nat.exists_infinite_primes n"
+)
 BAD = "theorem w (n : Nat) : n + 1 = n := by\n  simp"
 
 
@@ -41,8 +44,8 @@ def test_wanted_only_for_code_check_lean() -> None:
 def test_one_compile_maps_each_error_to_its_card(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # File: import, namespace, GOOD (3-4: its import dropped), end, namespace, BAD (7-8).
-    out = "card.lean:7:37: error: unsolved goals\nn : Nat\n⊢ False\n"
+    # File: import, namespace, GOOD (3-5: its import dropped), end, namespace, BAD (8-9).
+    out = "card.lean:8:37: error: unsolved goals\nn : Nat\n⊢ False\n"
     seen = _fake(monkeypatch, (1, out))
     why = lean_check.check({"good": GOOD, "bad": BAD})
     assert why == {

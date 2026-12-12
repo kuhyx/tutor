@@ -30,7 +30,9 @@ exactly what it asks (a flag asking for the card to go means no such card; \
 "what does X stand for" means a card asking only for the expansion, with a \
 mnemonic). A card marked `hard` was hard for the learner: the card that \
 replaces it carries a `mnemonic`. An old card's `code` skeleton carries \
-over to the card that replaces it."""
+over to the card that replaces it, cut to the `code` rule above (many old \
+skeletons are longer: keep only the key loop, or make two cards, the setup \
+and then the core loop); every card must fit one phone page."""
 GATE_RULE: Final = """\
 This module is being redrafted: the prompt lists the old cards it held, each \
 with any `flag` (the learner's complaint about that card). A card that \

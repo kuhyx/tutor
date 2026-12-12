@@ -6,12 +6,11 @@ import json
 import os
 from pathlib import Path
 import stat
-import tempfile
 
 from code_runner._compare import TooDeepError, matches, too_deep
 from code_runner._languages import Language, get_language
 from code_runner._model import MAX_CAPTURE, CaseResult, Example, Limits
-from code_runner._sandbox import BoxResult, execute
+from code_runner._sandbox import BoxResult, execute, scratch_dir
 from code_runner._starter import Entry, parse_starter
 
 Box = Callable[[list[str], Path, Limits, int, tuple[str, ...]], BoxResult]
@@ -97,8 +96,7 @@ def _case(job: _Job, example: Example) -> CaseResult:
             example.n, example.args, example.expected, None, ok=False, error=str(exc)
         )
     language = job.language
-    with tempfile.TemporaryDirectory(prefix="code-runner-") as tmp:
-        scratch = Path(tmp)
+    with scratch_dir() as scratch:
         language.prepare(scratch, job.code, job.entry, args)
         done = job.box(
             language.command(job.binary),

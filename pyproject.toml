@@ -15,23 +15,23 @@ license = "MIT"
 # runner) is in-repo at packages/code_runner: scripts/setup_dev.sh installs
 # it editable before tutor, so it is not listed here.
 dependencies = [
-    "claude-agent-sdk==0.2.190",
+    "claude-agent-sdk==0.2.193",
     "fsrs==6.3.4",
     "starlette==1.10.0",
-    "uvicorn==0.55.0",
+    "uvicorn==0.56.0",
     "schemdraw==0.23",
     "earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.24.0#subdirectory=earned_time",
     "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdirectory=focus_project",
     "crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync",
     "gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.16.3#subdirectory=gatelock",
-    "rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.2.3#subdirectory=rtdb_relay",
+    "rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.2.4#subdirectory=rtdb_relay",
     "sql-drills @ git+https://github.com/kuhyx/utils@sql-drills-v0.2.2#subdirectory=sql_drills",
     "leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.8#subdirectory=leetcode_coach",
     "httpx==0.29.0",
 ]
 
 [project.optional-dependencies]
-dev = ["mypy==2.4.1", "pylint==4.1.5", "pytest==9.2.0", "pytest-cov==7.1.0", "pytest-xdist==3.8.0", "ruff==0.17.6"]
+dev = ["mypy==2.4.1", "pylint==4.2.0", "pytest==9.2.0", "pytest-cov==7.1.0", "pytest-xdist==3.9.0", "ruff==0.17.7"]
 
 [build-system]
 requires = ["setuptools>=61"]
@@ -65,6 +65,8 @@ ignore = [
 "tutor/curriculum/migrate.py" = ["T201"]
 # ``regenerate`` prints what it suspended and generated (the repair's record).
 "tutor/curriculum/regen.py" = ["T201"]
+# ``fit-cards`` prints one line per subject: what it rewrote, split and left.
+"tutor/curriculum/fit_cards.py" = ["T201"]
 # ``redraft`` prints the queue, each unit's state and the report's path.
 "tutor/curriculum/redraft/cli.py" = ["T201"]
 # ``postmortem`` prints the dry run's report and the CLI's outcome lines.

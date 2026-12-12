@@ -18,7 +18,7 @@ from tutor import prompt
 from tutor.cards import CardError, validate_card
 from tutor.curriculum import card_rules, vet
 from tutor.curriculum.card_edit import card_edit
-from tutor.curriculum.errors import BAD_REQUEST, RequestError
+from tutor.curriculum.errors import BAD_REQUEST, EDIT_REFUSED, RequestError
 from tutor.curriculum.records import MAX_CARD_BYTES, CardRec
 from tutor.curriculum.wiki import Source
 from tutor.relay.curriculum_sync import CurriculumSync
@@ -34,11 +34,12 @@ if TYPE_CHECKING:
 
 __all__ = ["tutor_sandbox"]  # autouse: HOME, data dir, key and network sandboxed
 
-SKELETON = (
-    "function twoSum(nums: number[], target: number): number[] {\n"
-    "  const seen = new Map<number, number>();\n"
-    "  for (let i = 0; i < nums.length; i++) {\n"
-    "    // TODO: look up target - nums[i]\n"
+SKELETON = (  # the phone page's shape: at most 10 lines of 40 characters
+    "function twoSum(\n"
+    "  n: number[], t: number): number[] {\n"
+    "  const seen = new Map<number, number>()\n"
+    "  for (let i = 0; i < n.length; i++) {\n"
+    "    // TODO: look up t - n[i]\n"
     "  }\n"
     "  return [];\n"
     "}"
@@ -128,7 +129,13 @@ def test_card_code_field_vet_keeps_layout_and_refuses_oversized(
     assert got[1].code == SKELETON
     assert vet.as_item(got[0], got[1], found)["code"] == SKELETON
     big = vet.one(ctx, module("a"), set(), found, {**item, "code": "x" * 2000})
-    assert big == f"card is over {MAX_CARD_BYTES} bytes"
+    assert isinstance(big, str)
+    assert big.endswith("too tall for a phone: code")
+    wide = "\n".join(["x" * 40] * 10)  # the largest code a phone page takes
+    widest = vet.one(ctx, module("a"), set(), found, {**item, "code": wide})
+    assert not isinstance(widest, str)
+    over = vet.one(ctx, module("a"), set(), found, {**item, "code": wide + "x"})
+    assert over == "a/piston (piston): too tall for a phone: code"
     plain = vet.one(ctx, module("a"), set(), found, {**item, "code": None})
     assert not isinstance(plain, str)
     assert plain[1].code == ""
@@ -148,7 +155,8 @@ def test_card_code_field_edit_refuses_oversized(tmp_path: Path) -> None:
     ctx = _ctx(tmp_path, code=SKELETON)
     with pytest.raises(RequestError) as err:
         card_edit({**EDIT, "code": "x" * 2000}, ctx, judged=False)
-    assert err.value.code == BAD_REQUEST
+    assert err.value.code == EDIT_REFUSED
+    assert err.value.message == "too tall for a phone: code"
     assert ctx.subjects.cards("car")["a-x"].code == SKELETON
     with pytest.raises(RequestError) as err:
         card_edit({**EDIT, "code": 7}, ctx, judged=False)

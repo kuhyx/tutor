@@ -180,7 +180,7 @@ def _staged(
     _prune(live)
     pieces.statuses(made, result, final, snap.taught)
     try:
-        card_rules.check_set(live, {m.id: m for m in plan.modules})
+        card_rules.check_set(live, {m.id: m for m in plan.modules}, set(final.values()))
     except CardError as err:
         raise _refuse(str(err)) from err
     if meta.status == "completed" and not rules.completed(plan):

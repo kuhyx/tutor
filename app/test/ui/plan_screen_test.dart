@@ -123,7 +123,11 @@ void main() {
     final s = await fixtureServices(db, stream);
     await pumpScreen(t, PlanScreen(services: s, subject: 'garden'));
     expect(spokenHas('The tutor is drafting the plan'), findsOneWidget);
-    db.root = setAt(db.root, 'tutor/v1-e2e/subjects/garden/meta/status', 'failed');
+    db.root = setAt(
+      db.root,
+      'tutor/v1-e2e/subjects/garden/meta/status',
+      'failed',
+    );
     db.root = setAt(
       db.root,
       'tutor/v1-e2e/subjects/garden/meta/error',

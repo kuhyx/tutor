@@ -26,6 +26,7 @@ List<String> cardProblems({
   required String source,
   required String excerpt,
   String mnemonic = '',
+  String code = '',
 }) {
   final (minEx, maxEx) = kExcerptWords;
   final f = wordCount(front);
@@ -42,7 +43,181 @@ List<String> cardProblems({
       'Excerpt: $minEx-$maxEx words verbatim from the source (has $e).',
     if (m > kMnemonicWords || mnemonic.trim().contains('\n'))
       'Mnemonic: one line, <=$kMnemonicWords words (has $m).',
+    ?measureCard(
+      front: front,
+      back: back,
+      code: code,
+      mnemonic: mnemonic,
+      excerpt: excerpt,
+      source: source,
+    ).error,
   ];
+}
+
+// The phone page (card-code §2; tutor/card_fit.py holds the same numbers and
+// both pass contract/card_fit.json). dp, 360x640 portrait, text scale 1.0.
+
+/// Phone width.
+const kPhoneWidth = 360;
+
+/// Phone height.
+const kPhoneHeight = 640;
+
+/// Android's navigation bar (kept; the status bar is hidden).
+const kNavBar = 48;
+
+/// The answer bar: one 48 dp row + 12 dp earlier-grade marker + 4 dp.
+const kAnswerBar = 64;
+
+/// Review body padding, left and right.
+const kBodyPadX = 8;
+
+/// Review body padding, top and bottom.
+const kBodyPadY = 4;
+
+/// Card inner padding, every side.
+const kCardPad = 12;
+
+/// Content width: 320.
+const int kContentWidth = kPhoneWidth - 2 * kBodyPadX - 2 * kCardPad;
+
+/// Content height: 496.
+const int kContentHeight =
+    kPhoneHeight - kNavBar - kAnswerBar - 2 * kBodyPadY - 2 * kCardPad;
+
+/// The answer side's budget: floor(496 x 0.85) = 421 (a 15% margin).
+const int kPageBudget = kContentHeight * 85 ~/ 100;
+
+/// Front: titleLarge, (line height, chars per line).
+const kFrontStyle = (28, 28);
+
+/// Back: bodyLarge.
+const kBackStyle = (24, 38);
+
+/// Mnemonic and excerpt: bodyMedium.
+const kSmallStyle = (20, 44);
+
+/// The source: one line (its host).
+const kSourceLine = 20;
+
+/// Code: monospace line height, never wrapped.
+const kCodeLine = 16;
+
+/// Code block padding: 8 above + 8 below.
+const kCodePad = 16;
+
+/// Code hard limit: lines.
+const kCodeMaxLines = 10;
+
+/// Code hard limit: characters per line.
+const kCodeMaxChars = 40;
+
+/// A tab counts (and shows) as this many characters.
+const kTabChars = 4;
+
+/// Gap before each answer-side field, top to bottom (front first, no gap).
+const kFieldGaps = {
+  'front': 0,
+  'back': 16,
+  'code': 8,
+  'mnemonic': 8,
+  'excerpt': 12,
+  'source': 4,
+};
+
+/// Every refusal reads `too tall for a phone: <field>`.
+const kTooTall = 'too tall for a phone';
+
+/// Lines [text] takes wrapped greedily at [perLine] characters: each `\n`
+/// starts a paragraph (an empty one is one line); a word longer than a line
+/// takes ceil(len / perLine) whole lines of its own.
+int wrappedLines(String text, int perLine) {
+  var total = 0;
+  for (final paragraph in text.split('\n')) {
+    var used = 0;
+    var count = 0;
+    for (final word in paragraph.split(RegExp(r'\s+'))) {
+      if (word.isEmpty) continue;
+      if (word.length > perLine) {
+        count += (used > 0 ? 1 : 0) + (word.length + perLine - 1) ~/ perLine;
+        used = 0;
+      } else if (used > 0 && used + 1 + word.length <= perLine) {
+        used += 1 + word.length;
+      } else {
+        count += used > 0 ? 1 : 0;
+        used = word.length;
+      }
+    }
+    count += used > 0 ? 1 : 0;
+    total += count > 0 ? count : 1;
+  }
+  return total;
+}
+
+/// The code block's lines as shown: trailing whitespace dropped, tabs 4.
+List<String> codeLines(String code) {
+  final trimmed = code.trimRight();
+  if (trimmed.isEmpty) return const [];
+  return trimmed.replaceAll('\t', ' ' * kTabChars).split('\n');
+}
+
+/// A card's answer side on the phone page.
+class CardMeasure {
+  /// A measure of [heights].
+  const new(this.heights, {required this.codeOk});
+
+  /// Each present field's height (absent fields left out), top to bottom.
+  final Map<String, int> heights;
+
+  /// Whether the code keeps the 10 x 40 limit.
+  final bool codeOk;
+
+  /// The total height in dp, gaps included.
+  int get height =>
+      heights.entries.fold(0, (sum, e) => sum + e.value + kFieldGaps[e.key]!);
+
+  /// Whether the card shows whole on one page.
+  bool get fits => codeOk && height <= kPageBudget;
+
+  /// `too tall for a phone: <field>` (code first, else the tallest field,
+  /// a tie: the earlier one), or null when the card fits.
+  String? get error {
+    if (fits) return null;
+    var tallest = heights.keys.first;
+    for (final e in heights.entries) {
+      if (e.value > heights[tallest]!) tallest = e.key;
+    }
+    return '$kTooTall: ${codeOk ? tallest : 'code'}';
+  }
+}
+
+int _textHeight(String text, (int, int) style) =>
+    wrappedLines(text, style.$2) * style.$1;
+
+/// The answer side of a card with these fields (blank = absent).
+CardMeasure measureCard({
+  required String front,
+  required String back,
+  String code = '',
+  String mnemonic = '',
+  String excerpt = '',
+  String source = '',
+}) {
+  final lines = codeLines(code);
+  final heights = <String, int>{
+    if (front.trim().isNotEmpty) 'front': _textHeight(front, kFrontStyle),
+    if (back.trim().isNotEmpty) 'back': _textHeight(back, kBackStyle),
+    if (lines.isNotEmpty) 'code': lines.length * kCodeLine + kCodePad,
+    if (mnemonic.trim().isNotEmpty)
+      'mnemonic': _textHeight(mnemonic, kSmallStyle),
+    if (excerpt.trim().isNotEmpty)
+      'excerpt': _textHeight('"$excerpt"', kSmallStyle),
+    if (source.trim().isNotEmpty) 'source': kSourceLine,
+  };
+  final codeOk =
+      lines.length <= kCodeMaxLines &&
+      lines.every((line) => line.length <= kCodeMaxChars);
+  return CardMeasure(heights, codeOk: codeOk);
 }
 
 /// Host of [url] for a compact source link, or the url itself.

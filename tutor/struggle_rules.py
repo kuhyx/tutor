@@ -21,7 +21,8 @@ its `choices`, and let the learner pick: a mnemonic (`card_edits` op \
 "mnemonic": `card`, `text`, a memory aid of at most 40 words on one line, \
 no new fact), a rewrite (op "edit", rule 15), a split into 2-4 smaller \
 cards (op "split": `card`, `into`, each part with `front`, `back`, `quote` \
-and a `source` as for "add", empty = the card's own) or a re-teach from \
+and a `source` as for "add", empty = the card's own; each part brief: a \
+card must fit one phone page) or a re-teach from \
 first principles (rules 2-5). Apply only what the learner picked. After a \
 mnemonic, a rewrite or a re-teach, pose the check (rule 5) and set \
 `card_done` when it passes, as in any session; a split ends this session \

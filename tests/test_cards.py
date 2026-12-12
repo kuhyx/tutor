@@ -90,6 +90,14 @@ class TestLoadDeck:
         cards = load_deck(full_deck(tmp_path))
         assert [c.topic.stem for c in cards] == [t.stem for t in TOPICS]
 
+    def test_a_topic_continues_in_numbered_files(self, tmp_path: Path) -> None:
+        deck = full_deck(tmp_path)
+        write(deck / "ladder.2.json", [card(id="ld-two")])
+        write(deck / "ladder.3.json", [card(id="ld-three")])
+        write(deck / "ladder.5.json", [card(id="ld-five")])  # after a gap: unread
+        ids = [c.id for c in load_deck(deck) if c.topic.stem == "ladder"]
+        assert ids == ["ld-ladder", "ld-two", "ld-three"]
+
     def test_a_missing_topic_file_is_an_error(self, tmp_path: Path) -> None:
         (full_deck(tmp_path) / "protocols.json").unlink()
         with pytest.raises(CardError, match="missing topic file"):

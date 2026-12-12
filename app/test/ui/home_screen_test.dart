@@ -38,7 +38,11 @@ void main() {
     await t.pageBack();
     await t.pumpAndSettle();
 
-    db.root = setAt(db.root, 'tutor/v1-e2e/subjects/garden/meta/status', 'active');
+    db.root = setAt(
+      db.root,
+      'tutor/v1-e2e/subjects/garden/meta/status',
+      'active',
+    );
     db.root = setAt(db.root, 'tutor/v1-e2e/rev/catalog', 8);
     await t.tap(glyphsLabelled('Refresh'));
     await t.pumpAndSettle();
@@ -67,7 +71,11 @@ void main() {
     t,
   ) async {
     final db = fixtureDb();
-    db.root = setAt(db.root, 'tutor/v1-e2e/subjects/car/meta/status', 'completed');
+    db.root = setAt(
+      db.root,
+      'tutor/v1-e2e/subjects/car/meta/status',
+      'completed',
+    );
     db.root = setAt(db.root, 'tutor/v1-e2e/subjects/garden/meta', {
       'title': 'Vegetable gardening',
       'goal': 'grow vegetables',

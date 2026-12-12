@@ -1,7 +1,7 @@
 name: tutor
 description: "Tutor: learn any subject with a PC tutor and offline spaced review."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.8+1
 
 environment:
   sdk: ^3.13.5
@@ -23,7 +23,7 @@ dependencies:
   crdt_sync_flutter:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_flutter-v0.9.2
+      ref: crdt_sync_flutter-v0.10.0
       path: crdt_sync_flutter
   # Chunked screenshot upload: sha256 of the decoded bytes (focus_evidence).
   crypto: 3.0.8
@@ -64,13 +64,15 @@ dependencies:
       path: kuhy_credit/flutter
   # crdt_sync_flutter's passphrase dialog is built from this Material copy:
   # MaterialApp must also hand it its own MaterialLocalizations (ui/app.dart).
-  material_ui: 1.11.1
+  material_ui: 1.13.0
+  # For requesting MANAGE_EXTERNAL_STORAGE (all-files access) on Android.
+  permission_handler: 13.1.1
   # The relay client (RTDB REST/SSE, e2e sealing, request hub, rev watcher,
   # passphrase gate, session): shared with other apps' PC relays.
   rtdb_relay:
     git:
       url: https://github.com/kuhyx/utils
-      ref: rtdb-relay-v0.2.3
+      ref: rtdb-relay-v0.2.4
       path: rtdb_relay/dart
   shared_preferences: 2.5.6
   # Source links and picture attribution open in the browser.

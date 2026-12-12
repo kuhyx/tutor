@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass, field, fields
 import json
 from typing import Any, Final
 
-from tutor import codes
+from tutor import card_fit, codes
 from tutor.curriculum.errors import BAD_REQUEST, RequestError
 from tutor.curriculum.ids import valid_id
 
@@ -231,8 +231,24 @@ class CardRec:  # pylint: disable=too-many-instance-attributes  # the contract's
         known = {f.name: raw[f.name] for f in fields(cls) if f.name in raw}
         return cls(**known)
 
+    def measure(self) -> card_fit.Measure:
+        """The card's answer side on a phone page (``tutor.card_fit``)."""
+        return card_fit.measure(asdict(self))
+
+    def fits(self) -> bool:
+        """Whether the card shows whole on one phone page."""
+        return self.measure().fits
+
+    def too_tall(self) -> str | None:
+        """``too tall for a phone: <field>``, or None when it fits."""
+        return self.measure().error
+
     def to_json(self) -> dict[str, Any]:
-        """The contract shape; refuses a card over the 2 KB budget."""
+        """The contract shape; refuses a card over the 2 KB budget.
+
+        Not the phone-page rule: a stored card may predate it, and every
+        commit writes every card (``card_rules`` checks the changed ones).
+        """
         out = {k: v for k, v in asdict(self).items() if v or k not in _CARD_OPTIONAL}
         if len(json.dumps(out, ensure_ascii=False).encode()) > MAX_CARD_BYTES:
             msg = f"card is over {MAX_CARD_BYTES} bytes"

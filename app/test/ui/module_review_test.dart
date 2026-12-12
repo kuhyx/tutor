@@ -68,11 +68,11 @@ void main() {
     expect(spoken('Review The four-stroke engine'), findsNothing);
     await t.tap(spoken('Review Fuel and ignition'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Fuel and ignition'), findsWidgets);
-    expect(spoken('1 left'), findsOneWidget);
+    // The phone shows no title: the module is in the spoken name.
+    expect(screenSpoken('Review: Fuel and ignition, 1 left'), findsOneWidget);
     await _rate(t, '1 Again');
     expect(find.text('What ignites the mixture?'), findsOneWidget);
-    expect(spoken('1 left'), findsOneWidget);
+    expect(reviewLeft(1), findsOneWidget);
     await _rate(t, '2 Hard');
     expect(find.text('What ignites the mixture?'), findsOneWidget);
     await _rate(t, '3 Good');
@@ -83,8 +83,9 @@ void main() {
         .whereType<ReviewEvent>()
         .map((e) => e.grade);
     expect(grades, [Grade.again, Grade.hard, Grade.good]);
-    // Back on Home the module is reviewed: no action any more.
-    await t.pageBack();
+    // Back on Home (the system back: no back arrow on a phone Review) the
+    // module is reviewed: no action any more.
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await _sheetOf(t, 'car');
     expect(spoken('Review Fuel and ignition'), findsNothing);
@@ -97,7 +98,7 @@ void main() {
     await t.tap(spoken('Review this module'));
     await t.pumpAndSettle();
     expect(find.text('What ignites the mixture?'), findsOneWidget);
-    expect(spoken('1 left'), findsOneWidget);
+    expect(reviewLeft(1), findsOneWidget);
   });
 
   testWidgets('Plan: nothing taught, nothing to review', (t) async {

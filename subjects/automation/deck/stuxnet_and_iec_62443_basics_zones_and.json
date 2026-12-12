@@ -2,7 +2,7 @@
   {
     "id": "sec-stuxnet-target",
     "front": "How did the Stuxnet worm physically destroy Iranian uranium centrifuges?",
-    "back": "It changed the code on the programmable logic controllers running them, driving the rotors too fast, then too slow, until the stresses destroyed the machines.",
+    "back": "Its PLC code drove the rotors too fast, then too slow, until the stresses destroyed them.",
     "source": "https://en.wikipedia.org/wiki/Stuxnet",
     "excerpt": "The stresses from the excessive, then slower, speeds caused the aluminium centrifugal tubes to expand, often forcing parts of the centrifuges into sufficient contact with each other to destroy the machine.",
     "requires": [
@@ -120,13 +120,13 @@
   },
   {
     "id": "sec-sl-3-4",
-    "front": "How does the attacker resisted at IEC 62443 Security Level 4 differ from the one at Security Level 3?",
-    "back": "Level 4 assumes extensive resources and high motivation instead of moderate ones; both attackers use sophisticated means and automation-specific knowledge.",
+    "front": "How does the Security Level 4 attacker differ from the Level 3 one?",
+    "back": "Extensive resources and high motivation instead of moderate ones; same skill.",
     "source": "https://en.wikipedia.org/wiki/IEC_62443",
     "excerpt": "Security Level 3: Protection against intentional misuse by sophisticated means with moderate resources, automation-specific knowledge and moderate motivation. Security Level 4: Protection against intentional misuse using sophisticated means with extensive resources, automation-specific knowledge and high motivation.",
     "requires": [
       "sec-sl-2"
     ],
-    "mnemonic": "Same skill, bigger wallet and stronger will: Level 3 moderate, Level 4 extensive and high."
+    "mnemonic": "Same skill, bigger wallet, stronger will."
   }
 ]

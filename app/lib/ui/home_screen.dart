@@ -196,6 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
           tooltip: '',
           icon: const Icon(Icons.more_vert, semanticLabel: 'More'),
           onSelected: (v) => switch (v) {
+            'drill' => _go(() => openReview(context, _s, drill: true)),
             'mock' => _go(() => openMock(context, _s)),
             'history' => _go(() => openHistory(context, _s)),
             'progress' => _go(() => openProgress(context, _s)),

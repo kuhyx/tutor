@@ -96,7 +96,7 @@ class SubjectSource:
         """Every non-suspended card of a module that has cards, in order."""
         view = self._view()
         return [
-            card_rules.as_card(cid, rec, module)
+            card_rules.as_card(cid, rec, module, fit=False)  # stored: read as is
             for module in view.plan.modules
             for cid, rec in view.module_cards(module.id)
             if not rec.suspended

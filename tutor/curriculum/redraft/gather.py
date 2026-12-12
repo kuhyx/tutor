@@ -27,7 +27,7 @@ CITED_WORDS: Final = 5000
 _logger = logging.getLogger(__name__)
 
 
-def _cited(ctx: Context, url: str) -> wiki.Source | None:
+def cited(ctx: Context, url: str) -> wiki.Source | None:
     """One cited page as a source, or None when it cannot be read."""
     try:
         wiki.reseed(ctx.fetch, url)
@@ -43,7 +43,7 @@ def _cited(ctx: Context, url: str) -> wiki.Source | None:
 def gather(ctx: Context, scope: Scope, old: dict[str, CardRec]) -> list[wiki.Source]:
     """The sources a module is redrafted from ([] when none is readable)."""
     counted = Counter(c.source for c in old.values())
-    pages = [_cited(ctx, url) for url, _ in counted.most_common(MAX_CITED)]
+    pages = [cited(ctx, url) for url, _ in counted.most_common(MAX_CITED)]
     found = [p for p in pages if p is not None]
     fresh = cardgen.sources(ctx, scope)
     if isinstance(fresh, str):

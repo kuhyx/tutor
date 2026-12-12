@@ -2,8 +2,10 @@
 /// subject's, from a Review inside that subject). Front ->
 /// reveal back + mnemonic + excerpt + source link -> Again/Hard/Good/Easy,
 /// or Flag; a struggling card gets the help offer (`struggle_offer.dart`).
-/// Keys: Space reveals, 1-4 rate, F flags, Backspace / Ctrl+Z go Back. The app bar switches to Drill
-/// (`drill_view.dart`): pick-an-answer cards from the PC, no model.
+/// Keys: Space reveals, 1-4 rate, F flags, Backspace / Ctrl+Z go Back, Esc
+/// leaves (wide). [ReviewScreen.drill] opens Drill (`drill_view.dart`)
+/// instead: pick-an-answer cards from the PC, no model. On a phone neither
+/// has an app bar or the status bar: back is the system swipe.
 library;
 
 import 'dart:async';
@@ -22,16 +24,16 @@ import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/review/review_session.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/drill_view.dart';
-import 'package:tutor/ui/fit_layouts.dart';
+import 'package:tutor/ui/fit_card.dart';
 import 'package:tutor/ui/flag_dialog.dart';
 import 'package:tutor/ui/layout.dart';
 import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/review_answer.dart';
 import 'package:tutor/ui/review_end.dart';
+import 'package:tutor/ui/status_bar.dart';
 import 'package:tutor/ui/struggle_offer.dart';
 import 'package:tutor/util/device.dart';
 import 'package:tutor/widgets/content_text.dart';
-import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
@@ -99,7 +101,6 @@ class ReviewScreen extends StatefulWidget {
 class _ReviewScreenState extends State<ReviewScreen> {
   late final Future<ReviewSession> _run = _start();
   final _focus = FocusNode();
-  late bool _drill = widget.drill;
   late final _runner = RequestRunner(widget.services.relay);
 
   @override
@@ -147,7 +148,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   void dispose() {
     _focus.dispose();
     unawaited(_runner.dispose());
-    unawaited(_run.then((r) => r.dispose()));
+    if (!widget.drill) unawaited(_run.then((r) => r.dispose()));
     super.dispose();
   }
 
@@ -172,27 +173,34 @@ class _ReviewScreenState extends State<ReviewScreen> {
     _focus.requestFocus();
   }
 
+  // Phone: the whole page is the card; no app bar, no status bar, back
+  // is the system edge swipe (kuhy, 2026-12-10). Wide: the app bar and Esc.
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: _title(),
-      actions: [
-        GlyphButton(
-          icon: _drill ? Icons.replay : Icons.quiz_outlined,
-          semanticLabel: _drill ? 'Review' : 'Drill',
-          tooltip: (l) => _drill ? l.tooltip_review : l.tooltip_drill,
-          onPressed: () => setState(() => _drill = !_drill),
-        ),
-      ],
-    ),
-    body: _drill
+  Widget build(BuildContext context) {
+    final compact = isCompact(context);
+    final body = widget.drill
         ? DrillView(
             services: widget.services,
             unavailable: widget.unavailable,
             anki: widget.anki,
           )
-        : _review(),
-  );
+        : _review();
+    return StatusBarHidden(
+      child: CallbackShortcuts(
+        bindings: {
+          if (!compact)
+            const SingleActivator(LogicalKeyboardKey.escape): () =>
+                Navigator.of(context).maybePop(),
+        },
+        child: Scaffold(
+          appBar: compact ? null : AppBar(title: _title()),
+          // Only dialogs type here: the card keeps its room under them.
+          resizeToAvoidBottomInset: widget.drill,
+          body: compact ? SafeArea(bottom: !widget.drill, child: body) : body,
+        ),
+      ),
+    );
+  }
 
   Widget _review() => FutureBuilder<ReviewSession>(
     future: _run,

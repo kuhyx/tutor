@@ -91,7 +91,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(ReviewScreen), findsOneWidget);
     expect(find.byType(PlanScreen), findsNothing);
-    expect(spoken('3 left'), findsOneWidget);
+    expect(reviewLeft(3), findsOneWidget);
     expect(find.text('What are the four strokes?'), findsOneWidget);
   });
 
@@ -105,7 +105,7 @@ void main() {
     unawaited(openRoute(ctx, s, '/review/car/engine'));
     await t.pumpAndSettle();
     expect(find.byType(ReviewScreen), findsOneWidget);
-    expect(spoken('1 left'), findsOneWidget);
+    expect(reviewLeft(1), findsOneWidget);
     expect(find.text('What are the four strokes?'), findsOneWidget);
   });
 
@@ -135,7 +135,7 @@ void main() {
     final ctx = await _root(t);
     unawaited(openRoute(ctx, s, '/review/car/engine'));
     await t.pumpAndSettle();
-    expect(spoken('1 left'), findsOneWidget);
+    expect(reviewLeft(1), findsOneWidget);
     expect(find.text('What are the four strokes?'), findsOneWidget);
   });
 

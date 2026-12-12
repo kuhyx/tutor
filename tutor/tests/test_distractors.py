@@ -3,8 +3,9 @@
 
 from __future__ import annotations
 
+from tutor import drill_fit
 from tutor.cards import Card, Topic
-from tutor.distractors import OPTIONS, options_for
+from tutor.distractors import OPTIONS, fits, options_for
 
 
 def _card(cid: str, back: str, topic: str = "t", front: str = "front?") -> Card:
@@ -51,3 +52,32 @@ def test_a_lone_card_and_wordless_cards() -> None:
     assert options_for(target, [target], "seed") == (["ok"], 0)
     shown, _ = options_for(target, [target, _card("c1", "no", front="!")], "s")
     assert sorted(shown) == ["no", "ok"]
+
+
+def test_a_long_back_gives_way_to_the_next_closest() -> None:
+    # Two 5-line backs fill most of the phone's drill page: a third closest
+    # one would overflow it, so the short far one takes the last place.
+    words = ["alpha", "bravo", "charlie", "delta", "echo"]
+    target = _card("c0", "delta echo", front="alpha bravo charlie?")
+    pool = [
+        target,
+        *(_card(f"c{i}", "\n".join(words) + f" {i}") for i in range(1, 4)),
+        _card("c9", "short", "u", front="?"),
+    ]
+    shown, answer = options_for(target, pool, "seed")
+    assert shown[answer] == "delta echo"
+    assert len(shown) == OPTIONS
+    assert "short" in shown
+    assert sum(o.startswith("alpha") for o in shown) == 2
+    assert fits(target, shown)
+    wrong = [o for o in shown if o != target.back]
+    assert drill_fit.question_height(target.front, target.back, wrong) == 415
+    assert drill_fit.question_height(target.front, target.back, [*wrong, wrong[0]]) > (
+        drill_fit.QUESTION_BUDGET
+    )
+
+
+def test_fits_needs_a_wrong_option() -> None:
+    target = _card("c0", "ok", front="?")
+    assert not fits(target, ["ok"])
+    assert fits(target, ["ok", "no"])

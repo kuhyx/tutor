@@ -130,7 +130,7 @@ def _commit(ctx: Context, subject: str, ready: dict[str, CardRec], out: Seeded) 
         if not fresh:
             return
         try:
-            card_rules.check_set(found, {m.id: m for m in plan.modules})
+            card_rules.check_set(found, {m.id: m for m in plan.modules}, fresh)
         except CardError as err:
             _logger.warning("sql cards refused by the deck rules: %s", err)
             out.skipped["*"] = f"deck rules: {err}"

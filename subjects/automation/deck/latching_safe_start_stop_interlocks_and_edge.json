@@ -75,7 +75,7 @@
   },
   {
     "id": "ld-stop-nc-uses-no-contact",
-    "front": "A Stop button is wired so the PLC input is TRUE while it is not pressed. Which ladder contact tests it?",
+    "front": "A Stop button gives the PLC TRUE while not pressed. Which ladder contact tests it?",
     "back": "A normally open contact: the logic is reversed, so the contact passes power until pressing Stop turns the input FALSE.",
     "source": "https://en.wikipedia.org/wiki/Ladder_logic",
     "excerpt": "the physical contacts for stop and emergency stop are wired such that the PLC is given HIGH (true) inputs, when the buttons are NOT pressed, hence the PLC logic should be reversed for those",
@@ -84,7 +84,7 @@
       "ld-stop-wired-nc-why",
       "ld-start-stop-formula"
     ],
-    "mnemonic": "Healthy wire = TRUE input = normally open contact conducts. Press Stop or cut the wire: input FALSE, rung drops."
+    "mnemonic": "Healthy wire = TRUE input; press Stop or cut the wire: the rung drops."
   },
   {
     "id": "ld-permissives-in-series",

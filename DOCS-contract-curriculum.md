@@ -74,6 +74,13 @@ pass the same vectors.
  "requires":[],"rev":1,"origin":"generated","created":ms,"suspended":false,"tutor"?,"mnemonic"?,"split_of"?,"code"?}
 ```
 - `mnemonic`, `split_of`, the `split` edit and fold step 7 (struggle): `DOCS-contract-struggle.md`. `code`: `DOCS-contract-card-code.md`.
+- ONE page of a `360 x 640` phone must hold each card.
+  Its answer side takes `421` `dp` at most.
+  Its `code` may hold `10` lines of `40` `chars` at most.
+  The `tutor` turns down a card that breaks it.
+  The note reads `too tall for a phone: <field>`.
+  `DOCS-contract-card-code.md` §2 shows the sums and the checks.
+  `contract/card_fit.json` holds the tests.
 - The tutor's structure edits (`prereq`, `requires`, `move`, `next`; the
   session switch they make; their undo): `DOCS-contract-deck-edits.md`.
 - Rules as `plc_lab.cards` today: https source; excerpt verified verbatim in

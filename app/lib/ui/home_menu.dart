@@ -3,12 +3,14 @@ library;
 
 import 'package:flutter/material.dart';
 
-/// The menu entries; [compact] adds Refresh (phone), [signOut] the last one.
+/// The menu entries; [compact] adds Refresh (phone), [signOut] the last one;
+/// Drill (Home's Review sits on the page) is the first practice entry.
 List<PopupMenuEntry<String>> homeMenuItems({
   required bool compact,
   required bool signOut,
 }) => [
   if (compact) _entry('refresh', Icons.refresh, 'Refresh'),
+  _entry('drill', Icons.touch_app_outlined, 'Drill'),
   _entry('mock', Icons.quiz_outlined, 'Mock test'),
   _entry('history', Icons.history, 'History'),
   _entry('progress', Icons.show_chart, 'Progress'),

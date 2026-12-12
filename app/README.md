@@ -32,11 +32,11 @@ sign-in button that can never work. A placeholder build compiles and shows
 - deps: `fvm flutter pub get`
 - analyze: `fvm flutter analyze`
 - test: `fvm flutter test` (one file: `fvm flutter test test/<path>_test.dart`)
-- coverage: `fvm flutter test --coverage` (writes `coverage/lcov.info`)
+- coverage: `tool/test_chunks.sh` (writes `coverage/lcov.info`; one `flutter test --coverage` of everything takes 1-5 min)
 - build (desktop web, served by the tutor server at `/app/`):
   `fvm flutter pub get && fvm flutter build web --release --no-pub --no-wasm-dry-run --base-href /app/`
   (what `scripts/deploy.sh` runs)
-- build (Android): `fvm flutter build apk --release` (takes minutes)
+- build (Android): `scripts/build_apk.sh prep|kernel|dart|res|jvm|libs|r8|apk` from the repo root, one step per call, each < 60 s (arm64 only, no lint, same Gradle build and release key). Never the bare `fvm flutter build apk --release`: it is one 2-4 minute action (CI's release-apk.yml still runs it)
 
 ## Layout
 
@@ -46,6 +46,12 @@ sign-in button that can never work. A placeholder build compiles and shows
 - `lib/relay/` request relay (§4); `lib/presence/` PC presence (§5).
 - `lib/log/` offline event log and the FSRS fold (curriculum §4/§5).
 - `lib/storage/` per-install key-value store and device id.
+- `lib/storage/backup_kv.dart` saves four keys: `log.queue`, `outbox.puts`, `ui.zoom` and `home.current_subject`.
+  The app keeps a copy in `/sdcard/Tutor/backup.json`.
+  An app wipe keeps the copy.
+  A new install reads the copy at its first launch.
+  A slot build keeps its own copy in a second folder.
+  The copy holds no sign-in keys.
 - `lib/home/` Home data (catalog cache by `rev.catalog`, due count).
 - `lib/session/` the live session feed, answer boxes, the tiny markdown.
 - `lib/plan/`, `lib/history/`, `lib/progress/`, `lib/review/`,
@@ -82,7 +88,8 @@ Routes: `-` (Home), `/plan/<subject>`, `/session`, `/history[/<sid>]`,
 ## Coverage
 
 Logic files (everything in `lib/` except `lib/ui/` and `main.dart`) are held
-to 100%: `fvm flutter test --coverage && dart run tool/check_coverage.dart`.
+to 100%: `tool/test_chunks.sh` (repeat while it exits 75; chunks of ~5 files so no
+`flutter test` holds a build slot over 60 s, then runs `tool/check_coverage.dart`).
 The checker honours `// coverage:ignore-*` markers, which `flutter test`
 itself ignores; only platform-channel code carries them.
 

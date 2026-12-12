@@ -11,6 +11,7 @@ import 'package:tutor/widgets/cue_chip.dart';
 import '../support/fake_rtdb.dart';
 import '../support/fake_stream.dart';
 import '../support/label_finders.dart';
+import '../support/learn_finders.dart' show reviewLeft;
 import '../support/ui.dart';
 
 const _pc = '9c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f';
@@ -80,7 +81,7 @@ void main() {
       'gate_cards': ['eng-strokes', 'eng-crank'],
     });
     expect(controlByLabel('Review: The four-stroke engine'), findsOneWidget);
-    expect(controlByLabel('2 left'), findsOneWidget);
+    expect(reviewLeft(2), findsOneWidget);
   });
 
   testWidgets('every module done, reviews due: the due review opens', (
@@ -94,7 +95,7 @@ void main() {
       'gate_cards': ['fuel-spark'],
     });
     expect(controlByLabel('Review: How a car works'), findsOneWidget);
-    expect(controlByLabel('1 left'), findsOneWidget);
+    expect(reviewLeft(1), findsOneWidget);
   });
 
   testWidgets('locked, nothing to do: one calm glyph that goes Home', (

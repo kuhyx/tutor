@@ -40,8 +40,9 @@ Future<void> _check(WidgetTester t) async {
   await t.tap(controlByLabel(_engine));
   await t.pumpAndSettle();
   expect(find.byType(ReviewScreen), findsOneWidget);
-  expect(spoken('2 left'), findsOneWidget);
-  await t.pageBack();
+  expect(reviewLeft(2), findsOneWidget);
+  // The system back (a phone Review has no back arrow).
+  await t.binding.handlePopRoute();
   await t.pumpAndSettle();
   // Back on the Plan, refolded: the button is still there (nothing rated).
   expect(controlByLabel(_engine), findsOneWidget);

@@ -2,7 +2,9 @@
 """Load and validate the deck's topic files.
 
 One JSON file per topic under ``deck/``, the topics listed in its
-``manifest.json`` (:data:`TOPICS`). Each card names the URL it was written
+``manifest.json`` (:data:`TOPICS`); a topic too big for one file (every
+repo file stays under 15000 bytes) continues in ``<stem>.2.json``,
+``<stem>.3.json`` and so on, read in that order. Each card names the URL it was written
 from and a verbatim excerpt of that page; ``sources.check_excerpt`` is what
 proves the excerpt is really there.
 """
@@ -15,6 +17,8 @@ import os
 from pathlib import Path
 from typing import Final
 from urllib.parse import urlsplit
+
+from tutor import card_fit
 
 
 @dataclass(frozen=True)
@@ -53,8 +57,8 @@ _REQUIRES: Final = "requires"
 _MNEMONIC: Final = "mnemonic"
 _MAX_MNEMONIC_WORDS: Final = 40
 # Optional: a code skeleton shown under the answer, newlines and indentation
-# kept. Like the mnemonic it is never excerpt-checked; the 2 KB card budget
-# (``records.MAX_CARD_BYTES``) bounds it.
+# kept. Like the mnemonic it is never excerpt-checked; the phone page
+# (``card_fit``: at most 10 lines of 40 characters) bounds it.
 _CODE: Final = "code"
 _MAX_FRONT_WORDS: Final = 25
 _MAX_BACK_WORDS: Final = 30
@@ -89,8 +93,18 @@ def _words(text: str) -> int:
     return len(text.split())
 
 
-def _validate(raw: object, topic: Topic, where: str) -> Card:
-    """Build a card from one JSON object, or say exactly what is wrong."""
+def fit_problem(card: Card) -> str | None:
+    """``too tall for a phone: <field>`` when ``card`` overflows a phone page."""
+    fields = ("front", "back", "excerpt", "source", "mnemonic", "code")
+    return card_fit.problem({k: getattr(card, k) for k in fields})
+
+
+def _validate(raw: object, topic: Topic, where: str, *, fit: bool = True) -> Card:
+    """Build a card from one JSON object, or say exactly what is wrong.
+
+    ``fit``: also refuse a card too tall for one phone page (``card_fit``);
+    off only to read a stored card that was written before that rule.
+    """
     optional = {_REQUIRES, _MNEMONIC, _CODE}
     if not isinstance(raw, dict) or not _KEYS <= set(raw) <= _KEYS | optional:
         msg = (
@@ -116,6 +130,18 @@ def _validate(raw: object, topic: Topic, where: str) -> Card:
         problems.append(f"id must start with one of {topic.prefixes}")
     if urlsplit(card.source).scheme != "https" or not urlsplit(card.source).hostname:
         problems.append("source must be an https URL")
+    problems += _length_problems(card)
+    if fit and (tall := fit_problem(card)):
+        problems.append(tall)
+    if problems:
+        msg = f"{where} ({card.id}): " + "; ".join(problems)
+        raise CardError(msg)
+    return card
+
+
+def _length_problems(card: Card) -> list[str]:
+    """The word limits of front, back and excerpt that ``card`` breaks."""
+    problems = []
     if _words(card.front) > _MAX_FRONT_WORDS:
         problems.append(f"front is over {_MAX_FRONT_WORDS} words")
     if _words(card.back) > _MAX_BACK_WORDS:
@@ -123,10 +149,7 @@ def _validate(raw: object, topic: Topic, where: str) -> Card:
     low, high = _EXCERPT_WORDS
     if not low <= _words(card.excerpt) <= high:
         problems.append(f"excerpt must be {low}-{high} words")
-    if problems:
-        msg = f"{where} ({card.id}): " + "; ".join(problems)
-        raise CardError(msg)
-    return card
+    return problems
 
 
 def _mnemonic(raw: dict[str, object], where: str) -> str:
@@ -187,9 +210,12 @@ def _check_requires(cards: list[Card]) -> None:
         visit(card, [])
 
 
-def validate_card(raw: object, topic: Topic, where: str) -> Card:
-    """One card from its JSON object, by the deck's rules (``CardError``)."""
-    return _validate(raw, topic, where)
+def validate_card(raw: object, topic: Topic, where: str, *, fit: bool = True) -> Card:
+    """One card from its JSON object, by the deck's rules (``CardError``).
+
+    ``fit=False`` skips only the phone-page rule (reading a stored card).
+    """
+    return _validate(raw, topic, where, fit=fit)
 
 
 def check_requires(cards: list[Card]) -> None:
@@ -218,6 +244,10 @@ def load_deck(deck_dir: Path) -> list[Card]:
             msg = f"missing topic file {path}"
             raise CardError(msg)
         cards.extend(load_topic(path, topic))
+        part = 2
+        while (more := deck_dir / f"{topic.stem}.{part}.json").is_file():
+            cards.extend(load_topic(more, topic))
+            part += 1
     seen: set[str] = set()
     for card in cards:
         if card.id in seen:

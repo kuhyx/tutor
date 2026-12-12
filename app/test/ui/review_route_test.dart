@@ -78,7 +78,7 @@ void main() {
     expect((screen.module?.subject, screen.module?.module), ('car', 'fuel'));
     expect(screen.module?.title, 'Fuel and ignition');
     expect(find.text('What ignites the mixture?'), findsOneWidget);
-    expect(spoken('1 left'), findsOneWidget);
+    expect(reviewLeft(1), findsOneWidget);
     expect(find.byType(PlanScreen), findsNothing);
   });
 

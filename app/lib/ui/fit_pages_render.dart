@@ -126,14 +126,22 @@ class RenderFitPages extends RenderBox
     return page;
   }
 
-  /// Page starts: a page ends before the child that would not fit, and a
-  /// child taller than a page is cut into page-high slices.
+  /// Page starts: a page ends before the child that would not fit. A child
+  /// taller than a page is cut into page-high slices. It starts on the
+  /// current page while what sits above it there is under [_nearlyEmpty] of
+  /// a page (moving it would leave that page empty, or nearly so), and on a
+  /// page of its own otherwise, so its top (a field, a heading) stays whole.
+  /// The share of a page below which it counts as nearly empty: a turn's
+  /// header or a short label alone above a tall block.
+  static const _nearlyEmpty = 0.15;
+
   static List<double> _breaks(List<(double, double)> bounds, double extent) {
     final starts = <double>[0];
     var s = 0.0;
     for (final (top, bottom) in bounds) {
       if (bottom - s <= extent + 0.01) continue;
-      if (top > s) {
+      final tall = bottom - top > extent + 0.01;
+      if (top > s && (!tall || top - s >= extent * _nearlyEmpty)) {
         s = top;
         starts.add(s);
       }
