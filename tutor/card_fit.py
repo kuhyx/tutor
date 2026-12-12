@@ -76,12 +76,28 @@ CODE_RULE: Final = (
     "'next-greater is the mirror image'; when the idea needs more, write two "
     "cards: the setup, then the core loop"
 )
+# Sizes in characters (code: lines) a drafter can aim at. Word-like text
+# at all of these sizes at once fits in nearly every case; the test pins it
+# (tests/test_card_fit.py). Greedy wrapping wastes part of each line, so
+# they sit well under characters-per-line times lines.
+SIZE_FRONT: Final = 70  # 3 lines of 28
+SIZE_BACK: Final = 120  # 4 lines of 38, beside SIZE_CODE lines of code
+SIZE_BACK_ALONE: Final = 220  # the back of a card with no code
+SIZE_BACK_LONG_CODE: Final = 30  # the back beside 10 lines of code
+SIZE_CODE: Final = 6
+SIZE_MNEMONIC: Final = 36
+SIZE_EXCERPT: Final = 70
 PAGE_RULE: Final = (
     "The whole card (front, back, code, mnemonic, excerpt and source) must "
     "fit ONE phone page: keep the front, back and excerpt brief. A card that "
     f"does not is refused as `{TOO_TALL}: <field>`, naming the field that "
     "takes the most room; shorten that field (or split the idea into two "
-    "cards)."
+    "cards). "
+    f"Sizes that fit, in characters as typed (LaTeX source counts in "
+    f"full): front {SIZE_FRONT}, back {SIZE_BACK}, code {SIZE_CODE} lines, "
+    f"mnemonic {SIZE_MNEMONIC}, excerpt {SIZE_EXCERPT}. With no code the back "
+    f"may run to {SIZE_BACK_ALONE}; beside {CODE_MAX_LINES} lines of code it "
+    f"gets only {SIZE_BACK_LONG_CODE}."
 )
 
 

@@ -131,6 +131,16 @@ For a tie, it names the one that shows first.
 Then it writes no change and asks for no new draft.
 A `cards.CardError` from deck files or `check_set` lists it as one line.
 
+### The prompts give each field a size that fits
+
+The draft and fix prompts list a size for each field, in `chars`.
+The front gets 70, the back gets 120, and `code` gets six lines.
+The `mnemonic` gets 36, and the `excerpt` gets 70.
+A card with no `code` may give its back 220.
+Ten lines of `code` leave its back just 30.
+A test fills each field to its size with words of 2 to 10 `chars`.
+The test needs 99 in 100 of those cards to fit.
+
 ### These parts of the code check the rule
 
 - `cards.load_deck` checks each card in a deck file.

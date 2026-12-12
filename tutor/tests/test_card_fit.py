@@ -29,6 +29,8 @@ from tutor.tests._cur import card, module
 from tutor.tests.test_card_ops import BACK, FRONT, PAGE, car_subject, refused
 from tutor.tests.test_vet import _batch, item
 
+URL_HOST = "en.wikipedia.org"
+
 if TYPE_CHECKING:
     from tutor.curriculum.context import Context
     from tutor.tests._cur import Fakes
@@ -311,3 +313,58 @@ def test_a_split_part_carries_code_and_mnemonic(car: tuple[Context, Fakes]) -> N
     child = ctx.subjects.cards("car")[ids[0]]
     assert (child.code, child.mnemonic) == ("let x = 1;", "a b")
     assert isinstance(child, CardRec)
+
+
+class _Lengths:
+    """Word lengths of 2-10 characters, spread like prose (a fixed LCG)."""
+
+    def __init__(self, seed: int) -> None:
+        self.state = seed
+
+    def next(self) -> int:
+        self.state = (self.state * 1103515245 + 12345) % 2**31
+        return 2 + (self.state >> 16) % 9
+
+
+def _prose(rng: _Lengths, most: int) -> str:
+    """Words of 2-10 characters, as many as ``most`` characters hold."""
+    out = ""
+    while True:
+        word = "x" * rng.next()
+        if len(out) + len(word) + bool(out) > most:
+            return out
+        out += (" " if out else "") + word
+
+
+@pytest.mark.parametrize(
+    ("back", "code"),
+    [
+        (card_fit.SIZE_BACK, card_fit.SIZE_CODE),
+        (card_fit.SIZE_BACK_ALONE, 0),
+        (card_fit.SIZE_BACK_LONG_CODE, card_fit.CODE_MAX_LINES),
+    ],
+)
+def test_a_card_at_the_sizes_the_drafter_is_told_fits(back: int, code: int) -> None:
+    rng = _Lengths(7)
+    tries = 500
+    fit = sum(
+        card_fit.measure(
+            {
+                "front": _prose(rng, card_fit.SIZE_FRONT),
+                "back": _prose(rng, back),
+                "code": "\n".join(["y" * card_fit.CODE_MAX_CHARS] * code),
+                "mnemonic": _prose(rng, card_fit.SIZE_MNEMONIC),
+                "excerpt": _prose(rng, card_fit.SIZE_EXCERPT),
+                "source": URL_HOST,
+            }
+        ).fits
+        for _ in range(tries)
+    )
+    assert fit >= tries * 0.99
+
+
+def test_the_drafter_and_the_fixer_read_the_sizes() -> None:
+    said = f"front {card_fit.SIZE_FRONT}, back {card_fit.SIZE_BACK}"
+    assert said in card_fit.PAGE_RULE
+    assert said in draft_prompt.system(12)
+    assert said in quality_judge.REPAIR_SYSTEM
