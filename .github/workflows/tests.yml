@@ -94,7 +94,7 @@ jobs:
 
   # The Flutter client: analyze + unit/widget tests. The Firebase identifiers
   # are gitignored (public repo), so CI compiles against empty placeholders.
-  # Uses app/tool/test_chunks.sh which splits the suite into calls under 60 s.
+  # Uses app/tool/test_chunks.sh as one chunk (see the step).
   flutter:
     runs-on: ubuntu-latest
     defaults:
@@ -111,7 +111,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lcov
       - run: flutter pub get
       - run: dart run tool/write_firebase_config.dart --placeholder
-      - name: Run tests in chunks (under 60 s each)
+      # One chunk: the 60 s call cap that splits the suite into 48 chunks is
+      # the dev box's, not CI's. Each chunk is its own `flutter test` that
+      # starts the tool and the test harness again, so 48 of them took 621 s
+      # here (release-apk run 49010381331); one run of every file pays that once.
+      - name: Run the tests as one chunk
+        env:
+          TEST_CHUNKS: "1"
         run: |
           until bash tool/test_chunks.sh; do
             if [[ $? -eq 75 ]]; then

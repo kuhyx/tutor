@@ -48,7 +48,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lcov
       - run: flutter pub get
       - run: dart run tool/write_firebase_config.dart --placeholder
-      - name: Run tests in chunks (under 60 s each)
+      # One chunk: the 60 s call cap that splits the suite into 48 chunks is
+      # the dev box's, not CI's. Each chunk is its own `flutter test` that
+      # starts the tool and the test harness again, so 48 of them took 621 s
+      # here (release-apk run 49010381331); one run of every file pays that once.
+      - name: Run the tests as one chunk
+        env:
+          TEST_CHUNKS: "1"
         run: |
           until bash tool/test_chunks.sh; do
             if [[ $? -eq 75 ]]; then
@@ -58,10 +64,15 @@ jobs:
             exit 1
           done
 
+  # The APK builds while app-tests runs (no `needs`); only `publish` waits for
+  # both, so a red suite still publishes nothing.
   release:
     name: release (APK)
-    needs: app-tests
     runs-on: ubuntu-latest
+    outputs:
+      semver: ${{ steps.ver.outputs.semver }}
+      code: ${{ steps.vc.outputs.code }}
+      asset: ${{ steps.art.outputs.name }}
     defaults:
       run:
         working-directory: app
@@ -196,25 +207,44 @@ jobs:
           set -euo pipefail
           out="tutor-${{ steps.ver.outputs.semver }}-build.${{ steps.vc.outputs.code }}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$out"
-          echo "path=$PWD/$out" >> "$GITHUB_OUTPUT"
+          echo "name=$out" >> "$GITHUB_OUTPUT"
+
+      # The same APK goes into the public release, so the artifact shows
+      # nothing new; one day is enough for `publish` to pick it up.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: app/${{ steps.art.outputs.name }}
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: publish (needs tests and APK)
+    needs: [app-tests, release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
 
       # A tag run publishes that tag's release (never clobbering one); a
       # manual run publishes a prerelease for the current commit.
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          code="${{ steps.vc.outputs.code }}"
+          code="${{ needs.release.outputs.code }}"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             tag="$GITHUB_REF_NAME"; extra=()
           else
-            tag="v${{ steps.ver.outputs.semver }}-build.$code"; extra=(--prerelease)
+            tag="v${{ needs.release.outputs.semver }}-build.$code"; extra=(--prerelease)
           fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "$tag already exists; leaving it as-is."; exit 0
           fi
-          gh release create "$tag" "${{ steps.art.outputs.path }}" "${extra[@]}" \
+          gh release create "$tag" "${{ needs.release.outputs.asset }}" "${extra[@]}" \
             --target "${{ github.sha }}" \
             --title "$tag" \
             --notes "Build of ${{ github.sha }} (versionCode $code)."
