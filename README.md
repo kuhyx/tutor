@@ -158,15 +158,15 @@ You change the deck JSON in the repo by hand.
 ### Pinned subjects use just your web links
 
 You can put `https://` URLs in the text of a new subject.
-Then the tutor draws all cards of that subject from those links.
-It never looks up Wikipedia for that subject.
-This text shows a case: `Product and design taste: https://paulgraham.com/taste.html https://paulgraham.com/ds.html`.
+Then the tutor draws the cards of that subject from those links.
+This text shows a case: `Taste: https://paulgraham.com/taste.html https://paulgraham.com/ds.html`.
 The plan step reads the head and first words of each page.
 For each module, the model keeps each page that deals with it.
 Each card quotes one such page (`tutor/curriculum/webpages.py`).
 A page may not load, or it may have less than 1500 signs of text.
 The tutor skips that page.
 With no page left, it fails the draft.
+The tutor looks up Wikipedia for a module that no link deals with.
 A joined subject keeps the links of each module in a new place.
 It keeps them in `subjects/<id>/pinned.json` (PC only), not in its text.
 

@@ -43,6 +43,7 @@ from tutor.curriculum.draft_prompt import (
     SYSTEM,
     prompt,
     with_lessons,
+    with_style,
 )
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.plan_context import Scope
@@ -75,8 +76,15 @@ def _settle(
     return kept
 
 
-def _pinned(ctx: Context, scope: Scope, urls: list[str]) -> list[wiki.Source] | str:
-    """A pinned subject's sources: the learner's pages that fit the module."""
+def _pinned(
+    ctx: Context, scope: Scope, urls: list[str]
+) -> list[wiki.Source] | str | None:
+    """A pinned subject's sources: the learner's pages that fit the module.
+
+    None when no page covers it (a prerequisite the planner added, such as
+    "Instruction set architecture" for an amd-ucode goal): the caller
+    searches the wiki for that module instead of failing it.
+    """
     try:
         pages = webpages.fetch(ctx.text, urls)
     except RequestError as err:
@@ -84,7 +92,12 @@ def _pinned(ctx: Context, scope: Scope, urls: list[str]) -> list[wiki.Source] | 
         return err.message
     chosen = judge.pick_sources(ctx, scope, pages, wiki.MAX_SOURCES)
     if not chosen:
-        return f"none of the {len(pages)} pinned page(s) covers this module"
+        _logger.warning(
+            "none of the %d pinned page(s) covers %s: searching the wiki",
+            len(pages),
+            scope.module.id,
+        )
+        return None
     return [webpages.source(p) for p in chosen]
 
 
@@ -92,8 +105,10 @@ def sources(ctx: Context, scope: Scope) -> list[wiki.Source] | str:
     """The on-topic sources (seeded for the excerpt check), or why none."""
     meta, module = scope.meta, scope.module
     urls = list(scope.pins) or webpages.pinned(meta.goal)
-    if urls:  # the learner named the pages: no wiki search, one page may do
-        return _pinned(ctx, scope, urls)
+    if urls:  # the learner named the pages: the wiki only if none fits
+        pinned = _pinned(ctx, scope, urls)
+        if pinned is not None:
+            return pinned
     titles = judge.propose_titles(ctx, scope)
     try:
         pages = wiki.candidates(
@@ -125,6 +140,7 @@ def _outcome(
         if isinstance(found, str):  # the search failed or found too few
             return {}, found, codes.SOURCES_MISSING
         text = with_lessons(prompt(scope, existing, found), subject)
+        text = with_style(text, ctx.subjects.profile_raw(subject))
         gated = subject in GATED
         report: dict[str, Any] = {}
         if gated:  # drafted against the guard's problem list (post-mortem prefix-sums)

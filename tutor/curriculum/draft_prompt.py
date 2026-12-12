@@ -31,9 +31,10 @@ list of who else uses it or which stack it belongs to), and nothing its \
 `excerpt` does not support: the tutor grades the learner against it.
 - `mnemonic`: a one-line memory aid of at most 40 words where the card \
 rules ask for one or it truly helps; "" otherwise.
-- `code`: only when the learner's goal asks for code on the cards, a short \
-skeleton (at most 20 lines, newlines and indentation kept) in the language \
-the goal names; "" otherwise. The whole card must stay under 2000 bytes.
+- `code`: only when the learner's goal or card style asks for code on the \
+cards, a short skeleton or proof (at most 20 lines, newlines and indentation \
+kept) in the language it names; "" otherwise. The whole card must stay under \
+2000 bytes.
 - `source`: the number of the source text the card is written from.
 - `excerpt`: 6-40 words copied EXACTLY, character for character, from that \
 source text, one contiguous span that supports the answer (code checks it).
@@ -148,3 +149,21 @@ def with_lessons(text: str, subject: str) -> str:
     """
     found = lessons.text(subject)
     return f"{text}\n\n{LESSONS_HEAD}:\n{found}" if found else text
+
+
+STYLE_HEAD: Final = (
+    "Card style the learner asked for on this subject (it wins over the "
+    "rules above where they clash; excerpt and budget rules still hold)"
+)
+
+
+def with_style(text: str, profile: dict[str, Any] | None) -> str:
+    """``text`` plus the subject's ``card_style`` (``profile.json``), if set.
+
+    kuhy's flags on a subject (e.g. formal "Prove that" fronts, LaTeX, Lean
+    proofs) become one standing rule for every later draft of it.
+    """
+    style = (profile or {}).get("card_style")
+    if not isinstance(style, str) or not style.strip():
+        return text
+    return f"{text}\n\n{STYLE_HEAD}:\n{style.strip()}"

@@ -124,11 +124,32 @@ def test_cards_come_only_from_pinned_pages(
     assert "Do Things" in fakes.prompts[0][1]  # both pages were candidates
 
 
-def test_no_pinned_page_fits_the_module(tmp_path: Path) -> None:
+NO_WIKI = "found 0 on-topic source(s) of 0, need 2"
+
+
+def _wiki_searched(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Stub the wiki fallback to find nothing; the titles it searched."""
+    searched: list[str] = []
+
+    def candidates(_f: object, titles: list[str], _q: list[str]) -> list[wiki.Page]:
+        searched.extend(titles)
+        return []
+
+    monkeypatch.setattr(judge, "propose_titles", lambda *_: [])
+    monkeypatch.setattr(wiki, "candidates", candidates)
+    return searched
+
+
+def test_no_pinned_page_fits_the_module_so_the_wiki_is_searched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A prerequisite the planner added ("Instruction set architecture" for
+    # an amd-ucode goal) is in none of the pages: the wiki sources it.
+    searched = _wiki_searched(monkeypatch)
     ctx, fakes = _pinned(tmp_path)
     fakes.replies.append({"keep": [], "why": ""})
     error = cardgen.generate(ctx, "taste", "a")["error"]
-    assert error == "none of the 2 pinned page(s) covers this module"
+    assert (error, searched) == (NO_WIKI, ["A"])  # the module title
 
 
 def test_subject_id_leaves_the_urls_out() -> None:
@@ -138,12 +159,15 @@ def test_subject_id_leaves_the_urls_out() -> None:
     assert plan_ops.subject_id(PG, set()).startswith("https-paulgraham-com")
 
 
-def test_a_pinned_page_gone_at_card_time_is_skipped(tmp_path: Path) -> None:
+def test_a_pinned_page_gone_at_card_time_is_skipped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _wiki_searched(monkeypatch)
     ctx, fakes = _pinned(tmp_path)
     del fakes.texts[DS]
     fakes.replies.append({"keep": [], "why": ""})
-    error = cardgen.generate(ctx, "taste", "a")["error"]
-    assert error == "none of the 1 pinned page(s) covers this module"  # PG only
+    assert cardgen.generate(ctx, "taste", "a")["error"] == NO_WIKI
+    assert "Do Things" not in fakes.prompts[0][1]  # PG only was judged
 
 
 def test_no_pinned_page_reads_at_card_time(tmp_path: Path) -> None:
@@ -155,11 +179,13 @@ def test_no_pinned_page_reads_at_card_time(tmp_path: Path) -> None:
     assert fakes.prompts == []
 
 
-def test_a_modules_own_pinned_pages_beat_the_goals(tmp_path: Path) -> None:
+def test_a_modules_own_pinned_pages_beat_the_goals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _wiki_searched(monkeypatch)
     ctx, fakes = _pinned(tmp_path)  # a merged subject's module (``merge``)
     write_json(ctx.subjects.dir("taste") / webpages.PINS_FILE, {"a": [DS]})
     fakes.replies.append({"keep": [], "why": ""})
-    error = cardgen.generate(ctx, "taste", "a")["error"]
-    assert error == "none of the 1 pinned page(s) covers this module"
+    assert cardgen.generate(ctx, "taste", "a")["error"] == NO_WIKI
     assert "Do Things" in fakes.prompts[0][1]
     assert "Taste for Makers" not in fakes.prompts[0][1]

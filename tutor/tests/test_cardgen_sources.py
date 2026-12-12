@@ -186,13 +186,26 @@ def test_a_pinned_subject_drafts_from_the_pages_it_names(
     assert [(s.url, s.title) for s in found] == [(GUIDE, "Engine guide")]
 
 
-def test_a_pinned_page_that_cannot_be_read_or_fits_nothing(
-    ctx_fakes: tuple[Context, Fakes],
+def test_a_pinned_page_that_cannot_be_read_fails_the_module(
+    ctx_fakes: tuple[Context, Fakes], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx, _ = ctx_fakes
+    monkeypatch.setattr(wiki, "candidates", pytest.fail)  # no wiki search
+    msg = f"cannot fetch {GUIDE}: no text for {GUIDE}"
+    assert cardgen.sources(ctx, _pinned(ctx)) == msg
+
+
+def test_a_module_no_pinned_page_covers_is_sourced_from_the_wiki(
+    ctx_fakes: tuple[Context, Fakes], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     ctx, fakes = ctx_fakes
-    scope = _pinned(ctx)
-    assert cardgen.sources(ctx, scope) == f"cannot fetch {GUIDE}: no text for {GUIDE}"
     fakes.texts[GUIDE] = f"Engine guide\n{LONG}"
-    fakes.replies.append({"keep": [], "why": "about boats"})
-    msg = "none of the 1 pinned page(s) covers this module"
-    assert cardgen.sources(ctx, scope) == msg
+    monkeypatch.setattr(wiki, "candidates", lambda *_: list(PAGES))
+    fakes.replies += [
+        {"keep": [], "why": "about boats"},  # the pinned page fits nothing
+        {"titles": []},
+        {"keep": [1, 2], "why": ""},
+    ]
+    found = cardgen.sources(ctx, _pinned(ctx))
+    assert isinstance(found, list)
+    assert [s.title for s in found] == ["Car", "Engine"]

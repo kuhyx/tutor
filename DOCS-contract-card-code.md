@@ -15,8 +15,10 @@ then code.
   `card_edit` over budget is `bad_request` and nothing is written.
 - `card_edit`: an absent `code` keeps the card's, `""` clears it. A split
   card starts with none.
-- Drafting writes one only when the learner's goal asks for code on the
-  cards (at most 20 lines, in the language the goal names), else `""`.
+- A draft gets code only when the goal asks for it, else `""`.
+- You can set a `card_style` in `profile.json` (PC only) that asks for code.
+  The tutor adds that style to each draft prompt.
+- The code has at most 20 lines, in the tongue the goal or style names.
 - The tutor gets it in the target card as `skeleton:` and teaches from it.
 - It reaches the phone in `subjects/{subj}/cards` like every card field;
   `paths.json` (PC-only) never holds it.
