@@ -44,6 +44,7 @@ class Context:
     clock: Callable[[], int] = wall_ms
     model: ModelFn = modelcall.ask_repeat
     draft: ModelFn = modelcall.ask_draft  # writes cards; never a fallback
+    outline: ModelFn | None = None  # a module's card outline (``planner``)
     fetch: Callable[[str], bytes] = wiki.http_get
     check: CheckFn = sources.check_excerpt
     # A source's plain text (fetched once, cached): what an added card quotes.
@@ -54,6 +55,16 @@ class Context:
         """Resolve the device id (``$TUTOR_DATA/device_id``) when not given."""
         if not self.device:
             self.device = device_id(self.data_dir / "device_id")
+
+    def planner(self) -> ModelFn:
+        """Who outlines a module's cards: ``outline`` when set, the outline
+        tier when ``model`` is the real draft tier, else ``model`` itself
+        (a repeat-tier regeneration, a test's fake)."""
+        if self.outline is not None:
+            return self.outline
+        return (
+            modelcall.ask_outline if self.model is modelcall.ask_draft else self.model
+        )
 
     def drafting(self) -> Context:
         """This context with the draft tier as its model (card writing)."""

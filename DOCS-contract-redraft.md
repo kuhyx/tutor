@@ -17,9 +17,15 @@ PC-only: nothing here is published to the phone. Part of
   most 3 times, then dropped (`curriculum/vet.py`).
 - `curriculum/outline.py` and `curriculum/fanout.py` give the draft its speed.
   - The first call lists each card: its `id` and its `front`.
-  - Then each card gets its own call. The pool runs 6 calls at once.
+  - Fable makes that list at `high`; it writes each card at `xhigh`.
+  - Then each card gets its own call. The pool runs 12 calls at once.
+  - Then each card gets its own Lean check, judge call and fix.
+  - A card that needs a fix holds up no other card.
   - A fix for a bad card gets its own call too.
   - Each card's path gets its own call too.
+  - The tutor writes the paths while the last judge reads the set.
+  - The tutor sends a card that fails the last judge straight to a fix.
+  - That fix call sees why the card failed.
   - Twelve Lean proofs in one call took 15 to 30 minutes.
   - Now the worst card sets the time of the whole set.
 - Model tiers (`tutor/tiers.py`, PC-only): the draft tier (`claude-fable-5-2`,

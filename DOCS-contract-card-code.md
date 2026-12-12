@@ -40,6 +40,13 @@ then code.
   proof as each card's `code`.
 - `tutor/curriculum/lean_check.py` runs `lean` on each proof.
   The tutor keeps only the cards with a good proof.
+- `tutor/curriculum/lean_repl.py` keeps one Lean process up.
+  - That process reads `Mathlib` once.
+  - It checks one proof at a time, and each check is quick.
+  - The tutor stops it after 10 minutes with no proof.
+  - Without it, `lean_check` runs `lean` on all the proofs in one file.
+  - It needs `leanprover-community/repl` at the same Lean tag.
+  - `lake build` makes it in `~/.cache/tutor/lean/repl`.
 - The model sees Lean's error and writes the proof again.
 - `vet` turns down a proof with `sorry`.
 - A PC with no Lean gives the module a `model_failed` error.

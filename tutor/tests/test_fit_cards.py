@@ -142,7 +142,7 @@ def test_an_idea_too_big_for_one_card_is_split(tmp_path: Path) -> None:
             excerpt=TWO,
         ),
     ]
-    fakes.replies = [{"cards": two}, _ok("a1", "a1-loop")]
+    fakes.replies = [{"cards": two}, _ok("a1"), _ok("a1-loop")]
     report = fit_cards.fit_subject(ctx, "car", _nowait)
     outcome = report.done["a1"]
     assert outcome.startswith("split: ")
@@ -220,7 +220,7 @@ def test_a_write_the_deck_rules_refuse_and_a_refused_split(tmp_path: Path) -> No
         _fix("a1", "a1"),
         _fix("a1-b", "a1", front="What moves a piston?", excerpt=TWO),
     ]
-    fakes.replies = [{"cards": two}, _ok("a1", "a1-b")]
+    fakes.replies = [{"cards": two}, _ok("a1"), _ok("a1-b")]
     out = fit_cards.fit_one(ctx, "car", "a1", _nowait)
     assert out.startswith("refused: ")
     assert "ghost" in out

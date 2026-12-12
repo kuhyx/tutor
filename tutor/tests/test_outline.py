@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 import threading
 from typing import Any
 
@@ -65,3 +66,27 @@ def test_an_empty_outline_writes_no_card() -> None:
     model = Drafter("none")
     assert outline.draft(model, "SYS", "MODULE", 12) == []
     assert len(model.calls) == 1
+
+
+def test_the_real_draft_tier_outlines_at_high(tmp_path: Path) -> None:
+    from tutor.curriculum import modelcall
+    from tutor.curriculum.context import Context
+    from tutor.tiers import OUTLINE
+
+    assert (OUTLINE.model, OUTLINE.effort) == ("claude-fable-5-2", "high")
+    live = Context(tmp_path, device="d").drafting()
+    assert live.planner() is modelcall.ask_outline
+    repeat = Context(tmp_path, device="d")  # a regeneration stays on its tier
+    assert repeat.planner() is modelcall.ask_repeat
+    fake = Drafter([])
+    assert Context(tmp_path, model=fake, device="d").planner() is fake
+    assert Context(tmp_path, outline=fake, device="d").drafting().planner() is fake
+
+
+def test_the_outline_can_have_its_own_model() -> None:
+    plan, write = Drafter([{"id": "a", "front": "A?"}]), Drafter([])
+    assert outline.draft(write, "SYS", "MODULE", 12, plan) == [
+        {"id": "a", "front": "a?"}
+    ]
+    assert [c[2] for c in plan.calls] == [outline.OUTLINE_SCHEMA]
+    assert [c[2] for c in write.calls] == [CARDS_SCHEMA]

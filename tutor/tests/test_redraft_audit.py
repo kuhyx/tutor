@@ -64,13 +64,14 @@ def _strict(**over: Any) -> Strict:
 
 def test_a_card_the_audit_fails_is_repaired_and_audited_again(tmp_path: Path) -> None:
     fable = _strict(
-        judge_says=[set(), {"piston"}],
         audit_says=[{"piston"}],
         repairs=[_fixed("What does the piston turn?")],
     )
     ctx, out = _redraft(tmp_path, fable)
     assert fable.seen.count("audit") == 2
     assert fable.seen.count("repair") == 1
+    # three paths written during the audit, the changed card's written again
+    assert fable.seen.count("paths") == 4
     assert out["dropped"] == []
     assert out["audit"]["cards"] == 3
     assert out["audit"]["first_pass"]["hedged"] == 1
@@ -84,13 +85,15 @@ def test_a_card_that_fails_both_audits_is_dropped(tmp_path: Path) -> None:
     assert out["dropped"] == ["piston: failed the audit (hedged: opinion)"]
     assert sorted(out["cards"]) == ["crank", "valve"]
     assert ctx.subjects.cards("car")["old-0"].suspended
+    assert sorted(out["paths"]) == ["crank", "valve"]  # the early path is dropped
+    assert fable.seen.count("paths") == 3
     assert not ctx.subjects.cards("car")["old-1"].suspended
 
 
 def test_a_card_the_repair_cannot_fix_is_dropped_after_one_audit(
     tmp_path: Path,
 ) -> None:
-    fable = _strict(judge_says=[set(), {"piston"}], audit_says=[{"piston"}])
+    fable = _strict(audit_says=[{"piston"}])
     _, out = _redraft(tmp_path, fable)
     assert fable.seen.count("audit") == 1
     assert out["dropped"] == ["piston: failed the audit (hedged: opinion)"]

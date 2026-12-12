@@ -24,7 +24,7 @@ from tutor import local_model, outage
 from tutor.curriculum.errors import CLAUDE_UNAVAILABLE, MODEL_ERROR, RequestError
 from tutor.outage import ClaudeUnavailableError
 from tutor.session import TURN_TIMEOUT, SessionError, TutorSession, isolated_options
-from tutor.tiers import DRAFT, REPEAT
+from tutor.tiers import DRAFT, OUTLINE, REPEAT
 
 if TYPE_CHECKING:
     from claude_agent_sdk import ClaudeAgentOptions
@@ -129,6 +129,11 @@ def _tiered(
 def ask_draft(system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
     """:func:`ask_model` on the draft tier (Fable 5.2, ``xhigh``)."""
     return _tiered(DRAFT, system, prompt, schema)
+
+
+def ask_outline(system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+    """:func:`ask_model` on the outline tier (Fable 5.2, ``high``)."""
+    return _tiered(OUTLINE, system, prompt, schema)
 
 
 def ask_repeat(system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:

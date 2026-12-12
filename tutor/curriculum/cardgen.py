@@ -150,7 +150,7 @@ def _outcome(
         if gated:  # drafted against the guard's problem list (post-mortem prefix-sums)
             items, report = coverage.draft(ctx, subject, module.id, text)
         else:
-            items = outline.draft(ctx.model, SYSTEM, text, MAX_CARDS)
+            items = outline.draft(ctx.model, SYSTEM, text, MAX_CARDS, ctx.planner())
         limit = GATED_MOST if gated else MAX_CARDS
         batch = vet.Batch(
             scope,

@@ -14,6 +14,7 @@ result is plain JSON (``out/<subject>/<module>.json``): ``swap`` applies it.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 import logging
 from typing import TYPE_CHECKING, Any
@@ -137,7 +138,7 @@ def _draft(
         ctx.subjects.profile_raw(snap.subject), scope.module.id
     )
     text = with_style(text, profile)
-    items = outline.draft(ctx.model, system, text, limit)
+    items = outline.draft(ctx.model, system, text, limit, ctx.planner())
     batch = vet.Batch(
         scope,
         found,
@@ -149,13 +150,45 @@ def _draft(
     return batch, vet.vet(ctx, batch, items)
 
 
-def _finish(ctx: Context, scope: Scope, kept: dict[str, CardRec], out: Result) -> None:
-    """The cut into pieces, each piece's paths, and the cards in piece order."""
+def _about(scope: Scope, title: str) -> str:
+    """What a piece's paths call reads about the module."""
+    return f"{scope.about()}\nPiece: {title}"
+
+
+def _ahead(ctx: Context, scope: Scope, kept: dict[str, CardRec]) -> dict[str, Any]:
+    """Paths written while the audit runs; {} when the module will be cut
+    (the pieces' titles are not known yet)."""
+    if not kept or len(kept) > prompts.MAX_PIECE:
+        return {}
+    return paths.draft(ctx, _about(scope, scope.module.title), kept)
+
+
+def _finish(
+    ctx: Context,
+    scope: Scope,
+    kept: dict[str, CardRec],
+    out: Result,
+    ahead: tuple[dict[str, CardRec], dict[str, Any]] = ({}, {}),
+) -> None:
+    """The cut into pieces, each piece's paths, and the cards in piece order.
+
+    ``ahead``: the cards before the audit and their paths; a path is reused
+    when its card came through the audit unchanged in a one-piece module.
+    """
+    seen, early = ahead
     out.pieces = _pieces(ctx, scope, kept) if kept else []
     for piece in out.pieces:
         cards = {cid: kept[cid] for cid in piece["cards"]}
-        about = f"{scope.about()}\nPiece: {piece['title']}"
-        out.paths |= paths.draft(ctx, about, cards)
+        same = piece["title"] == scope.module.title and len(out.pieces) == 1
+        reuse = {
+            cid: early[cid]
+            for cid, rec in cards.items()
+            if same and cid in early and seen.get(cid) == rec
+        }
+        rest = {cid: rec for cid, rec in cards.items() if cid not in reuse}
+        out.paths |= reuse
+        if rest:
+            out.paths |= paths.draft(ctx, _about(scope, piece["title"]), rest)
     out.cards = {cid: asdict(kept[cid]) for p in out.pieces for cid in p["cards"]}
 
 
@@ -196,11 +229,13 @@ def build(ctx: Context, snap: Before, module_id: str) -> Result:
         prompts.gate_old(snap, module_id),
     )
     matched = _match(ctx, snap, module_id, kept)
-    final = audit.run(
-        ctx, batch, kept, {n for n, o in matched.items() if o in snap.hard}
-    )
+    with ThreadPoolExecutor(max_workers=1) as pool:  # paths while the audit runs
+        early = pool.submit(_ahead, ctx, scope, kept)
+        final = audit.run(
+            ctx, batch, kept, {n for n, o in matched.items() if o in snap.hard}
+        )
     out.audit = final.counts
     out.dropped = vetted.dropped + refused + final.dropped
     out.match = {n: o for n, o in matched.items() if n in final.kept}
-    _finish(ctx, scope, final.kept, out)
+    _finish(ctx, scope, final.kept, out, (kept, early.result()))
     return out

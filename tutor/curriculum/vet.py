@@ -8,10 +8,12 @@ Lean compile of the card's proof on a ``code_check: lean`` subject
 (``lean_check``) and the model judge (``quality_judge.judge``).
 Cards that fail anything are handed back to the model with what is wrong
 (``quality_judge.repair``) at most :data:`REPAIR_ROUNDS` times; a card that
-still fails is dropped and reported, never published. A card too tall for a
-phone page (``too tall for a phone: <field>``, ``tutor.card_fit``) is
-redrafted at most :data:`TALL_REDRAFTS` times, then dropped with a logged
-notice. A passing card is never judged twice.
+still fails is dropped and reported, never published. Every card runs
+these steps on its own, side by side (``fanout``): one judge call and one
+Lean check per card, so a card that needs repairs never holds up the
+rest. A card too tall for a phone page (``too tall for a phone: <field>``,
+``tutor.card_fit``) is redrafted at most :data:`TALL_REDRAFTS` times, then
+dropped with a logged notice. A passing card is never judged twice.
 """
 
 from __future__ import annotations
@@ -19,12 +21,20 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import logging
 import re
+import threading
 from typing import TYPE_CHECKING, Final
 
 from tutor import card_fit
 from tutor.card_fit import TOO_TALL
 from tutor.cards import CardError
-from tutor.curriculum import card_rules, card_style, lean_check, quality, quality_judge
+from tutor.curriculum import (
+    card_rules,
+    card_style,
+    fanout,
+    lean_check,
+    quality,
+    quality_judge,
+)
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.ids import slug
 from tutor.curriculum.records import CardRec
@@ -161,74 +171,153 @@ def _code(rec: CardRec, *, hard: bool, gated: bool = False) -> list[quality.Prob
     return found
 
 
-def _round(
-    ctx: Context, batch: Batch, items: list[object], out: Vetted
-) -> dict[str, tuple[object, str]]:
-    """Check ``items``; passing cards go to ``out.kept``; returns the failing."""
-    failing: dict[str, tuple[object, str]] = {}
-    checked: dict[str, tuple[object, CardRec]] = {}
-    for n, item in enumerate(items):
-        used = {*batch.taken, *out.kept, *checked}
-        got = one(ctx, batch.scope.module, used, batch.found, item)
-        if isinstance(got, str):
-            hint = card_fit.detail(item) if isinstance(item, dict) else ""
-            failing[_label(item, n)] = (item, f"{got} ({hint})" if hint else got)
-            continue
-        cid, rec = got
-        broken = _code(rec, hard=cid in batch.hard, gated=batch.gated)
-        if broken:
-            failing[cid] = (item, quality.describe(broken))
-        else:
-            checked[cid] = (item, rec)
-    if batch.lean and checked:  # before the judge: Lean's error is the repair hint
-        refused = lean_check.check({cid: rec.code for cid, (_, rec) in checked.items()})
-        for cid, why in refused.items():
-            failing[cid] = (checked.pop(cid)[0], why)
-    cards = {cid: rec for cid, (_, rec) in checked.items()}
-    said = quality_judge.judge(ctx, batch.about(), cards, set(batch.hard))
-    for cid, (item, rec) in checked.items():
-        if said[cid]:
-            failing[cid] = (item, quality.describe(said[cid]))
-        else:
-            out.kept[cid] = rec
-    return failing
+@dataclass
+class _Run:
+    """One vetting's shared state; the cards are vetted side by side."""
 
+    ctx: Context
+    batch: Batch
+    out: Vetted
+    lock: threading.Lock = field(default_factory=threading.Lock)
+    used: set[str] = field(default_factory=set)  # ids handed out so far
+    kept: list[tuple[tuple[int, ...], str, CardRec]] = field(default_factory=list)
+    dropped: list[tuple[tuple[int, ...], str]] = field(default_factory=list)
 
-def _too_tall(out: Vetted, failing: dict[str, tuple[object, str]]) -> None:
-    """Drop from ``failing`` each card too tall once more than it may be."""
-    for key, (_, why) in list(failing.items()):
-        if TOO_TALL not in why:
-            continue
-        out.tall[key] = out.tall.get(key, 0) + 1
-        if out.tall[key] > TALL_REDRAFTS:
-            _logger.warning(
-                "card %s dropped: still %s after %d redrafts", key, why, TALL_REDRAFTS
+    def drop(self, at: tuple[int, ...], key: str, why: str) -> None:
+        with self.lock:
+            self.dropped.append((at, f"{key}: {why}"))
+
+    def name(self, item: object, free: set[str]) -> tuple[str, CardRec] | str:
+        """``one`` under the lock: the id it picks is taken at once.
+
+        ``free``: the id of the card a repair fixes; one replacement takes it
+        back.
+        """
+        with self.lock:
+            got = one(
+                self.ctx,
+                self.batch.scope.module,
+                {*self.batch.taken, *self.used} - free,
+                self.batch.found,
+                item,
             )
-            out.dropped.append(f"{key}: {why}")
-            del failing[key]
+            if not isinstance(got, str):
+                self.used.add(got[0])
+                free.discard(got[0])
+            return got
 
 
-def vet(ctx: Context, batch: Batch, items: list[object]) -> Vetted:
+def _problem(
+    run: _Run, item: object, n: int, free: set[str]
+) -> tuple[str, str, CardRec | None]:
+    """(key, why it fails or "", the card) for one drafted card.
+
+    In order: the deck's rules, the code checks, Lean (before the judge: its
+    error is the repair hint), then the judge.
+    """
+    batch = run.batch
+    got = run.name(item, free)
+    if isinstance(got, str):
+        hint = card_fit.detail(item) if isinstance(item, dict) else ""
+        return _label(item, n), f"{got} ({hint})" if hint else got, None
+    cid, rec = got
+    broken = _code(rec, hard=cid in batch.hard, gated=batch.gated)
+    if broken:
+        return cid, quality.describe(broken), rec
+    if batch.lean:
+        refused = lean_check.check({cid: rec.code})
+        if cid in refused:
+            return cid, refused[cid], rec
+    said = quality_judge.judge(run.ctx, batch.about(), {cid: rec}, set(batch.hard))
+    return cid, quality.describe(said[cid]) if said[cid] else "", rec
+
+
+def _tall(run: _Run, key: str, why: str) -> bool:
+    """Count a too-tall ``why`` for ``key``; True once it is past its redrafts."""
+    if TOO_TALL not in why:
+        return False
+    with run.lock:
+        run.out.tall[key] = run.out.tall.get(key, 0) + 1
+        over = run.out.tall[key] > TALL_REDRAFTS
+    if over:
+        _logger.warning(
+            "card %s dropped: still %s after %d redrafts", key, why, TALL_REDRAFTS
+        )
+    return over
+
+
+_Job = tuple[tuple[int, ...], object, set[str], str]
+"""Where the card sits, the drafted item, the id it may take back, and
+why it already failed ("": not checked yet)."""
+
+
+def _card(run: _Run, job: _Job) -> None:
+    """Vet one drafted card on its own.
+
+    A failure goes to its own repair call and each replacement through the
+    same steps, at most :data:`REPAIR_ROUNDS` deep.
+    """
+    at, item, free, known = job
+    if known:  # failed elsewhere (the final audit): straight to its repair
+        key, why, rec = _label(item, at[-1]), known, None
+    else:
+        key, why, rec = _problem(run, item, at[-1], free)
+    if not why and rec is not None:
+        with run.lock:
+            run.kept.append((at, key, rec))
+        return
+    depth = len(at) - 1
+    if _tall(run, key, why) or depth == REPAIR_ROUNDS:
+        run.drop(at, key, why)
+        return
+    with run.lock:
+        run.out.rounds = max(run.out.rounds, depth + 1)
+    batch = run.batch
+    fixed = quality_judge.repair(
+        run.ctx, batch.about(), texts(batch.found), {key: (item, why)}
+    )
+    if not fixed:  # the model left it out: an opinion, an unsupported fact
+        run.drop(at, key, why)
+        return
+    back = {key}  # the id of the card fixed, for one replacement
+    fanout.each(
+        lambda job: _card(run, job),
+        [((*at, n), got, back, "") for n, got in enumerate(fixed)],
+    )
+
+
+def vet(
+    ctx: Context,
+    batch: Batch,
+    items: list[object],
+    failed: dict[str, str] | None = None,
+) -> Vetted:
     """Check ``items`` (drafted cards), repairing failures up to 3 times.
 
-    A ``RequestError`` from the model propagates: nothing half-vetted is
-    returned.
+    ``failed``: item id -> why it already failed; such an item goes to its
+    repair call first (a repeated judge call would replay its old pass).
+
+    Each card goes through its checks, judge and repairs on its own, side
+    by side (``fanout``): a card that needs a repair holds up no other.
+    The kept cards stay in draft order (a card's replacements in its
+    place), at most ``batch.limit`` of them. A ``RequestError`` from the
+    model propagates: nothing half-vetted is returned.
     """
     out = Vetted()
-    pending = items[: batch.limit]
-    while True:
-        failing = _round(ctx, batch, pending, out)
-        _too_tall(out, failing)
-        if not failing or out.rounds == REPAIR_ROUNDS:
-            break
-        out.rounds += 1
-        room = max(batch.limit - len(out.kept), 0)
-        pending = quality_judge.repair(ctx, batch.about(), texts(batch.found), failing)[
-            :room
-        ]
-        fixed = {item["fixes"] for item in pending if isinstance(item, dict)}
-        out.dropped += [  # the model left it out: an opinion, an unsupported fact
-            f"{key}: {why}" for key, (_, why) in failing.items() if key not in fixed
-        ]
-    out.dropped += [f"{key}: {why}" for key, (_, why) in failing.items()]
+    run = _Run(ctx, batch, out)
+    fanout.each(
+        lambda job: _card(run, job),
+        [
+            ((n,), item, set(), (failed or {}).get(_label(item, n), ""))
+            for n, item in enumerate(items[: batch.limit])
+        ],
+    )
+    ranked = sorted(run.kept, key=lambda hit: hit[0])
+    for _, cid, rec in ranked[: batch.limit]:
+        out.kept[cid] = rec
+    out.dropped += [
+        f"{cid}: over the module's {batch.limit} cards"
+        for _, cid, _ in ranked[batch.limit :]
+    ]
+    out.dropped += [why for _, why in sorted(run.dropped, key=lambda hit: hit[0])]
     return out

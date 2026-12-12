@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tutor.curriculum import card_style, lean_check, vet
+from tutor.curriculum import card_style, lean_check, lean_repl, vet
 from tutor.curriculum.errors import RequestError
 from tutor.tests.test_vet import _batch, item, ok
 
@@ -32,6 +32,7 @@ def _fake(monkeypatch: pytest.MonkeyPatch, *outs: tuple[int, str]) -> list[str]:
         return left.pop(0)
 
     monkeypatch.setattr(lean_check, "_compile", compile_)
+    monkeypatch.setattr(lean_repl, "ready", lambda: False)  # the cold path
     return seen
 
 
@@ -101,12 +102,12 @@ def test_vet_repairs_a_refused_proof_with_leans_error(
 ) -> None:
     ctx, fakes, batch = _batch(tmp_path, lean=True, style="Prove it in Lean 4.")
     out = "card.lean:3:0: error: unknown identifier 'oops'\n"
-    _fake(monkeypatch, (1, out), (0, ""))
+    _fake(monkeypatch, (1, out), (0, ""), (0, ""))  # p, its repair, q
     fixed = item("p", code=GOOD, fixes="p")
-    fakes.replies = [ok("q"), {"cards": [fixed]}, ok("p")]
+    fakes.replies = [{"cards": [fixed]}, ok("p"), ok("q")]
     got = vet.vet(ctx, batch, [item("p", code="oops"), item("q", code=GOOD)])
-    assert list(got.kept) == ["q", "p"]
-    judge_prompt, repair_prompt = fakes.prompts[0][1], fakes.prompts[1][1]
+    assert list(got.kept) == ["p", "q"]
+    repair_prompt, judge_prompt = fakes.prompts[0][1], fakes.prompts[1][1]
     assert "unknown identifier 'oops'" in repair_prompt
     assert f"{card_style.HEAD}:\nProve it in Lean 4." in judge_prompt
     assert "Prove it in Lean 4." in repair_prompt

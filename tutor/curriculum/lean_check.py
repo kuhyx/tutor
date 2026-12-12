@@ -8,9 +8,12 @@ error, like any broken card rule.
 
 The toolchain lives outside the repo: elan in ``~/.elan`` and a Lake
 project that requires Mathlib in :data:`PROJECT` (``TUTOR_LEAN_DIR``
-overrides it). One check compiles the whole batch in one file, each card
-in its own ``namespace``, so Mathlib is loaded once (about 15 s), and maps
-each Lean message back to its card by line.
+overrides it). With the warm REPL built (``lean_repl``), each card is
+checked on its own in a process that loaded Mathlib once, so cards vetted
+side by side never wait for a compile of the whole set. Without it, one
+check compiles the whole batch in one file, each card in its own
+``namespace``, so Mathlib is loaded once (about 15 s), and maps each Lean
+message back to its card by line.
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ import subprocess
 import tempfile
 from typing import Any, Final
 
+from tutor.curriculum import lean_repl
 from tutor.curriculum.errors import MODEL_ERROR, RequestError
 
 PROJECT: Final = Path(
@@ -31,6 +35,7 @@ PROJECT: Final = Path(
 )
 LAKE: Final = Path.home() / ".elan/bin/lake"
 TIMEOUT_S: Final = 900
+CARD_TIMEOUT_S: Final = 300  # one card in the warm REPL
 LEAN: Final = "lean"
 """The ``profile.json`` ``code_check`` value that turns the check on."""
 
@@ -104,7 +109,28 @@ def _messages(out: str) -> list[tuple[int, str, str]]:
 
 
 def _fails(sev: str, text: str) -> bool:
-    return sev == "error" or _SORRY in text
+    return sev == "error" or _SORRY in text or "declaration uses `sorry`" in text
+
+
+def _warm(code: str) -> str | None:
+    """Check one card in the warm REPL: why it fails, or None."""
+    lake = _lake()
+    try:
+        said = lean_repl.run(_body(code), lake, PROJECT, CARD_TIMEOUT_S)
+    except lean_repl.CrashedError as err:
+        _logger.warning("lean REPL failed (%s): compiling the card cold", err)
+        return _single(code)
+    except TimeoutError as err:
+        raise RequestError(MODEL_ERROR, str(err)) from err
+    bad = []
+    for m in said:
+        sev, text = str(m.get("severity")), str(m.get("data", ""))
+        pos = m.get("pos") if isinstance(m.get("pos"), dict) else {}
+        if _fails(sev, text):
+            bad.append(
+                f"line {pos.get('line', 0)}:{pos.get('column', 0)}: {sev}: {text}"
+            )
+    return "\n".join(bad)[:_MAX_WHY] if bad else None
 
 
 def _batch(codes: dict[str, str]) -> dict[str, str] | None:
@@ -163,6 +189,11 @@ def check(codes: dict[str, str]) -> dict[str, str]:
         else:
             todo[cid] = code
     if not todo:
+        return why
+    if lean_repl.ready():
+        _lake()  # a missing toolchain fails visibly, as below
+        found = {cid: w for cid, code in todo.items() if (w := _warm(code))}
+        why.update({cid: f"Lean refused the proof: {w}" for cid, w in found.items()})
         return why
     found = _batch(todo)
     if found is None:  # one card broke the shared file: compile each alone

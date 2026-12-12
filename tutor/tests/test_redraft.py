@@ -46,8 +46,9 @@ def test_a_module_is_redrafted_and_swapped_in(tmp_path: Path) -> None:
     assert (tmp_path / "backups").is_dir()
     ended = drain.drain(ctx)
     assert [(u.state, u.tries) for u in ended] == [(run.DONE, 1)]
-    # The paths: one call per kept card, side by side (``fanout``).
-    assert fable.seen == ["draft", "judge", "gate", "match", "audit"] + ["paths"] * 3
+    # The paths: one call per kept card, written while the audit runs.
+    assert fable.seen[:6] == ["draft", *["judge"] * 3, "gate", "match"]  # one per card
+    assert sorted(fable.seen[6:]) == ["audit"] + ["paths"] * 3
     assert '"flag": ["two questions in one card"]' in fable.prompts["draft"]
     # The gate and the matcher read the flag too: a card a flag asks for is
     # never refused as off topic, and the flagged card's id goes to its fix.

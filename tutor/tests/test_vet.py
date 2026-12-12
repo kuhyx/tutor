@@ -43,9 +43,9 @@ def _batch(tmp_path: Path, **kw: Any) -> tuple[Context, Fakes, vet.Batch]:
     return ctx, fakes, vet.Batch(scope, FOUND, **kw)
 
 
-def test_clean_cards_pass_after_one_judge_call(tmp_path: Path) -> None:
+def test_clean_cards_pass_after_one_judge_call_each(tmp_path: Path) -> None:
     ctx, fakes, batch = _batch(tmp_path)
-    fakes.replies = [ok("one", "two")]
+    fakes.replies = [ok("one"), ok("two")]
     out = vet.vet(ctx, batch, [item("one"), item("two")])
     assert list(out.kept) == ["one", "two"]
     assert (out.dropped, out.rounds) == ([], 0)
@@ -60,7 +60,7 @@ def test_a_two_question_card_is_repaired_into_two(tmp_path: Path) -> None:
         item("both-turns", "What does a crank turn?", fixes="both"),
         item("stray", fixes="unknown"),
     ]
-    fakes.replies = [ok("fine"), {"cards": fixed}, ok("both", "both-turns")]
+    fakes.replies = [ok("fine"), {"cards": fixed}, ok("both"), ok("both-turns")]
     out = vet.vet(ctx, batch, [item("fine"), double])
     assert list(out.kept) == ["fine", "both", "both-turns"]
     assert (out.dropped, out.rounds) == ([], 1)
@@ -92,7 +92,9 @@ def test_structural_refusals_and_missing_verdicts(tmp_path: Path) -> None:
         item("quiet"),
         {"front": "No id here?", "source": 5},
     ]
-    fakes.replies = [{"verdicts": "none"}] + [{"cards": "none"}] * 6  # a call each
+    fakes.replies = (
+        [{"cards": "none"}] * 4 + [{"verdicts": "none"}] + [{"cards": "none"}] * 2
+    )
     out = vet.vet(ctx, batch, items)
     assert out.kept == {}
     assert [d.split(":")[0] for d in out.dropped] == [
@@ -100,10 +102,10 @@ def test_structural_refusals_and_missing_verdicts(tmp_path: Path) -> None:
         "nosrc",
         "long",
         "lie",
-        "card-5",
         "quiet",
+        "card-5",
     ]
-    assert "no_verdict" in out.dropped[-1]
+    assert "no_verdict" in out.dropped[4]
 
 
 def test_hard_cards_need_a_mnemonic_and_ids_stay_free(tmp_path: Path) -> None:
@@ -154,7 +156,7 @@ def test_a_list_card_is_repaired_into_item_cards_and_the_list(tmp_path: Path) ->
         item("pin", "What does a crank's pin do?", fixes="parts"),
         item("parts", listed["front"], requires=["arm", "pin"], fixes="parts"),
     ]
-    fakes.replies = [{"cards": fixed}, ok("arm", "pin", "parts")]
+    fakes.replies = [{"cards": fixed}, ok("arm"), ok("pin"), ok("parts")]
     out = vet.vet(ctx, batch, [listed])
     assert list(out.kept) == ["arm", "pin", "parts"]
     assert out.kept["parts"].requires == ["arm", "pin"]
@@ -165,6 +167,16 @@ def test_a_list_card_is_repaired_into_item_cards_and_the_list(tmp_path: Path) ->
     judged = quality_judge.judge_schema(["x"])["properties"]["verdicts"]["items"]
     assert quality.LIST not in judged["properties"]["broken"]["items"]["enum"]
     assert f"so is `{quality.LIST}`" in quality_judge.JUDGE_SYSTEM
+
+
+def test_repairs_run_beside_clean_cards_and_keep_draft_order(tmp_path: Path) -> None:
+    ctx, fakes, batch = _batch(tmp_path, limit=2)
+    fixed = [item("x", fixes="x"), item("x", "What else does x do?", fixes="x")]
+    bad = {"verdicts": [{"id": "x", "broken": ["unguessable"], "why": "a port"}]}
+    fakes.replies = [bad, {"cards": fixed}, ok("x"), ok("x-2"), ok("y")]
+    out = vet.vet(ctx, batch, [item("x"), item("y")])
+    assert list(out.kept) == ["x", "x-2"]  # one id back to x; the limit cuts y
+    assert out.dropped == ["y: over the module's 2 cards"]
 
 
 def test_as_item_numbers_the_source() -> None:

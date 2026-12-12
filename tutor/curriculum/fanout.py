@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Final, TypeVar
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-WIDTH: Final = 6
+WIDTH: Final = 12  # a module's worth of cards in one wave
 _In = TypeVar("_In")
 _Out = TypeVar("_Out")
 

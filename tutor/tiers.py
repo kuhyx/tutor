@@ -32,4 +32,7 @@ class Tier:
 
 
 DRAFT: Final = Tier("draft", "claude-fable-5-2", "xhigh", 1800.0)
+# The outline of a module's cards (``curriculum.outline``): which questions
+# to ask, not the proofs; the cards themselves are written at ``xhigh``.
+OUTLINE: Final = Tier("outline", "claude-fable-5-2", "high", 1800.0)
 REPEAT: Final = Tier("repeat", MODEL, "high", TURN_TIMEOUT)

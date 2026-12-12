@@ -1,12 +1,14 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
 """A redraft's final audit: a second, separate judge pass over the whole set.
 
-Every card that survived drafting was judged once, in its batch
+Every card that survived drafting was judged once, on its own
 (``vet``). Here the finished module is judged again as a whole, with its
 own prompt (``quality_judge.AUDIT_SYSTEM``, so it is a new call, not a
 replay), together with the code checks and with the cards that replace a
 *hard* old card marked hard (they need a memory aid). A card that fails is
-sent through ``vet`` once more (repair, judge) and audited again; one that
+sent through ``vet`` once more, straight to a repair call with the audit's
+reason (a judge call on the same card would replay its first pass), then
+judged, and audited again; one that
 fails the second audit is dropped. So every published card passed an audit
 call. ``counts`` keeps what the first pass found, for the report.
 """
@@ -63,7 +65,8 @@ def _repaired(
     again = dataclasses.replace(
         batch, taken=taken, hard=frozenset(hard), limit=len(items)
     )
-    done = vet.vet(ctx, again, items)
+    why = {cid: quality.describe(failing[cid]) for cid in failing}
+    done = vet.vet(ctx, again, items, why)
     return {cid: done.kept[cid] for cid in failing if cid in done.kept}
 
 

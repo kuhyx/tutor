@@ -3,8 +3,8 @@
 
 One call that writes all of a module's cards thinks through them in a row:
 on a Lean-checked subject that was 15 to 30 minutes for twelve proofs
-(kuhy, 2026-12-12: "make it 10x faster"). Here the same drafter (same system
-prompt and module prompt) first lists the cards it would write, ``id`` and
+(kuhy, 2026-12-12: "make it 10x faster"). Here the drafter (same system
+prompt and module prompt; at ``high`` effort, ``tiers.OUTLINE``) first lists the cards it would write, ``id`` and
 ``front`` only, in teaching order (:data:`OUTLINE`); then each card is written
 by its own call that sees the whole outline (:data:`ONE`), all at once
 (``fanout``), so the module takes about as long as its slowest card. The
@@ -58,9 +58,13 @@ def _outline(raw: dict[str, Any], limit: int) -> list[tuple[str, str]]:
     return out[:limit]
 
 
-def draft(model: ModelFn, system: str, text: str, limit: int) -> list[object]:
-    """The module's drafted cards, outline first, then one call per card."""
-    planned = _outline(model(system, text + OUTLINE, OUTLINE_SCHEMA), limit)
+def draft(
+    model: ModelFn, system: str, text: str, limit: int, plan: ModelFn | None = None
+) -> list[object]:
+    """The module's drafted cards, outline first (by ``plan``, default
+    ``model``), then one call per card (by ``model``)."""
+    ask = plan or model
+    planned = _outline(ask(system, text + OUTLINE, OUTLINE_SCHEMA), limit)
     listed = "\n".join(f"- {cid}: {front}" for cid, front in planned)
 
     def one(pair: tuple[str, str]) -> list[object]:

@@ -23,6 +23,7 @@ import fcntl
 import logging
 from typing import TYPE_CHECKING, Final
 
+from tutor.curriculum import modelcall
 from tutor.curriculum.errors import CLAUDE_UNAVAILABLE, MODEL_ERROR, RequestError
 from tutor.curriculum.redraft import run, swap, unit
 from tutor.curriculum.redraft.replies import Cached
@@ -46,7 +47,10 @@ def one(ctx: Context, todo: Unit, wait: Callable[[], None] = _nothing) -> Unit:
     """Build and swap one unit; returns it with its new state (also stored)."""
     here = run.root(ctx)
     cached = Cached(ctx.draft, here / "replies", wait)
-    drafting = replace(ctx, model=cached, draft=cached)
+    # The real draft tier outlines at ``high`` (``tiers.OUTLINE``), cached too.
+    real = ctx.draft is modelcall.ask_draft
+    plan = Cached(modelcall.ask_outline, here / "replies", wait) if real else None
+    drafting = replace(ctx, model=cached, draft=cached, outline=plan)
     done = replace(todo, tries=todo.tries + 1, error="")
     try:
         snap = run.before(ctx, todo.subject)
