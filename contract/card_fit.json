@@ -240,6 +240,89 @@
    "height": 412,
    "fits": true,
    "error": null
+  },
+  {
+   "name": "math: inline counts as drawn",
+   "card": {
+    "front": "Why is $\\cos\\theta = \\frac{\\langle a, b\\rangle}{\\lVert a\\rVert \\, \\lVert b\\rVert}$ at most 1?",
+    "back": "By Cauchy-Schwarz, $|\\langle a, b\\rangle| \\le \\lVert a\\rVert \\lVert b\\rVert$."
+   },
+   "height": 96,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "math: a formula never breaks",
+   "card": {
+    "front": "Which identity holds here: $a \\cdot b = b \\cdot a$?",
+    "back": "Yes: $\\sum_i a_i b_i$ is symmetric."
+   },
+   "height": 96,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "math: wider than a line",
+   "card": {
+    "front": "$x_1 + x_2 + x_3 + x_4 + x_5 + x_6 + x_7 + x_8 + x_9 + x_{10} + x_{11}$",
+    "back": "A sum."
+   },
+   "height": 96,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "math: display is two lines",
+   "card": {
+    "front": "What does the Basel sum give?",
+    "back": "Euler showed:$$\\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}$$so it converges."
+   },
+   "height": 168,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "math: display alone",
+   "card": {
+    "front": "$$\\zeta(s) = \\sum_{n \\ge 1} n^{-s}$$",
+    "back": "The zeta function."
+   },
+   "height": 96,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "math: prices stay words",
+   "card": {
+    "front": "It costs $5 or $10 for a $\\pi$ pie: how much?",
+    "back": "\\$5 or \\$10, as $x$ says."
+   },
+   "height": 96,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "math: no close stays words",
+   "card": {
+    "front": "A lone $x and a spaced $ y $ stay words",
+    "back": "Words."
+   },
+   "height": 96,
+   "fits": true,
+   "error": null
+  },
+  {
+   "name": "math: a real card at the old limit",
+   "card": {
+    "front": "Prove that cosine similarity $S_C(V,aV)=1$ for non-zero $V\\in\\mathbb{R}^n$ and $a>0$.",
+    "back": "$V\\cdot aV=a\\|V\\|^2$; $\\|aV\\|=a\\|V\\|$ as $a>0$. So $S_C=a\\|V\\|^2/(a\\|V\\|^2)=1$, as $\\|V\\|>0$.",
+    "code": "open InnerProductGeometry in example\n (n : ℕ) (v : EuclideanSpace ℝ (Fin n))\n (hv : v ≠ 0) (a : ℝ) (ha : 0 < a) :\n Real.cos (angle v (a • v)) = 1 := by\n  rw [angle_smul_right_of_pos v v ha,\n    angle_self hv, Real.cos_zero]",
+    "excerpt": "two proportional vectors have a cosine similarity of +1",
+    "source": "https://en.wikipedia.org/wiki/Cosine_similarity"
+   },
+   "height": 344,
+   "fits": true,
+   "error": null
   }
  ],
  "drill": {

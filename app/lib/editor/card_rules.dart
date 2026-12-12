@@ -3,6 +3,8 @@
 /// fetches the source and verifies the excerpt verbatim; only it can.
 library;
 
+import 'package:tutor/util/math_parts.dart';
+
 /// Front word limit.
 const kFrontWords = 25;
 
@@ -191,8 +193,36 @@ class CardMeasure {
   }
 }
 
+/// Lines a `$$...$$` math line counts: a display fraction stands two tall.
+const kDisplayLines = 2;
+
+/// [wrappedLines] of card text as [mathParts] draws it: inline `$...$` math
+/// is one word of [shownTex] characters (a drawn formula never breaks);
+/// each `$$...$$` line counts [kDisplayLines], and the text around it is
+/// wrapped on its own. Text without math counts exactly as [wrappedLines].
+int shownLines(String text, int perLine) {
+  final runs = mathParts(text);
+  if (!runs.any((p) => p.tex)) return wrappedLines(text, perLine);
+  final blocks = [StringBuffer()];
+  var display = 0;
+  for (final part in runs) {
+    if (part.display) {
+      display += kDisplayLines;
+      blocks.add(StringBuffer());
+    } else {
+      blocks.last.write(part.tex ? shownTex(part.text) : part.text);
+    }
+  }
+  if (display == 0) return wrappedLines(blocks.first.toString(), perLine);
+  return display +
+      blocks
+          .map((b) => b.toString().trim())
+          .where((b) => b.isNotEmpty)
+          .fold(0, (sum, b) => sum + wrappedLines(b, perLine));
+}
+
 int _textHeight(String text, (int, int) style) =>
-    wrappedLines(text, style.$2) * style.$1;
+    shownLines(text, style.$2) * style.$1;
 
 /// The answer side of a card with these fields (blank = absent).
 CardMeasure measureCard({

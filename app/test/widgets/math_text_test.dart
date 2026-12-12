@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutor/util/math_parts.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/math_text.dart';
 
@@ -41,6 +42,17 @@ void main() {
     }
     expect(mathParts(r'\$5'), [const MathPart(r'$5')]);
     expect(mathParts(r'$a\$b$'), [const MathPart(r'a\$b', tex: true)]);
+  });
+
+  test('math counts as wide as it draws', () {
+    expect(shownTex(r'\frac{a}{b}'), 'ab');
+    expect(shownTex(r'\cos\theta'), 'xx');
+    expect(shownTex(r'\left( x \right)'), '(x)');
+    expect(shownTex(r'\operatorname{sim}(a, b)'), 'sim(a,b)');
+    expect(shownTex(r'a \, b'), 'ab');
+    expect(shownTex(r'\{x\}'), 'xxx');
+    expect(shownTex('x^{2}_{i}'), 'x2i');
+    expect(shownTex(r'\,'), 'x');
   });
 
   testWidgets('plain text is a ContentText as before', (t) async {

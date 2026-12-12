@@ -22,6 +22,8 @@ from dataclasses import dataclass
 import math
 from typing import TYPE_CHECKING, Final
 
+from tutor import math_parts
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
@@ -65,6 +67,7 @@ GAP_SOURCE: Final = 4
 FIELDS: Final = ("front", "back", "code", "mnemonic", "excerpt", "source")
 """The answer side's fields, top to bottom (a tie names the earlier one)."""
 TOO_TALL: Final = "too tall for a phone"
+DISPLAY_LINES: Final = 2  # a $$...$$ line: a display fraction stands two lines tall
 """Every refusal reads ``too tall for a phone: <field>``."""
 
 # What every card-writing model call is told (draft, repair, split, redraft).
@@ -93,8 +96,9 @@ PAGE_RULE: Final = (
     f"does not is refused as `{TOO_TALL}: <field>`, naming the field that "
     "takes the most room; shorten that field (or split the idea into two "
     "cards). "
-    f"Sizes that fit, in characters as typed (LaTeX source counts in "
-    f"full): front {SIZE_FRONT}, back {SIZE_BACK}, code {SIZE_CODE} lines, "
+    "Sizes that fit, in characters as shown (in $...$ math each command "
+    f"counts one character, braces and ^ _ none): front {SIZE_FRONT}, "
+    f"back {SIZE_BACK}, code {SIZE_CODE} lines, "
     f"mnemonic {SIZE_MNEMONIC}, excerpt {SIZE_EXCERPT}. With no code the back "
     f"may run to {SIZE_BACK_ALONE}; beside {CODE_MAX_LINES} lines of code it "
     f"gets only {SIZE_BACK_LONG_CODE}."
@@ -175,18 +179,48 @@ def text_height(text: str, style: tuple[int, int]) -> int:
     return lines(text, per_line) * height
 
 
+def shown_lines(text: str, per_line: int) -> int:
+    """:func:`lines` of card text as the app draws its LaTeX.
+
+    Inline ``$...$`` math is one word of ``math_parts.shown`` characters (a
+    drawn formula never breaks); each ``$$...$$`` line counts
+    :data:`DISPLAY_LINES` lines, and the text around it is wrapped on its
+    own. Text without math counts exactly as :func:`lines`.
+    """
+    runs = math_parts.parts(text)
+    if not any(p.tex for p in runs):
+        return lines(text, per_line)
+    blocks: list[str] = [""]
+    display = 0
+    for part in runs:
+        if part.display:
+            display += DISPLAY_LINES
+            blocks.append("")
+        else:
+            blocks[-1] += math_parts.shown(part.text) if part.tex else part.text
+    if display == 0:
+        return lines(blocks[0], per_line)
+    return display + sum(lines(b.strip(), per_line) for b in blocks if b.strip())
+
+
+def _text(value: str, style: tuple[int, int]) -> int:
+    """A card field's height in dp, its math drawn (:func:`shown_lines`)."""
+    height, per_line = style
+    return shown_lines(value, per_line) * height
+
+
 def _height(name: str, value: str) -> int:
     """One present field's height in dp."""
     if name == "front":
-        return text_height(value, FRONT_STYLE)
+        return _text(value, FRONT_STYLE)
     if name == "back":
-        return text_height(value, BACK_STYLE)
+        return _text(value, BACK_STYLE)
     if name == "code":
         return len(code_lines(value)) * CODE_LINE + CODE_PAD
     if name == "mnemonic":
-        return text_height(value, SMALL_STYLE)
+        return _text(value, SMALL_STYLE)
     if name == "excerpt":
-        return text_height(f'"{value}"', SMALL_STYLE)
+        return _text(f'"{value}"', SMALL_STYLE)
     return SOURCE_LINE
 
 

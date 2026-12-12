@@ -113,6 +113,15 @@ A blank field takes no room and no gap.
   A blank part takes one line.
   Each line of a field adds the line height of that field.
 - The `excerpt` gets a `"` at each end, so the quotes add two `chars`.
+- The sums count math the way the app draws it (`math_parts`).
+  The sums treat a `$...$` run as one word.
+  The sums give each command in it one `char`.
+  The sums give a style command like `\frac` or `\mathbf` no `char`.
+  The sums skip each `{`, `}`, `^`, `_`, `&` and blank.
+  So the sums turn `\frac{a}{b}` into `ab`.
+  The sums give a `$$...$$` run two lines.
+  The sums wrap the text on each side of it on its own.
+  The sums keep `$5` and `\$` as plain text.
 - `code` first drops the blank end of the field, then breaks at each `\n`.
   A tab takes four `chars` and shows as four blanks.
   Each line adds 16, and the box adds 16 more (8 on top, 8 at the foot).
@@ -134,6 +143,7 @@ A `cards.CardError` from deck files or `check_set` lists it as one line.
 ### The prompts give each field a size that fits
 
 The draft and fix prompts list a size for each field, in `chars`.
+The prompts count math the way the sums count it.
 The front gets 70, the back gets 120, and `code` gets six lines.
 The `mnemonic` gets 36, and the `excerpt` gets 70.
 A card with no `code` may give its back 220.

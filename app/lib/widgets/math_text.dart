@@ -9,96 +9,10 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
+import 'package:tutor/util/math_parts.dart';
 import 'package:tutor/widgets/content_text.dart';
 
-/// One run of card text: words, or TeX to draw.
-@immutable
-class MathPart {
-  /// A run of [text]; [tex] for math, [display] for a `$$` line.
-  const new(this.text, {this.tex = false, this.display = false});
-
-  /// The words, or the TeX source without its dollars.
-  final String text;
-
-  /// Math, not words.
-  final bool tex;
-
-  /// `$$...$$`: its own line.
-  final bool display;
-
-  @override
-  bool operator ==(Object other) =>
-      other is MathPart &&
-      other.text == text &&
-      other.tex == tex &&
-      other.display == display;
-
-  @override
-  int get hashCode => Object.hash(text, tex, display);
-
-  @override
-  String toString() => display ? '\$\$$text\$\$' : (tex ? '\$$text\$' : text);
-}
-
-final _digit = RegExp(r'\d');
-final _space = RegExp(r'\s');
-
-/// Where the inline math opened just before [from] closes, or null.
-int? _closing(String text, int from) {
-  if (from >= text.length || _space.hasMatch(text[from])) return null;
-  for (var j = from; j < text.length; j++) {
-    if (text[j] == r'\') {
-      j++; // an escaped character (`\$`, `\\`) is TeX, never the end
-      continue;
-    }
-    if (text[j] != r'$' || j == from) continue;
-    final spaced = _space.hasMatch(text[j - 1]);
-    final digit = j + 1 < text.length && _digit.hasMatch(text[j + 1]);
-    if (!spaced && !digit) return j;
-  }
-  return null;
-}
-
-/// [text] split into words and math, in order (empty runs left out).
-List<MathPart> mathParts(String text) {
-  final parts = <MathPart>[];
-  final words = StringBuffer();
-  void flush() {
-    if (words.isNotEmpty) parts.add(MathPart(words.toString()));
-    words.clear();
-  }
-
-  var i = 0;
-  while (i < text.length) {
-    if (text.startsWith(r'\$', i)) {
-      words.write(r'$');
-      i += 2;
-      continue;
-    }
-    if (text.startsWith(r'$$', i)) {
-      final end = text.indexOf(r'$$', i + 2);
-      final tex = end < 0 ? '' : text.substring(i + 2, end).trim();
-      if (tex.isNotEmpty) {
-        flush();
-        parts.add(MathPart(tex, tex: true, display: true));
-        i = end + 2;
-        continue;
-      }
-    } else if (text[i] == r'$') {
-      final end = _closing(text, i + 1);
-      if (end != null) {
-        flush();
-        parts.add(MathPart(text.substring(i + 1, end), tex: true));
-        i = end + 1;
-        continue;
-      }
-    }
-    words.write(text[i]);
-    i++;
-  }
-  flush();
-  return parts;
-}
+export 'package:tutor/util/math_parts.dart' show MathPart, mathParts;
 
 /// [data] as content text, its math drawn as LaTeX.
 class MathText extends StatelessWidget {
