@@ -185,3 +185,28 @@ def test_a_subject_the_deck_rules_refuse_is_not_swapped(tmp_path: Path) -> None:
         swap.apply(ctx, snap, result)
     assert err.value.code == BAD_REQUEST
     assert ctx.subjects.cards("car")["b1"].rev == 1
+
+
+def test_gate_and_match_run_side_by_side_and_match_once(tmp_path: Path) -> None:
+    ctx, _ = car(tmp_path)
+    fable = Fable([draft("piston"), draft("crank")], pairs=[("piston", "old-0")])
+    snap = _snap(ctx, fable)
+    result = unit.build(ctx, snap, "a")
+    assert result.match == {"piston": "old-0"}
+    assert fable.seen.count("match") == 1  # nothing refused: no second match
+
+
+def test_a_refused_card_gives_its_old_card_back_to_a_kept_one(
+    tmp_path: Path,
+) -> None:
+    ctx, _ = car(tmp_path)
+    fable = Fable(
+        [draft("piston"), draft("crank")],
+        pairs=[("piston", "old-0"), ("crank", "old-0")],
+        off_topic={"piston"},
+    )
+    snap = _snap(ctx, fable)
+    result = unit.build(ctx, snap, "a")
+    assert "piston" not in result.cards
+    assert result.match == {"crank": "old-0"}
+    assert fable.seen.count("match") == 2  # the second on the kept cards only

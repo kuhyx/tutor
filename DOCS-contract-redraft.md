@@ -25,6 +25,8 @@ PC-only: nothing here is published to the phone. Part of
   - A fix for a bad card gets its own call too.
   - Each card's path gets its own call too.
   - The tutor writes the paths while the last judge reads the set.
+  - The tutor runs the gate and the match at the same time.
+  - The tutor runs the match again for a card the gate drops.
   - The tutor sends a card that fails the last judge straight to a fix.
   - That fix call sees why the card failed.
   - Twelve Lean proofs in one call took 15 to 30 minutes.

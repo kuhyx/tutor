@@ -4,7 +4,8 @@
 Pure with respect to the subject files (it reads ``before/`` only and
 writes nothing): sources (``gather``), the draft (``outline``: an outline,
 then every card in its own call, side by side), the card rules
-(``vet``), the relevance gate (``judge.gate``), the match to the old cards,
+(``vet``), the relevance gate (``judge.gate``) and, side by side with it,
+the match to the old cards,
 the audit (``audit``: a separate judge pass over the whole final set, where
 a card replacing a hard one must carry a memory aid; a card it fails is
 repaired or dropped), the cut into pieces of at most 12 and each piece's
@@ -156,8 +157,10 @@ def _about(scope: Scope, title: str) -> str:
 
 
 def _ahead(ctx: Context, scope: Scope, kept: dict[str, CardRec]) -> dict[str, Any]:
-    """Paths written while the audit runs; {} when the module will be cut
-    (the pieces' titles are not known yet)."""
+    """Paths written while the audit runs.
+
+    {} when the module will be cut (the pieces' titles are not known yet).
+    """
     if not kept or len(kept) > prompts.MAX_PIECE:
         return {}
     return paths.draft(ctx, _about(scope, scope.module.title), kept)
@@ -201,6 +204,35 @@ def _others(snap: Before, module_id: str) -> dict[str, CardRec]:
     }
 
 
+def _gate_and_match(
+    ctx: Context,
+    snap: Before,
+    scope: Scope,
+    drafted: dict[str, CardRec],
+    found: list[wiki.Source],
+) -> tuple[dict[str, CardRec], list[str], dict[str, str]]:
+    """The gate and the match to the old cards, side by side.
+
+    The match reads every vetted card. When it paired a card the gate then
+    refused, it runs again on the kept cards only, so a refused card never
+    takes an old card a kept one could have had.
+    """
+    module_id = scope.module.id
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        early = pool.submit(_match, ctx, snap, module_id, drafted)
+        kept, refused = judge.gate_redraft(
+            ctx,
+            scope,
+            drafted,
+            (_titles(found), _others(snap, module_id)),
+            prompts.gate_old(snap, module_id),
+        )
+        matched = early.result()
+    if any(new not in kept for new in matched):
+        matched = _match(ctx, snap, module_id, kept)
+    return kept, refused, matched
+
+
 def build(ctx: Context, snap: Before, module_id: str) -> Result:
     """Redraft ``module_id`` of ``snap``; ``ctx.model`` must be the draft tier.
 
@@ -221,14 +253,7 @@ def build(ctx: Context, snap: Before, module_id: str) -> Result:
         out.dropped = ["no readable source for this module"]
         return out
     batch, vetted = _draft(ctx, snap, scope, found)
-    kept, refused = judge.gate_redraft(
-        ctx,
-        scope,
-        vetted.kept,
-        (_titles(found), _others(snap, module_id)),
-        prompts.gate_old(snap, module_id),
-    )
-    matched = _match(ctx, snap, module_id, kept)
+    kept, refused, matched = _gate_and_match(ctx, snap, scope, vetted.kept, found)
     with ThreadPoolExecutor(max_workers=1) as pool:  # paths while the audit runs
         early = pool.submit(_ahead, ctx, scope, kept)
         final = audit.run(
