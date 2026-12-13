@@ -5,11 +5,20 @@
 /// result lands, over the one `requests` listen every request shares
 /// (`request_hub.dart`). A retry re-PUTs the very same `req`: same rid,
 /// same `sent_at` (the first Send press), never a new rid.
+///
+/// The desktop page, served by the PC's own server on the loopback, hands
+/// `req` to that server instead (`POST /api/relay/{rid}`): the server
+/// writes it to RTDB and starts on it at once. A browser holds only 6
+/// HTTP/1.1 sockets to RTDB, and its streams can take them all, so a PUT
+/// from the page could wait a minute for one. If the local POST fails, the
+/// page PUTs to RTDB as before.
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:tutor/drill/drill_models.dart';
 import 'package:tutor/model/ids.dart';
@@ -156,8 +165,24 @@ class RequestRelay {
     required this.stream,
     required this.dev,
     required this.ulid,
+    Uri? local,
+    http.Client? localClient,
     int Function()? now,
-  }) : _now = now ?? (() => DateTime.now().millisecondsSinceEpoch);
+  }) : _local = local != null && localClient != null && isLoopback(local)
+           ? (local, localClient)
+           : null,
+       _now = now ?? (() => DateTime.now().millisecondsSinceEpoch);
+
+  /// How long the local server may take to take a request over.
+  static const localTimeout = Duration(seconds: 5);
+
+  /// Whether [base] is the PC's own server (the desktop page's origin).
+  static bool isLoopback(Uri base) =>
+      base.scheme == 'http' &&
+      const {'127.0.0.1', 'localhost', '[::1]', '::1'}.contains(base.host);
+
+  /// The desktop page's own server and the client to reach it, or null.
+  final (Uri, http.Client)? _local;
 
   /// REST client.
   final RtdbClient client;
@@ -196,7 +221,10 @@ class RequestRelay {
   /// new rid: retries are idempotent on the worker's done-map.
   Stream<RelayStatus> resend(PendingRequest pending) async* {
     try {
-      await client.put(Paths.requestReq(pending.rid), pending.req.toJson());
+      // No await at all off the desktop: the PUT starts in this same turn.
+      if (_local == null || !await _sendLocally(pending)) {
+        await client.put(Paths.requestReq(pending.rid), pending.req.toJson());
+      }
     } on Object catch (error) {
       // `on Object`: token failures and network errors alike mean "not
       // sent"; the UI offers Retry with this same pending request.
@@ -204,6 +232,28 @@ class RequestRelay {
       return;
     }
     yield* watch(pending.rid);
+  }
+
+  /// Hands [pending] to the PC's own server; false = PUT it to RTDB instead.
+  Future<bool> _sendLocally(PendingRequest pending) async {
+    final local = _local;
+    if (local == null) return false;
+    final (base, web) = local;
+    try {
+      final response = await web
+          .post(
+            base.resolve('/api/relay/${pending.rid}'),
+            headers: const {'content-type': 'application/json'},
+            body: jsonEncode(pending.req.toJson()),
+          )
+          .timeout(localTimeout);
+      return response.statusCode == 202;
+    } on Object {
+      // `on Object`: an old server (404), a refused socket or a timeout
+      // all mean the same thing: send it the old way. A late success is
+      // harmless, the PUT writes the very same `req`.
+      return false;
+    }
   }
 
   /// Follows `requests/{rid}` until a result; emits each distinct status.

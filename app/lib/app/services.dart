@@ -104,6 +104,9 @@ class TutorServices {
       stream: stream,
       dev: dev,
       ulid: ulid,
+      // The desktop page sends through the PC's own server (no RTDB socket).
+      local: wrapperBase,
+      localClient: web,
     );
     return TutorServices(
       config: config,

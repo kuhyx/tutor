@@ -20,7 +20,7 @@ import time
 from typing import TYPE_CHECKING
 
 from tutor.engine import Engine
-from tutor.relay import config, e2e, phases
+from tutor.relay import config, e2e, local_send, phases
 from tutor.relay.context import Wiring
 from tutor.relay.curriculum_sync import CurriculumSync
 from tutor.relay.done import DoneMap
@@ -68,7 +68,10 @@ def with_relay(app: Starlette, engine: Engine, sink: phases.PhaseSink) -> None:
             async with inner(host):
                 yield
             return
-        async with inner(host), running(Relay(engine, rtdb, sink, time.time)):
+        relay = Relay(engine, rtdb, sink, time.time)
+        # The desktop page's Send skips the browser's RTDB sockets.
+        host.router.routes.insert(0, local_send.route(relay))
+        async with inner(host), running(relay):
             yield
 
     app.router.lifespan_context = lifespan

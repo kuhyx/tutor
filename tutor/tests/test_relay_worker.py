@@ -219,7 +219,11 @@ def test_server_hosts_the_relay(
     cli.with_relay(app, eng, PhaseSink())
     with TestClient(app, base_url=BASE_URL) as client:
         assert client.get("/api/state").status_code == 200
+        stop = request("stop", {"session": "20200101-000000-abcd"})
+        sent = client.post(f"/api/relay/{RIDS[0]}", json=stop)
+        assert sent.status_code == 202  # the desktop page's fast Send
     assert fake.get("tutor/v1-e2e/meta") == worker.META
+    assert fake.get(f"tutor/v1-e2e/requests/{RIDS[0]}/req")["kind"] == "stop"
 
     def refuse() -> Any:
         msg = "no session"

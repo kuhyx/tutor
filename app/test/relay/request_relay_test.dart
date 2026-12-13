@@ -166,6 +166,82 @@ void main() {
     expect(wall.req.sentAt, greaterThan(1700000000000));
   });
 
+  group('the desktop page sends through its own server', () {
+    late List<http.Request> posts;
+    late int status;
+    late bool refuse;
+
+    RequestRelay desktop(Uri base) => RequestRelay(
+      client: relay.client,
+      stream: stream,
+      dev: _dev,
+      ulid: UlidGenerator(),
+      local: base,
+      localClient: MockClient((req) async {
+        if (refuse) throw http.ClientException('refused');
+        posts.add(req);
+        return http.Response('{}', status);
+      }),
+    );
+
+    setUp(() {
+      posts = [];
+      status = 202;
+      refuse = false;
+    });
+
+    Future<List<RelayStatus>> sendStop(RequestRelay r) async {
+      final pending = r.prepare(RequestBody.stop('20261012-170448-5b71'));
+      final statuses = <RelayStatus>[];
+      final sub = r.resend(pending).listen(statuses.add);
+      await pump();
+      feed(
+        pending.rid,
+        const RtdbPut('/', {
+          'result': {'ok': true, 'at': 1},
+        }),
+      );
+      await pump();
+      await sub.cancel();
+      return statuses;
+    }
+
+    test('a 202 skips the RTDB PUT', () async {
+      final r = desktop(Uri.parse('http://127.0.0.1:8778/#/session'));
+      expect(await sendStop(r), [isA<RelayDone>()]);
+      final post = posts.single;
+      expect(
+        post.url.toString(),
+        startsWith('http://127.0.0.1:8778/api/relay/'),
+      );
+      expect(post.headers['content-type'], startsWith('application/json'));
+      final body = jsonDecode(post.body) as Map<String, dynamic>;
+      expect(body['kind'], 'stop');
+      expect(body['created'], {'.sv': 'timestamp'});
+      expect(puts, isEmpty);
+    });
+
+    test('an old server or a refused socket falls back to RTDB', () async {
+      status = 404;
+      final r = desktop(Uri.parse('http://localhost:8778/'));
+      await sendStop(r);
+      expect(posts, hasLength(1));
+      expect(puts, hasLength(1));
+      refuse = true;
+      await sendStop(r);
+      expect(puts, hasLength(2));
+    });
+
+    test('a page served from elsewhere never posts', () async {
+      final r = desktop(Uri.parse('https://tutor.example.com/'));
+      await sendStop(r);
+      expect(posts, isEmpty);
+      expect(puts, hasLength(1));
+      expect(RequestRelay.isLoopback(Uri.parse('http://[::1]:8778/')), isTrue);
+      expect(RequestRelay.isLoopback(Uri.parse('https://127.0.0.1/')), isFalse);
+    });
+  });
+
   test('error texts', () {
     // The daily cap is gone (2026-11-22): an old worker's code is unknown.
     expect(kindText(null, 'daily_new_cap'), contains('daily_new_cap'));
