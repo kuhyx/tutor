@@ -18,7 +18,7 @@
 #   app/tool/test_chunks.sh --merge <dir>              every *.info under dir + the gate
 # The compact reporter keeps the "All tests passed!" verdict on CI (auto picks github there).
 # Every call ends under BUDGET_S: a started chunk is never one that would not fit (the slowest so far is the guess).
-# Needs: fvm (CI has plain flutter: used when fvm is absent), lcov, sha256sum; ~/.claude/scripts/capped.sh when present.
+# Needs: fvm (CI has plain flutter: used when fvm is absent), lcov (merge only), sha256sum; ~/.claude/scripts/capped.sh when present.
 # ============================================================================
 
 set -euo pipefail
@@ -85,6 +85,8 @@ gate() {
     # Merge the given lcov files into coverage/lcov.info and run the 100% gate.
     local info
     local -a merge=()
+    # Only the merge needs lcov: a CI shard (--only) runs without it.
+    command -v lcov >/dev/null || die "lcov missing: sudo pacman -S lcov"
     for info in "$@"; do merge+=(-a "$info"); done
     mkdir -p "$APP_DIR/coverage"
     lcov --quiet "${merge[@]}" -o "$APP_DIR/coverage/lcov.info" --ignore-errors empty,inconsistent >/dev/null
@@ -115,7 +117,6 @@ only_chunk() {
 }
 
 main() {
-    command -v lcov >/dev/null || die "lcov missing: sudo pacman -S lcov"
     case "${1:-}" in
         --only) only_chunk "${2:?--only needs a chunk index}"; return ;;
         --merge) merge_shards "${2:?--merge needs a directory}"; return ;;

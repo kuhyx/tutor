@@ -77,7 +77,7 @@ jobs:
         name: Tests
         env:
           TUTOR_TESTS_NEED_SANDBOX: "1"
-        run: xvfb-run -a .venv/bin/python -m pytest -p no:cacheprovider -q
+        run: xvfb-run -a .venv/bin/python -m pytest -p no:cacheprovider -q -n 4
       - if: matrix.task == 'pre-commit'
         name: Restore the pre-commit hook environments
         uses: actions/cache@v4
@@ -95,12 +95,12 @@ jobs:
   # The Flutter client: unit/widget tests. The Firebase identifiers are
   # gitignored (public repo), so CI compiles against empty placeholders.
   flutter-shards:
-    name: flutter test ${{ matrix.shard }}/4
+    name: flutter test ${{ matrix.shard }}/8
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     defaults:
       run:
         working-directory: app
@@ -111,8 +111,6 @@ jobs:
           flutter-version: 3.47.9
           channel: stable
           cache: true
-      - name: Install lcov for coverage merge
-        run: sudo apt-get update && sudo apt-get install -y lcov
       - run: flutter pub get
       - run: dart run tool/write_firebase_config.dart --placeholder
       # The suite is ~400 s of CPU on one 4-core runner (run 49013820992), so
@@ -120,7 +118,7 @@ jobs:
       # (The 48 small chunks are for the dev box's 60 s call cap only.)
       - name: Run this shard's tests
         env:
-          TEST_CHUNKS: "4"
+          TEST_CHUNKS: "8"
         run: bash tool/test_chunks.sh --only ${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         with:
@@ -152,5 +150,5 @@ jobs:
           path: app/shards
       - name: Merge the shards' coverage and run the 100% gate
         env:
-          TEST_CHUNKS: "4"
+          TEST_CHUNKS: "8"
         run: bash tool/test_chunks.sh --merge shards
