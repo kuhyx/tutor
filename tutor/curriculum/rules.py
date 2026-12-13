@@ -89,7 +89,7 @@ def module_reviewed(view: View, module_id: str, fold: Fold) -> bool:
 
 
 def unlocked(view: View, module: Module, fold: Fold) -> bool:
-    """Plan approved and every required module mastered.
+    """Plan approved, every required module mastered, no ``needs`` waiting.
 
     A module with a taught card stays unlocked whatever happens to its
     prerequisites (the contract's grandfather rule for migrated modules).
@@ -99,6 +99,8 @@ def unlocked(view: View, module: Module, fold: Fold) -> bool:
     taught = fold.taught_ids(view.subject)
     if any(cid in taught for cid, _ in view.module_cards(module.id)):
         return True
+    if module.waiting:  # another subject teaches something first (``needs``)
+        return False
     status = {m.id: m.status for m in view.plan.modules}
     return all(status.get(need) == "mastered" for need in module.requires)
 

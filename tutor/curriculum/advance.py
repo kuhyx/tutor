@@ -16,7 +16,7 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any
 
-from tutor.curriculum import rules
+from tutor.curriculum import needs, rules
 from tutor.curriculum.subject_store import LOCK, Change
 
 if TYPE_CHECKING:
@@ -59,5 +59,8 @@ def fold_and_advance(ctx: Context) -> dict[str, Any]:
     ``{"changed": [subject...], "generate": [[subject, module]...]}``.
     """
     folded = ctx.fold()
-    changed = [s for s in ctx.subjects.subjects() if _advance(ctx, s, folded)]
-    return {"changed": changed, "generate": [list(p) for p in pending(ctx)]}
+    changed = set(needs.refresh(ctx))
+    changed |= {s for s in ctx.subjects.subjects() if _advance(ctx, s, folded)}
+    again = needs.refresh(ctx)  # a mastery this pass opens what needs it
+    changed |= {s for s in again if _advance(ctx, s, folded)} | set(again)
+    return {"changed": sorted(changed), "generate": [list(p) for p in pending(ctx)]}

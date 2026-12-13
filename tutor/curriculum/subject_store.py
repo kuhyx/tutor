@@ -57,6 +57,9 @@ def plan_json(plan: Plan) -> dict[str, Any]:
                 del module[flag]
         if module["error_kind"] is None:
             del module["error_kind"]
+        for refs in ("needs", "waiting"):  # other subjects' (``needs``)
+            if not module[refs]:
+                del module[refs]
     if len(json.dumps(out, ensure_ascii=False).encode()) > MAX_PLAN_BYTES:
         msg = f"plan is over {MAX_PLAN_BYTES} bytes"
         raise bad(msg)

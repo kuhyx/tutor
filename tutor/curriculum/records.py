@@ -70,6 +70,21 @@ def id_list(raw: object, what: str) -> list[str]:
     return list(raw)
 
 
+def ref_list(raw: object, what: str) -> list[str]:
+    """Distinct ``subject`` or ``subject/module`` ids (``needs``)."""
+    refs = [str(r) for r in raw] if isinstance(raw, list) else []
+    if not isinstance(raw, list) or not all(
+        isinstance(r, str) and r.count("/") < 2 and all(map(valid_id, r.split("/")))
+        for r in raw
+    ):
+        msg = f"{what} must be a list of subject or subject/module ids"
+        raise bad(msg)
+    if len(set(refs)) != len(refs):
+        msg = f"{what} has duplicates"
+        raise bad(msg)
+    return refs
+
+
 def _int(raw: dict[str, Any], key: str, default: int = 0) -> int:
     value = raw.get(key, default)
     if not isinstance(value, int) or isinstance(value, bool):
@@ -135,6 +150,8 @@ class Module:  # pylint: disable=too-many-instance-attributes  # the contract's 
     error_kind: str | None = None  # codes.ERROR_KIND, set with ``error``
     pregenerated: bool = False  # cards drafted ahead, still locked for study
     repeat: bool = False  # a requested regeneration: the repeat tier drafts it
+    needs: list[str] = field(default_factory=list)  # other subjects' (``needs``)
+    waiting: list[str] = field(default_factory=list)  # ``needs`` not met yet
 
     @classmethod
     def from_json(cls, raw: object, *, client: bool = False) -> Module:
@@ -171,6 +188,8 @@ class Module:  # pylint: disable=too-many-instance-attributes  # the contract's 
             module.error_kind = _kind(raw)
             module.pregenerated = raw.get("pregenerated") is True
             module.repeat = raw.get("repeat") is True
+            module.needs = ref_list(raw.get("needs", []), "needs")
+            module.waiting = ref_list(raw.get("waiting", []), "waiting")
         return module
 
 

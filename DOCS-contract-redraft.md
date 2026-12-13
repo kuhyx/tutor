@@ -87,6 +87,10 @@ PC-only: nothing here is published to the phone. Part of
   - The card's module needs the new one, and its cards wait (`curriculum/plan_insert.py`).
   - No cap on the count of modules stops it.
   - A done subject turns `active` once more.
+  - A flag may want a whole new subject first, such as Lean.
+  - Then the fix adds that subject to the module's `needs` (`curriculum/flag_asks.py`).
+  - The fix picks a subject that you have, or drafts a new one.
+  - You still check a new subject's plan in the app, as for each subject.
   - The fix checks each proof in Lean when the subject wants Lean.
   - Lean's faults go back to the model; it gets four tries in all.
   - A new flag joins the fix that runs; the model keeps its last draft.

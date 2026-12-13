@@ -172,6 +172,12 @@ pass the same vectors.
 - `unlocked(m)` iff plan approved and every `requires` mastered. Modules
   without requires unlock on approve. A module with a taught card is always
   unlocked (covers the migrated ones).
+- A module may need a part of some other subject first (`needs`, `curriculum/needs.py`).
+  - `"lean-4/tactics"` names one module there; `"lean-4"` names the whole subject.
+  - Each sync writes the names it still waits on to `waiting`.
+  - The rules keep a module shut while its `waiting` list has a name.
+  - A name of a gone subject or module holds no module shut.
+  - The plan sends `needs` and `waiting` to the app when it has them.
 - Worker re-folds after every log change it sees (GET every 60 s and before
   every request; a phone review alone unlocks on the next one): writes module
   `status`/`recall`, starts generation for newly unlocked modules, sets subject

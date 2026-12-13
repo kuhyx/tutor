@@ -8,9 +8,10 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from tutor.curriculum import flag_fix, flag_scan, lean_check, plan_insert
+from tutor.curriculum import flag_fix, flag_scan, lean_check, plan_insert, plan_ops
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.redraft import run
+from tutor.tests._cur import module, subject
 from tutor.tests._redraft import car
 from tutor.tests.test_flag_scan import flag
 
@@ -34,6 +35,7 @@ def reply(**over: Any) -> dict[str, Any]:
         "requires": [],
         "note": "clearer front",
         "module": {"title": "", "summary": ""},
+        "subject": {"id": "", "goal": ""},
     }
     return {**base, **over}
 
@@ -192,3 +194,46 @@ def test_a_model_failure_raises_and_marks_nothing(tmp_path: Path) -> None:
     with pytest.raises(RequestError):
         _fix(ctx, Draft(RequestError("model_error", "down")))
     assert [f.card for f in flag_scan.open_cards(ctx)] == ["old-1"]
+
+
+def test_a_subject_ask_makes_the_module_need_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx, _ = car(tmp_path)
+    subject(ctx, "lean", modules=[module("tactics", status="ready"), module("y")])
+    flag(ctx, 1, "old-1")
+    draft = Draft(
+        reply(subject={"id": "nope", "goal": ""}),  # not listed: back to the model
+        reply(subject={"id": "lean/tactics", "goal": ""}),
+    )
+    out = _fix(ctx, draft)
+    assert (out.ok, out.tries, out.needs) == (True, 2, "lean/tactics")
+    assert "'nope' is not another subject" in draft.prompts[1]
+    assert '"lean"' in draft.prompts[0]  # the other subjects are shown
+    plan = ctx.subjects.plan("car")
+    assert plan is not None
+    assert plan.modules[0].waiting == ["lean/tactics"]
+    made: list[str] = []
+
+    def subject_new(body: dict[str, Any], c: Context) -> dict[str, Any]:
+        made.append(body["text"])
+        subject(c, "lean-4", modules=[module("p"), module("q"), module("r")])
+        return {"subject": "lean-4"}
+
+    monkeypatch.setattr(plan_ops, "subject_new", subject_new)
+    flag(ctx, 2, "old-2")
+    out = _fix(ctx, Draft(reply(subject={"id": "", "goal": "Learn Lean 4"})), "old-2")
+    assert (out.ok, out.needs, made) == (True, "lean-4", ["Learn Lean 4"])
+    plan = ctx.subjects.plan("car")
+    assert plan is not None
+    assert plan.modules[0].needs == ["lean/tactics", "lean-4"]
+
+
+def test_a_subject_added_meanwhile_sends_the_ask_back(tmp_path: Path) -> None:
+    ctx, _ = car(tmp_path)
+    flag(ctx, 1, "old-1")
+    draft = Draft(reply(subject={"id": "", "goal": "Lean"}), reply())
+    draft.hook = lambda n: subject(ctx, "lean") if n == 1 else None
+    out = _fix(ctx, draft)
+    assert (out.ok, out.tries, out.needs) == (True, 2, "")
+    assert "new subjects ['lean'] came meanwhile" in draft.prompts[1]
