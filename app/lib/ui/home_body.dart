@@ -5,6 +5,7 @@ library;
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:tutor/home/home_loader.dart';
+import 'package:tutor/home/lock_subjects.dart';
 import 'package:tutor/presence/presence_watcher.dart';
 import 'package:tutor/progress/card_progress.dart';
 import 'package:tutor/relay/request_runner.dart';
@@ -117,6 +118,10 @@ class HomeBody extends StatelessWidget {
     final today = data.today;
     final entry = sessionEntry(data.live, data.currentSubject);
     final retained = data.retainedDue > 0 && onReviewRetained != null;
+    // Due cards that hold new ones: the lock's LeetCode subjects' do not.
+    final holding = data.dueBySubject.entries
+        .where((e) => !lockSubjects.contains(e.key))
+        .fold(0, (sum, e) => sum + e.value);
     final scheme = Theme.of(context).colorScheme;
     // Wide: today on the left; subjects and a new one on the right.
     final first = <Widget>[
@@ -172,7 +177,7 @@ class HomeBody extends StatelessWidget {
                     icon: entry.kind.glyph,
                     semanticLabel: entry.semanticLabel,
                     tooltip: entry.kind.word,
-                    filled: !retained && data.due == 0,
+                    filled: !retained && holding == 0,
                     onPressed: () => onSession(entry),
                   ),
                   // Every subject's due cards. Nothing due: no button (kuhy,
@@ -184,7 +189,7 @@ class HomeBody extends StatelessWidget {
                       semanticLabel: 'Review (${data.due} due)',
                       count: data.due,
                       tint: scheme.primary,
-                      filled: !retained,
+                      filled: !retained && holding > 0,
                       tooltip: (l) => l.tooltip_review,
                       onPressed: onReview,
                     ),

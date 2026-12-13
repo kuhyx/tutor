@@ -117,11 +117,14 @@ def hold(ctx: Context, fold: Fold, now_ms: int, subject: str | None = None) -> R
     For a new card of a LeetCode subject the lock gates (``subject`` in
     ``theory_phase.GATED``) only that subject's own cards: "LeetCode is
     only LeetCode" (kuhy, 2026-12-13), and the lock shows its due cards
-    first anyway (leetcode-guard ``DOCS-review-first.md``).
+    first anyway (leetcode-guard ``DOCS-review-first.md``). Both ways: a
+    LeetCode subject's due cards never hold another subject's new card.
     """
     names = ctx.subjects.subjects()
     if subject in GATED:
         names = [name for name in names if name == subject]
+    else:  # and their due cards hold no other subject's new card
+        names = [name for name in names if name not in GATED]
     found = {name: ctx.subjects.cards(name) for name in names}
     rows = _rows(found, subjects(ctx), fold, now_ms)
     if not rows:

@@ -273,3 +273,6 @@ def test_a_leetcode_subject_waits_only_for_its_own_due_cards(tmp_path: Path) -> 
     own = retained.hold(ctx, ctx.fold(), T0, LC)
     assert own.cards == (f"{LC}/l1",)  # its own due card still holds it
     assert "car/a1" not in own.cards
+    others = retained.hold(ctx, ctx.fold(), T0)  # and it never holds car
+    assert f"{LC}/l1" not in others.cards
+    assert others.cards == ("taste/x",)

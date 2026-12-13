@@ -30,9 +30,10 @@ final int _month = DateTime.now().millisecondsSinceEpoch - 30 * 86400000;
 /// card x was taught a month ago (so it is due now, whatever the clock).
 Future<(FakeRtdb, FakeStream, TutorServices)> _setUp({
   String status = 'completed',
+  String id = 'taste',
 }) async {
   final db = fixtureDb();
-  db.root = setAt(db.root, 'tutor/v1-e2e/subjects/taste', {
+  db.root = setAt(db.root, 'tutor/v1-e2e/subjects/$id', {
     'meta': {
       'title': 'Product taste',
       'goal': 'taste',
@@ -60,8 +61,8 @@ Future<(FakeRtdb, FakeStream, TutorServices)> _setUp({
   });
   final stream = FakeStream();
   final s = await fixtureServices(db, stream);
-  await Catalog(client: db.client(), kv: s.kv).fetch('taste');
-  await s.events.record(TaughtEvent(subject: 'taste', card: 'x', at: _month));
+  await Catalog(client: db.client(), kv: s.kv).fetch(id);
+  await s.events.record(TaughtEvent(subject: id, card: 'x', at: _month));
   return (db, stream, s);
 }
 
@@ -162,6 +163,22 @@ void main() {
     expect(review.where((b) => b.filled), hasLength(1));
     final session = button('Continue session');
     expect(t.widgetList<GlyphButton>(session).any((b) => b.filled), isFalse);
+  });
+
+  testWidgets("Home: the lock's LeetCode cards never lead", (t) async {
+    final (_, _, s) = await _setUp(
+      status: 'active',
+      id: 'leetcode-easy-algorithms-in-typescript',
+    );
+    await pumpScreen(t, HomeScreen(services: s, onSignedOut: () {}));
+    Finder button(String label) => find.byWidgetPredicate(
+      (w) => w is GlyphButton && w.semanticLabel == label,
+    );
+    final review = t.widgetList<GlyphButton>(button('Review (1 due)'));
+    expect(review, isNotEmpty);
+    expect(review.where((b) => b.filled), isEmpty);
+    final session = button('Continue session');
+    expect(t.widgetList<GlyphButton>(session).any((b) => b.filled), isTrue);
   });
 
   testWidgets("a retained refusal opens those cards' review inline", (t) async {

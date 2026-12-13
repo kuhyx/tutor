@@ -89,3 +89,4 @@ The user wants the `LC` work to stay just `LC` work.
 - `GATED` lists the two `LC` subjects of `theory_phase.py`.
 - Due cards of other subjects never stop it.
 - So the lock never sends you to them.
+- Their own due cards never stop a new card of any other subject.
