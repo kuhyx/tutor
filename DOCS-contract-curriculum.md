@@ -178,6 +178,8 @@ pass the same vectors.
   - The rules keep a module shut while its `waiting` list has a name.
   - A name of a gone subject or module holds no module shut.
   - The plan sends `needs` and `waiting` to the app when it has them.
+  - A hand edit (`plan_edit`) may send `needs`; it never sets `waiting`.
+  - The app shows the `waiting` names on the module, with a sand clock.
 - Worker re-folds after every log change it sees (GET every 60 s and before
   every request; a phone review alone unlocks on the next one): writes module
   `status`/`recall`, starts generation for newly unlocked modules, sets subject

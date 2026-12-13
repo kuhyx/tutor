@@ -156,7 +156,11 @@ class _PlanFitState extends State<PlanFit> {
               ],
             )
           : ModuleMarkIcon(mark),
-      details: [if (!m.teachable) const TeachLock(), RecallStat(m.recall)],
+      details: [
+        if (!m.teachable) const TeachLock(),
+        if (m.waiting.isNotEmpty) WaitingFor(m.waiting, short: true),
+        RecallStat(m.recall),
+      ],
       marked: failed || reviewable,
       onMore: sheet,
     );

@@ -34,6 +34,8 @@ Module _with(
   recall: m.recall,
   cards: m.cards,
   error: m.error,
+  needs: m.needs,
+  waiting: m.waiting,
 );
 
 /// Renames module [i] (and optionally replaces its summary).

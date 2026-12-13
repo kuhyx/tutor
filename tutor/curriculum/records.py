@@ -74,7 +74,7 @@ def ref_list(raw: object, what: str) -> list[str]:
     """Distinct ``subject`` or ``subject/module`` ids (``needs``)."""
     refs = [str(r) for r in raw] if isinstance(raw, list) else []
     if not isinstance(raw, list) or not all(
-        isinstance(r, str) and r.count("/") < 2 and all(map(valid_id, r.split("/")))
+        isinstance(r, str) and r.count("/") <= 1 and all(map(valid_id, r.split("/")))
         for r in raw
     ):
         msg = f"{what} must be a list of subject or subject/module ids"
@@ -174,6 +174,7 @@ class Module:  # pylint: disable=too-many-instance-attributes  # the contract's 
             requires=id_list(raw.get("requires", []), "requires"),
             depth=max(1, _int(raw, "depth", 1)),
             prefixes=list(prefixes),
+            needs=ref_list(raw.get("needs", []), "needs"),
         )
         if not client:
             status = raw.get("status", "locked")
@@ -188,7 +189,6 @@ class Module:  # pylint: disable=too-many-instance-attributes  # the contract's 
             module.error_kind = _kind(raw)
             module.pregenerated = raw.get("pregenerated") is True
             module.repeat = raw.get("repeat") is True
-            module.needs = ref_list(raw.get("needs", []), "needs")
             module.waiting = ref_list(raw.get("waiting", []), "waiting")
         return module
 

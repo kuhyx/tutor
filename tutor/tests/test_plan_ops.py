@@ -98,8 +98,9 @@ def test_revise_edit_conflicts(made: tuple[Context, Fakes]) -> None:
     mods = [
         {"id": "p", "title": "P"},
         {"id": "q", "title": "Q", "requires": ["p"]},
-        {"id": "r", "title": "R", "status": "ready"},
+        {"id": "r", "title": "R", "status": "ready", "waiting": ["lean"]},
     ]
+    mods[0]["needs"] = ["lean/tactics"]  # a hand edit keeps needs, not waiting
     assert plan_ops.plan_edit(
         {"subject": subj, "plan_rev": 2, "modules": mods}, ctx
     ) == {"plan_rev": 3}
@@ -109,6 +110,10 @@ def test_revise_edit_conflicts(made: tuple[Context, Fakes]) -> None:
         ("p", "locked", 1),
         ("q", "locked", 1),
         ("r", "locked", 1),
+    ]
+    assert [(m.needs, m.waiting) for m in plan.modules[::2]] == [
+        (["lean/tactics"], []),
+        ([], []),
     ]
     assert (
         _code(plan_ops.plan_edit, {"subject": subj, "plan_rev": 3, "modules": "x"}, ctx)

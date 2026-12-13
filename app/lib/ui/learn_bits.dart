@@ -190,6 +190,48 @@ class TeachLock extends StatelessWidget {
 /// [TeachLock]'s spoken word (also in a module tile's merged label).
 const teachLockLabel = 'Not teachable now';
 
+/// What a module still waits for in another subject (`waiting`): an
+/// hourglass and the refs, `subject` or `subject → module`.
+class WaitingFor extends StatelessWidget {
+  /// Creates the line for [refs].
+  const new(this.refs, {this.short = false, super.key});
+
+  /// The module's `waiting`.
+  final List<String> refs;
+
+  /// The hourglass alone (a phone grid tile; its sheet says the rest).
+  final bool short;
+
+  @override
+  Widget build(BuildContext context) {
+    final glass = Icon(
+      Icons.hourglass_empty,
+      color: Theme.of(context).colorScheme.outline,
+    );
+    return SpokenLabel(
+      semanticLabel: waitingLabel(refs),
+      child: short
+          ? glass
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                glass,
+                const SizedBox(width: AppSpacing.xs),
+                Flexible(child: Text(refs.map(waitingRef).join(', '))),
+              ],
+            ),
+    );
+  }
+}
+
+/// One `waiting` ref as words: `lean-4/tactics` -> `lean 4 → tactics`.
+String waitingRef(String ref) =>
+    ref.replaceAll('-', ' ').replaceFirst('/', ' → ');
+
+/// [WaitingFor]'s spoken words (also in a module tile's merged label).
+String waitingLabel(List<String> refs) =>
+    'Waits for ${refs.map(waitingRef).join(', ')}';
+
 /// Recall as a percent number (`62%`), tinted like a bar.
 class RecallStat extends StatelessWidget {
   /// Creates the stat.

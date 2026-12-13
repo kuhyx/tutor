@@ -41,6 +41,8 @@ class Module {
     this.error,
     this.errorKind = ErrorKind.other,
     this.teachable = true,
+    this.needs = const [],
+    this.waiting = const [],
   });
 
   /// Parses a module.
@@ -59,6 +61,8 @@ class Module {
       error: strOr(j, 'error'),
       errorKind: ErrorKind.parse(j['error_kind']),
       teachable: flag(j, 'teachable', fallback: true),
+      needs: strings(j, 'needs'),
+      waiting: strings(j, 'waiting'),
     );
   }
 
@@ -101,6 +105,14 @@ class Module {
   /// ([toJson] is the `plan_edit` body).
   final bool teachable;
 
+  /// What another subject must teach first: `subject` (all of it) or
+  /// `subject/module` (curriculum §2).
+  final List<String> needs;
+
+  /// The [needs] not met yet (worker-derived): the module stays locked
+  /// while any is left. Never sent back.
+  final List<String> waiting;
+
   /// Wire form (empty lists omitted: RTDB stores none).
   Json toJson() => compact({
     'id': id,
@@ -109,6 +121,7 @@ class Module {
     'requires': requires.isEmpty ? null : requires,
     'depth': depth,
     'prefixes': prefixes.isEmpty ? null : prefixes,
+    'needs': needs.isEmpty ? null : needs,
     'status': status.name,
     'recall': recall,
     'cards': cards,

@@ -65,6 +65,7 @@ class ModuleProgressTile extends StatelessWidget {
       semanticLabel: [
         badge,
         if (!m.teachable) teachLockLabel,
+        if (m.waiting.isNotEmpty) waitingLabel(m.waiting),
         if (m.cards > 0) '${m.cards} cards',
         if (counted) tally!.doneText,
         'recall ${(m.recall * 100).round()}%',
@@ -76,6 +77,7 @@ class ModuleProgressTile extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (!m.teachable) const TeachLock(),
+          if (m.waiting.isNotEmpty) WaitingFor(m.waiting),
           if (m.cards > 0) GlyphStat(Icons.style_outlined, '${m.cards}'),
           if (counted) TallyRow(tally!),
           RecallStat(m.recall),
