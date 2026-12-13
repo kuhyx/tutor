@@ -15,7 +15,7 @@ Split out of `DOCS-contract.md` §6, §7 and §8 (the contract wins on any confl
 "msgs/m0008": {"role":"learner","text":"...","at":ms,"rid":"...","dev":"..."}
 "msgs/m0009": {"role":"card","text":"<front>","card_id":"ld-y"}
 "receipts/r0003": {"entry_id":"<sid>-m6","recorded":true,"minutes":1,"minutes_today":23,"error":null,"at":ms}
-"user": {"archived":true}, "progress": {"rid":"...","steps":{"s0001":STEP,"s0002":STEP}}
+"user": {"archived":true}, "progress": {"rid":"...","steps":{"s0001":STEP,"s0002":STEP},"draft":{"e1":{"c0001":"text"}}}
 ```
 - `busy` null when idle; `check`/`check_result` may be null. `user` is
   client-written; the live session can't be archived. `choices[i]` belongs to `questions[i]`, `check.choices` to the check: `[]` or 3 short answers (one right, unmarked). RTDB drops empty lists, so a client reads a missing `choices`, a missing index or null as `[]` (old transcripts have none). A box still holding a tapped choice, unedited, is sent as `A: <choice> (picked option)`; a tapped check answer never passes on its own (`tutor/picked.py`): the server takes back any pass, mastery and `card_done`, and a typed one-sentence why (check `choices` `[]`) is what passes.
@@ -74,3 +74,12 @@ Split out of `DOCS-contract.md` §6, §7 and §8 (the contract wins on any confl
   schemdraw output from the closed element set only, never model markup.
   Worker asserts no `<script>`, `<foreignObject>`, external `href`. Client
   renders with flutter_svg.
+
+`progress/draft` holds the tutor's text while the model writes it.
+Only a turn that asks for no image fills it.
+The image check may change the text of the rest.
+`TURN_SCHEMA` puts `images` first, so the model picks each image first.
+The worker adds only the new text, as `c0001`, `c0002`, and so on.
+The worker starts a new `e{n}` when the text starts from scratch.
+The app shows the top `n`.
+The sent message takes its place when `busy` and `progress` go.

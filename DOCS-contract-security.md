@@ -34,6 +34,7 @@ Split out of `DOCS-contract.md` §10 and §12 (the contract wins on any conflict
   `sessions/*/progress/rid`. Any other write is refused (fail closed); a
   write never lands inside a unit. Tables: `tutor/relay/e2e.py`,
   `app/lib/sync/e2e_seal.dart`; parity vectors `contract/e2e_vectors.json`.
+- The worker seals each `sessions/*/progress/draft/*/*` piece on its own.
 - A unit that does not open reads as absent; a unit without `_e2e` (legacy
   plaintext) is accepted.
 - Locked (no or wrong password): the worker retries its startup and writes

@@ -65,6 +65,11 @@ class ChatTurns extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final busy = this.busy;
+    // The reply as it is written, for the request in flight only.
+    final progress = view.progress;
+    final draft = busy != null && progress?.rid == busy.rid
+        ? progress!.draft
+        : '';
     final turns = [
       for (final (i, m) in messages.indexed)
         _tile(context, m, latest: i == messages.length - 1),
@@ -74,6 +79,11 @@ class ChatTurns extends StatelessWidget {
           pending: true,
         ),
       if (busy != null) liveTrace(busy, view.progress),
+      if (draft.isNotEmpty)
+        MessageTile(
+          message: Message(role: 'tutor', text: draft),
+          drafting: true,
+        ),
     ];
     if (isCompact(context)) {
       return FitPages(

@@ -43,6 +43,7 @@ final RelayLayout kTutorLayout = RelayLayout(
     'sessions/*/receipts/*': {},
     'sessions/*/user/*': {},
     'sessions/*/progress/steps/*': {},
+    'sessions/*/progress/draft/*/*': {},
     'session_index/*': {},
     'subjects/*/meta': {},
     'subjects/*/plan': {},

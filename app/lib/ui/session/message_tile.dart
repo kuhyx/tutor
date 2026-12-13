@@ -27,6 +27,7 @@ class MessageTile extends StatefulWidget {
     this.onReport,
     this.questionsAsBoxes = false,
     this.pending = false,
+    this.drafting = false,
     this.mediaHeight,
     super.key,
   });
@@ -45,6 +46,10 @@ class MessageTile extends StatefulWidget {
 
   /// A learner text not yet answered (DOCS-contract §6 `busy.text`).
   final bool pending;
+
+  /// The tutor's reply while it is still written (DOCS-contract §6
+  /// `progress.draft`); the sent message replaces it.
+  final bool drafting;
 
   @override
   State<MessageTile> createState() => _MessageTileState();
@@ -135,6 +140,11 @@ class _MessageTileState extends State<MessageTile> {
             semanticLabel: 'You (sending...)',
             liveRegion: true,
             child: Icon(Icons.schedule_send_outlined, size: 16),
+          ),
+        if (widget.drafting)
+          const SpokenLabel(
+            semanticLabel: 'Tutor (writing...)',
+            child: Icon(Icons.edit_note, size: 16),
           ),
         MarkdownText(m.text),
         if (tutor && _thinking && m.trace.isNotEmpty)

@@ -90,10 +90,11 @@ Worker streams `requests` (kept small by GC). Per rid, in key order:
    412 -> skip.
 3. Lease 300 s (model turn <=240 s + image check); renew every 60 s via
    if-match PUT; `attempt` > 3 -> result `gave_up`.
-4. Phases (in `claim`, mirrored to `sessions/{sid}/meta.busy`):
-   `claimed -> thinking -> images -> checking_images -> publishing`. **The reply
-   never streams**: image check + picture guard rewrite the draft, streaming would
-   show sentences later withdrawn. The model's thinking and tool calls do: `progress` (§6).
+4. The worker writes each phase to `claim` and to `sessions/{sid}/meta.busy`:
+   `claimed -> thinking -> images -> checking_images -> publishing`.
+   The worker streams the tutor's text to `progress/draft` when the turn wants no image.
+   The image check may change the text of the rest.
+   It always streams the model's thoughts and tool calls to `progress` (§6).
 5. Commit locally (jsonl + done-map), publish projection, then PUT `result`:
    `{"ok":true,"at":ms,"data":{...}}` or
    `{"ok":false,"at":ms,"code":"not_live","error":"session is not live","retry":false}`.

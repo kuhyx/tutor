@@ -126,4 +126,57 @@ void main() {
     expect(bySpoken('Researching...'), findsOneWidget);
     expect(find.text('why coil'), findsOneWidget);
   });
+
+  testWidgets('the reply shows while written, then the sent one replaces it', (
+    t,
+  ) async {
+    final db = fixtureDb();
+    final stream = FakeStream();
+    final s = await fixtureServices(db, stream);
+    await pumpScreen(t, SessionScreen(services: s), settle: false);
+    for (final path in ['tutor/v1-e2e/live', '$_base/meta', '$_base/msgs']) {
+      stream.emit(path, RtdbPut('/', getAt(db.root, path)));
+      await t.pump();
+    }
+    stream
+      ..emit(
+        '$_base/meta',
+        const RtdbPatch('/', {
+          'busy': {'rid': _rid, 'phase': 'thinking', 'since': 1, 'text': 'hi'},
+        }),
+      )
+      ..emit(
+        '$_base/progress',
+        const RtdbPut('/', {
+          'rid': _rid,
+          'draft': {
+            'e1': {'c0001': 'The spark plug '},
+          },
+        }),
+      )
+      ..emit(
+        '$_base/progress',
+        const RtdbPatch('/draft/e1', {'c0002': 'fires the mix.'}),
+      );
+    await t.pump();
+    final draft = find.textContaining(
+      'The spark plug fires the mix.',
+      findRichText: true,
+    );
+    expect(draft, findsOneWidget);
+    expect(bySpoken('Tutor (writing...)'), findsOneWidget);
+
+    stream
+      ..emit('$_base/meta', const RtdbPatch('/', {'busy': null}))
+      ..emit('$_base/progress', const RtdbPut('/', null))
+      ..emit(
+        '$_base/msgs',
+        const RtdbPatch('/', {
+          'm0005': {'role': 'tutor', 'text': 'The spark plug fires the mix.'},
+        }),
+      );
+    await t.pump();
+    expect(draft, findsOneWidget); // the sent message, not a second copy
+    expect(bySpoken('Tutor (writing...)'), findsNothing);
+  });
 }

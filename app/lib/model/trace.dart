@@ -71,7 +71,7 @@ List<TraceStep> parseTrace(Object? raw) {
 /// `sessions/{sid}/progress`: the trace of the request being served.
 class LiveProgress {
   /// Creates the record.
-  const new({required this.rid, this.steps = const []});
+  const new({required this.rid, this.steps = const [], this.draft = ''});
 
   /// The request it belongs to (shown only while `meta.busy.rid` matches).
   final String rid;
@@ -79,11 +79,35 @@ class LiveProgress {
   /// Steps so far.
   final List<TraceStep> steps;
 
+  /// The reply's text so far (`draft`: only a turn that asks for no
+  /// picture streams it); empty when none.
+  final String draft;
+
   /// Parses the node; null when absent or without a `rid`.
   static LiveProgress? parse(Object? node) {
     if (node is! Map<String, dynamic>) return null;
     final rid = node['rid'];
     if (rid is! String) return null;
-    return LiveProgress(rid: rid, steps: parseTrace(node['steps']));
+    return LiveProgress(
+      rid: rid,
+      steps: parseTrace(node['steps']),
+      draft: parseDraft(node['draft']),
+    );
+  }
+
+  /// `draft`: `e{n}` -> `c0001`... text pieces; the highest `n` is the
+  /// latest start, its pieces joined in key order.
+  static String parseDraft(Object? node) {
+    if (node is! Map<String, dynamic>) return '';
+    int epoch(String k) => int.tryParse(k.substring(1)) ?? -1;
+    final keys = node.keys.where((k) => k.startsWith('e') && epoch(k) >= 0);
+    if (keys.isEmpty) return '';
+    final last = keys.reduce((a, b) => epoch(a) >= epoch(b) ? a : b);
+    final pieces = node[last];
+    if (pieces is! Map<String, dynamic>) return '';
+    return [
+      for (final k in pieces.keys.toList()..sort())
+        if (pieces[k] is String) pieces[k] as String,
+    ].join();
   }
 }

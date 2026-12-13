@@ -99,6 +99,13 @@ _CIRCUIT: Final = {
 TURN_SCHEMA: Final = {
     "type": "object",
     "properties": {
+        # Before ``message``: a turn known to ask no picture streams its text
+        # while written (``tutor.draft_scan``); key order is writing order.
+        "images": {
+            "type": "array",
+            "description": _IMAGES_DOC,
+            "items": {"anyOf": [_IMAGE_REQUEST, crop.SCHEMA, _STR]},
+        },
         "message": _STR,
         # Each question or task for the learner, one per entry; the page gives
         # every one its own answer box, so none is copied out of `message`.
@@ -131,11 +138,6 @@ TURN_SCHEMA: Final = {
                 "additionalProperties": False,
             }
         ),
-        "images": {
-            "type": "array",
-            "description": _IMAGES_DOC,
-            "items": {"anyOf": [_IMAGE_REQUEST, crop.SCHEMA, _STR]},
-        },
         "diagram": _nullable(
             {
                 "type": "object",

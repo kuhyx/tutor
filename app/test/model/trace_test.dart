@@ -66,4 +66,19 @@ void main() {
     expect(LiveProgress.parse({'steps': <String, Object?>{}}), isNull);
     expect(LiveProgress.parse({'rid': 'r'})!.steps, isEmpty);
   });
+
+  test('the draft: the latest start, its pieces in key order', () {
+    final p = LiveProgress.parse({
+      'rid': 'r',
+      'draft': {
+        'e1': {'c0001': 'old'},
+        'e2': {'c0002': ' there', 'c0001': 'Hi', 'c0003': 7},
+        'x': {'c0001': 'no'},
+      },
+    });
+    expect(p!.draft, 'Hi there');
+    expect(LiveProgress.parse({'rid': 'r'})!.draft, '');
+    expect(LiveProgress.parseDraft({'e1': 'flat'}), '');
+    expect(LiveProgress.parseDraft('no'), '');
+  });
 }

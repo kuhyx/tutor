@@ -78,6 +78,7 @@ RULES: Final = Layout(
         "sessions/*/receipts/*": frozenset(),
         "sessions/*/user/*": frozenset(),
         "sessions/*/progress/steps/*": frozenset(),
+        "sessions/*/progress/draft/*/*": frozenset(),
         "session_index/*": frozenset(),
         "subjects/*/meta": frozenset(),
         "subjects/*/plan": frozenset(),

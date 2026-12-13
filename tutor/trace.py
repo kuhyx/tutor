@@ -9,7 +9,9 @@ SDK streams summarized thinking as ``thinking_delta`` events (with
 
 The trace is stored with the tutor turn (``ui.trace``) and published; it is
 NEVER fed back to the model (the resume primer reads text and questions only).
-The reply's draft text is not traced: the image check may rewrite it.
+The reply's text is not a step. While it streams, :attr:`Trace.draft` holds
+it, but only for a turn that asks for no picture (``tutor.draft_scan``): the
+picture check may rewrite any other.
 """
 
 from __future__ import annotations
@@ -18,6 +20,8 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Final
 
 from claude_agent_sdk import AssistantMessage, StreamEvent, ThinkingBlock, ToolUseBlock
+
+from tutor.draft_scan import Scanner
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Iterable
@@ -78,6 +82,12 @@ class Trace:
     _thinking: int = 0  # thinking characters kept (the cap counts these)
     _streamed: bool = False  # deltas seen: whole ThinkingBlocks repeat them
     _tools: int = 0
+    # The reply so far (no-picture turns only); a new epoch when the CLI asks
+    # the model for its output again.
+    draft: str = ""
+    draft_epoch: int = 0
+    _out: int | None = None  # the content block index of the output call
+    _scan: Scanner = field(default_factory=Scanner)
 
     def steps(self) -> list[dict[str, str]]:
         """The steps so far, in order."""
@@ -98,14 +108,39 @@ class Trace:
         kind = event.get("type")
         if kind == "content_block_start":
             block = event.get("content_block") or {}
+            if block.get("type") == "tool_use" and block.get("name") in _HIDDEN_TOOLS:
+                return self._output_starts(event.get("index"))
             if block.get("type") == "thinking" and self._last_is_thinking():
                 return self._think(_BREAK)
             return False
         delta = event.get("delta") or {}
+        if (
+            kind == "content_block_delta"
+            and delta.get("type") == "input_json_delta"
+            and self._out is not None
+            and event.get("index") == self._out
+        ):
+            return self._output_grows(str(delta.get("partial_json", "")))
         if kind == "content_block_delta" and delta.get("type") == "thinking_delta":
             self._streamed = True
             return self._think(str(delta.get("thinking", "")))
         return False
+
+    def _output_starts(self, index: object) -> bool:
+        shown = bool(self.draft)
+        self._out = index if isinstance(index, int) else None
+        self._scan = Scanner()
+        self.draft_epoch += 1
+        self.draft = ""
+        return shown
+
+    def _output_grows(self, piece: str) -> bool:
+        self._scan.feed(piece)
+        text = self._scan.draft()
+        if len(text) <= len(self.draft):
+            return False
+        self.draft = text
+        return True
 
     def _block(self, block: object) -> bool:
         if isinstance(block, ThinkingBlock):
