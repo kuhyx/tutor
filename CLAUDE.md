@@ -9,6 +9,9 @@ Read README.md first. These are the invariants that are easy to break.
   while a reply is in flight. The live server is `tutor.service`; never
   stop or restart it by hand mid-session, and never start a second server
   on :8778 (same relay device id: it would steal the live worker's claims).
+- **Always deploy a finished change yourself.** Once a change to the app or
+  server passes its tests, run `scripts/deploy.sh` without asking (the user
+  standing order, 2026-12-07); report the result, and say why if it refused.
 - **The HTTP server only answers its own page.** `tutor/local_guard.py`
   refuses (403) any Host that is not a loopback origin of the bound port and
   requires `application/json` (415) plus a same-origin `Origin`, if sent, on

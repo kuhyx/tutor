@@ -154,6 +154,7 @@ void main() {
                 author: 'A. Author',
                 licence: 'CC BY-SA 4.0',
                 pageUrl: 'https://commons.wikimedia.org/wiki/File:X.png',
+                crop: ImgCrop(0.5, 0.5, 1, 1),
               ),
             ),
             DiagramView(Dgm(title: 'Relay', svg: 'not svg')),

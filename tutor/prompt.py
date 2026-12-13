@@ -165,9 +165,16 @@ def image_check(labels: list[str]) -> tuple[str, str]:
     ask = (
         "Look at each picture. Keep one only if it clearly shows what you "
         "meant to show and helps this learner; drop it if it shows something "
-        "else, is unreadable or would mislead. Reply with the same structured "
-        "object: `images` = the numbers of the pictures to keep as strings "
-        '(e.g. ["1"], or [] to drop all); `message` = your last message '
+        "else, is unreadable or would mislead. If only part of a picture "
+        "is what you mean (one panel of several, a detail of a big scene), "
+        "crop to that part instead of steering the learner past the rest: "
+        'give it as {"picture": "1", "crop": [left, top, right, bottom]} in '
+        "percent of its width and height (0-100, from the top-left), with a "
+        "small margin so no label or line is cut; the learner then sees only "
+        "that part. Reply with the same structured "
+        "object: `images` = the pictures to keep, each its number as a string "
+        'or a crop as above (e.g. ["1"], [{"picture": "2", "crop": '
+        "[50, 50, 100, 100]}], or [] to drop all); `message` = your last message "
         "rewritten as the final text the learner reads. Refer only to kept "
         "pictures and describe concretely what is visible in them (no "
         '"should show", no guessing); if you keep none, do not mention '

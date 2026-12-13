@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Final
 
-from tutor import asks, card_requests, newlines, wording
+from tutor import asks, card_requests, crop, newlines, wording
 from tutor import choices as choices_mod
 
 ELEMENT_KINDS: Final = (
@@ -52,8 +52,10 @@ _IMAGES_DOC: Final = (
     '{"terms": [...]}: 1 to 3 alternative Commons search terms for the SAME '
     "thing, best first (2-3 plain words each); the app uses the first that "
     "finds a picture you then approve. A plain string is one term. In the "
-    "picture-check reply instead: the numbers of the pictures to keep, as "
-    "strings."
+    "picture-check reply instead: the pictures to keep, each its number as "
+    'a string ("1", shown whole) or {"picture": "1", "crop": [left, top, '
+    "right, bottom]} to show only that part, in percent of the picture's "
+    "width and height."
 )
 _CHOICES_DOC: Final = (
     "One entry per `questions` entry, same order. A question with one right "
@@ -132,7 +134,7 @@ TURN_SCHEMA: Final = {
         "images": {
             "type": "array",
             "description": _IMAGES_DOC,
-            "items": {"anyOf": [_IMAGE_REQUEST, _STR]},
+            "items": {"anyOf": [_IMAGE_REQUEST, crop.SCHEMA, _STR]},
         },
         "diagram": _nullable(
             {
@@ -180,7 +182,10 @@ def image_requests(raw: object) -> tuple[tuple[str, ...], ...]:
     """
     found = []
     for item in raw if isinstance(raw, (list, tuple)) else ():
-        terms = item.get("terms", []) if isinstance(item, dict) else item
+        if isinstance(item, dict):  # a kept picture is its number, cropped or not
+            terms = item.get("terms", [item["picture"]] if "picture" in item else [])
+        else:
+            terms = item
         if not isinstance(terms, (list, tuple)):
             terms = [terms]
         kept = tuple(t for x in terms if (t := str(x).strip()))
@@ -201,6 +206,8 @@ class TutorTurn:
     check: dict[str, Any] | None = None
     check_result: dict[str, Any] | None = None
     images: tuple[tuple[str, ...], ...] = ()
+    # Picture-check reply only: picture number -> the part to show (``crop``).
+    crops: dict[str, crop.Box] = field(default_factory=dict)
     diagram: dict[str, Any] | None = None
     concepts_mastered: tuple[str, ...] = ()
     card_done: bool = False
@@ -242,6 +249,7 @@ class TutorTurn:
             check=choices_mod.repair_check(raw["check"]),
             check_result=result,
             images=image_requests(raw["images"]),
+            crops=crop.requested(raw["images"]),
             diagram=raw["diagram"],
             concepts_mastered=tuple(str(x) for x in raw["concepts_mastered"]),
             card_done=bool(raw["card_done"]),

@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from claude_agent_sdk import ClaudeSDKError
 
-from tutor import choices, diagrams, images
+from tutor import choices, crop, diagrams, images
 from tutor.picture_guard import unseen_picture_guard
 from tutor.prompt import image_check
 
@@ -168,19 +168,27 @@ async def _offer(groups: list[list[images.CommonsImage]]) -> list[dict[str, Any]
 
 def _kept(
     groups: list[list[images.CommonsImage]], keep: set[str]
-) -> list[images.CommonsImage]:
-    """The first picture of each request whose number the model kept."""
-    kept: list[images.CommonsImage] = []
+) -> list[tuple[str, images.CommonsImage]]:
+    """The first picture of each request whose number the model kept, numbered."""
+    kept: list[tuple[str, images.CommonsImage]] = []
     number = 0
     for group in groups:
         chosen = None
         for image in group:
             number += 1
             if chosen is None and str(number) in keep:
-                chosen = image
+                chosen = (str(number), image)
         if chosen is not None:
             kept.append(chosen)
     return kept
+
+
+def _shown(image: images.CommonsImage, part: crop.Box | None) -> dict[str, Any]:
+    """A kept picture as the page message carries it, with its crop if any."""
+    shown: dict[str, Any] = image.to_json()
+    if part is not None:
+        shown["crop"] = list(part)
+    return shown
 
 
 async def check_images(
@@ -209,17 +217,21 @@ async def check_images(
         live.store.log(live.conv.session_id, {"type": "image_check", "error": str(err)})
         return
     keep = {"".join(c for c in n if c.isdigit()) for r in checked.images for n in r}
-    kept = _kept(found, keep)
+    numbered = _kept(found, keep)
+    kept = [img for _, img in numbered]
     offered = [img for group in found for img in group]
     message["text"] = checked.message
-    message["images"] = [img.to_json() for img in kept]
+    message["images"] = [_shown(img, checked.crops.get(n)) for n, img in numbered]
     if kept and checked.questions:  # reworded to point at a kept picture
         own = (turn.check or {}).get("question")
         message["questions"], message["choices"] = choices.boxes(
             checked.questions, choices.reworded(checked, turn), own
         )
+    cropped = {img.title for n, img in numbered if n in checked.crops}
     for img in offered:
         verdict = "shown" if img in kept else "dropped after you looked at it"
+        if img.title in cropped:
+            verdict = "shown cropped as you asked"
         live.conv.notes.append(f"image {verdict} for {img.term!r}: {img.title}")
     live.store.log(
         live.conv.session_id,
@@ -228,6 +240,7 @@ async def check_images(
             "draft": turn.message,
             "offered": [img.title for img in offered],
             "kept": [img.title for img in kept],
+            "cropped": sorted(cropped),
             "seconds": round(time.monotonic() - started, 1),
             "session_cost_usd": reply.cost_usd,  # cumulative, per the CLI
         },

@@ -65,7 +65,8 @@ def test_schema_images_take_alternatives_and_old_strings() -> None:
     images = properties["images"]
     assert "NO limit" in images["description"]
     kinds = [alt.get("type") for alt in images["items"]["anyOf"]]
-    assert kinds == ["object", "string"]
+    assert kinds == ["object", "object", "string"]  # request, kept crop, term
+    assert "crop" in images["items"]["anyOf"][1]["required"]
 
 
 def test_from_json_accepts_null_check_result() -> None:

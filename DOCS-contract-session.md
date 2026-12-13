@@ -62,6 +62,14 @@ Split out of `DOCS-contract.md` §6, §7 and §8 (the contract wins on any confl
   shows "author · licence" linked to `page_url` under every picture, uses the
   HTTP cache; on load failure shows attribution + link only. B3 verifies
   hotlinking on device (descriptive User-Agent).
+- An `IMG` may hold a `crop` box: `[left,top,right,bottom]`, each from 0 to 1.
+  The tutor picks the box when it checks the shot (2026-12-07).
+  `tutor/crop.py` drops a box with a side of less than 0.1.
+  The app then shows just that part of the same file.
+  It draws that part on a light ground.
+  The app puts a crop mark in the line that names the source.
+  `CC BY-SA` asks us to mark each change, and that mark does it.
+  With a bad box, the app shows the whole shot.
 - `DGM` = `{"title","svg":"<svg ...>"}` inline, <=8 KB, <=2 per message;
   schemdraw output from the closed element set only, never model markup.
   Worker asserts no `<script>`, `<foreignObject>`, external `href`. Client

@@ -13,7 +13,7 @@ import logging
 import re
 from typing import TYPE_CHECKING, Any, Final
 
-from tutor import diagrams
+from tutor import crop, diagrams
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -42,13 +42,17 @@ def image(raw: dict[str, Any], resolve: Callable[[str], str | None]) -> dict[str
 
     ``url`` is the cached Commons thumbnail URL, else resolved from the file
     page (pictures cached before the relay), else left out: the client then
-    shows the attribution and link only.
+    shows the attribution and link only. ``crop`` (the part the tutor chose
+    to show, as fractions) is passed on only if it is still a sound box.
     """
-    node = {k: str(raw.get(k) or "")[:_FIELD_MAX] for k in _IMG_FIELDS}
+    node: dict[str, Any] = {k: str(raw.get(k) or "")[:_FIELD_MAX] for k in _IMG_FIELDS}
     url = str(raw.get("url") or "") or (resolve(node["page_url"]) or "")
     url = url.split("?", 1)[0]  # Commons appends utm_* tracking parameters
     if url.startswith(IMAGE_HOSTS):
         node["url"] = url
+    part = crop.box(raw.get("crop"), 1.0)
+    if part is not None:
+        node["crop"] = list(part)
     return node
 
 

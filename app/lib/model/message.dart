@@ -8,7 +8,7 @@ import 'package:tutor/model/json.dart';
 import 'package:tutor/model/media.dart';
 import 'package:tutor/model/trace.dart';
 
-export 'package:tutor/model/media.dart' show Dgm, Img;
+export 'package:tutor/model/media.dart' show Dgm, Img, ImgCrop;
 
 // `choices` is optional and forgiving. RTDB drops empty lists, so the field
 // can be missing, hold null entries, or come back as an object keyed by the

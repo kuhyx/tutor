@@ -14,6 +14,7 @@ class Img {
     required this.pageUrl,
     this.licenceUrl,
     this.term,
+    this.crop,
   });
 
   /// Parses an `IMG`.
@@ -27,6 +28,7 @@ class Img {
       licenceUrl: strOr(j, 'licence_url'),
       pageUrl: str(j, 'page_url'),
       term: strOr(j, 'term'),
+      crop: ImgCrop.parse(j['crop']),
     );
   }
 
@@ -58,6 +60,9 @@ class Img {
   /// Search term that found it.
   final String? term;
 
+  /// The part the tutor chose to show; null shows the whole picture.
+  final ImgCrop? crop;
+
   /// Whether [url] is on the image host allowlist.
   bool get loadable => allowedPrefixes.any(url.startsWith);
 
@@ -70,7 +75,45 @@ class Img {
     'licence_url': licenceUrl,
     'page_url': pageUrl,
     'term': term,
+    'crop': crop?.toJson(),
   });
+}
+
+/// The part of a picture to show (`IMG.crop`, DOCS-contract-session §8):
+/// edges as fractions of its width and height, from the top-left.
+class ImgCrop {
+  /// Creates the crop.
+  const new(this.left, this.top, this.right, this.bottom);
+
+  /// `[left, top, right, bottom]`, or null when it is not a sound box (the
+  /// picture is then shown whole rather than the message failing).
+  static ImgCrop? parse(Object? v) {
+    if (v is! List || v.length != 4 || v.any((e) => e is! num)) return null;
+    final [l, t, r, b] = [for (final e in v) (e as num).toDouble()];
+    final sound = 0 <= l && l < r && r <= 1 && 0 <= t && t < b && b <= 1;
+    return sound ? ImgCrop(l, t, r, b) : null;
+  }
+
+  /// Left edge.
+  final double left;
+
+  /// Top edge.
+  final double top;
+
+  /// Right edge.
+  final double right;
+
+  /// Bottom edge.
+  final double bottom;
+
+  /// Share of the width kept.
+  double get width => right - left;
+
+  /// Share of the height kept.
+  double get height => bottom - top;
+
+  /// Wire form.
+  List<double> toJson() => [left, top, right, bottom];
 }
 
 /// An inline worker-rendered SVG diagram (<= 8 KB).
