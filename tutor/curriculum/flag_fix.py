@@ -4,16 +4,22 @@
 One draft-tier call per try sees the card, its open flags (``flag_scan``),
 the live cards of its module and the subject's ``card_style``, and answers
 with the card's new text (and Lean proof), new cards to teach BEFORE it and
-cards of the module it should require. Then, in order:
+cards of the module it should require, or a module to learn first.
+Then, in order:
 
 1. a Lean-checked module (``lean_check.wanted``): every proof of the reply
    compiles (``lean_check.check``), else the reply goes back with Lean's
    errors;
 2. a flag that arrived since the call joins the fix: the reply goes back
    with the new reasons, to be built on, not started over;
-3. the new cards go in before the card (``card_prereq.prereq``: card rules,
-   excerpt check), then ``card_edit`` saves the card itself with its new
-   text, proof and ``requires``: its ``rev`` goes up, so its flags clear.
+3. a flag that asks for more than cards (a topic to learn first) gets a
+   new module before the card's module (``plan_insert``; one added
+   meanwhile by another fix sends the ask back, to avoid a twin);
+4. the new cards go in before the card (``card_prereq.prereq``, up to
+   :data:`MAX_BEFORE`: small atomic cards, as many as the learner needs;
+   card rules, excerpt check), then ``card_edit`` saves the card itself
+   with its new text, proof and ``requires``: its ``rev`` goes up, so its
+   flags clear.
 
 A refusal at any step goes back to the model with the reason, at most
 :data:`MAX_TRIES` calls in all. New cards a refused try already added stay
@@ -37,6 +43,7 @@ from tutor.curriculum import (
     card_style,
     flag_scan,
     lean_check,
+    plan_insert,
 )
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.modelcall import STRING, array_of, strict_object
@@ -50,6 +57,7 @@ if TYPE_CHECKING:
     from tutor.curriculum.records import CardRec
 
 MAX_TRIES: Final = 4
+MAX_BEFORE: Final = 12  # new cards one fix may put before the card
 _logger = logging.getLogger(__name__)
 _PART: Final = strict_object(
     {"front": STRING, "back": STRING, "code": STRING, "source": STRING, "quote": STRING}
@@ -64,7 +72,7 @@ SCHEMA: Final = strict_object(
         "before": array_of(_PART),
         "requires": array_of(STRING),
         "note": STRING,
-        "bigger": STRING,
+        "module": strict_object({"title": STRING, "summary": STRING}),
     }
 )
 SYSTEM: Final = """\
@@ -79,17 +87,23 @@ the old text). One question per card; the back answers exactly the front.
 proves it with Mathlib, no `sorry`; a new front needs a matching proof.
 - `source`, `quote`: "" keeps the card's page. A new page: its URL in \
 `source`, a few words of its sentence that supports the answer in `quote`.
-- `before`: 0-4 NEW cards the learner must learn before this one, e.g. a \
+- `before`: 0-12 NEW cards the learner must learn before this one, e.g. a \
 symbol or term the flag says he does not know (each: front, back, code, \
 source "" for the card's own page, quote: a few words of the page's \
-sentence that supports the answer). Never a card the module already has.
+sentence that supports the answer). Never a card the module already has. \
+Small atomic cards are the goal: one fact per card. Add as many as the \
+learner needs; many small cards beat one big card. When the flagged card \
+holds more than one fact, keep one on it and move the rest to `before`.
 - `requires`: ids of cards ALREADY in the module (listed below) that teach \
 what this card needs; use them instead of a new card.
 - `note`: one line for the learner: what you changed, and what a flag asks \
 for that one card cannot give.
-- `bigger`: "" unless a flag asks for more than a few cards, e.g. a whole \
-new module or a subject to learn first (such as a Lean course): then say \
-exactly what, in one line. Still fix the card as far as one card can.
+- `module`: title "" unless a flag asks for more than a few cards can \
+teach, e.g. a topic or a course to learn first (such as Lean 4 before Lean \
+proofs). Then a NEW module goes in right before this card's module and is \
+taught first: its title, and a summary of what its cards must teach (the \
+card writer reads it). Never one the subject's modules (listed below) \
+already cover. Still fix the card as far as one card can.
 
 Math in front and back is LaTeX: `$...$` inline. Explain every symbol and \
 name on the card, or teach it in a card before it."""
@@ -104,7 +118,8 @@ class Outcome:
     eids: list[str]
     ok: bool
     note: str = ""
-    bigger: str = ""  # a module or subject a flag asks for (kept in the log)
+    bigger: str = ""  # the title of a module a flag asked for
+    module: str = ""  # its id, put in before the card's module
     added: list[str] = field(default_factory=list)
     rev: int = 0
     tries: int = 0
@@ -115,11 +130,18 @@ def _brief(rec: CardRec) -> dict[str, Any]:
     return {"front": rec.front, "back": rec.back, "requires": rec.requires}
 
 
+def _plan(ctx: Context, subject: str) -> list[dict[str, str]]:
+    plan = ctx.subjects.plan(subject)
+    mods = plan.modules if plan is not None else []
+    return [{"id": m.id, "title": m.title, "summary": m.summary} for m in mods]
+
+
 def _prompt(
     ctx: Context, flagged: flag_scan.Flagged, past: list[str]
 ) -> tuple[str, dict[str, Any]]:
     """The prompt and the module's profile (``card_style.for_module``)."""
     cards = ctx.subjects.cards(flagged.subject)
+    flagged.seen = [m["id"] for m in _plan(ctx, flagged.subject)]
     rec = cards[flagged.card]
     profile = card_style.for_module(
         ctx.subjects.profile_raw(flagged.subject), flagged.module
@@ -141,6 +163,8 @@ def _prompt(
         f"The flagged card:\n{json.dumps(card, ensure_ascii=False, indent=1)}",
         "The learner's flag reasons:\n" + "\n".join(f"- {r}" for r in flagged.reasons),
         f"The module's other live cards:\n{json.dumps(module, ensure_ascii=False)}",
+        "The subject's modules, in teaching order:\n"
+        + json.dumps(_plan(ctx, flagged.subject), ensure_ascii=False),
         *past,
     ]
     return card_style.add("\n\n".join(parts), card_style.of(profile)), profile
@@ -157,7 +181,13 @@ def _apply(ctx: Context, flagged: flag_scan.Flagged, reply: dict[str, Any]) -> O
     """Add the new cards, then save the card itself (rev + 1)."""
     subject, cid = flagged.subject, flagged.card
     out = Outcome(subject, cid, flagged.eids, ok=True, note=str(reply.get("note", "")))
-    out.bigger = str(reply.get("bigger", ""))
+    ask = reply.get("module") or {}
+    out.bigger = " ".join(str(ask.get("title", "")).split())
+    if out.bigger:
+        about = (out.bigger, str(ask.get("summary", "")))
+        out.module = plan_insert.insert_before(
+            ctx, subject, flagged.module, about, flagged.seen
+        )
     before = [
         card_split.Part(
             str(p.get("front", "")),
@@ -169,7 +199,7 @@ def _apply(ctx: Context, flagged: flag_scan.Flagged, reply: dict[str, Any]) -> O
         for p in reply.get("before") or []
     ]
     if before:
-        _, out.added = card_prereq.prereq(ctx, subject, cid, before)
+        _, out.added = card_prereq.prereq(ctx, subject, cid, before, MAX_BEFORE)
     old = ctx.subjects.cards(subject)[cid]
     front = " ".join(str(reply.get("front", "")).split()) or old.front
     back = " ".join(str(reply.get("back", "")).split()) or old.back

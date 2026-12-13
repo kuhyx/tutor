@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from tutor.curriculum import flag_fix, flag_scan, lean_check
+from tutor.curriculum import flag_fix, flag_scan, lean_check, plan_insert
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.redraft import run
 from tutor.tests._redraft import car
@@ -33,7 +33,7 @@ def reply(**over: Any) -> dict[str, Any]:
         "before": [],
         "requires": [],
         "note": "clearer front",
-        "bigger": "",
+        "module": {"title": "", "summary": ""},
     }
     return {**base, **over}
 
@@ -81,7 +81,7 @@ def test_a_fix_adds_the_cards_first_and_bumps_the_flagged_card(
     ctx, _ = car(tmp_path)
     eid = flag(ctx, 1, "old-1")
     new = part("What is a piston?")
-    draft = Draft(reply(before=[new], requires=["old-0"], bigger="a Lean course"))
+    draft = Draft(reply(before=[new], requires=["old-0"]))
     out = _fix(ctx, draft)
     assert (out.ok, out.tries, out.rev, out.eids) == (True, 1, 2, [eid])
     cards = ctx.subjects.cards("car")
@@ -96,7 +96,47 @@ def test_a_fix_adds_the_cards_first_and_bumps_the_flagged_card(
     assert "r1" in draft.prompts[0]
     assert "old-2" in draft.prompts[0]  # the module's other cards are shown
     assert flag_scan.open_cards(ctx) == []
-    assert _log(ctx)[-1]["bigger"] == "a Lean course"
+    assert _log(ctx)[-1]["module"] == ""
+
+
+def test_a_big_ask_puts_a_new_module_before_the_cards_module(
+    tmp_path: Path,
+) -> None:
+    ctx, _ = car(tmp_path)
+    flag(ctx, 1, "old-1")
+    ask = {"title": "Engine  basics", "summary": "What an engine's parts are."}
+    draft = Draft(reply(module=ask))
+    out = _fix(ctx, draft)
+    assert (out.ok, out.bigger, out.module) == (True, "Engine basics", "engine-basics")
+    plan = ctx.subjects.plan("car")
+    assert plan is not None
+    assert [m.id for m in plan.modules] == ["engine-basics", "a", "b", "c"]
+    assert plan.modules[0].status == "locked"
+    assert plan.modules[0].summary == "What an engine's parts are."
+    assert plan.modules[1].requires == ["engine-basics"]
+    assert '"id": "b"' in draft.prompts[0]  # the subject's modules are shown
+    assert _log(ctx)[-1]["module"] == "engine-basics"
+
+
+def test_a_module_added_meanwhile_sends_the_ask_back(tmp_path: Path) -> None:
+    ctx, _ = car(tmp_path)
+    flag(ctx, 1, "old-1")
+    ask = {"title": "Engine basics", "summary": "Parts."}
+    draft = Draft(reply(module=ask), reply())
+
+    def other_fix(n: int) -> None:
+        if n == 1:  # a parallel fix (another module) adds its module first
+            plan_insert.insert_before(
+                ctx, "car", "b", ("Pistons", "P."), ["a", "b", "c"]
+            )
+
+    draft.hook = other_fix
+    out = _fix(ctx, draft)
+    assert (out.ok, out.tries, out.module) == (True, 2, "")
+    assert "the plan gained ['Pistons'] meanwhile" in draft.prompts[1]
+    plan = ctx.subjects.plan("car")
+    assert plan is not None
+    assert [m.id for m in plan.modules] == ["a", "pistons", "b", "c"]
 
 
 def test_lean_errors_go_back_to_the_model(

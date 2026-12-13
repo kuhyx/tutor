@@ -35,6 +35,7 @@ class Flagged:
     card: str
     eids: list[str] = field(default_factory=list)
     reasons: list[str] = field(default_factory=list)
+    seen: list[str] = field(default_factory=list)  # plan modules a fix was shown
 
 
 def _state(ctx: Context) -> Path:

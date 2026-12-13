@@ -79,7 +79,14 @@ PC-only: nothing here is published to the phone. Part of
   - Each module gets one task, and that task takes its cards in turn.
   - So a fix sees the cards of the last fix and adds none twice.
   - Each fix asks the draft tier once for the card's new text.
-  - The model may add cards to learn first, or name cards in the module.
+  - The model may add up to twelve small cards to learn first.
+  - It may name cards that the module has, too.
+  - Each card holds one fact; lots of small cards beat one big card.
+  - A flag may want a whole field learnt first, such as Lean.
+  - Then the fix puts a new module just in front of the card's module.
+  - The card's module needs the new one, and its cards wait (`curriculum/plan_insert.py`).
+  - No cap on the count of modules stops it.
+  - A done subject turns `active` once more.
   - The fix checks each proof in Lean when the subject wants Lean.
   - Lean's faults go back to the model; it gets four tries in all.
   - A new flag joins the fix that runs; the model keeps its last draft.
@@ -87,4 +94,4 @@ PC-only: nothing here is published to the phone. Part of
   - That save bumps the card's `rev` and so clears its flags.
   - Each fix notes its flags' `eid` in `redraft/auto.json`, so it tries each flag once.
   - A failed fix notes no `eid`; the task tries the card in ten `min`.
-  - Each fix writes a row to `redraft/flag_fixes.json`; `bigger` names a large ask.
+  - Each fix writes a row to `redraft/flag_fixes.json`; `module` names a new module.

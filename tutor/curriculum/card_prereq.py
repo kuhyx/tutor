@@ -59,11 +59,15 @@ def _stage(
 
 
 def prereq(
-    ctx: Context, subject: str, cid: str, parts: Sequence[card_split.Part]
+    ctx: Context,
+    subject: str,
+    cid: str,
+    parts: Sequence[card_split.Part],
+    most: int = MAX_PREREQS,
 ) -> tuple[CardRec, list[str]]:
-    """New cards ``parts`` before ``cid``; returns ``cid``'s card and the new ids."""
+    """New cards ``parts`` (1 to ``most``) before ``cid``; ``cid``'s card, new ids."""
     anchor = card_split.live(ctx, subject, cid)
-    new = card_split.drafts(ctx, anchor, parts, (1, MAX_PREREQS, "prereq"))
+    new = card_split.drafts(ctx, anchor, parts, (1, most, "prereq"))
     _judged(ctx, subject, anchor.module, new)
     with LOCK:
         meta, plan = ctx.subjects.need_meta(subject), card_ops.need_plan(ctx, subject)
