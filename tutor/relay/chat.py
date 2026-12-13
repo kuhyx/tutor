@@ -17,8 +17,12 @@ from typing import TYPE_CHECKING, Any, Final
 from weakref import WeakKeyDictionary
 
 from tutor import anki, anki_collection, free_backend, history, learn_module, resume
+from tutor.codes import NEXT
+from tutor.curriculum import needs
+from tutor.curriculum.errors import RequestError as CurriculumError
 from tutor.delivery import Delivery
 from tutor.drill import Drill
+from tutor.edit_flow import Notice
 from tutor.relay.context import learner_time
 from tutor.relay.errors import RequestError
 from tutor.relay.extra_handlers import HANDLERS as EXTRA_HANDLERS
@@ -90,10 +94,39 @@ async def session_start(ctx: RequestContext) -> dict[str, Any]:
     wants_open = body["resume"] and body["card"] is None
     if wants_open and await engine.continue_subject(subject):
         return {"session": engine.session_id}
-    await engine.start(
-        body["card"], subject=subject, device=device, struggling=struggling
-    )
+    if body["card"] is not None or struggling:
+        await engine.start(
+            body["card"], subject=subject, device=device, struggling=struggling
+        )
+        return {"session": engine.session_id}
+    await _start_or_hop(engine, subject, device, resume=bool(body["resume"]))
     return {"session": engine.session_id}
+
+
+async def _start_or_hop(
+    engine: Engine, subject: str | None, device: str, *, resume: bool
+) -> None:
+    """The subject's next card, else the subject it waits for (``needs``).
+
+    A subject with nothing to teach or review now while a module waits for
+    another subject sends the start there (its open session first on a
+    Continue), and on along a chain, never back to a subject seen.
+    """
+    seen: set[str] = set()
+    notices: list[Notice] = []
+    while True:
+        try:
+            await engine.start(None, subject=subject, device=device, notices=notices)
+        except CurriculumError as err:
+            hop = needs.elsewhere(engine.ctx, err)
+            seen.add(str(err.extra.get("subject_id")))
+            if hop is None or hop[0] in seen:
+                raise
+            subject, notices = hop[0], [Notice(hop[1], NEXT)]
+            if resume and await engine.continue_subject(subject):
+                return
+        else:
+            return
 
 
 async def session_resume(ctx: RequestContext) -> dict[str, Any]:

@@ -10,6 +10,11 @@ reply on the live card, a resume, a follow-up and the tutor's own
 the lock bubble with the module title (``tutor.done_refusal``), never as
 the draft that called the card done. :func:`hold_resume` carries the
 retained gate (``retained.py``) to a resume the learner asks for.
+
+The same doors hold an untaught card whose module is shut now: locked
+(``rules.unlocked``), or waiting for another subject (``Module.waiting``,
+``pick``). A session opened before its module shut never goes on teaching
+it; Continue picks afresh, and the pick says what to do first.
 """
 
 from __future__ import annotations
@@ -17,7 +22,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from tutor import continuing, gating, resume
-from tutor.curriculum import theory_phase
+from tutor.curriculum import rules, theory_phase
 from tutor.curriculum.source import SubjectSource
 
 if TYPE_CHECKING:
@@ -28,17 +33,30 @@ if TYPE_CHECKING:
 
 
 def refuses(src: CardSource, card_id: str) -> bool:
-    """Whether C3 keeps the tutor from teaching ``card_id`` now.
+    """Whether C3 or a shut module keeps the tutor from teaching ``card_id`` now.
 
     Only a card's first teaching is gated: a taught card (re-teach, struggle
     help, its follow-up) is always revisitable, whatever its module.
     """
-    if not isinstance(src, SubjectSource) or src.subject not in theory_phase.GATED:
+    if not isinstance(src, SubjectSource):
         return False
-    if card_id in src.ctx.fold().taught_ids(src.subject):
+    fold = src.ctx.fold()
+    if card_id in fold.taught_ids(src.subject):
         return False
-    rec = src.ctx.subjects.cards(src.subject).get(card_id)
-    return rec is not None and bool(theory_phase.refused(src.subject, [rec.module]))
+    cards = src.ctx.subjects.cards(src.subject)
+    rec = cards.get(card_id)
+    if rec is None:
+        return False
+    if src.subject in theory_phase.GATED and theory_phase.refused(
+        src.subject, [rec.module]
+    ):
+        return True
+    plan = src.ctx.subjects.plan(src.subject)
+    module = plan.module(rec.module) if plan else None
+    if plan is None or module is None:
+        return False
+    view = rules.View(src.subject, plan, cards)
+    return bool(module.waiting) or not rules.unlocked(view, module, fold)
 
 
 def refuse_live(src: CardSource, card_id: str) -> None:

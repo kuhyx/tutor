@@ -13,13 +13,18 @@ module's unmet needs to ``Module.waiting`` from every subject's plan;
 ``rules.unlocked`` reads it. ``advance.fold_and_advance`` calls it before
 and after its pass, so a mastery opens the modules that need it in the
 same sync.
+
+:func:`elsewhere` sends a start on to the subject it waits for: when a
+subject has nothing to teach or review now and one of its modules waits,
+``session_start`` opens a session there instead (kuhy, 2026-12-13: the
+blocker first, then back).
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tutor.curriculum.errors import BAD_REQUEST, RequestError
+from tutor.curriculum.errors import BAD_REQUEST, NO_CARD_LEFT, RequestError
 from tutor.curriculum.records import ref_list
 from tutor.curriculum.subject_store import LOCK, Change
 
@@ -78,3 +83,27 @@ def add(ctx: Context, subject: str, module: str, ref: str) -> None:
             found.needs = [*found.needs, *ref_list([ref], "needs")]
             ctx.subjects.commit(subject, meta, Change(plan=plan))
     refresh(ctx)
+
+
+def elsewhere(ctx: Context, err: RequestError) -> tuple[str, str] | None:
+    """The subject a refused start should teach instead, and why; else None.
+
+    Only for ``no_card_left`` with no card to review now and nothing being
+    written: the subject's first module that waits (plan order) names it.
+    A subject that is gone, archived or the same one never takes the start.
+    """
+    subject = err.extra.get("subject_id")
+    if err.code != NO_CARD_LEFT or not isinstance(subject, str):
+        return None
+    if err.extra.get("gate_cards") or err.extra.get("writing"):
+        return None
+    plan = ctx.subjects.plan(subject)
+    refs = [r for m in plan.modules for r in m.waiting] if plan else []
+    there = split(refs[0])[0] if refs else ""
+    meta = ctx.subjects.meta(there) if there and there != subject else None
+    if meta is None or there in ctx.archived():
+        return None
+    here = ctx.subjects.meta(subject)
+    name = here.title if here and here.title else subject
+    why = f"{name} waits for {meta.title or there} first: this card is from it."
+    return there, why

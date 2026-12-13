@@ -179,6 +179,11 @@ pass the same vectors.
   - A name of a gone subject or module holds no module shut.
   - A module with a taught card gives no new card while it waits.
   - A session still shows its taught cards when they are due.
+  - The app first runs this subject's due cards.
+  - Next, `session_start` gives a card from the subject it waits for.
+  - A note on the first turn says why the card is from there.
+  - The `resume` flag takes up the last live session in that subject.
+  - `phase_gate.refuses` stops a new card in a shut module in an old session.
   - The plan sends `needs` and `waiting` to the app when it has them.
   - A hand edit (`plan_edit`) may send `needs`; it never sets `waiting`.
   - The app shows the `waiting` names on the module, with a sand clock.

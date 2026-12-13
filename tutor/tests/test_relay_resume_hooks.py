@@ -15,6 +15,7 @@ from tutor.tests._relay_support import engine
 from tutor.tests.test_relay_lanes import Rig, run
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from pathlib import Path
 
     import pytest
@@ -66,8 +67,10 @@ def test_subject_reaches_start_and_card_done(
         *,
         device: str,
         struggling: bool = False,
+        notices: Sequence[object] = (),
     ) -> Any:
         assert not struggling
+        assert not notices
         seen.append(("start", card_id, subject, device))
         return {}
 

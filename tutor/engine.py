@@ -93,16 +93,18 @@ class Engine(CardFlow, EditFlow, FollowUpFlow, Upkeep):
         *,
         device: str = DESKTOP,
         struggling: bool = False,  # help on a taught card (``tutor.struggle``)
+        notices: Sequence[Notice] = (),
     ) -> dict[str, Any]:
         """Begin a session on ``card_id`` (default: the subject's next card).
 
-        ``subject`` switches the subject first, ``device`` is where it opened.
+        ``subject`` switches the subject first, ``device`` is where it opened,
+        ``notices`` go on its first turn.
         An unknown or locked card, or the daily new-card cap, raises
         ``ValueError`` (``RequestError``) before the live session is touched.
         """
         async with self._lock:
             src = self._source_for(subject)
-            await self._open(src, card_id, device, struggling=struggling)
+            await self._open(src, card_id, device, notices, struggling=struggling)
         return self.state()
 
     async def _open(
