@@ -49,6 +49,8 @@ class Server:
         # Sessions whose ``meta/busy`` may still show: a clear that failed, or
         # (seeded at startup) one a previous process left behind.
         self.stale_busy: set[str] = set()
+        # Requests the desktop page handed over directly (``local_send``).
+        self.local: set[str] = set()
 
     async def serve(self, rid: str, req: object, lane: str) -> dict[str, Any] | None:
         """Serve ``rid``; returns the result written (``None``: not ours to serve)."""
@@ -56,7 +58,9 @@ class Server:
         if row is not None:  # done before: answer again, never run again
             await self._put_result(rid, row["result"])
             return dict(row["result"])
-        claim = Claim(self.w.rtdb, rid, self.w.worker, self.w.now)
+        local = rid in self.local
+        self.local.discard(rid)
+        claim = Claim(self.w.rtdb, rid, self.w.worker, self.w.now, local=local)
         if not await claim.take():
             return None
         self.current[lane] = rid

@@ -27,7 +27,8 @@ STOP = {"session": "20200101-000000-abcd"}
 def _relay(tmp_path: Path, fake: FakeRtdb) -> Any:
     eng, _ = engine(tmp_path)
     w = wiring(fake, eng)
-    return SimpleNamespace(w=w, inbox=Inbox(w, server(w)))
+    box = Inbox(w, server(w))
+    return SimpleNamespace(w=w, inbox=box, server=box.server)
 
 
 def test_accept_writes_and_queues_without_the_echo(tmp_path: Path) -> None:
@@ -44,6 +45,7 @@ def test_accept_writes_and_queues_without_the_echo(tmp_path: Path) -> None:
     assert asyncio.run(go()) == (202, {"rid": RIDS[0]})
     assert fake.get(f"tutor/v1-e2e/requests/{RIDS[0]}/req")["created"] == fake.now_ms
     assert relay.inbox.queues["chat"].get_nowait() == RIDS[0]
+    assert RIDS[0] in relay.server.local  # its claim needs no Firebase
     queued = relay.inbox.tree[RIDS[0]]["req"]
     assert isinstance(queued["created"], int)
     assert queued["kind"] == "stop"

@@ -24,6 +24,7 @@ import 'package:tutor/storage/device_id.dart';
 import 'package:tutor/storage/kv_open.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/auth.dart';
+import 'package:tutor/sync/desktop_stream.dart';
 import 'package:tutor/sync/e2e_gate.dart';
 import 'package:tutor/sync/put_outbox.dart';
 import 'package:tutor/sync/rev_watcher.dart';
@@ -94,7 +95,13 @@ class TutorServices {
       // The e2e header, kept so a cold start offline still unlocks.
       kv: kvStore,
     );
-    final stream = RtdbStream(client);
+    // The desktop page listens to the PC's own copy of what it writes.
+    final stream = wrapperBase != null && RequestRelay.isLoopback(wrapperBase)
+        ? DesktopStream(
+            client,
+            RtdbStream(LocalMirrorClient(wrapperBase, client)),
+          )
+        : RtdbStream(client);
     final ulid = UlidGenerator();
     final events = EventLog(client: client, kv: kvStore, dev: dev, ulid: ulid);
     final history = HistoryRepo(client, kvStore);

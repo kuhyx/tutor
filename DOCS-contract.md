@@ -108,13 +108,7 @@ serves every request in flight, §9). On
 network error re-PUT the same `req` (same rid, same `sent_at`), never a new
 rid. Requests may queue while the PC is offline; served when it is back.
 
-The desktop page does not send its own `PUT` of `req`.
-It posts the same `req` to its own server at `/api/relay/{rid}`.
-The server writes it to `RTDB` and queues the rid at once.
-The server skips the wait for its own stream to show the write.
-On a code that is not 202, the page sends the `PUT` as it did.
-The page then tracks `requests/{rid}` the same way.
-A page's `PUT` once lost 90 `s` with no free link to `RTDB` (§9).
+`DOCS-contract-desktop.md` shows how the desktop page sends through its own server.
 
 A failed `result` also carries `kind` (how it failed, drawn as a glyph; not the request `kind`): `DOCS-relay-kinds.md`.
 Error codes (extra fields flat in the result node, `DOCS-relay.md`): `bad_request` (unknown kind, bad id, oversize), `not_live`, `session_live` (stop the live session first), `locked` (+`subject_id`, `subject_title`, `gate_cards`?, `next`: `review_module` +`module`, `module_title` | `reviews_due` +`due_at` | `none`),
@@ -196,6 +190,8 @@ When a screen hides a Session, that Session shuts `live` and `sessions/{sid}`.
 The top Session keeps its own.
 Two Sessions once held 7 streams (2026-12-13).
 Each Send then lost up to 90 seconds.
+
+`DOCS-contract-desktop.md` shows the four streams the desktop page takes from its own server.
 
 ## 10. Security
 Repo, RTDB, model and client rules: `DOCS-contract-security.md` §10.

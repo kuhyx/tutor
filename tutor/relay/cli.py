@@ -20,10 +20,11 @@ import time
 from typing import TYPE_CHECKING
 
 from tutor.engine import Engine
-from tutor.relay import config, e2e, local_send, phases
+from tutor.relay import config, e2e, local_send, local_stream, phases
 from tutor.relay.context import Wiring
 from tutor.relay.curriculum_sync import CurriculumSync
 from tutor.relay.done import DoneMap
+from tutor.relay.local_first import LocalFirst
 from tutor.relay.projection import Publisher
 from tutor.relay.worker import Relay, running
 
@@ -68,9 +69,13 @@ def with_relay(app: Starlette, engine: Engine, sink: phases.PhaseSink) -> None:
             async with inner(host):
                 yield
             return
-        relay = Relay(engine, rtdb, sink, time.time)
-        # The desktop page's Send skips the browser's RTDB sockets.
-        host.router.routes.insert(0, local_send.route(relay))
+        local = rtdb.like(LocalFirst)
+        relay = Relay(engine, local, sink, time.time)
+        # The desktop page sends and listens here, never waiting on Firebase.
+        host.router.routes[0:0] = [
+            local_send.route(relay),
+            local_stream.route(relay, local),
+        ]
         async with inner(host), running(relay):
             yield
 

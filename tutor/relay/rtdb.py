@@ -68,6 +68,14 @@ class Rtdb(_base.Rtdb):
         db.namespace = namespace
         return db
 
+    def like[T: Rtdb](self, kind: type[T]) -> T:
+        """A ``kind`` client on this one's database, token, connection and root."""
+        db = kind(
+            self._base, self._token, self.client, root=self.root, sealer=self.sealer
+        )
+        db.namespace = self.namespace
+        return db
+
     def at(self, root: str) -> Rtdb:
         """A raw (unsealed) client on ``root``, inside this one's namespace."""
         db = type(self)(

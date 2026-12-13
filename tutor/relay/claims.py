@@ -40,10 +40,22 @@ class Claim:
     """A held claim: its attempt number, current phase and ETag."""
 
     def __init__(
-        self, rtdb: Rtdb, rid: str, worker: str, now: Callable[[], float]
+        self,
+        rtdb: Rtdb,
+        rid: str,
+        worker: str,
+        now: Callable[[], float],
+        *,
+        local: bool = False,
     ) -> None:
-        """Not yet taken; see :meth:`take`."""
+        """Not yet taken; see :meth:`take`.
+
+        ``local``: the desktop page handed this request to this server, so
+        no other worker can hold it. Its claim is written plainly, never
+        raced for with an ETag, and so works while Firebase is out.
+        """
         self._rtdb, self.rid, self._worker, self._now = rtdb, rid, worker, now
+        self.local = local
         self.attempt = 0
         self.phase = "claimed"
         # The session whose meta shows ``busy``, and the pending learner text.
@@ -72,6 +84,10 @@ class Claim:
 
     async def take(self) -> bool:
         """Claim the request (False: someone else holds it, or lost the race)."""
+        if self.local:
+            self.attempt = 1
+            await self._rtdb.put(self.path, self._node())
+            return True
         current, etag = await self._rtdb.get_etag(self.path)
         if not claimable(current, self._now(), self._worker):
             return False
@@ -91,6 +107,11 @@ class Claim:
             self._changed.set()
 
     async def _write(self, *, phase_changed: bool) -> None:
+        if self.local:
+            await self._rtdb.put(self.path, self._node())
+            if phase_changed and self.busy_session:
+                await self._mirror_busy()
+            return
         try:
             _, self._etag = await self._rtdb.put_etag(
                 self.path, self._node(), self._etag

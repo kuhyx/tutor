@@ -79,6 +79,16 @@ class Publisher:
             ),
         )
 
+    async def view(self, sid: str) -> views.SessionDoc | None:
+        """Session ``sid`` as published, built from the local transcript."""
+        return await asyncio.to_thread(
+            views.build, self.sessions_dir, sid, self._sources()
+        )
+
+    def live_node(self) -> dict[str, Any] | None:
+        """``live`` as it stands now."""
+        return self._live_node()
+
     async def session(self, sid: str, *, full: bool = False) -> None:
         """Publish session ``sid`` (``full``: rewrite every message)."""
         async with self._lock:

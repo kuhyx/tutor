@@ -48,6 +48,8 @@ async def accept(relay: Relay, rid: str, req: object) -> tuple[int, dict[str, An
         created = req.get("created")
         stamp = created if isinstance(created, int) else ms(relay.w.now())
         relay.inbox.tree[rid] = {**node, "req": {**req, "created": stamp}}
+    if not relay.w.done.get(rid):
+        relay.server.local.add(rid)
     relay.inbox.scan()
     return 202, {"rid": rid}
 
