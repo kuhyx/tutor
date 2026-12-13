@@ -147,7 +147,10 @@ exclude_dirs = ["tests", ".venv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "tutor/tests", "packages/code_runner/code_runner/tests"]
-markers = ["sandbox: needs bubblewrap with unprivileged user namespaces (skipped otherwise)"]
+markers = [
+    "sandbox: needs bubblewrap with unprivileged user namespaces (skipped otherwise)",
+    "toolchain: needs a real slow toolchain (Lean + Mathlib); the chunked hook run deselects it, plain pytest runs it",
+]
 addopts = [
     "-q",
     "--strict-markers",

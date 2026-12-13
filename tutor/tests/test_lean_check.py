@@ -3,17 +3,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import shutil
-from typing import TYPE_CHECKING
+import subprocess
 
 import pytest
 
 from tutor.curriculum import card_style, lean_check, lean_repl, vet
 from tutor.curriculum.errors import RequestError
 from tutor.tests.test_vet import _batch, item, ok
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 GOOD = (
     "import Mathlib\n\ntheorem t (n : Nat) :\n    ∃ p, n ≤ p ∧ p.Prime :=\n"
@@ -89,6 +87,22 @@ def test_a_card_that_breaks_the_shared_file_is_compiled_alone(
     assert len(seen) == 3
 
 
+def test_an_ordinary_warning_does_not_fail_the_card(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _fake(monkeypatch, (0, "card.lean:3:8: warning: unused variable `n`\n"))
+    assert lean_check.check({"g": GOOD}) == {}
+
+
+def test_a_failed_compile_with_no_card_message_is_compiled_alone(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    seen = _fake(monkeypatch, (1, "lake: boom\n"), (0, ""))  # batch, then the card
+    assert lean_check.check({"g": GOOD}) == {}
+    assert len(seen) == 2
+    assert "lean failed with no card message" in caplog.text
+
+
 def test_no_toolchain_fails_visibly(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -123,6 +137,48 @@ def test_vet_skips_lean_on_other_subjects(
     assert card_style.HEAD not in fakes.prompts[0][1]
 
 
+def _fake_project(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A project dir that looks like a Lake project, with a `lake` on PATH."""
+    (tmp_path / "lakefile.toml").write_text("", encoding="utf-8")
+    monkeypatch.setattr(lean_check, "PROJECT", tmp_path)
+    monkeypatch.setattr(shutil, "which", lambda _name: "/bin/lake")
+
+
+def test_compile_runs_lake_and_names_the_file_card_lean(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _fake_project(monkeypatch, tmp_path)
+    seen: list[str] = []
+
+    def run(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+        seen.append(Path(cmd[-1]).read_text(encoding="utf-8"))
+        return subprocess.CompletedProcess(cmd, 1, f"{cmd[-1]}:1:0: error: x\n", "e")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    code, out = lean_check._compile("theorem t : 1 = 1 := rfl")
+    assert (code, out) == (1, "card.lean:1:0: error: x\ne")
+    assert seen == ["theorem t : 1 = 1 := rfl"]
+    assert list(tmp_path.glob("tutor_check_*")) == []  # the temp file is gone
+
+
+def test_compile_timeout_fails_visibly_and_cleans_up(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _fake_project(monkeypatch, tmp_path)
+
+    def run(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+        raise subprocess.TimeoutExpired(cmd, 1)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(RequestError, match="Lean took over"):
+        lean_check._compile("a\nb")
+    assert list(tmp_path.glob("tutor_check_*")) == []
+
+
+# Needs the real Lean + Mathlib toolchain (~35 s: Mathlib loads), far past the
+# fast selection's 55 s chunk cap at load: the `toolchain` mark keeps it out of
+# the chunked hook run; the plain `pytest -q` (CI authority) still runs it.
+@pytest.mark.toolchain
 @pytest.mark.skipif(
     not (lean_check.PROJECT / "lakefile.toml").exists()
     or not (shutil.which("lake") or lean_check.LAKE.exists()),

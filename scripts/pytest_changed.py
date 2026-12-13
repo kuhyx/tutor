@@ -46,7 +46,12 @@ _INLINE_SHARE = 0.25
 # pytest-xdist workers: the sandbox waits (bubblewrap) dominate wall time.
 WORKERS = int(os.environ.get("PYTEST_WORKERS", "6"))
 # A subset runs with plain options, whatever pyproject's addopts say.
-_SUBSET_OPTS = ["-o", "addopts=-ra --strict-markers --strict-config"]
+_SUBSET_OPTS = [
+    "-o",
+    "addopts=-ra --strict-markers --strict-config",
+    "-m",
+    "not toolchain",  # real-toolchain tests overrun a chunk: plain pytest runs them
+]
 
 
 def _module_name(path: Path) -> str | None:
