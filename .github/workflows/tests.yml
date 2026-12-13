@@ -34,12 +34,19 @@ jobs:
       # The editable install points at this checkout's path, which is the same
       # on every run, so the restored venv is valid as-is.
       - name: Restore the dev venv
+        id: venv
         uses: actions/cache@v4
         with:
           path: .venv
           key: venv-${{ steps.py.outputs.python-version }}-${{ hashFiles('pyproject.toml', 'packages/code_runner/pyproject.toml') }}
+      # A hit is keyed on both pyprojects, so it already holds every pin:
+      # setup_dev.sh would only re-fetch the git deps (~28 s).
       - name: Dev venv
+        if: steps.venv.outputs.cache-hit != 'true'
         run: bash scripts/setup_dev.sh
+      - name: Dev venv (restored)
+        if: steps.venv.outputs.cache-hit == 'true'
+        run: .venv/bin/python -c "import code_runner, tutor, pytest, mypy, pylint; print('dev venv OK')"
       - if: matrix.task == 'pytest'
         uses: actions/setup-node@v4
         with:
