@@ -54,6 +54,10 @@ const _requests = 'tutor/v1-e2e/requests';
 void _holds(FakeStream stream, Set<String> paths) =>
     expect(stream.openPaths.toSet(), paths);
 
+/// Exactly [paths] are open now, each by one stream.
+void _once(FakeStream stream, Set<String> paths) =>
+    expect(stream.openPaths..sort(), paths.toList()..sort());
+
 void _within(FakeStream stream, String state) => expect(
   stream.peak,
   lessThanOrEqualTo(maxStreams),
@@ -140,6 +144,28 @@ void main() {
       await _sync(t, db, stream);
       _within(stream, 'Session, reply in');
       _holds(stream, {_rev, _workers, _live, _base});
+    });
+
+    // 2026-12-13: a Session pushed over a Session kept both feeds open (7
+    // streams) and each Send waited 7-90 s for a socket.
+    testWidgets('$label: a Session over a Session holds one feed', (t) async {
+      final (db, stream, s) = await _home(t, size);
+      unawaited(openSession(_top(t), s));
+      await _settle(t);
+      await _sync(t, db, stream);
+      unawaited(openSession(_top(t), s));
+      await _settle(t);
+      await _sync(t, db, stream);
+      _once(stream, {_rev, _workers, _live, _base});
+      await _send(t, 'power');
+      await _sync(t, db, stream);
+      _once(stream, {_workers, _live, _base, _requests});
+      await answer(t, db, stream, data: {'msg': 'm0005'}, settle: false);
+      await _sync(t, db, stream);
+      Navigator.of(_top(t)).pop();
+      await _settle(t);
+      await _sync(t, db, stream);
+      _once(stream, {_rev, _workers, _live, _base});
     });
 
     testWidgets('$label: card end, a follow-up in flight', (t) async {

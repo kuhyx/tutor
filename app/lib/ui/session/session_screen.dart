@@ -96,7 +96,7 @@ class _SessionScreenState extends State<SessionScreen> {
     _unwatch = switchToDrillOnLimit(this, _s, _runner);
     _lifecycle = AppLifecycleListener(
       onShow: () {
-        _feed.start();
+        if (_onTop) _feed.start();
         _s.presence.start();
       },
       onHide: () => unawaited(_feed.stop()),
@@ -105,6 +105,26 @@ class _SessionScreenState extends State<SessionScreen> {
     if (module != null) unawaited(_learn(widget.subject!, module));
     if (module == null && widget.resume) unawaited(_run(_continue()));
     _subjectFeed.start();
+  }
+
+  // Whether this Session's route is the top one. A Session covered by another
+  // screen (a second Session pushed over it) lets go of its `live` and
+  // session streams: RTDB is HTTP/1.1, a browser holds 6 connections to it,
+  // and two Sessions' streams left a Send's PUT waiting up to 90 s for a
+  // socket (2026-12-13, DOCS-contract §9).
+  bool _onTop = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final onTop = ModalRoute.isCurrentOf(context) ?? true;
+    if (onTop == _onTop) return;
+    _onTop = onTop;
+    if (onTop) {
+      _feed.start();
+    } else {
+      unawaited(_feed.stop());
+    }
   }
 
   bool _leaving = false; // C4 refused: blank until the plan replaces us

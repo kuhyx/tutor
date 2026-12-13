@@ -184,6 +184,11 @@ once); `rev` = ONE shared listen, closed while hidden; Plan/Editor refetch per
 move, Home only on top. Log: GET `log/{dev}?orderBy="$key"&startAt="<last eid>"`
 per device (shallow first), ~150 B/event. 1 h chat/day ~2-5 MB/device/day, <0.2 GB/month.
 
+When a screen hides a Session, that Session shuts `live` and `sessions/{sid}`.
+The top Session keeps its own.
+Two Sessions once held 7 streams (2026-12-13).
+Each Send then lost up to 90 seconds.
+
 ## 10. Security
 Repo, RTDB, model and client rules: `DOCS-contract-security.md` §10.
 
