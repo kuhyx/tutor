@@ -82,3 +82,10 @@ So the gate now counts each subject.
 - The app line reads `Review the N due cards first.`
 - Home fills the `Review (N due)` button while a card is due.
 - Home puts the `RETAINED` button (§4) first when it shows it.
+
+## The lock's subjects count only their own cards (2026-12-13)
+The user wants the `LC` work to stay just `LC` work.
+- `retained.hold` counts just the own due cards of a `GATED` subject.
+- `GATED` lists the two `LC` subjects of `theory_phase.py`.
+- Due cards of other subjects never stop it.
+- So the lock never sends you to them.

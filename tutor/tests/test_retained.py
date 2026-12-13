@@ -256,3 +256,20 @@ def test_the_drill_asks_a_finished_subjects_due_card_first(tmp_path: Path) -> No
     run = Drill(Store(tmp_path), ctx)
     assert run.next(None, T0 / 1000)["card"]["id"] == "x"
     assert run.next(None, (T0 - 2 * D) / 1000)["card"]["id"] == "a1"  # x not due
+
+
+LC = "leetcode-easy-algorithms-in-typescript"
+
+
+def test_a_leetcode_subject_waits_only_for_its_own_due_cards(tmp_path: Path) -> None:
+    """kuhy, 2026-12-13: "leetcode is only leetcode" (``theory_phase.GATED``)."""
+    ctx = _two(tmp_path)  # taste/x is due
+    found = {"l1": card("l", 1), "l2": card("l", 2)}
+    subject(ctx, LC, modules=[module("l", status="ready")], found=found)
+    assert retained.hold(ctx, ctx.fold(), T0).held  # any other subject: held
+    assert not retained.hold(ctx, ctx.fold(), T0, LC).held
+    SubjectSource(Store(tmp_path), ctx, LC).hold_new("l2")  # not held
+    taught(ctx, LC, "l1", T0 - 40 * D, 3)
+    own = retained.hold(ctx, ctx.fold(), T0, LC)
+    assert own.cards == (f"{LC}/l1",)  # its own due card still holds it
+    assert "car/a1" not in own.cards

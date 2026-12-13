@@ -144,7 +144,7 @@ class SubjectSource:
             raise err
         # A card read without Claude is checked before any new card (spec Q10).
         card_id = card_id or first_unchecked(view, fold, skip)
-        view = replace(view, retained=retained.hold(self.ctx, fold, now))
+        view = replace(view, retained=retained.hold(self.ctx, fold, now, self.subject))
         chosen = (
             picking.explicit(view, fold, card_id, now, opened)[0]
             if card_id
@@ -161,7 +161,7 @@ class SubjectSource:
         fold = self.ctx.fold()
         if card_id in fold.taught_ids(self.subject):
             return
-        if retained.hold(self.ctx, fold, self.ctx.clock()).held:
+        if retained.hold(self.ctx, fold, self.ctx.clock(), self.subject).held:
             self.pick(card_id)  # an untaught card while held: always raises
 
     def mark(self, card_id: str, session: str, *, done: bool) -> None:

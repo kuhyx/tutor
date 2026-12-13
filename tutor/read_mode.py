@@ -81,7 +81,7 @@ class ReadMode:
 
         Held by the retained gate: ``retained_due`` too, and nothing opens.
         """
-        held = retained.hold(self.ctx, self.ctx.fold(), int(at * 1000))
+        held = retained.hold(self.ctx, self.ctx.fold(), int(at * 1000), subject)
         if held.held:
             return {"empty": True, "retained_due": len(held.cards)}
         found = self._first(subject, at)

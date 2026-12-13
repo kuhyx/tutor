@@ -26,6 +26,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
+from tutor.curriculum.theory_phase import GATED
+
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping
 
@@ -109,9 +111,18 @@ def subjects(ctx: Context) -> list[str]:
     ]
 
 
-def hold(ctx: Context, fold: Fold, now_ms: int) -> Retained:
-    """Every subject's cards due at ``now_ms``, queue order (retained first)."""
-    found = {name: ctx.subjects.cards(name) for name in ctx.subjects.subjects()}
+def hold(ctx: Context, fold: Fold, now_ms: int, subject: str | None = None) -> Retained:
+    """Every subject's cards due at ``now_ms``, queue order (retained first).
+
+    For a new card of a LeetCode subject the lock gates (``subject`` in
+    ``theory_phase.GATED``) only that subject's own cards: "LeetCode is
+    only LeetCode" (kuhy, 2026-12-13), and the lock shows its due cards
+    first anyway (leetcode-guard ``DOCS-review-first.md``).
+    """
+    names = ctx.subjects.subjects()
+    if subject in GATED:
+        names = [name for name in names if name == subject]
+    found = {name: ctx.subjects.cards(name) for name in names}
     rows = _rows(found, subjects(ctx), fold, now_ms)
     if not rows:
         return NOT_HELD
