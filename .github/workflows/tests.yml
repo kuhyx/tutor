@@ -20,6 +20,20 @@ jobs:
     name: python (${{ matrix.task }})
     steps:
       - uses: actions/checkout@v4
+      # The pytest job's system packages (8-19 s of apt) install in the
+      # background while the next steps check out, restore and set up; the
+      # "Sandbox, X display" step waits for them. setsid: the step's end
+      # must not take the install with it.
+      - if: matrix.task == 'pytest'
+        name: Start the system packages install (background)
+        run: |
+          # python3-pytest(-cov): test_subset_run runs pytest from the system
+          # python; without pytest-cov it rejects pyproject's --cov addopts
+          # before the root conftest can re-run it under .venv.
+          # xvfb: the gate's Tk tests skip with no X display, and the gate
+          # modules they cover then fail the 100% coverage gate.
+          pkgs="bubblewrap xvfb python3-pytest python3-pytest-cov"
+          setsid bash -c "{ sudo apt-get install -y $pkgs || { sudo apt-get update && sudo apt-get install -y $pkgs; }; } >/tmp/apt.log 2>&1; echo \$? >/tmp/apt.rc" </dev/null >/dev/null 2>&1 &
       - name: Check out the shared gates
         uses: actions/checkout@v4
         with:
@@ -56,13 +70,9 @@ jobs:
       - if: matrix.task == 'pytest'
         name: Sandbox, X display and system pytest
         run: |
-          sudo apt-get update
-          # python3-pytest(-cov): test_subset_run runs pytest from the system
-          # python; without pytest-cov it rejects pyproject's --cov addopts
-          # before the root conftest can re-run it under .venv.
-          # xvfb: the gate's Tk tests skip with no X display, and the gate
-          # modules they cover then fail the 100% coverage gate.
-          sudo apt-get install -y bubblewrap xvfb python3-pytest python3-pytest-cov
+          for _ in $(seq 300); do [ -f /tmp/apt.rc ] && break; sleep 1; done
+          cat /tmp/apt.log
+          [ "$(cat /tmp/apt.rc 2>/dev/null)" = 0 ] || { echo "system packages install failed or never finished"; exit 1; }
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           # Ubuntu's AppArmor profile for pasta lets it exec only /usr/bin/**,
           # so pasta refused scripts/tutor_model_netfence.sh ("Permission
