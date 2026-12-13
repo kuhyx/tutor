@@ -90,7 +90,7 @@ gate() {
     for info in "$@"; do merge+=(-a "$info"); done
     mkdir -p "$APP_DIR/coverage"
     lcov --quiet "${merge[@]}" -o "$APP_DIR/coverage/lcov.info" --ignore-errors empty,inconsistent >/dev/null
-    (cd "$APP_DIR" && "${DART[@]}" run tool/check_coverage.dart coverage/lcov.info) || die "coverage gate failed"
+    (cd "$APP_DIR" && "${DART[@]}" tool/check_coverage.dart coverage/lcov.info) || die "coverage gate failed"
 }
 
 merge_shards() {

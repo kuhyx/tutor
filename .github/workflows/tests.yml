@@ -95,12 +95,12 @@ jobs:
   # The Flutter client: unit/widget tests. The Firebase identifiers are
   # gitignored (public repo), so CI compiles against empty placeholders.
   flutter-shards:
-    name: flutter test ${{ matrix.shard }}/8
+    name: flutter test ${{ matrix.shard }}/16
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     defaults:
       run:
         working-directory: app
@@ -118,7 +118,7 @@ jobs:
       # (The 48 small chunks are for the dev box's 60 s call cap only.)
       - name: Run this shard's tests
         env:
-          TEST_CHUNKS: "8"
+          TEST_CHUNKS: "16"
         run: bash tool/test_chunks.sh --only ${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         with:
@@ -136,19 +136,16 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: 3.47.9
-          channel: stable
-          cache: true
+      # The gate (tool/check_coverage.dart) imports dart:io only: plain Dart
+      # runs it, no Flutter SDK or pub get (they took ~40 s of this job).
+      - uses: dart-lang/setup-dart@v1
       - name: Install lcov for coverage merge
-        run: sudo apt-get update && sudo apt-get install -y lcov
-      - run: flutter pub get
+        run: sudo apt-get install -y --no-install-recommends lcov || (sudo apt-get update && sudo apt-get install -y --no-install-recommends lcov)
       - uses: actions/download-artifact@v4
         with:
           pattern: coverage-*
           path: app/shards
       - name: Merge the shards' coverage and run the 100% gate
         env:
-          TEST_CHUNKS: "8"
+          TEST_CHUNKS: "16"
         run: bash tool/test_chunks.sh --merge shards
