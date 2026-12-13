@@ -40,7 +40,7 @@ class View:
     title: str = ""  # shown instead of the slug (``no_card_left``)
     refused: frozenset[str] = frozenset()  # C3: modules never taught now
     only: str = ""  # C4: the next-card scan stays in this module
-    retained: Retained = NOT_HELD  # finished subjects' due cards: nothing new
+    retained: Retained = NOT_HELD  # every due card: nothing new
 
     @property
     def waived(self) -> frozenset[str]:

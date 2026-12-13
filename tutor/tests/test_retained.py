@@ -1,8 +1,9 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""The retained gate (kuhy, 2026-12-06; ``DOCS-contract-retained.md``).
+"""The due gate (kuhy, 2026-12-06, every subject since 2026-12-13).
 
 A finished subject's (``meta.status`` ``completed``) due cards come first in
-the review queue, and while one is due no subject opens a new card: the
+the review queue, and while any subject's card is due (``DOCS-contract-
+retained.md``) no subject opens a new card: the
 pick, Next, an explicit card, a resumed session on an untaught card and read
 mode all wait; the refusal names the cards (``gate_cards``, as
 ``subject/card`` keys) so the app reviews them inline. Reviews, re-teaching a
@@ -87,11 +88,11 @@ def _refused(call: Callable[[], object]) -> RequestError:
     return err.value
 
 
-def test_hold_lists_the_finished_subjects_due_cards(tmp_path: Path) -> None:
+def test_hold_lists_every_due_card_the_finished_subjects_first(tmp_path: Path) -> None:
     ctx = _two(tmp_path)
-    taught(ctx, "car", "a1", T0 - 4 * D, 1)  # due too, but car is not finished
+    taught(ctx, "car", "a1", T0 - 4 * D, 1)  # due before x, but car is not finished
     held = retained.hold(ctx, ctx.fold(), T0)
-    assert held.cards == ("taste/x",)
+    assert held.cards == ("taste/x", "car/a1")
     assert held.due_at == _due(ctx)
     assert held.held
     assert retained.subjects(ctx) == [TASTE]
@@ -116,20 +117,23 @@ def test_the_next_card_waits_for_the_finished_subjects_reviews(tmp_path: Path) -
     assert err.extra["next"] == "reviews_due"
     assert err.extra["due_at"] == _due(ctx)
     assert err.extra["subject_id"] == "car"
-    assert "finished subjects' 1 due card first" in err.message
+    assert "review the 1 due card first" in err.message
     review(ctx, TASTE, "x", T0, 3)  # passed on the phone: the card opens
     assert src.pick(None).id == "a1"
 
 
 def test_a_started_module_waits_too(tmp_path: Path) -> None:
     ctx = _two(tmp_path, taste_at=T0)
-    taught(ctx, "car", "a1", T0 - 40 * D, 1)  # long due: never holds a started module
+    taught(ctx, "car", "a1", T0 - 40 * D, 1)  # long due: the subject's own card
     src = source_for(Store(tmp_path), ctx, "car")
-    assert src.pick(None).id == "a2"  # x is not due yet
+    err = _refused(lambda: src.pick(None))  # x is not due yet; a1 holds alone
+    assert err.extra["gate_cards"] == ["car/a1"]
+    assert err.extra["retained_due"] == 1
+    review(ctx, "car", "a1", T0, 3)
+    assert src.pick(None).id == "a2"
     late = source_for(Store(tmp_path), _at(ctx, T0 + 3 * D), "car")
     err = _refused(lambda: late.pick(None))
-    assert err.extra["gate_cards"] == ["taste/x"]  # a1 (due) does not hold it
-    assert err.extra["retained_due"] == 1
+    assert err.extra["gate_cards"][0] == "taste/x"  # the finished subject first
 
 
 def _at(ctx: Context, now: int) -> Context:
@@ -144,6 +148,11 @@ def test_both_gates_list_their_cards_retained_first(tmp_path: Path) -> None:
     src = source_for(Store(tmp_path), ctx, "car")
     err = _refused(lambda: src.pick(None))  # b1: module b not started
     assert err.extra["gate_cards"] == ["taste/x", "a1", "a2"]
+    late = _at(ctx, T0 + 30 * D)  # a1/a2 due too: listed once, as bare ids
+    assert "car/a1" in retained.hold(late, late.fold(), T0 + 30 * D).cards
+    err = _refused(lambda: source_for(Store(tmp_path), late, "car").pick(None))
+    assert err.extra["gate_cards"] == ["taste/x", "a1", "a2"]
+    assert err.extra["retained_due"] == 1
     assert err.extra["next"] == "reviews_due"
     assert err.extra["retained_due"] == 1
 

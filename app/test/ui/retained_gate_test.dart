@@ -1,5 +1,6 @@
 // The retained gate in the app (kuhy, 2026-12-06): while a finished
-// subject's card is due, Home's main button reviews those cards, the PC's
+// subject's card is due, Home's main button reviews those cards (any
+// subject's due card makes Review the main one, 2026-12-13), the PC's
 // refusal (`retained_due`, `subject/card` keys in `gate_cards`) opens their
 // review inline, read mode offers them instead of new cards, and the outage
 // chooser sends to them first.
@@ -25,15 +26,17 @@ import '../support/ui.dart';
 
 final int _month = DateTime.now().millisecondsSinceEpoch - 30 * 86400000;
 
-/// The fixture plus `taste`, a finished subject whose card x was taught a
-/// month ago (so it is due now, whatever the clock).
-Future<(FakeRtdb, FakeStream, TutorServices)> _setUp() async {
+/// The fixture plus `taste`, a finished subject (or one in [status]) whose
+/// card x was taught a month ago (so it is due now, whatever the clock).
+Future<(FakeRtdb, FakeStream, TutorServices)> _setUp({
+  String status = 'completed',
+}) async {
   final db = fixtureDb();
   db.root = setAt(db.root, 'tutor/v1-e2e/subjects/taste', {
     'meta': {
       'title': 'Product taste',
       'goal': 'taste',
-      'status': 'completed',
+      'status': status,
       'created': 1,
       'plan_rev': 1,
       'rev': 1,
@@ -78,9 +81,9 @@ void main() {
     });
     expect(one.retainedDue, 1);
     expect(one.gated, isTrue);
-    expect(one.text(), "Review the finished subjects' 1 due card first.");
+    expect(one.text(), 'Review the 1 due card first.');
     final two = Blocked.fromResult({'code': 'locked', 'retained_due': 2});
-    expect(two.text(), "Review the finished subjects' 2 due cards first.");
+    expect(two.text(), 'Review the 2 due cards first.');
     expect(Blocked.fromResult(const {}).retainedDue, 0);
   });
 
@@ -145,6 +148,22 @@ void main() {
     expect(t.widget<GlyphButton>(session).filled, isTrue);
   });
 
+  testWidgets("Home: any subject's due card makes Review the main button", (
+    t,
+  ) async {
+    final (_, _, s) = await _setUp(status: 'active');
+    await pumpScreen(t, HomeScreen(services: s, onSignedOut: () {}));
+    expect(glyphsLabelled('Review retained cards (1)'), findsNothing);
+    Finder button(String label) => find.byWidgetPredicate(
+      (w) => w is GlyphButton && w.semanticLabel == label,
+    );
+    // Home's Review and the subject tile's: Home's is the filled one.
+    final review = t.widgetList<GlyphButton>(button('Review (1 due)'));
+    expect(review.where((b) => b.filled), hasLength(1));
+    final session = button('Continue session');
+    expect(t.widgetList<GlyphButton>(session).any((b) => b.filled), isFalse);
+  });
+
   testWidgets("a retained refusal opens those cards' review inline", (t) async {
     final (db, stream, s) = await _setUp();
     await pumpScreen(
@@ -180,18 +199,17 @@ void main() {
     expect(find.text('What is taste?'), findsOneWidget);
   });
 
-  testWidgets('read mode held: one glyph opens the finished subjects', (
-    t,
-  ) async {
+  testWidgets('read mode held: one glyph opens the due queue', (t) async {
     final (db, stream, s) = await _setUp();
     await pumpScreen(t, ReadScreen(services: s), settle: false);
     await answer(t, db, stream, data: const {'empty': true, 'retained_due': 1});
     final glyph = glyphsLabelled(
-      'Review retained cards (1): the finished subjects come first',
+      'Review due cards (1): the finished subjects come first',
     );
     expect(glyph, findsOneWidget);
     await t.tap(glyph);
     await t.pumpAndSettle();
-    expect(t.widget<ReviewScreen>(find.byType(ReviewScreen)).retained, isTrue);
+    expect(t.widget<ReviewScreen>(find.byType(ReviewScreen)).retained, isFalse);
+    expect(find.text('What is taste?'), findsOneWidget);
   });
 }

@@ -7,8 +7,8 @@
 /// review before the next module; the app opens that review at once) with
 /// `gate_unchecked` (those of them read without Claude: only its check
 /// passes them, so the app lists them instead, mockup F5) and
-/// `retained_due` (the retained gate: that many of the first `gate_cards`
-/// are finished subjects' due cards, `subject/card` keys). The
+/// `retained_due` (the due gate: that many of the first `gate_cards` are
+/// due cards, finished subjects' first, as `subject/card` keys). The
 /// app builds its own one-line "why" from those, never the worker's `error`
 /// text. A result without `next` reads as `none`. An old `daily_new_cap`
 /// (the cap is gone) is no block any more.
@@ -134,8 +134,8 @@ class Blocked {
   /// passes them; an older worker sends none).
   final List<String> gateUnchecked;
 
-  /// The retained gate: how many finished subjects' cards are due (they
-  /// lead [gateCards]); 0 when it does not hold.
+  /// The due gate: how many cards are due, any subject's (they lead
+  /// [gateCards]); 0 when it does not hold.
   final int retainedDue;
 
   /// The module gate holds the next card for a review.
@@ -151,7 +151,7 @@ class Blocked {
   /// due time needs its date.
   String text({DateTime? now}) => switch (code) {
     _ when retainedDue > 0 =>
-      "Review the finished subjects' $retainedDue due "
+      'Review the $retainedDue due '
           '${retainedDue == 1 ? 'card' : 'cards'} first.',
     lockedCode =>
       reviewsModule

@@ -140,7 +140,7 @@ class CardFlow:
         """
         async with self._lock:
             old = self._session
-            # Asked for (History, Continue): a finished subject's due card first.
+            # Asked for (History, Continue): any subject's due card first.
             phase_gate.hold_resume(self._resume_source(path), path)
             if not self.resume_path(path):
                 msg = "this session cannot be continued (stopped, or its card is gone)"

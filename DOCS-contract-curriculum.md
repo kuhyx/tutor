@@ -200,6 +200,9 @@ pass the same vectors.
   (`DOCS-contract-retained.md`, `subject/card` keys first in `gate_cards`).
   The app reviews `gate_cards` (earlier unreviewed, then due; re-taught: again) before Next;
   `gate_unchecked`, those read without Claude, pass by its check only: the app lists them (mockup F5).
+- Since 2026-12-13 the due gate counts each subject, not just done ones.
+  So a due card in any subject stops each new card.
+  `DOCS-contract-retained.md` has the rest.
 - Next-card pick (worker): subject = `body.subject` or
   `prefs.current_subject`; first card in (module order, card order) that is
   untaught, not flagged/suspended, card `requires` taught (C3-refused ones aside), in an unlocked +

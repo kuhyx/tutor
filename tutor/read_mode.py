@@ -7,7 +7,7 @@ unlocked modules C3 does not refuse; cards not suspended, flagged or held by
 the module gate's review hold (reading may start a module a session could
 not yet), but never opens a new module while an earlier one holds cards
 read without Claude and not checked yet: new reading does not pile up on
-unchecked cards (spec Q10/Q11). While a finished subject's card is due (the
+unchecked cards (spec Q10/Q11). While any subject's card is due (the
 retained gate, ``curriculum/retained.py``) nothing is read: ``{"empty":
 true, "retained_due": n}``. Only curriculum subjects are read (the
 unmigrated deck has no event log).

@@ -131,8 +131,8 @@ class SubjectSource:
         (``DOCS-contract-deck-edits.md`` §2).
 
         An archived subject (``archive.py``) has nothing to teach. With no
-        ``card_id``, an unchecked card (``check_marks``) comes first. A
-        finished subject's due card holds every new one (``retained``).
+        ``card_id``, an unchecked card (``check_marks``) comes first. Any
+        subject's due card holds every new one (``retained``).
         """
         view = self._view(gated=True, only=module)
         fold, now = self.ctx.fold(), self.ctx.clock()
@@ -153,7 +153,7 @@ class SubjectSource:
         return next(c for c in self.cards() if c.id == chosen)
 
     def hold_new(self, card_id: str) -> None:
-        """Refuse ``card_id`` if untaught while a finished subject's card is due.
+        """Refuse ``card_id`` if untaught while any subject's card is due.
 
         The pick's own refusal (``locked`` + ``gate_cards``): the retained gate
         on a path that never picks (a resumed session, ``phase_gate``).

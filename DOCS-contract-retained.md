@@ -56,7 +56,7 @@ nothing there).
 - `next: "reviews_due"`, `due_at`: the earliest retained due (ms). So the
   result kind is `blocked_no_card_due` / `blocked_locked_due`
   (`DOCS-relay-kinds.md`; no new kind).
-- `error`: `<title> — review the finished subjects' N due cards first.`
+- `error`: `<title> — review the N due cards first.`
   (`locked`: `<title> — “<module>” waits: ...`); the app writes its own line.
 
 ## 4. The app
@@ -68,3 +68,17 @@ nothing there).
   (`dueItems(retainedOnly: true)`); the session button stays, not filled.
 - Outage chooser (`decideFallback`): retained due cards, in any scope, open
   their Review first. Read mode's held reply shows one glyph that opens it.
+
+## The gate counts each subject (2026-12-13)
+The user wants all due cards done before he learns new ones.
+So the gate now counts each subject.
+
+- `retained.hold` lists the due cards of all subjects.
+- The cards of a done subject still lead the list.
+- So a due card in any subject stops a new card, as in §2.
+- It stops a new card in a module you are in, too.
+- `retained_due` counts the `subject/card` keys in `gate_cards`.
+- When a card is in both lists, `gate_cards` has it just once.
+- The app line reads `Review the N due cards first.`
+- Home fills the `Review (N due)` button while a card is due.
+- Home puts the `RETAINED` button (§4) first when it shows it.

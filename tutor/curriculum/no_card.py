@@ -11,7 +11,7 @@ the app can offer the step itself; ``no_card_left`` adds
 gate refused (``rules.gate``): the exact cards to review before the next
 module, which the app opens at once, and ``gate_unchecked``: those of them
 read without Claude, which only its check passes (spec Q11). The retained
-gate (``retained.py``) puts a finished subject's due cards first in
+gate (``retained.py``) puts any subject's due cards first in
 ``gate_cards``, as ``subject/card`` keys, and adds ``retained_due`` (their
 count) with ``next`` ``reviews_due``. ``pick.pick`` decides which one.
 """
@@ -118,9 +118,9 @@ def no_card_left(
 
 
 def _retained(count: int) -> str:
-    """The step for ``count`` due cards of finished subjects."""
+    """The step for ``count`` due cards (any subject's, finished ones first)."""
     cards = "card" if count == 1 else "cards"
-    return f"review the finished subjects' {count} due {cards}"
+    return f"review the {count} due {cards}"
 
 
 def retained_left(
@@ -128,7 +128,7 @@ def retained_left(
 ) -> RequestError:
     """``no_card_left`` for a new card the retained gate holds (``retained.py``).
 
-    ``count`` finished subjects' cards are due, the earliest at ``due_at``:
+    ``count`` cards are due (any subject's), the earliest at ``due_at``:
     ``next`` is ``reviews_due`` and ``retained_due`` is ``count``.
     """
     extra: dict[str, object] = {"subject_title": title, "writing": writing}
@@ -143,7 +143,7 @@ class Held(NamedTuple):
     ``need``: the module to review first; for the module gate, ``cards`` to
     review, ``due_at``, when the earliest is due, and ``unchecked``, the
     cards among them only Claude's check passes; ``retained``: how many of
-    ``cards`` (the first ones) are finished subjects' due cards.
+    ``cards`` (the first ones) are due cards of the due gate.
     """
 
     need: Module | None = None
@@ -171,7 +171,7 @@ def locked(
     ``held.need``: the module to review first (``review_module``), when
     reviewing it is what opens ``module``; ``held.cards`` (the module gate):
     ``gate_cards`` to review first, ``reviews_due`` when only due cards
-    block (or ``held.retained``: finished subjects' due cards, first); else
+    block (or ``held.retained``: the due gate's cards, first); else
     ``next`` is ``none``.
     """
     extra: dict[str, object] = {

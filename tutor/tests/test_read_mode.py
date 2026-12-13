@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
     from tutor.curriculum.context import Context
 
-NOW = T0 / 1000 + 30 * 86_400  # a month after the first card was taught
+NOW = T0 / 1000 + 86_400  # a day after a1 was taught: not due yet (2 days)
 
 
 def _setup(tmp_path: Path) -> tuple[read_mode.ReadMode, Context]:
@@ -72,6 +72,13 @@ def test_next_ignores_the_review_hold_of_the_gate(tmp_path: Path) -> None:
     assert got["unavailable"] is None
     assert run.pending is not None
     assert run.pending.prompt_id == got["prompt_id"]
+
+
+def test_a_due_card_of_any_subject_holds_reading(tmp_path: Path) -> None:
+    """The due gate (2026-12-13): a1 falls due, so nothing new is read."""
+    run, _ = _setup(tmp_path)
+    assert run.next(None, NOW + 30 * 86_400) == {"empty": True, "retained_due": 1}
+    assert run.pending is None
 
 
 def test_next_waits_for_claude_before_a_new_module(tmp_path: Path) -> None:

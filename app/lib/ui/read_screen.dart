@@ -143,16 +143,16 @@ class _ReadScreenState extends State<ReadScreen> {
           child: Center(
             child: GlyphButton(
               icon: Icons.history_edu,
+              // The PC's due gate holds reading while any card is due
+              // (2026-12-13): the whole due queue, finished subjects first.
               semanticLabel:
-                  'Review retained cards (${_run.retainedDue}): the finished '
+                  'Review due cards (${_run.retainedDue}): the finished '
                   'subjects come first',
               count: _run.retainedDue,
               size: 96,
               filled: true,
               tooltip: (l) => l.tooltip_retained,
-              onPressed: () => unawaited(
-                openReview(context, widget.services, retained: true),
-              ),
+              onPressed: () => unawaited(openReview(context, widget.services)),
             ),
           ),
         ),

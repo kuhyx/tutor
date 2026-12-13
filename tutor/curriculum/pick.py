@@ -12,8 +12,9 @@ order beats the plan order (:func:`unit_order_wins`), for a card's required
 cards too (:func:`_open`).
 
 The retained gate (``View.retained``, :mod:`tutor.curriculum.retained`) holds
-every new card, started module or not: a finished subject's due card is
-reviewed first. Its cards lead ``gate_cards`` as ``subject/card`` keys.
+every new card, started module or not: any subject's due card (a finished
+subject's first) is reviewed first. Its cards lead ``gate_cards`` as
+``subject/card`` keys.
 
 A module that waits for another subject (``Module.waiting``) but stays
 open by the grandfather rule (a taught card) reviews its taught cards and
@@ -189,7 +190,7 @@ def _no_card(
     ``retained``: a new card was there, so the retained gate holds it too.
     """
     ahead = ahead or gate(view, fold, now_ms)
-    held = view.retained if retained else NOT_HELD
+    held = view.retained.besides(view.subject, ahead.cards) if retained else NOT_HELD
     if held.held:
         count, writing = len(held.cards), ahead.writing
         err = retained_left(view.title, count, held.due_at, writing=writing)
@@ -268,6 +269,7 @@ def explicit(
     hold = view.retained if fresh and not opened else NOT_HELD
     begun = module.id == opened or started(view, fold, module.id)
     ahead = None if begun else gate(view, fold, now_ms, module.id)
+    hold = hold.besides(view.subject, ahead.cards if ahead else ())
     shut = ahead is not None and bool(ahead.cards or ahead.writing or ahead.untaught)
     if shut or hold.held:
         ahead = ahead or _NO_GATE

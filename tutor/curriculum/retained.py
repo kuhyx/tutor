@@ -1,17 +1,20 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""The retained gate (kuhy, 2026-12-06): a finished subject's due reviews first.
+"""The due gate: every due review first (kuhy, 2026-12-06, wider 2026-12-13).
 
 A *retained* subject is one whose ``meta.status`` is ``completed`` (every
 module mastered): it is learned, and its reviews keep it learned. Its *due*
 cards are the review queue's (``DOCS-contract-curriculum.md`` §5: taught,
-``due <= now``, not flagged at the card's rev, not suspended). While any is
-due (``DOCS-contract-retained.md``):
+``due <= now``, not flagged at the card's rev, not suspended). Since
+2026-12-13 every subject's due cards hold too ("first the cards that are
+waiting, THEN go on learning"); a finished subject's come first. While any
+is due (``DOCS-contract-retained.md``):
 
 * the review queue lists them first (:func:`queue`, the app's
   ``reviewQueue``; both run ``contract/retained_queue_vectors.json``);
 * no subject opens a new card: ``pick.pick`` refuses with the cards in
   ``gate_cards`` as ``subject/card`` keys (before the subject's own gate
-  cards) and ``retained_due``, their count; read mode reads nothing.
+  cards, which they never repeat) and ``retained_due``, their count; read
+  mode reads nothing.
 
 A card already taught (re-teach, struggle help, Claude's check of a card read
 without it) and every review are never held. An archived subject is out:
@@ -42,8 +45,14 @@ class Retained:
 
     @property
     def held(self) -> bool:
-        """Whether a retained card is due: nothing new opens."""
+        """Whether a card is due: nothing new opens."""
         return bool(self.cards)
+
+    def besides(self, subject: str, cards: Collection[str]) -> Retained:
+        """This hold less ``subject``'s ``cards`` (its own gate lists them)."""
+        keys = {f"{subject}/{c}" for c in cards}
+        left = tuple(k for k in self.cards if k not in keys)
+        return Retained(left, self.due_at) if left else NOT_HELD
 
 
 NOT_HELD: Final = Retained()
@@ -101,9 +110,9 @@ def subjects(ctx: Context) -> list[str]:
 
 
 def hold(ctx: Context, fold: Fold, now_ms: int) -> Retained:
-    """The retained subjects' cards due at ``now_ms``, queue order."""
-    found = {name: ctx.subjects.cards(name) for name in subjects(ctx)}
-    rows = _rows(found, found, fold, now_ms)
+    """Every subject's cards due at ``now_ms``, queue order (retained first)."""
+    found = {name: ctx.subjects.cards(name) for name in ctx.subjects.subjects()}
+    rows = _rows(found, subjects(ctx), fold, now_ms)
     if not rows:
         return NOT_HELD
     return Retained(tuple(key for _, _, key in rows), rows[0][1])

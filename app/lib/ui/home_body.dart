@@ -172,17 +172,19 @@ class HomeBody extends StatelessWidget {
                     icon: entry.kind.glyph,
                     semanticLabel: entry.semanticLabel,
                     tooltip: entry.kind.word,
-                    filled: !retained,
+                    filled: !retained && data.due == 0,
                     onPressed: () => onSession(entry),
                   ),
                   // Every subject's due cards. Nothing due: no button (kuhy,
-                  // 2026-10-17).
+                  // 2026-10-17). Due cards hold every new card (the PC's
+                  // due gate, 2026-12-13), so this is the main button then.
                   if (data.due > 0)
                     GlyphButton(
                       icon: Icons.style,
                       semanticLabel: 'Review (${data.due} due)',
                       count: data.due,
                       tint: scheme.primary,
+                      filled: !retained,
                       tooltip: (l) => l.tooltip_review,
                       onPressed: onReview,
                     ),
