@@ -22,6 +22,7 @@ from tutor.relay.config import device_id, seal
 from tutor.relay.context import Wiring
 from tutor.relay.curriculum_sync import CurriculumSync
 from tutor.relay.done import DoneMap
+from tutor.relay.flag_task import FlagWork
 from tutor.relay.inbox import Inbox
 from tutor.relay.lanes import Server
 from tutor.relay.log_wake import LogWake
@@ -132,6 +133,8 @@ class Relay:
         self._spawn(self.curriculum.generate_forever(), "generate")
         work = CardWork(self.w, self.curriculum, self.server.current)
         self._spawn(work.run(), "cards")
+        flags = FlagWork(self.w, self.curriculum, work.busy)  # fix flagged cards
+        self._spawn(flags.run(), "flags")
         autopsy = PostmortemWork(self.w, self.curriculum, work.busy)
         self._spawn(autopsy.run(), "postmortem")
         stock = PregenWork(self.w, self.curriculum, work.busy)  # read mode's cards

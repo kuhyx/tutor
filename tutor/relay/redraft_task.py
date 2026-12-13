@@ -1,12 +1,10 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""The server's background card work: the redraft queue, flags, stale paths.
+"""The server's background card work: the redraft queue, then stale paths.
 
 Every 30 s: while a redraft run (``curriculum.redraft``) has pending units,
 drain it (in threads; each real model call first waits until no reply is in
 flight, so the learner's chat never queues behind a draft) and sync the
-curriculum, which publishes the swapped subjects. Otherwise queue a redraft
-of the modules with flagged cards no redraft has tried (``redraft.auto``,
-two minutes after the newest flag). Otherwise write one open
+curriculum, which publishes the swapped subjects. Otherwise write one open
 module's stale interrogation paths (``curriculum.paths``; a card edit made
 them stale). Both run on the draft tier and never fall back: a failure is
 logged and tried again later (a path at most once per process and module).
@@ -22,7 +20,7 @@ import time
 from typing import TYPE_CHECKING, Final
 
 from tutor.curriculum import paths
-from tutor.curriculum.redraft import auto, drain, run
+from tutor.curriculum.redraft import drain, run
 from tutor.relay import hooks
 from tutor.relay.protocol import CHAT
 
@@ -86,8 +84,6 @@ class CardWork:
             )
             await self.curriculum.sync()
             return "redraft"
-        if await asyncio.to_thread(auto.start, ctx):
-            return "rework"  # the next round drains it
         todo = list(await asyncio.to_thread(paths.pending, ctx))
         todo = [p for p in todo if p not in self._failed]
         if not todo or self.busy():

@@ -71,14 +71,20 @@ PC-only: nothing here is published to the phone. Part of
   after, rule violations per subject, suspended cards, modules that could not
   be redrafted). Rehearse on a copy: `start --data DIR`, then
   `drain --data DIR` (refuses the live data dir).
-- A flag starts a new draft of its module (`curriculum/redraft/auto.py`, 2026-12-13).
-  - The worker reads each flag on the card's own `rev`.
+- A flag gets its card fixed at once (`curriculum/flag_fix.py`, 2026-12-13).
+  - The server scans the log for flags each five `s` (`relay/flag_task.py`).
+  - It reads each flag on the card's own `rev` (`curriculum/flag_scan.py`).
   - It skips a `suspended` card and a subject on the shelf (`subject_archive`).
-  - It skips a flag that a past `redraft` run took in.
-  - The worker gives the last flag two full minutes with no new flag.
-  - That wait puts a quick string of flags in one run.
-  - Then it runs `redraft start --only` on just those modules.
-  - It starts no run while a past run still has work.
-  - It notes each flag's `eid` in `redraft/auto.json`, so it tries each flag once.
-  - The run may keep the flagged card; that flag gets no second run.
-  - A new flag on that card starts a new run.
+  - It skips a module that a `redraft` run still holds.
+  - Each module gets one task, and that task takes its cards in turn.
+  - So a fix sees the cards of the last fix and adds none twice.
+  - Each fix asks the draft tier once for the card's new text.
+  - The model may add cards to learn first, or name cards in the module.
+  - The fix checks each proof in Lean when the subject wants Lean.
+  - Lean's faults go back to the model; it gets four tries in all.
+  - A new flag joins the fix that runs; the model keeps its last draft.
+  - New cards go in first (`card_prereq`), then `card_edit` saves the card.
+  - That save bumps the card's `rev` and so clears its flags.
+  - Each fix notes its flags' `eid` in `redraft/auto.json`, so it tries each flag once.
+  - A failed fix notes no `eid`; the task tries the card in ten `min`.
+  - Each fix writes a row to `redraft/flag_fixes.json`; `bigger` names a large ask.

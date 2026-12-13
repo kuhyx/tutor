@@ -13,8 +13,7 @@ import pytest
 
 from tutor.curriculum import cardgen, paths
 from tutor.curriculum.errors import RequestError
-from tutor.curriculum.ids import ulid
-from tutor.curriculum.redraft import auto, run
+from tutor.curriculum.redraft import run
 from tutor.relay import redraft_task
 from tutor.relay.curriculum_sync import CurriculumSync
 from tutor.relay.redraft_task import CardWork, reply_in_flight
@@ -139,18 +138,3 @@ def test_wait_blocks_while_busy_and_run_survives_errors(
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(work.run())
     assert len(rounds) == 2
-
-
-def test_a_quiet_flag_queues_a_rework_of_its_module(tmp_path: Path) -> None:
-    work, eng = _work(tmp_path)
-    at = eng.ctx.clock() - auto.QUIET_MS
-    flag = {"dev": "d1", "eid": ulid(at, bytes([3] * 10)), "k": "flag", "at": at}
-    eng.ctx.log.append([{**flag, "s": "car", "c": "x", "rev": 1, "reason": "unclear"}])
-
-    async def go() -> str:
-        out = await work.once()
-        await work.w.rtdb.aclose()
-        return out
-
-    assert asyncio.run(go()) == "rework"
-    assert [u.name for u in run.pending(eng.ctx)] == ["car/a"]
