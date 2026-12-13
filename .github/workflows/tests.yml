@@ -121,7 +121,7 @@ jobs:
       - run: flutter pub get
       - run: dart run tool/write_firebase_config.dart --placeholder
       # The suite is ~400 s of CPU on one 4-core runner (run 49013820992), so
-      # four runners each take every 4th file; flutter merges their lcov.
+      # 16 runners each take every 16th file; the flutter job gates their lcov.
       # (The 48 small chunks are for the dev box's 60 s call cap only.)
       - name: Run this shard's tests
         env:
@@ -131,6 +131,19 @@ jobs:
         with:
           name: coverage-${{ matrix.shard }}
           path: app/coverage/chunk_${{ matrix.shard }}.info
+          retention-days: 1
+          if-no-files-found: error
+      # The merge job runs the gate as a native exe, so it installs no Dart SDK
+      # (setup-dart + lcov were ~21 s of its ~27 s, on the critical path).
+      # Shard 0 builds it: shards end ~25 s apart, this one among the first.
+      - name: Build the coverage gate exe
+        if: matrix.shard == 0
+        run: dart compile exe tool/check_coverage.dart -o build/check_coverage
+      - uses: actions/upload-artifact@v4
+        if: matrix.shard == 0
+        with:
+          name: check-coverage-exe
+          path: app/build/check_coverage
           retention-days: 1
           if-no-files-found: error
 
@@ -143,16 +156,18 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
-      # The gate (tool/check_coverage.dart) imports dart:io only: plain Dart
-      # runs it, no Flutter SDK or pub get (they took ~40 s of this job).
-      - uses: dart-lang/setup-dart@v1
-      - name: Install lcov for coverage merge
-        run: sudo apt-get install -y --no-install-recommends lcov || (sudo apt-get update && sudo apt-get install -y --no-install-recommends lcov)
+      # No SDK here: shard 0 compiled the gate (tool/check_coverage.dart) to an
+      # exe, and the gate unions the shards' records itself (no lcov).
       - uses: actions/download-artifact@v4
         with:
           pattern: coverage-*
           path: app/shards
+      - uses: actions/download-artifact@v4
+        with:
+          name: check-coverage-exe
+          path: app/gate
       - name: Merge the shards' coverage and run the 100% gate
         env:
           TEST_CHUNKS: "16"
-        run: bash tool/test_chunks.sh --merge shards
+          CHECK_COVERAGE_EXE: gate/check_coverage
+        run: chmod +x gate/check_coverage && bash tool/test_chunks.sh --merge shards

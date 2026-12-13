@@ -31,6 +31,16 @@ void main() {
     });
   });
 
+  test('unions several records of one file: a line hit by any is covered', () {
+    const shards =
+        'SF:lib/b.dart\nDA:1,0\nDA:2,3\nDA:3,0\nend_of_record\n'
+        'SF:lib/b.dart\nDA:1,2\nDA:2,0\nDA:3,0\nDA:4,0\nend_of_record\n'
+        'DA:9,0\n';
+    expect(uncovered(shards, (_) => const []), {
+      'lib/b.dart': [3, 4],
+    });
+  });
+
   test('isLogic', () {
     expect(isLogic('lib/log/fold.dart'), isTrue);
     expect(isLogic('lib/ui/home.dart'), isFalse);

@@ -14,11 +14,11 @@
 #
 # Usage (from anywhere): app/tool/test_chunks.sh [--fresh]
 #   CI shards (one runner per chunk, then one merge):
-#   TEST_CHUNKS=4 app/tool/test_chunks.sh --only <i>   chunk i to coverage/chunk_<i>.info
-#   app/tool/test_chunks.sh --merge <dir>              every *.info under dir + the gate
+#   TEST_CHUNKS=16 app/tool/test_chunks.sh --only <i>   chunk i to coverage/chunk_<i>.info
+#   app/tool/test_chunks.sh --merge <dir>              every chunk_*.info under dir + the gate
 # The compact reporter keeps the "All tests passed!" verdict on CI (auto picks github there).
 # Every call ends under BUDGET_S: a started chunk is never one that would not fit (the slowest so far is the guess).
-# Needs: fvm (CI has plain flutter: used when fvm is absent), lcov (merge only), sha256sum; ~/.claude/scripts/capped.sh when present.
+# Needs: fvm (CI has plain flutter: used when fvm is absent), sha256sum; ~/.claude/scripts/capped.sh when present.
 # ============================================================================
 
 set -euo pipefail
@@ -82,15 +82,14 @@ finish() {
 }
 
 gate() {
-    # Merge the given lcov files into coverage/lcov.info and run the 100% gate.
-    local info
-    local -a merge=()
-    # Only the merge needs lcov: a CI shard (--only) runs without it.
-    command -v lcov >/dev/null || die "lcov missing: sudo pacman -S lcov"
-    for info in "$@"; do merge+=(-a "$info"); done
+    # Concatenate the given lcov files into coverage/lcov.info and run the 100%
+    # gate: it unions a file's records itself, so no lcov merge (or lcov) is needed.
+    # CHECK_COVERAGE_EXE: a `dart compile exe` of the gate (CI's merge job has no Dart SDK).
+    local -a check=("${DART[@]}" tool/check_coverage.dart)
+    [[ -n "${CHECK_COVERAGE_EXE:-}" ]] && check=("$CHECK_COVERAGE_EXE")
     mkdir -p "$APP_DIR/coverage"
-    lcov --quiet "${merge[@]}" -o "$APP_DIR/coverage/lcov.info" --ignore-errors empty,inconsistent >/dev/null
-    (cd "$APP_DIR" && "${DART[@]}" tool/check_coverage.dart coverage/lcov.info) || die "coverage gate failed"
+    cat "$@" >"$APP_DIR/coverage/lcov.info"
+    (cd "$APP_DIR" && "${check[@]}" coverage/lcov.info) || die "coverage gate failed"
 }
 
 merge_shards() {

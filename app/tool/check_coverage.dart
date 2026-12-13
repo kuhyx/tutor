@@ -6,13 +6,18 @@
 // honours ignore-file, ignore-start/-end, and ignore-line on the line itself
 // or on the comment lines directly above it.
 //
+// The input may hold several records for one file (the CI shards' lcov files
+// concatenated, or several paths given): a line counts as covered when ANY
+// record hits it, so no `lcov -a` merge is needed first.
+//
 // Usage (from app/): fvm flutter test --coverage &&
-//   dart run tool/check_coverage.dart [coverage/lcov.info]
+//   dart run tool/check_coverage.dart [coverage/lcov.info ...]
 import 'dart:io';
 
 void main(List<String> args) {
-  final lcov = File(args.isEmpty ? 'coverage/lcov.info' : args.first);
-  final gaps = uncovered(lcov.readAsStringSync(), (p) {
+  final paths = args.isEmpty ? const ['coverage/lcov.info'] : args;
+  final lcov = [for (final p in paths) File(p).readAsStringSync()].join('\n');
+  final gaps = uncovered(lcov, (p) {
     final f = File(p);
     return f.existsSync() ? f.readAsLinesSync() : const <String>[];
   });
@@ -32,31 +37,34 @@ bool isLogic(String path) =>
     !path.startsWith('lib/l10n/gen/') &&
     path != 'lib/main.dart';
 
-/// Uncovered, non-exempt line numbers per logic file.
+/// Uncovered, non-exempt line numbers per logic file. A file's records are
+/// unioned: a line is uncovered only when no record hits it.
 Map<String, List<int>> uncovered(
   String lcov,
   List<String> Function(String path) readLines,
 ) {
-  final out = <String, List<int>>{};
-  String? file;
-  var missed = <int>[];
-  void flush() {
-    if (file == null || !isLogic(file)) return;
-    final keep = _exempt(readLines(file), missed);
-    if (keep.isNotEmpty) out[file] = keep;
-  }
-
+  final hit = <String, Map<int, bool>>{};
+  Map<int, bool>? lines;
   for (final line in lcov.split('\n')) {
     if (line.startsWith('SF:')) {
-      file = line.substring(3);
-      missed = [];
-    } else if (line.startsWith('DA:')) {
+      lines = hit.putIfAbsent(line.substring(3), () => <int, bool>{});
+    } else if (line.startsWith('DA:') && lines != null) {
       final parts = line.substring(3).split(',');
-      if (parts[1] == '0') missed.add(int.parse(parts[0]));
+      final n = int.parse(parts[0]);
+      lines[n] = (lines[n] ?? false) || parts[1] != '0';
     } else if (line == 'end_of_record') {
-      flush();
-      file = null;
+      lines = null;
     }
+  }
+  final out = <String, List<int>>{};
+  for (final MapEntry(key: file, value: record) in hit.entries) {
+    if (!isLogic(file)) continue;
+    final missed = [
+      for (final e in record.entries)
+        if (!e.value) e.key,
+    ]..sort();
+    final keep = _exempt(readLines(file), missed);
+    if (keep.isNotEmpty) out[file] = keep;
   }
   return out;
 }
