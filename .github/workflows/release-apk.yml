@@ -257,10 +257,10 @@ jobs:
 
       # A tag run publishes that tag's release (never clobbering one); a
       # manual run publishes a prerelease for the current commit. A tag run
-      # passes no --target: the tag already names the commit, and a target
-      # behind main's head is refused (HTTP 403) when the commits since then
-      # touch .github/workflows, a `workflows` scope GITHUB_TOKEN never has
-      # (v1.0.10, run 49013537002).
+      # passes the tag's commit as --target (the deploy matches a release to
+      # its commit by target); a target behind main's head is refused (HTTP
+      # 403) when the commits since touch .github/workflows, so the tag run
+      # then retries without one (v1.0.10, run 49013537002).
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -269,7 +269,7 @@ jobs:
           set -euo pipefail
           code="${{ needs.release.outputs.code }}"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            tag="$GITHUB_REF_NAME"; extra=()
+            tag="$GITHUB_REF_NAME"; extra=(--target "${{ github.sha }}")
           else
             tag="v${{ needs.release.outputs.semver }}-build.$code"
             extra=(--prerelease --target "${{ github.sha }}")
@@ -277,6 +277,16 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "$tag already exists; leaving it as-is."; exit 0
           fi
-          gh release create "$tag" "${{ needs.release.outputs.asset }}" "${extra[@]}" \
-            --title "$tag" \
-            --notes "Build of ${{ github.sha }} (versionCode $code)."
+          create() {
+            gh release create "$tag" "${{ needs.release.outputs.asset }}" "$@" \
+              --title "$tag" \
+              --notes "Build of ${{ github.sha }} (versionCode $code)."
+          }
+          # The release must record the built commit as its target (the
+          # deploy reads it). If GitHub refuses the target, the tag alone
+          # names the commit.
+          create "${extra[@]}" || {
+            [[ "$GITHUB_REF_TYPE" == tag ]] || exit 1
+            echo "::warning::release refused a target; publishing from the tag"
+            create
+          }
