@@ -248,3 +248,23 @@ def test_an_unchecked_card_holds_the_gate_until_claude_checks_it(
     assert err.extra["gate_cards"] == ["a2"]  # reviewed, but still unchecked
     ctx.log.append([worker_event(CHECKED, ref, dev="dev-pc", at=T0 + H + 3)])
     assert picking.pick(view, ctx.fold(), None, T0 + H + 4) == "b1"
+
+
+def test_a_waiting_module_reviews_its_taught_cards_and_opens_no_new_one(
+    tmp_path: Path,
+) -> None:
+    """Open by a taught card, it waits for another subject (``needs``)."""
+    ctx, _ = make_ctx(tmp_path)
+    found = {"a1": card("a", 1), "a2": card("a", 2), "b1": card("b", 1)}
+    mods = [module("a", status="ready"), module("b", status="ready")]
+    mods[0].waiting = ["lean"]
+    plan = subject(ctx, modules=mods, found=found)
+    view = rules.View("car", plan, found, title="Cars")
+    taught(ctx, "car", "a1", T0, 1)
+    review(ctx, "car", "a1", T0 + H, 3)
+    # a2 is held, and holds b no more than a later unit would.
+    assert picking.pick(view, ctx.fold(), None, T0 + H + 1) == "b1"
+    assert picking.pick(view, ctx.fold(), "a1", T0 + H + 1) == "a1"
+    err = _refused(view, ctx, "a2", T0 + H + 1)
+    assert err.code == "locked"
+    assert err.extra["next"] == "none"

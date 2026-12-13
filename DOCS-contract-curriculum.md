@@ -177,6 +177,8 @@ pass the same vectors.
   - Each sync writes the names it still waits on to `waiting`.
   - The rules keep a module shut while its `waiting` list has a name.
   - A name of a gone subject or module holds no module shut.
+  - A module with a taught card gives no new card while it waits.
+  - A session still shows its taught cards when they are due.
   - The plan sends `needs` and `waiting` to the app when it has them.
   - A hand edit (`plan_edit`) may send `needs`; it never sets `waiting`.
   - The app shows the `waiting` names on the module, with a sand clock.

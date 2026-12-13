@@ -14,6 +14,10 @@ cards too (:func:`_open`).
 The retained gate (``View.retained``, :mod:`tutor.curriculum.retained`) holds
 every new card, started module or not: a finished subject's due card is
 reviewed first. Its cards lead ``gate_cards`` as ``subject/card`` keys.
+
+A module that waits for another subject (``Module.waiting``) but stays
+open by the grandfather rule (a taught card) reviews its taught cards and
+opens no new one. Its untaught cards hold no later module either.
 """
 
 from __future__ import annotations
@@ -110,7 +114,8 @@ def gate(view: View, fold: Fold, now_ms: int, before: str | None = None) -> Gate
         if module.status not in OPEN or not unlocked(view, module, fold):
             continue
         mine = counted(view, module.id, fold)
-        owed = not unit_order_wins(view, module) and any(not s.taught for _, s in mine)
+        later = unit_order_wins(view, module) or bool(module.waiting)
+        owed = not later and any(not s.taught for _, s in mine)
         owes = owes or owed
         # An unchecked card (read without Claude) holds it too, reviewed or not.
         unpassed = [
@@ -136,6 +141,8 @@ def untaught(view: View, fold: Fold, skip: str = "") -> Iterator[tuple[str, Modu
     """The untaught cards a session may open (never ``skip``), gate aside: read mode."""
     taught = fold.taught_ids(view.subject)
     for module in teachable(view, fold):
+        if module.waiting:
+            continue  # its taught cards only: ``needs`` first
         for cid, card in view.module_cards(module.id):
             flagged = fold.card(view.subject, cid).flagged(card.rev)
             fresh = cid not in taught and cid != skip
@@ -248,6 +255,10 @@ def explicit(
             view.title, card_id, subject=view.subject, module=module, held=Held(need)
         )
     fresh = card_id not in fold.taught_ids(view.subject)
+    if fresh and module.waiting:  # another subject first (``needs``)
+        raise locked(
+            view.title, card_id, subject=view.subject, module=module, held=Held()
+        )
     # C3 gates a card's FIRST teaching only, before the gate: a review opens
     # nothing. A taught card (re-teach, struggle help) is always revisitable.
     if fresh and module.id in view.refused:
