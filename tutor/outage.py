@@ -12,6 +12,13 @@ The CLI reports an outage in fields, never only in prose:
   lost" / "no response"), or a ``terminal_reason`` of ``api_error``, with no
   HTTP status: ``network``.
 
+* an account the CLI refuses to serve ("Claude Code can't use your Claude
+  subscription, usually because a payment is past due"; an
+  ``AssistantMessage.error`` of ``billing_error``): no typed field carries the
+  prose on a ``success`` result, so its text is matched. It is ``rate_limit``
+  (blocked until it is fixed, never retried) with no known reset, so the
+  window is the default span.
+
 A turn that produced a successful result is never an outage, whatever a rate
 limit event said (overage can still serve it). The same failure arrives as a
 raised ``ResultError`` when the CLI exits on it. Overloaded and network get
@@ -24,6 +31,7 @@ caller's ``model_error``, so our own bugs are never hidden behind it.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from typing import TYPE_CHECKING, Any, Final
 
@@ -44,6 +52,11 @@ OVERLOADED: Final = "overloaded"
 NETWORK: Final = "network"
 _TOO_MANY: Final = 429
 _SERVER_ERRORS: Final = 500
+BILLING_ERROR: Final = "billing_error"
+# The CLI's "can't use your Claude subscription ... payment is past due" reply.
+_ACCOUNT_BLOCKED: Final = re.compile(
+    r"can.?t use your (?:\w+ )?subscription|payment is past due", re.IGNORECASE
+)
 _logger = logging.getLogger(__name__)
 
 
@@ -61,9 +74,18 @@ class ClaudeUnavailableError(RuntimeError):
         return {"reason": self.reason, "resets_at": self.resets_at}
 
 
-def _reason(status: int | None, error: str | None, terminal: str | None) -> str | None:
-    """The outage an API failure's HTTP status / error kind names, if any."""
-    if status == _TOO_MANY or error == RATE_LIMIT:
+def _reason(
+    status: int | None,
+    error: str | None,
+    terminal: str | None,
+    text: str | None = None,
+) -> str | None:
+    """The outage an API failure's HTTP status / error kind / text names, if any."""
+    if (
+        status == _TOO_MANY
+        or error in {RATE_LIMIT, BILLING_ERROR}
+        or (text is not None and _ACCOUNT_BLOCKED.search(text))
+    ):
         return RATE_LIMIT
     if status is not None and status >= _SERVER_ERRORS:
         return OVERLOADED
@@ -90,7 +112,8 @@ def detect(messages: list[Any]) -> ClaudeUnavailableError | None:
     if rejected:
         return ClaudeUnavailableError(RATE_LIMIT, resets)
     status = result.api_error_status if result else None
-    found = _reason(status, error, result.terminal_reason if result else None)
+    terminal = result.terminal_reason if result else None
+    found = _reason(status, error, terminal, result.result if result else None)
     return None if found is None else ClaudeUnavailableError(found)
 
 
@@ -110,7 +133,7 @@ def from_exit(err: BaseException | None) -> BaseException | None:
     """A CLI that exited on an API outage (``ResultError``), as a recorded one."""
     if not isinstance(err, ResultError):
         return err
-    found = _reason(err.api_error_status, None, err.terminal_reason)
+    found = _reason(err.api_error_status, None, err.terminal_reason, err.result)
     return err if found is None else record(ClaudeUnavailableError(found))
 
 

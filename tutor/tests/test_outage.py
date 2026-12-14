@@ -18,12 +18,15 @@ import pytest
 from tutor import outage, session, unavailable
 from tutor.outage import ClaudeUnavailableError
 from tutor.session import TutorSession
+from tutor.tests.test_model_fault import entries
 from tutor.tests.test_session import RAW_TURN, FakeClient, result
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
     from claude_agent_sdk.types import AssistantMessageError, RateLimitStatus
+
+    from tutor.tests.conftest import FaultRig
 
 
 def limited(
@@ -44,6 +47,18 @@ def failed(status: int | None = None, terminal: str | None = None) -> Any:
     return result(is_error=True, api_error_status=status, terminal_reason=terminal)
 
 
+# The reply of ticket a8270811 (model.error, 2026-12-10), as the CLI wrote it.
+BLOCKED = (
+    "Claude Code can't use your Claude subscription, usually because a payment"
+    " is past due \u00b7 Pay or switch to API billing"
+)
+
+
+def blocked(text: str) -> Any:
+    """The CLI's ``success`` + ``is_error`` result for an account it will not serve."""
+    return result(is_error=True, result=text)
+
+
 @pytest.mark.parametrize(
     ("messages", "expected"),
     [
@@ -54,6 +69,13 @@ def failed(status: int | None = None, terminal: str | None = None) -> Any:
         ([said("server_error"), failed(503)], ("overloaded", None)),
         ([said("server_error"), failed()], ("network", None)),
         ([failed(terminal="api_error")], ("network", None)),
+        ([said("billing_error"), failed()], ("rate_limit", None)),
+        ([blocked(BLOCKED)], ("rate_limit", None)),
+        (
+            [blocked("Claude Code can\u2019t use your Claude subscription")],
+            ("rate_limit", None),
+        ),
+        ([blocked("Your payment is past due. Pay or switch")], ("rate_limit", None)),
     ],
 )
 def test_outages_are_named_from_fields(
@@ -71,6 +93,8 @@ def test_outages_are_named_from_fields(
         [limited("allowed_warning"), said(None), result()],
         [said("invalid_request"), failed(400)],
         [failed(terminal="max_turns")],
+        [blocked("the model said its payment is due")],
+        [result(result=BLOCKED)],  # the words in an answer that succeeded
         [],
     ],
 )
@@ -100,6 +124,14 @@ def test_from_exit_maps_only_api_outages() -> None:
     assert isinstance(down, ClaudeUnavailableError)
     assert down.reason == "overloaded"
     assert [w.reason for w in unavailable.windows()] == ["overloaded"]
+
+
+def test_from_exit_maps_a_blocked_account() -> None:
+    gone = ResultError("e", {"subtype": "success", "result": BLOCKED})
+    down = outage.from_exit(gone)
+    assert isinstance(down, ClaudeUnavailableError)
+    assert down.reason == "rate_limit"
+    assert [w.reason for w in unavailable.windows()] == ["rate_limit"]
 
 
 def _script(*outcomes: Any) -> tuple[Callable[[], Awaitable[str]], list[int]]:
@@ -179,3 +211,15 @@ def test_session_retries_once_then_relays_and_keeps_the_process(
     assert len(client.instances) == 1  # one CLI process throughout
     assert client.instances[0].prompts == ["hi", "hi", "hi"]
     assert [w.reason for w in unavailable.windows()] == ["overloaded", "rate_limit"]
+
+
+def test_a_blocked_account_is_an_outage_not_a_model_error(
+    client: type[FakeClient], fault: FaultRig
+) -> None:
+    client.scripts = [[blocked(BLOCKED)], [result(structured_output=RAW_TURN)]]
+    first, second = asyncio.run(_two_asks(TutorSession(ClaudeAgentOptions())))
+    assert isinstance(first, ClaudeUnavailableError)
+    assert (first.reason, len(client.instances[0].prompts)) == ("rate_limit", 2)
+    assert not isinstance(second, Exception)  # the process was kept
+    assert [w.reason for w in unavailable.windows()] == ["rate_limit"]
+    assert entries(fault) == []  # nothing is filed as model.error
