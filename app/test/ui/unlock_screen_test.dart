@@ -45,7 +45,7 @@ void main() {
       size: const Size(1366, 1600),
     );
     expect(spoken('Clear the simulation'), findsNothing);
-    await t.tap(spokenHas('10/14: '));
+    await t.tap(spokenHas('10/14: quota'));
     await t.pumpAndSettle();
     expect(spoken('On 10/14'), findsOneWidget);
     for (var i = 0; i < 4; i++) {
@@ -80,6 +80,41 @@ void main() {
       findsOneWidget,
     );
     expect(find.byIcon(Icons.lock), findsOneWidget);
+  });
+
+  testWidgets('the month: done/asked before today, to do after', (t) async {
+    final s = await fixtureServices(fixtureDb(), FakeStream());
+    await pumpScreen(
+      t,
+      UnlockScreen(services: s),
+      size: const Size(1366, 2400),
+    );
+    expect(spoken('10/02: 9 of 30 minutes, missed'), findsOneWidget);
+    expect(spoken('10/05: 49 of 30 minutes, met'), findsOneWidget);
+    // Today: `credited_minutes` (23) when `days` has less for it.
+    expect(spoken('10/12: 23 of 30 minutes, open'), findsOneWidget);
+    expect(spoken('10/13: 0 to do'), findsOneWidget);
+    expect(spoken('10/31: 50 to do'), findsOneWidget);
+    expect(find.text('49/30'), findsOneWidget);
+    // The list keeps two weeks: 10/31 is only in the month.
+    expect(spokenHas('10/31: quota'), findsNothing);
+    await t.tap(spoken('10/20: 15 to do'));
+    await t.pump();
+    expect(spoken('On 10/20'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await t.tap(spoken('$unlockSimStep minutes fewer'));
+      await t.pump();
+    }
+    expect(
+      spoken('10/20: 15 to do, simulated -10, gate stays shut'),
+      findsOneWidget,
+    );
+    expect(find.text('5/15'), findsOneWidget);
+    // A past day is not a simulation's day.
+    await t.tap(spoken('10/05: 49 of 30 minutes, met'));
+    await t.pump();
+    expect(spoken('On 10/20'), findsOneWidget);
+    expectNoWords(t, 'unlock month');
   });
 
   testWidgets('no forecast from an older worker; a malformed one', (t) async {

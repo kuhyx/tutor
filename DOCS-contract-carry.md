@@ -123,10 +123,18 @@ back-pay counts in today's `paid_d`, so what passes today's quota is banked.
 Startup pays every day; the curriculum sync pays today and yesterday, before
 the carry spend.
 
-## The lock view shows the next two weeks
+## The lock view shows the month and the next two weeks
 
 The lock view shows the own minutes that the gate asks each day.
 The view lists the minutes for this day and the next 14 days.
+Above the list, a grid shows each day of this month.
+The cell of a past day shows `done/asked`.
+The cell of this day shows `done/asked` too.
+The grid puts a green tick on each met day.
+It puts a red cross on each short day.
+A later day shows the own minutes that the gate will ask.
+You pick the test day: tap this day or a later one.
+`app/lib/ui/unlock_month.dart` holds the grid.
 It copies the pace view of `book-guard`.
 It writes no row to `ledger.json`.
 `tutor/forecast.py` and `carry.met_exactly` hold the code.
@@ -146,34 +154,42 @@ It writes no row to `ledger.json`.
 
 `stats.forecast` holds the facts that the walk needs.
 So the app runs the test day with no trip to the PC.
-The node has these keys: `day`, `quota`, `carry`, `left`, `bank`, `cap`, `quotas`.
+The node has these keys: `day`, `quota`, `carry`, `left`, `bank`, `cap`, `quotas`, `past`.
 `quotas` lists the quota of each day from the next day on.
 `carry.quota_for` sets them.
+The list holds 14 days, or the rest of the month if that is more.
+`past` lists the quota of each day of this month before this day.
+`stats.days` gives the `done` minutes of those days.
+An old worker sends no `past`, and then those days show `-`.
 This repo keeps no copy of the rule.
 An old worker sends no node, and then the view shows no days.
 `python -m tutor forecast [--days N] [--sim ±N[@YYYY-MM-DD]]` prints the same walk.
 
 ## The year pace sets the quota
 
-Each year asks `200 h`: `12,000` minutes, or `~33` a day.
+Each year asks `250 h`: `15,000` minutes, or `~41` a day.
 We do not pick `5000 h`.
 That takes `13.7 h` each day, more than a full-time job (`~1,800 h`).
 The old quotas give `~178 h` a year.
 So the new goal adds just a small step.
 `YEAR_TARGET_HOURS` sets the goal, and you can change it.
 The first year asks only the share of its days from `PACE_FROM` on.
-For `2026`, that gives `511` minutes.
+For `2026`, that gives `639` minutes.
 At dawn, each day asks `ceil(owed * weight / rest)` minutes.
 `owed` holds the goal less the minutes that past days put in.
 `weight` gives `15` to `Tue-Thu`, `30` to `Mon/Fri`, `50` to `Sat/Sun`.
 `rest` sums the `weight` of each day from now to the year's end.
-A day asks `160` at most (`DAILY_CAP_MINUTES`).
+A day asks `160` at most (`ASK_CAP_MINUTES`).
 A day puts in at most its ask.
 The bank takes the rest, and it pays the next days first.
 When a day falls short, `owed` keeps the gap.
 So the next dawns split it on the rest of the year by `weight`.
-Each new year sets `owed` back to `12,000`.
-The old quota in `earned_time` still sets the prize.
+A new year sets `owed` to `15,000` plus the gap of the last year.
+`earned_time` (`0.26.0`) holds the rule.
+The gate and the prize use it too.
+The gate wants the ask of the day.
+A met ask earns the full prize.
+An ask of `0` earns the full prize at once.
 The plan for the next days holds that each day meets its ask.
+A short test day leaves the later asks as they are.
 The app reads those quotas from `stats.forecast.quotas`.
-So we did not change its `Dart` code.

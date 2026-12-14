@@ -84,7 +84,13 @@ Map<String, Object?> fixtureTree(int now) {
         'left': 0,
         'bank': 20,
         'cap': 100,
-        'quotas': [15, 15, 15, 30, 50, 50, 30, 15, 15, 15, 30, 50, 50, 30],
+        // To the month's end (10-31), as the worker sends it.
+        'quotas': [
+          ...[15, 15, 15, 30, 50, 50, 30, 15, 15, 15, 30, 50, 50, 30],
+          ...[15, 15, 15, 30, 50],
+        ],
+        // Thu 10-01 to Sun 10-11: met when `days` paid as much.
+        'past': [15, 30, 50, 50, 30, 15, 15, 15, 30, 50, 50],
       },
     },
     'subjects': {

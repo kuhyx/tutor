@@ -199,21 +199,21 @@ def _dec(day: int) -> float:
 
 
 def test_from_pace_from_the_year_pace_sets_the_quota() -> None:
-    rows = {"s-20261215-m30": (_dec(15), 30)}  # Tue 12-15 asks 17: 13 banked
+    rows = {"s-20261215-m30": (_dec(15), 30)}  # Tue 12-15 asks 22: 8 banked
     assert carry.bank_of(rows, date(2026, 12, 15)) == carry.Bank(
-        "2026-12-15", 0, 0, 0, 13
+        "2026-12-15", 0, 0, 0, 8
     )
     assert carry.bank_of(rows, date(2026, 12, 16)) == carry.Bank(
-        "2026-12-16", 13, 13, 0, 13
+        "2026-12-16", 8, 8, 0, 8
     )
     assert carry.met_exactly(rows, date(2026, 12, 16)) == carry.Met(
-        date(2026, 12, 16), 17, 13, 4, 0
+        date(2026, 12, 16), 22, 8, 14, 0
     )
 
 
 def test_quotas_ahead_follow_the_year_pace() -> None:
     rows = {"s-20261215-m30": (_dec(15), 30)}
-    assert carry.quotas_ahead(rows, date(2026, 12, 16), 3) == (17, 34, 57)
+    assert carry.quotas_ahead(rows, date(2026, 12, 16), 3) == (21, 42, 70)
     # Mon 12-14 is before PACE_FROM: still the weekday quota
-    assert carry.quotas_ahead({}, date(2026, 12, 13), 3) == (30, 17, 17)
+    assert carry.quotas_ahead({}, date(2026, 12, 13), 3) == (30, 22, 22)
     assert carry.quotas_ahead({}, date(2026, 12, 13), 0) == ()

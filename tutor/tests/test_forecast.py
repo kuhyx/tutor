@@ -94,6 +94,8 @@ def test_stats_publish_the_forecast_inputs(tmp_path: Path) -> None:
         "bank": 40,
         "cap": carry.BANK_CAP,
         "quotas": [50, 50, 30, 15, 15, 15, 30, 50, 50, 30, 15, 15, 15, 30],
+        # Oct 1-11 had no weekday quota yet (60); Mon 10-12 on: 30/15/50.
+        "past": [60] * 11 + [30, 15, 15, 15, 30, 50, 50, 30, 15, 15, 15],
     }
     assert len(node["quotas"]) == forecast.HORIZON
 
@@ -137,4 +139,30 @@ def test_cli_defaults_to_two_weeks(capsys: pytest.CaptureFixture[str]) -> None:
 def test_inputs_of_takes_the_year_pace_quotas() -> None:
     rows = {"s-20261215-m30": (_dec(15), 30)}
     met = carry.met_exactly(rows, date(2026, 12, 16))
-    assert forecast.inputs_of(met, days=3, paid_rows=rows).quotas == (17, 34, 57)
+    assert forecast.inputs_of(met, days=3, paid_rows=rows).quotas == (21, 42, 70)
+
+
+def test_month_days_reach_the_month_end_or_two_weeks() -> None:
+    assert forecast.month_days(date(2026, 12, 1)) == 30
+    assert forecast.month_days(date(2026, 12, 14)) == 17
+    assert forecast.month_days(date(2026, 12, 31)) == forecast.HORIZON
+    assert forecast.month_days(date(2026, 2, 1)) == 27
+
+
+def test_past_quotas_are_the_asks_the_gate_held() -> None:
+    rows = {"s-20261215-m10": (_dec(15), 10)}
+    # Mon 12-14 the old weekday quota, Tue 12-15 on the year pace's asks.
+    assert carry.quotas_between(rows, date(2026, 12, 14), date(2026, 12, 16)) == (
+        30,
+        22,
+        22,
+    )
+    assert carry.quotas_between(rows, date(2026, 12, 2), date(2026, 12, 1)) == ()
+    met = carry.met_exactly(rows, date(2026, 12, 3))
+    assert forecast.inputs_of(met, days=1, paid_rows=rows).past == (15, 15)
+
+
+def test_an_old_node_without_past_reads_as_none() -> None:
+    raw = json.loads(VECTORS.read_text(encoding="utf-8"))[1]["forecast"]
+    del raw["past"]
+    assert forecast.from_node(raw).past == ()

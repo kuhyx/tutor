@@ -15,6 +15,7 @@ class UnlockInputs {
     required this.bank,
     required this.cap,
     required this.quotas,
+    this.past = const [],
   });
 
   /// Parses `stats.forecast`.
@@ -26,6 +27,7 @@ class UnlockInputs {
     bank: integer(j, 'bank'),
     cap: integer(j, 'cap'),
     quotas: listOf(j, 'quotas', (v) => (v! as num).toInt()),
+    past: listOf(j, 'past', (v) => (v! as num).toInt()),
   );
 
   /// PC-local date `YYYY-MM-DD`.
@@ -49,6 +51,10 @@ class UnlockInputs {
   /// Each later day's quota, tomorrow first.
   final List<int> quotas;
 
+  /// The quotas of this month's days before today, the 1st first (empty
+  /// from an older worker).
+  final List<int> past;
+
   /// Wire form.
   Json toJson() => {
     'day': day,
@@ -58,5 +64,6 @@ class UnlockInputs {
     'bank': bank,
     'cap': cap,
     'quotas': quotas,
+    'past': past,
   };
 }

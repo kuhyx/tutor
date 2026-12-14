@@ -14,6 +14,7 @@ On later days, the live worker pays them out as `carry-<day>` rows.
 `DOCS-contract-carry.md` sets the rules for those rows.
 
 From `2026-12-15`, the year pace sets the quota for each day.
+It asks `250 h` a year, and the gate and the prize use it.
 Up to then, `earned_time` sets it by the week day (`15/30/50`).
 
 We split this repo out of [`plc-lab`](https://github.com/kuhyx/plc-lab) and kept its git log.
@@ -227,14 +228,11 @@ Each task takes one of three kinds (`DOCS-contract-practice.md`).
 - You say what you would do and why.
 - The tutor then weighs your words with the cards and source of the module.
 - `My code` does the same with one of your git repos in `~/src` (`TUTOR_PRACTICE_ROOT`).
-- The PC reads just the text files that git tracks.
-- It never reads `.env` files, keys, or bin files.
-- The model sees the text and never sees the disk.
-- You can add a file path or a commit `sha` to an answer.
 - `Lab` gives you a `Python` test that you edit and run.
 - It runs the test in the `code_runner` sandbox, with `numpy` on hand.
-- That sandbox has no net, 30 seconds of time, and `1 GiB` of RAM.
 - You then tell what the code did and why.
+
+`DOCS-contract-practice.md` sets what the PC may read and what the sandbox lets in.
 
 A task gets a pass once your answer meets each test of the task.
 The badge on the weight sign counts the tasks that you passed.

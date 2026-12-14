@@ -1,9 +1,13 @@
-/// Unlock forecast (Home menu, `/unlock`): the own minutes the evening gate
-/// asks today and on each of the next two weeks, every day assumed to meet
-/// its quota exactly, with one `±N` simulation on a tapped day (book-guard's
-/// pace view, for the tutor gate). Computed on this device from
-/// `stats.forecast` (`progress/unlock_forecast.dart`); writes nothing.
+/// Unlock forecast (Home menu, `/unlock`): this month as a grid of
+/// `done/asked` days (`unlock_month.dart`), then the own minutes the
+/// evening gate asks today and on each of the next two weeks, every day
+/// assumed to meet its quota exactly, with one `±N` simulation on a tapped
+/// day (book-guard's pace view, for the tutor gate). Computed on this
+/// device from `stats.forecast` (`progress/unlock_forecast.dart`); writes
+/// nothing.
 library;
+
+import 'dart:math' as math;
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +18,7 @@ import 'package:tutor/model/unlock_forecast.dart';
 import 'package:tutor/progress/unlock_forecast.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/learn_bits.dart';
+import 'package:tutor/ui/unlock_month.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/date_num.dart';
@@ -21,6 +26,18 @@ import 'package:tutor/widgets/spoken_label.dart';
 
 /// Minutes one tap of − / + moves the simulation.
 const int unlockSimStep = 5;
+
+/// Days the list under the month shows: today and the next two weeks.
+const int unlockListDays = 15;
+
+/// Minutes the ledger paid per day; today's never below `credited_minutes`.
+Map<String, int> paidByDay(Stats stats) => {
+  for (final e in stats.days.entries) e.key: e.value.minutes,
+  stats.today.day: math.max(
+    stats.days[stats.today.day]?.minutes ?? 0,
+    stats.today.creditedMinutes,
+  ),
+};
 
 /// The Unlock forecast screen.
 class UnlockScreen extends StatefulWidget {
@@ -66,8 +83,9 @@ class _UnlockScreenState extends State<UnlockScreen> {
             ],
           );
         }
-        final inputs = snap.data?.forecast;
-        if (inputs == null) {
+        final stats = snap.data;
+        final inputs = stats?.forecast;
+        if (stats == null || inputs == null) {
           return const PageList(
             children: [
               SizedBox(
@@ -81,25 +99,33 @@ class _UnlockScreenState extends State<UnlockScreen> {
             ],
           );
         }
-        return PageList(children: _body(inputs));
+        return PageList(children: _body(inputs, paidByDay(stats)));
       },
     ),
   );
 
-  List<Widget> _body(UnlockInputs inputs) {
+  List<Widget> _body(UnlockInputs inputs, Map<String, int> paid) {
     final today = utcDayOf(inputs.day);
     final simDay = _simDay ?? today;
     final days = walkUnlock(
       inputs,
       sim: _delta == 0 ? null : (day: simDay, delta: _delta),
     );
-    final widest = days.fold(1, (m, d) => d.quota > m ? d.quota : m);
+    // The list keeps two weeks; the month grid shows the rest.
+    final listed = days.take(unlockListDays).toList();
+    final widest = listed.fold(1, (m, d) => d.quota > m ? d.quota : m);
     return [
-      UnlockSummary(days: days),
+      UnlockSummary(days: listed),
       const SizedBox(height: AppSpacing.sm),
       _simBar(simDay),
       const SizedBox(height: AppSpacing.sm),
-      for (final d in days)
+      UnlockMonth(
+        cells: monthCells(days: days, past: inputs.past, done: paid),
+        selected: simDay,
+        onTap: (day) => setState(() => _simDay = day),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      for (final d in listed)
         UnlockRow(
           day: d,
           today: d.day == today,

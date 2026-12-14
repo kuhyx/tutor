@@ -17,7 +17,8 @@ picks the model-free fallback before it sends (``README.md`` "Fallback").
 ``own_minutes`` / ``lc_minutes``: today's own tutor minutes (no carry) and
 LeetCode minutes (``today_minutes``), so the counter moves when kuhy works.
 ``forecast``: the inputs of the unlock forecast (:func:`tutor.forecast.node`),
-the own minutes the gate asks today and on each of the next two weeks.
+the own minutes the gate asks today and on each of the next two weeks (or to
+the month's end, if later), and this month's past asks (``past``).
 """
 
 from __future__ import annotations
@@ -75,7 +76,7 @@ def stats(ctx: Context, minutes: dict[str, int] | None = None) -> dict[str, Any]
     bank = carry.bank_of(paid, date.fromisoformat(today))
     today_date = date.fromisoformat(today)
     met = carry.met_exactly(paid, today_date)
-    ahead = forecast.inputs_of(met, paid_rows=paid)
+    ahead = forecast.inputs_of(met, forecast.month_days(today_date), paid_rows=paid)
     mine = today_minutes.today(now / 1000)
     days = {
         day: {

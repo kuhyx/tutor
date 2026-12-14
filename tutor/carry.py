@@ -58,6 +58,7 @@ __all__ = [
     "met_now",
     "paid_now",
     "quotas_ahead",
+    "quotas_between",
     "spend",
 ]
 
@@ -267,3 +268,19 @@ def quotas_ahead(
         day = today + timedelta(days=i)
         result.append(_quota_for_day(day, asks))
     return tuple(result)
+
+
+def quotas_between(
+    paid_rows: dict[str, tuple[float, int]], first: date, last: date
+) -> tuple[int, ...]:
+    """The quotas of ``first`` through ``last``, as the ledger left them.
+
+    For past days: the asks the gate held them to (the month view's
+    ``done/asked``). Empty when ``last`` is before ``first``.
+    """
+    if last < first:
+        return ()
+    totals, _ = _per_day(paid_rows)
+    asks = year_asks(totals, last)
+    count = (last - first).days + 1
+    return tuple(_quota_for_day(first + timedelta(days=i), asks) for i in range(count))

@@ -55,7 +55,8 @@ def read_progress(paths: Paths, day: date) -> Progress | None:
         _logger.warning("tutor ledger or key unreadable; cannot check today")
         return None
     most = earned_time.TUTOR.max_units or 1
-    quota = earned_time.tutor_quota_for(day) or most
+    quota = earned_time.tutor_quota_on(paths.ledger, paths.key_file, day)
+    quota = most if quota is None else max(quota, 1)
     # ``units`` is floor(minutes * most / quota): the ceiling inverts it.
     minutes = min(quota, -(-units * quota // most))
     return Progress(minutes=minutes, quota=quota, paid=units >= most)

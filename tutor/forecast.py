@@ -48,6 +48,8 @@ class Inputs:
     quotas: tuple[int, ...]
     """Each later day's quota, tomorrow first."""
     cap: int = carry.BANK_CAP
+    past: tuple[int, ...] = ()
+    """The quotas of this month's days before today, the 1st first."""
 
 
 @dataclass(frozen=True)
@@ -78,13 +80,23 @@ class Day:
         return self.required > 0 and self.simulated < 0
 
 
+def month_days(today: date) -> int:
+    """Days after ``today`` the stats node plans: two weeks, or to month end."""
+    following = date(today.year + today.month // 12, today.month % 12 + 1, 1)
+    return max(HORIZON, (following - today).days - 1)
+
+
 def inputs_of(
     met: carry.Met,
     days: int = HORIZON,
     paid_rows: dict[str, tuple[float, int]] | None = None,
 ) -> Inputs:
-    """The forecast's inputs: ``met`` and the quotas of the next ``days``."""
-    return Inputs(met, carry.quotas_ahead(paid_rows or {}, met.day, days))
+    """``met``, the quotas of the next ``days`` and this month's past quotas."""
+    paid = paid_rows or {}
+    past = carry.quotas_between(
+        paid, met.day.replace(day=1), met.day - timedelta(days=1)
+    )
+    return Inputs(met, carry.quotas_ahead(paid, met.day, days), carry.BANK_CAP, past)
 
 
 def inputs_now(moment: float | None = None, days: int = HORIZON) -> Inputs:
@@ -126,6 +138,7 @@ def node(inputs: Inputs) -> dict[str, Any]:
         "bank": met.bank,
         "cap": inputs.cap,
         "quotas": list(inputs.quotas),
+        "past": list(inputs.past),
     }
 
 
@@ -133,7 +146,7 @@ def from_node(raw: dict[str, Any]) -> Inputs:
     """:func:`node` read back (the contract vectors)."""
     day = date.fromisoformat(raw["day"])
     met = carry.Met(day, raw["quota"], raw["carry"], raw["left"], raw["bank"])
-    return Inputs(met, tuple(raw["quotas"]), raw["cap"])
+    return Inputs(met, tuple(raw["quotas"]), raw["cap"], tuple(raw.get("past", ())))
 
 
 def parse_simulation(text: str, today: date) -> Simulation:
