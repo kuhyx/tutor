@@ -7,6 +7,7 @@ loaded the machine is, so the commit hook itself never has to run the suite:
 
     .venv/bin/python scripts/pytest_stamp.py run  # repeat until "stamp written"
     .venv/bin/python scripts/pytest_stamp.py run --chunk 2  # only chunk 2
+    python3 scripts/pytest_stamp.py steps  # those calls, one per line
 
 The selection is the one ``pytest_changed.py`` makes from the staged python and
 pyproject files (the full suite when it cannot narrow). It is split into
@@ -161,6 +162,31 @@ def run(only: int | None, *, full: bool = False) -> int:
     return 0
 
 
+def steps() -> int:
+    """Print the calls that stamp the staged tree, one per line, each under 60 s.
+
+    The no-limit runner's ``commit-prep`` (``scripts/commit_prep.sh``) runs
+    each line as its own step before its autofix and bump commits, so the hook
+    finds the stamp (ticket e3dab91f: a pin bump in ``pyproject.toml`` had
+    none). One ``run --chunk K`` per chunk; all but the last may exit 75
+    (chunks left), the last writes the stamp. Nothing when no hook file is
+    staged (the hook will not run) or the tree is already stamped.
+    """
+    files = _staged()
+    if not files:
+        return 0
+    tree = store.write_tree()
+    todo = sel.plan([Path(f) for f in files])
+    if store.covers(tree, files) or not todo.tests:
+        return 0
+    count = len(_load(tree, files, todo).chunks)
+    for k in range(1, count + 1):
+        call = f"{sel.RUN_CMD} --chunk {k}"
+        more = "" if k == count else f" || [ $? -eq {_MORE} ]"
+        sys.stdout.write(f"{call}{more}\n")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -170,7 +196,10 @@ def main(argv: list[str]) -> int:
     runner.add_argument(
         "--full", action="store_true", help="the whole suite, nothing staged needed"
     )
+    sub.add_parser("steps", help="print the stamping calls, one per line (commit-prep)")
     args = parser.parse_args(argv)
+    if args.cmd == "steps":
+        return steps()
     return run(args.chunk, full=args.full)
 
 
