@@ -32,6 +32,7 @@ import time
 from typing import Any, Final
 
 from tutor import carry
+from tutor.credit import local_day
 
 # Two weeks: a full bank (100) at the smallest quota (15) lasts 7 days.
 HORIZON: Final = 14
@@ -77,15 +78,22 @@ class Day:
         return self.required > 0 and self.simulated < 0
 
 
-def inputs_of(met: carry.Met, days: int = HORIZON) -> Inputs:
+def inputs_of(
+    met: carry.Met,
+    days: int = HORIZON,
+    paid_rows: dict[str, tuple[float, int]] | None = None,
+) -> Inputs:
     """The forecast's inputs: ``met`` and the quotas of the next ``days``."""
-    ahead = [met.day + timedelta(days=i) for i in range(1, days + 1)]
-    return Inputs(met, tuple(carry.quota_for(d) for d in ahead))
+    return Inputs(met, carry.quotas_ahead(paid_rows or {}, met.day, days))
 
 
 def inputs_now(moment: float | None = None, days: int = HORIZON) -> Inputs:
     """:func:`inputs_of` from the live ledger at ``moment`` (now)."""
-    return inputs_of(carry.met_now(time.time() if moment is None else moment), days)
+    now = time.time() if moment is None else moment
+    today = date.fromisoformat(local_day(now)[0])
+    paid = carry.paid_now()
+    met = carry.met_exactly(paid, today)
+    return inputs_of(met, days, paid_rows=paid)
 
 
 def walk(inputs: Inputs, sim: Simulation | None = None) -> list[Day]:

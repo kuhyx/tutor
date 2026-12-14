@@ -15,6 +15,10 @@ tops the ledger up to it with one signed ``credit`` row, ``entry_id``
 ``carry-<day>-m<n>`` (``n`` = the day's cumulative carry target): a rerun
 writes nothing and a later, larger target (yesterday's late phone reviews)
 writes only the delta. Only the live worker calls :func:`spend`.
+
+From :data:`tutor.year_pace.PACE_FROM` on, ``quota_d`` is the year pace's ask
+(:func:`tutor.year_pace.asks`). Before that it is the earned_time weekday quota
+(:func:`quota_for`).
 """
 
 from __future__ import annotations
@@ -38,6 +42,7 @@ from tutor.ledger_io import (
     read_rows,
 )
 from tutor.ledger_pay import BANK_CAP, CREDIT, DAILY_CAP_MINUTES, paying
+from tutor.year_pace import asks as year_asks
 
 if TYPE_CHECKING:
     from tutor.ledger_io import Paths
@@ -52,6 +57,7 @@ __all__ = [
     "met_exactly",
     "met_now",
     "paid_now",
+    "quotas_ahead",
     "spend",
 ]
 
@@ -96,10 +102,15 @@ def _per_day(paid_rows: dict[str, tuple[float, int]]) -> tuple[dict[str, int], .
     return totals, spent
 
 
-def _after(balance: int, paid: int, spent: int, day: date) -> int:
+def _after(balance: int, paid: int, spent: int, quota: int) -> int:
     """The balance after a day that paid ``paid`` minutes, ``spent`` of them carry."""
-    deposit = max(0, min(paid, DAILY_CAP_MINUTES) - quota_for(day))
+    deposit = max(0, min(paid, DAILY_CAP_MINUTES) - quota)
     return max(0, min(BANK_CAP, balance - spent + deposit))
+
+
+def _quota_for_day(day: date, asks: dict[date, int]) -> int:
+    """The quota for a day: year pace ask from PACE_FROM, else weekday quota."""
+    return asks.get(day, quota_for(day))
 
 
 def bank_of(paid_rows: dict[str, tuple[float, int]], today: date) -> Bank:
@@ -107,15 +118,18 @@ def bank_of(paid_rows: dict[str, tuple[float, int]], today: date) -> Bank:
     if today < CARRY_FROM:
         return Bank(today.isoformat(), 0, 0, 0, 0)
     totals, spent = _per_day(paid_rows)
+    asks = year_asks(totals, today)
     balance, day = 0, CARRY_FROM
     while day < today:
         iso = day.isoformat()
-        balance = _after(balance, totals.get(iso, 0), spent.get(iso, 0), day)
+        balance = _after(
+            balance, totals.get(iso, 0), spent.get(iso, 0), _quota_for_day(day, asks)
+        )
         day += timedelta(days=1)
     iso = today.isoformat()
     prepaid = spent.get(iso, 0)
-    after = _after(balance, totals.get(iso, 0), prepaid, today)
-    return Bank(iso, balance, min(balance, quota_for(today)), prepaid, after)
+    after = _after(balance, totals.get(iso, 0), prepaid, _quota_for_day(today, asks))
+    return Bank(iso, balance, min(balance, _quota_for_day(today, asks)), prepaid, after)
 
 
 @dataclass(frozen=True)
@@ -140,17 +154,19 @@ def met_exactly(paid_rows: dict[str, tuple[float, int]], today: date) -> Met:
     A worker that has not spent today's carry yet still will, so the carry is
     ``max(target, prepaid)``; own minutes already past the quota stay banked.
     """
-    quota = quota_for(today)
     if today < CARRY_FROM:
+        quota = quota_for(today)
         paid = _per_day(paid_rows)[0].get(today.isoformat(), 0)
         return Met(today, quota, 0, max(0, quota - paid), 0)
     bank = bank_of(paid_rows, today)
     totals, _ = _per_day(paid_rows)
+    asks = year_asks(totals, today)
+    quota = _quota_for_day(today, asks)
     due = max(0, bank.target - bank.prepaid)
     paid = totals.get(bank.day, 0) + due
     left = max(0, quota - paid)
     spent = bank.prepaid + due
-    after = _after(bank.before, paid + left, spent, today)
+    after = _after(bank.before, paid + left, spent, quota)
     return Met(today, quota, spent, left, after)
 
 
@@ -230,3 +246,24 @@ def spend(*, paths: Paths | None = None, now: float | None = None) -> Bank | Non
         bank.banked,
     )
     return bank
+
+
+def quotas_ahead(
+    paid_rows: dict[str, tuple[float, int]], today: date, days: int
+) -> tuple[int, ...]:
+    """The quotas of the ``days`` days after ``today``.
+
+    Each day from ``today`` on is assumed to meet its quota exactly.
+    For days >= PACE_FROM, uses year pace asks with ``met_from=today``.
+    For days before PACE_FROM, uses the earned_time weekday quota.
+    """
+    if days <= 0:
+        return ()
+    totals, _ = _per_day(paid_rows)
+    end_day = today + timedelta(days=days)
+    asks = year_asks(totals, end_day, met_from=today)
+    result = []
+    for i in range(1, days + 1):
+        day = today + timedelta(days=i)
+        result.append(_quota_for_day(day, asks))
+    return tuple(result)

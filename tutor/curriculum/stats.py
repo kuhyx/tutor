@@ -73,7 +73,9 @@ def stats(ctx: Context, minutes: dict[str, int] | None = None) -> dict[str, Any]
     today = _day(now)
     paid = carry.paid_now()
     bank = carry.bank_of(paid, date.fromisoformat(today))
-    ahead = forecast.inputs_of(carry.met_exactly(paid, date.fromisoformat(today)))
+    today_date = date.fromisoformat(today)
+    met = carry.met_exactly(paid, today_date)
+    ahead = forecast.inputs_of(met, paid_rows=paid)
     mine = today_minutes.today(now / 1000)
     days = {
         day: {

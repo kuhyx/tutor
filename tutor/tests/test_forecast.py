@@ -18,7 +18,7 @@ from tutor import carry, forecast
 from tutor.__main__ import main as tutor_main
 from tutor.curriculum.stats import stats
 from tutor.tests._cur import make_ctx
-from tutor.tests.test_carry import at, carry_rows, own
+from tutor.tests.test_carry import _dec, at, carry_rows, own
 
 VECTORS = Path(__file__).resolve().parents[2] / "contract" / "forecast_vectors.json"
 
@@ -132,3 +132,9 @@ def test_cli_refuses_a_bad_simulation(capsys: pytest.CaptureFixture[str]) -> Non
 def test_cli_defaults_to_two_weeks(capsys: pytest.CaptureFixture[str]) -> None:
     assert forecast.main([]) == 0
     assert len(capsys.readouterr().out.splitlines()) == forecast.HORIZON + 1
+
+
+def test_inputs_of_takes_the_year_pace_quotas() -> None:
+    rows = {"s-20261215-m30": (_dec(15), 30)}
+    met = carry.met_exactly(rows, date(2026, 12, 16))
+    assert forecast.inputs_of(met, days=3, paid_rows=rows).quotas == (17, 34, 57)

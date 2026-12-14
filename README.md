@@ -13,6 +13,9 @@ It keeps 100 of them at most.
 On later days, the live worker pays them out as `carry-<day>` rows.
 `DOCS-contract-carry.md` sets the rules for those rows.
 
+From `2026-12-15`, the year pace sets the quota for each day.
+Up to then, `earned_time` sets it by the week day (`15/30/50`).
+
 We split this repo out of [`plc-lab`](https://github.com/kuhyx/plc-lab) and kept its git log.
 So far, the tutor has one subject, `subjects/automation/`.
 That deck shows how to keep PLC and OT gear safe.

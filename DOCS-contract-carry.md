@@ -11,8 +11,8 @@ The balance is recomputed from the verified ledger
 (`~/.local/share/tutor/ledger.json`, rows `earned_time.verified` accepts) on
 every call. Nothing else holds it, so there is no state to drift.
 
-- `quota_d` = `earned_time.tutor_quota_for(d)` (15 Tue-Thu, 30 Mon/Fri, 50
-  weekend), never a copy in this repo.
+- `quota_d`: from `PACE_FROM` on, the year pace sets it (see the last part).
+- Before `PACE_FROM`, `earned_time.tutor_quota_for(d)` sets it.
 - `paid_d` = verified tutor minutes whose `detail.ended_at` falls on local day
   `d`, carry rows included (`ledger_pay.paying`; one `entry_id` pays once).
   Only `kind: "credit"` rows: a LeetCode minute (`leetcode_theory`,
@@ -152,3 +152,28 @@ The node has these keys: `day`, `quota`, `carry`, `left`, `bank`, `cap`, `quotas
 This repo keeps no copy of the rule.
 An old worker sends no node, and then the view shows no days.
 `python -m tutor forecast [--days N] [--sim ±N[@YYYY-MM-DD]]` prints the same walk.
+
+## The year pace sets the quota
+
+Each year asks `200 h`: `12,000` minutes, or `~33` a day.
+We do not pick `5000 h`.
+That takes `13.7 h` each day, more than a full-time job (`~1,800 h`).
+The old quotas give `~178 h` a year.
+So the new goal adds just a small step.
+`YEAR_TARGET_HOURS` sets the goal, and you can change it.
+The first year asks only the share of its days from `PACE_FROM` on.
+For `2026`, that gives `511` minutes.
+At dawn, each day asks `ceil(owed * weight / rest)` minutes.
+`owed` holds the goal less the minutes that past days put in.
+`weight` gives `15` to `Tue-Thu`, `30` to `Mon/Fri`, `50` to `Sat/Sun`.
+`rest` sums the `weight` of each day from now to the year's end.
+A day asks `160` at most (`DAILY_CAP_MINUTES`).
+A day puts in at most its ask.
+The bank takes the rest, and it pays the next days first.
+When a day falls short, `owed` keeps the gap.
+So the next dawns split it on the rest of the year by `weight`.
+Each new year sets `owed` back to `12,000`.
+The old quota in `earned_time` still sets the prize.
+The plan for the next days holds that each day meets its ask.
+The app reads those quotas from `stats.forecast.quotas`.
+So we did not change its `Dart` code.
