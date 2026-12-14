@@ -174,7 +174,7 @@ The old quotas give `~178 h` a year.
 So the new goal adds just a small step.
 `YEAR_TARGET_HOURS` sets the goal, and you can change it.
 The first year asks only the share of its days from `PACE_FROM` on.
-For `2026`, that gives `639` minutes.
+For `2026`, that gives `681` minutes.
 At dawn, each day asks `ceil(owed * weight / rest)` minutes.
 `owed` holds the goal less the minutes that past days put in.
 `weight` gives `15` to `Tue-Thu`, `30` to `Mon/Fri`, `50` to `Sat/Sun`.

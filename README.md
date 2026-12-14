@@ -13,7 +13,7 @@ It keeps 100 of them at most.
 On later days, the live worker pays them out as `carry-<day>` rows.
 `DOCS-contract-carry.md` sets the rules for those rows.
 
-From `2026-12-15`, the year pace sets the quota for each day.
+From `2026-12-14`, the year pace sets the quota for each day.
 It asks `250 h` a year, and the gate and the prize use it.
 Up to then, `earned_time` sets it by the week day (`15/30/50`).
 

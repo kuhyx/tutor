@@ -13,7 +13,7 @@ from tutor.ledger_pay import DAILY_CAP_MINUTES
 
 def test_the_rule_is_earned_times() -> None:
     assert year_pace.asks is earned_time.year_asks
-    assert year_pace.PACE_FROM == date(2026, 12, 15)
+    assert year_pace.PACE_FROM == date(2026, 12, 14)
     assert year_pace.YEAR_TARGET_HOURS == 250
 
 
@@ -23,6 +23,6 @@ def test_no_ask_passes_what_the_writer_records() -> None:
 
 
 def test_the_first_year_asks_its_share() -> None:
-    assert year_pace.year_target(2026) == 639
+    assert year_pace.year_target(2026) == 681
     assert year_pace.weight(date(2026, 12, 19)) == 50
     assert year_pace.WEIGHTS[0] == 30

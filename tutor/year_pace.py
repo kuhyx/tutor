@@ -3,7 +3,7 @@
 
 The rule lives in ``earned_time`` (0.26.0, ``earned_time._year_pace``), so the
 evening gate, the reward and this repo's carry bank and forecast all read one
-copy: 250 h a year from ``PACE_FROM`` (2026-12-15), each dawn's ask
+copy: 250 h a year from ``PACE_FROM`` (2026-12-14), each dawn's ask
 ``ceil(owed * weight / rest)`` by the old weekday weights (15 Tue-Thu, 30
 Mon/Fri, 50 Sat/Sun), a short day's gap spread over the rest of the year, a
 year's shortfall moved to the next, no ask above 160. 250 h was kuhy's pick

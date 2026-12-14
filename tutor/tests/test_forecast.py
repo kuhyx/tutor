@@ -137,9 +137,9 @@ def test_cli_defaults_to_two_weeks(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_inputs_of_takes_the_year_pace_quotas() -> None:
-    rows = {"s-20261215-m30": (_dec(15), 30)}
-    met = carry.met_exactly(rows, date(2026, 12, 16))
-    assert forecast.inputs_of(met, days=3, paid_rows=rows).quotas == (21, 42, 70)
+    rows = {"s-20261214-m50": (_dec(14), 50)}
+    met = carry.met_exactly(rows, date(2026, 12, 15))
+    assert forecast.inputs_of(met, days=3, paid_rows=rows).quotas == (21, 21, 42)
 
 
 def test_month_days_reach_the_month_end_or_two_weeks() -> None:
@@ -150,12 +150,12 @@ def test_month_days_reach_the_month_end_or_two_weeks() -> None:
 
 
 def test_past_quotas_are_the_asks_the_gate_held() -> None:
-    rows = {"s-20261215-m10": (_dec(15), 10)}
-    # Mon 12-14 the old weekday quota, Tue 12-15 on the year pace's asks.
-    assert carry.quotas_between(rows, date(2026, 12, 14), date(2026, 12, 16)) == (
-        30,
-        22,
-        22,
+    rows = {"s-20261214-m10": (_dec(14), 10)}
+    # Sun 12-13 the old weekday quota, Mon 12-14 on the year pace's asks.
+    assert carry.quotas_between(rows, date(2026, 12, 13), date(2026, 12, 15)) == (
+        50,
+        43,
+        23,
     )
     assert carry.quotas_between(rows, date(2026, 12, 2), date(2026, 12, 1)) == ()
     met = carry.met_exactly(rows, date(2026, 12, 3))

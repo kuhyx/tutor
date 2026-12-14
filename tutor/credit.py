@@ -83,7 +83,7 @@ def local_day(ts: float) -> tuple[str, float, float]:
 def target_minutes(ts: float, *, paths: Paths | None = None) -> int:
     """Minutes the full daily reward takes on ``ts``'s local day.
 
-    From 2026-12-15 the year pace's ask (``earned_time.tutor_quota_on``, read
+    From 2026-12-14 the year pace's ask (``earned_time.tutor_quota_on``, read
     from the ledger); before it earned_time's weekday quota (15 Tue-Thu, 30
     Mon/Fri, 50 weekend from 2026-10-12); 60, one unit per minute, earlier
     or when the ledger cannot be read.
