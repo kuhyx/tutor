@@ -1,11 +1,13 @@
 // Home's subject list: finished subjects (completed, review only) go last
-// and stay hidden behind one glyph until it is pressed; on the desktop the
+// and stay hidden behind one glyph until it is pressed; each part runs from
+// the fewest cards left for a tutor session to the most; on the desktop the
 // list pages to fit the window, with the new-subject field always in view.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutor/home/home_snapshot.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/model/subject.dart';
+import 'package:tutor/progress/session_work.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/fit_pages.dart';
 import 'package:tutor/ui/home_screen.dart';
@@ -82,7 +84,70 @@ SubjectEntry _entry(String id, SubjectStatus status) => SubjectEntry(
 );
 
 void main() {
-  test('finished subjects go last, each part in catalog order', () {
+  test('each part runs from the fewest cards left; no work: by title', () {
+    final all = [
+      _entry('a', SubjectStatus.active),
+      _entry('b', SubjectStatus.active),
+      _entry('c', SubjectStatus.active),
+      _entry('d', SubjectStatus.drafting),
+      _entry('e', SubjectStatus.completed),
+      _entry('f', SubjectStatus.completed),
+    ];
+    final list = SubjectList.of(
+      all,
+      showDone: true,
+      work: const {
+        'a': SessionWork(done: 0, total: 300, estimated: true),
+        'b': SessionWork(done: 113, total: 121),
+        'c': SessionWork(done: 2, total: 24),
+        'e': SessionWork(done: 1, total: 5),
+        'f': SessionWork(done: 4, total: 5),
+      },
+    );
+    expect(list.open.map((s) => s.id), ['b', 'c', 'a', 'd']);
+    expect(list.done.map((s) => s.id), ['f', 'e']);
+  });
+
+  testWidgets('desktop: by cards left, each tile showing done/total', (
+    t,
+  ) async {
+    final db = fixtureDb();
+    // First by title, but 12 cards to go: after the car, before the garden.
+    _add(db, 'aard', 'Aardvarks');
+    db.root = setAt(db.root, 'tutor/v1-e2e/subjects/aard/plan', {
+      'rev': 1,
+      'status': 'approved',
+      'modules': [
+        {'id': 'm', 'title': 'M'},
+      ],
+    });
+    _add(db, 'zebra', 'Zebra care'); // no plan: last
+    await _pump(t, db);
+    final order = [
+      _y(t, find.text(_car)),
+      _y(t, find.text('Aardvarks')),
+      _y(t, find.text(_garden)),
+      _y(t, find.text('Zebra care')),
+    ];
+    expect(order, [...order]..sort());
+    expect(bySpoken('0 of about 12 cards done in a session'), findsOneWidget);
+    expect(bySpoken('0 of about 48 cards done in a session'), findsOneWidget);
+    expect(find.text('0/~48'), findsOneWidget);
+    expect(find.byType(SubjectWorkStat), findsNWidgets(3));
+  });
+
+  testWidgets('phone: a tile shows done/total too', (t) async {
+    await _pump(t, fixtureDb(), size: _phone);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('subject-tile-garden')),
+        matching: find.text('0/~48'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  test('finished subjects go last, each part by title without work', () {
     final all = [
       _entry('a', SubjectStatus.completed),
       _entry('b', SubjectStatus.active),
@@ -121,8 +186,9 @@ void main() {
       _y(t, find.text(_garden)),
       _y(t, find.text('Zebra care')),
       _y(t, toggle),
-      _y(t, find.text('Apple pie')),
+      // Car has cards to count; Apple pie, no plan yet, goes after it.
       _y(t, find.text(_car)),
+      _y(t, find.text('Apple pie')),
     ];
     expect(order, [...order]..sort());
     // The car's tile now carries its own due glyph too.
@@ -169,8 +235,8 @@ void main() {
       at(tile('garden')),
       at(tile('zebra')),
       at(find.byKey(const ValueKey('completed-tile'))),
-      at(tile('apple')),
       at(tile('car')),
+      at(tile('apple')),
       at(controlByLabel('New subject')),
     ];
     expect(cells, [...cells]..sort(before));

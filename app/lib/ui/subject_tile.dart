@@ -1,4 +1,5 @@
-/// One subject on Home: status, modules reviewed, and its actions as glyph
+/// One subject on Home: status, cards done in a session, modules reviewed,
+/// cards recalled, and its actions as glyph
 /// buttons (Plan, Cards, Learn this next, Review a done module, Review with
 /// the subject's due count, Try again, Go deeper / Review only, Archive).
 library;
@@ -9,6 +10,7 @@ import 'package:tutor/home/home_loader.dart';
 import 'package:tutor/model/subject.dart';
 import 'package:tutor/progress/card_progress.dart';
 import 'package:tutor/progress/progress.dart';
+import 'package:tutor/progress/session_work.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/spoken_label.dart';
@@ -27,6 +29,7 @@ class SubjectTile extends StatelessWidget {
     required this.onRetry,
     this.toReview,
     this.tally,
+    this.work,
     this.onReviewModule,
     this.due = 0,
     this.onReviewDue,
@@ -67,6 +70,9 @@ class SubjectTile extends StatelessWidget {
   /// The subject's cards (recalled / total), when folded.
   final Tally? tally;
 
+  /// Its cards done in a session / to do (Home's order), when folded.
+  final SessionWork? work;
+
   /// A done module waiting for its review.
   final ModuleRef? toReview;
 
@@ -83,6 +89,7 @@ class SubjectTile extends StatelessWidget {
         status == SubjectStatus.active || status == SubjectStatus.completed;
     final review = toReview;
     final cards = tally;
+    final session = work;
     final scheme = Theme.of(context).colorScheme;
     return Card(
       child: Column(
@@ -104,6 +111,9 @@ class SubjectTile extends StatelessWidget {
                   detail: entry.meta.error,
                   errorKind: entry.meta.errorKind,
                 ),
+                // Cards done in a session: what Home orders by.
+                if (session != null && session.total > 0)
+                  SubjectWorkStat(session),
                 // Modules reviewed, and per card a separate stat.
                 if (total > 0)
                   SpokenLabel(
@@ -215,4 +225,22 @@ class SubjectTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [work] as `done/total` by a done glyph, spoken in words.
+class SubjectWorkStat extends StatelessWidget {
+  /// Creates the stat.
+  const new(this.work, {this.size, super.key});
+
+  /// What it shows.
+  final SessionWork work;
+
+  /// Number size; null = body.
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) => SpokenLabel(
+    semanticLabel: work.label,
+    child: GlyphStat(Icons.task_alt, work.text, size: size),
+  );
 }

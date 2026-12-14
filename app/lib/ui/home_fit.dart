@@ -79,6 +79,8 @@ class HomeFit extends StatelessWidget {
           errorKind: s.meta.errorKind,
           size: 16,
         ),
+        if (data.work[s.id] case final work? when work.total > 0)
+          SubjectWorkStat(work, size: AppTextSize.label),
       ],
       corner: [
         if (current)
@@ -127,6 +129,7 @@ class HomeFit extends StatelessWidget {
               entry: s,
               toReview: data.toReview[s.id],
               tally: data.cardTally[s.id],
+              work: data.work[s.id],
               due: due,
               current: current,
               onReviewModule: reviewModule == null

@@ -6,6 +6,7 @@ import 'package:tutor/model/root.dart';
 import 'package:tutor/model/stats.dart';
 import 'package:tutor/model/subject.dart';
 import 'package:tutor/progress/card_progress.dart';
+import 'package:tutor/progress/session_work.dart';
 
 /// One subject on Home.
 class SubjectEntry {
@@ -34,6 +35,7 @@ class HomeSnapshot {
     this.live,
     this.toReview = const {},
     this.cardTally = const {},
+    this.work = const {},
     this.dueBySubject = const {},
     this.dueByModule = const {},
     this.retainedDue = 0,
@@ -53,6 +55,9 @@ class HomeSnapshot {
   /// Subject id -> its cards' tally (done / recalled / due; suspended
   /// cards not counted).
   final Map<String, Tally> cardTally;
+
+  /// Subject id -> its tutor-session work (Home's order and done/total).
+  final Map<String, SessionWork> work;
 
   /// Subject id -> its first module that is done but not reviewed.
   final Map<String, ModuleRef> toReview;

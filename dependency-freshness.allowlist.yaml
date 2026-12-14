@@ -54,6 +54,24 @@ exceptions:
       exactly 1.6.0, so pub cannot resolve 1.7.0 until rtdb_relay publishes a
       release that allows it.
     blocked_by: "transitive:rtdb_relay@0.2.4"
+  - ecosystem: gittag
+    package: crdt_sync_dart
+    pinned: "0.14.2"
+    latest_known: "0.14.3"
+    reason: >-
+      rtdb-relay-v0.2.4 (the newest tag, a git dependency) pins crdt_sync to
+      the crdt_sync_dart-v0.14.2 tag, so pub cannot resolve 0.14.3 until
+      rtdb_relay publishes a release that allows it.
+    blocked_by: "transitive:rtdb_relay@0.2.4"
+  - ecosystem: gittag
+    package: crdt_sync_flutter
+    pinned: "0.10.0"
+    latest_known: "0.10.1"
+    reason: >-
+      rtdb-relay-v0.2.4 (the newest tag, a git dependency) pins
+      crdt_sync_flutter to the crdt_sync_flutter-v0.10.0 tag, so pub cannot
+      resolve 0.10.1 until rtdb_relay publishes a release that allows it.
+    blocked_by: "transitive:rtdb_relay@0.2.4"
   - ecosystem: pub
     package: flutter_svg
     pinned: "2.5.1"

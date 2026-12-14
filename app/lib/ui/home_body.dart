@@ -63,10 +63,10 @@ class HomeBody extends StatelessWidget {
   /// Finished subjects are listed (in memory: hidden on every start).
   final ValueNotifier<bool> showCompleted;
 
-  /// [shown] in list order, finished ones last and hidden unless
-  /// [showCompleted].
+  /// [shown] in list order (fewest cards left for a session first),
+  /// finished ones last and hidden unless [showCompleted].
   SubjectList get subjects =>
-      SubjectList.of(shown, showDone: showCompleted.value);
+      SubjectList.of(shown, showDone: showCompleted.value, work: data.work);
 
   /// Shows or hides the finished subjects.
   void toggleCompleted() => showCompleted.value = !showCompleted.value;
@@ -248,6 +248,7 @@ class HomeBody extends StatelessWidget {
     entry: s,
     toReview: data.toReview[s.id],
     tally: data.cardTally[s.id],
+    work: data.work[s.id],
     due: data.dueBySubject[s.id] ?? 0,
     onReviewModule: onReviewModule,
     onReviewDue: onReviewSubject == null

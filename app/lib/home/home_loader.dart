@@ -20,6 +20,7 @@ import 'package:tutor/model/root.dart';
 import 'package:tutor/model/stats.dart';
 import 'package:tutor/model/subject.dart';
 import 'package:tutor/progress/card_progress.dart';
+import 'package:tutor/progress/session_work.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/put_outbox.dart';
 import 'package:tutor/sync/rtdb_client.dart';
@@ -136,6 +137,7 @@ class HomeLoader {
       live: live,
       toReview: snap.toReview,
       cardTally: snap.cardTally,
+      work: snap.work,
       dueBySubject: snap.dueBySubject,
       dueByModule: snap.dueByModule,
       retainedDue: snap.retainedDue,
@@ -224,6 +226,10 @@ class HomeLoader {
       cardTally: {
         for (final MapEntry(key: id, value: (_, p)) in progress.entries)
           id: p.total,
+      },
+      work: {
+        for (final MapEntry(key: id, value: (d, p)) in progress.entries)
+          id: sessionWork(d, p.total),
       },
       dueByModule: {
         for (final MapEntry(key: id, value: (_, p)) in progress.entries)

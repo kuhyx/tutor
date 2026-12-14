@@ -110,6 +110,22 @@ void main() {
     expect(db.log.where((l) => l.contains('/subjects/')), isNotEmpty);
   });
 
+  test('work: cards done in a session over the plan, estimated', () async {
+    db.root = setAt(db.root, 'tutor/v1-e2e/subjects/car/plan', {
+      'rev': 1,
+      'status': 'approved',
+      'modules': [
+        {'id': 'm', 'title': 'M'},
+        {'id': 'n', 'title': 'N'}, // not drafted: one more card
+      ],
+    });
+    await teach('car', 'eng');
+    final snap = await home.load();
+    final car = snap.work['car']!;
+    expect((car.done, car.total, car.estimated), (1, 2, true));
+    expect(snap.work['automation']!.total, 0); // no plan: no module
+  });
+
   test('offline: from cache; no cache: the error', () async {
     db.offline = true;
     await expectLater(home.load(), throwsA(isA<RtdbError>()));

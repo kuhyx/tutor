@@ -1,13 +1,16 @@
 /// Home's subject list: finished subjects (completed, review only) go after
 /// the rest and stay hidden behind one glyph until it is pressed (kuhy,
-/// 2026-12-06); on a wide window the list pages to fit it, like the phone's
-/// grid, so no subject needs a scroll to reach.
+/// 2026-12-06); each part lists the subjects closest to every card having
+/// had its tutor session first ([byWorkLeft], kuhy, 2026-12-14); on a wide
+/// window the list pages to fit it, like the phone's grid, so no subject
+/// needs a scroll to reach.
 library;
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:tutor/home/home_snapshot.dart';
 import 'package:tutor/model/subject.dart';
+import 'package:tutor/progress/session_work.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_pages.dart';
 import 'package:tutor/ui/layout.dart';
@@ -21,21 +24,31 @@ bool isFinished(SubjectEntry s) => switch (s.meta.status) {
 };
 
 /// Home's subjects in list order: [open] ones, then the finished [done]
-/// ones, listed only while [showDone]. Each keeps the catalog's order.
+/// ones, listed only while [showDone]. Each part runs from the fewest cards
+/// left for a tutor session to the most ([byWorkLeft]).
 class SubjectList {
-  /// Splits [subjects].
-  factory of(Iterable<SubjectEntry> subjects, {required bool showDone}) =>
-      SubjectList._(
-        open: [
+  /// Splits [subjects] and orders each part by [work] (subject id -> it).
+  factory of(
+    Iterable<SubjectEntry> subjects, {
+    required bool showDone,
+    Map<String, SessionWork> work = const {},
+  }) {
+    List<SubjectEntry> part({required bool finished}) =>
+        [
           for (final s in subjects)
-            if (!isFinished(s)) s,
-        ],
-        done: [
-          for (final s in subjects)
-            if (isFinished(s)) s,
-        ],
-        showDone: showDone,
-      );
+            if (isFinished(s) == finished) s,
+        ]..sort(
+          (a, b) => byWorkLeft(
+            (work[a.id], a.meta.title),
+            (work[b.id], b.meta.title),
+          ),
+        );
+    return SubjectList._(
+      open: part(finished: false),
+      done: part(finished: true),
+      showDone: showDone,
+    );
+  }
 
   const new _({required this.open, required this.done, required this.showDone});
 
