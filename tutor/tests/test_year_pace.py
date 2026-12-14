@@ -13,7 +13,7 @@ from tutor.ledger_pay import DAILY_CAP_MINUTES
 
 def test_the_rule_is_earned_times() -> None:
     assert year_pace.asks is earned_time.year_asks
-    assert year_pace.PACE_FROM == date(2026, 12, 14)
+    assert date(2026, 12, 14) == year_pace.PACE_FROM
     assert year_pace.YEAR_TARGET_HOURS == 250
 
 

@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from pathlib import Path
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -28,8 +29,6 @@ from tutor.curriculum.context import Context
 from tutor.curriculum.errors import RequestError
 from tutor.postmortem import apply, files, report
 from tutor.store import data_dir
-
-from pathlib import Path
 
 if TYPE_CHECKING:
     from collections.abc import Callable

@@ -59,7 +59,8 @@ class Context:
     def planner(self) -> ModelFn:
         """Who outlines a module's cards: ``outline`` when set, the outline
         tier when ``model`` is the real draft tier, else ``model`` itself
-        (a repeat-tier regeneration, a test's fake)."""
+        (a repeat-tier regeneration, a test's fake).
+        """
         if self.outline is not None:
             return self.outline
         return (

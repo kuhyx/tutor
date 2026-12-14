@@ -185,7 +185,8 @@ def _one(ctx: Context, about: str, cid: str, card: CardRec) -> dict[str, Any]:
 
 def draft(ctx: Context, about: str, cards: dict[str, CardRec]) -> dict[str, Any]:
     """Card id -> a clean path, one draft-tier call per card side by side
-    (``fanout``); a card the model left out is missing."""
+    (``fanout``); a card the model left out is missing.
+    """
     out: dict[str, Any] = {}
     for got in fanout.each(lambda pair: _one(ctx, about, *pair), list(cards.items())):
         out |= got
