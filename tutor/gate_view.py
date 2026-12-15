@@ -27,6 +27,8 @@ BACK: Final = "↩"
 WARN: Final = "⚠"
 _BASE_HEIGHT: Final = 1080  # the height the token scale is authored for
 _STRIP_TICK_MS: Final = 1000
+_STRIP_BAR_WIDTH: Final = 240  # at 1080p; the strip is one row this long
+_STRIP_BAR_HEIGHT: Final = 16
 _logger: Final = logging.getLogger(__name__)
 
 
@@ -189,25 +191,17 @@ class Strip:
             _logger.warning("the strip could not be destroyed", exc_info=True)
 
 
-def _strip_window(
-    root: tk.Misc,
-    config: gatelock.LockConfig,
-    rect: gatelock.OutputRect,
-    size: tuple[int, int],
-) -> tk.Toplevel:
-    """An override-redirect, topmost window at the top-right of ``rect``."""
-    window = tk.Toplevel(root)
-    window.withdraw()  # override-redirect only takes effect while unmapped
-    window.overrideredirect(boolean=True)
-    window.configure(bg=config.palette.field_bg)
+def _place_top_right(
+    window: tk.Toplevel, config: gatelock.LockConfig, rect: gatelock.OutputRect
+) -> None:
+    """Map ``window`` at the top-right of ``rect``, sized by its contents."""
+    window.update_idletasks()
     inset = config.space("md")
-    window.geometry(
-        f"{size[0]}x{size[1]}+{rect.x + rect.width - size[0] - inset}+{rect.y + inset}"
-    )
+    x = rect.x + rect.width - window.winfo_reqwidth() - inset
+    window.geometry(f"+{x}+{rect.y + inset}")
     window.deiconify()
     window.lift()
     window.attributes("-topmost", 1)
-    return window
 
 
 def build_strip(
@@ -217,27 +211,44 @@ def build_strip(
     progress: Progress | None,
     controls: Controls,
 ) -> Strip:
-    """Create the strip at the top-right of ``rect`` (the primary output)."""
+    """Create the strip at the top-right of ``rect`` (the primary output).
+
+    One short row (bar, back, end), sized by its contents: it sits over the
+    tutor window's own top bar, so it must not reach down into the page
+    (2026-12-15: a 560x180 strip with display-size buttons hid the question).
+    """
     scale = Size(rect.width, rect.height).scale
     palette = config.palette
-    width = int(560 * scale)
-    window = _strip_window(root, config, rect, (width, int(180 * scale)))
-    pad = config.space("md")
+    window = tk.Toplevel(root)
+    window.withdraw()  # override-redirect only takes effect while unmapped
+    window.overrideredirect(boolean=True)
+    window.configure(bg=palette.field_bg)
+    pad = config.space("sm")
+    row = tk.Frame(window, bg=palette.field_bg)
+    row.pack(padx=pad, pady=pad)
     quota_bar = tk.Canvas(
-        window,
-        width=width - 2 * pad,
-        height=int(24 * scale),
+        row,
+        width=int(_STRIP_BAR_WIDTH * scale),
+        height=int(_STRIP_BAR_HEIGHT * scale),
         bg=palette.field_bg,
         highlightthickness=0,
     )
-    quota_bar.pack(pady=pad)
-    row = tk.Frame(window, bg=palette.field_bg)
-    row.pack()
-    back = _control(row, config, BACK, controls.primary, look=("primary", scale))
-    back.pack(side="left", padx=pad)
-    end = _control(row, config, END, controls.end, look=("danger", scale))
-    end.pack(side="left", padx=pad)
-    strip = Strip(window, quota_bar, config, (back, end))
+    quota_bar.pack(side="left", padx=(0, pad))
+    buttons: list[tk.Button] = []
+    for mark, command, variant in (
+        (BACK, controls.primary, "primary"),
+        (END, controls.end, "danger"),
+    ):
+        button = _control(row, config, mark, command, look=(variant, scale))
+        button.configure(
+            font=config.font("title", bold=True, scale=scale),
+            padx=int(12 * scale),
+            pady=int(2 * scale),
+        )
+        button.pack(side="left", padx=(pad, 0))
+        buttons.append(button)
+    _place_top_right(window, config, rect)
+    strip = Strip(window, quota_bar, config, (buttons[0], buttons[1]))
     strip.update(progress)
     strip.schedule()
     return strip

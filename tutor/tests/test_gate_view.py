@@ -133,9 +133,27 @@ def test_the_strip_sits_top_right_of_its_output_and_stays_on_top(root: tk.Tk) ->
     strip.window.update()
     assert strip.window.winfo_x() > RECT.width // 2
     assert strip.window.winfo_y() < 200
+    right = strip.window.winfo_x() + strip.window.winfo_width()
+    assert RECT.width - 64 < right <= RECT.width
     strip.lift_tick()
     strip.destroy()
     strip.lift_tick()  # after destroy: no TclError escapes
+
+
+def test_the_strip_stays_in_the_top_bar_band(root: tk.Tk) -> None:
+    # 2026-12-15: a 560x180 (x2 on 4K) strip hid the tutor's question text.
+    strip = gate_view.build_strip(
+        root,
+        CONFIG,
+        RECT,
+        Progress(minutes=6, quota=30, paid=False),
+        gate_view.Controls(primary=lambda: None, end=lambda: None),
+    )
+    strip.window.update()
+    bottom = strip.window.winfo_y() + strip.window.winfo_height()
+    assert bottom <= RECT.height * 0.07
+    assert strip.window.winfo_width() <= RECT.width * 0.25
+    strip.destroy()
 
 
 def test_the_strip_relifts_itself_every_tick(
