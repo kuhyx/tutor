@@ -9,7 +9,8 @@ it) or ``split`` (``card`` into the 2-4 drafts of ``into``;
 ``DOCS-contract-struggle.md``); the structure ops (``DOCS-contract-deck-edits.md``):
 ``prereq`` (1-4 new cards of ``into`` before ``card``), ``requires`` (``card``
 needs exactly ``ids``), ``move`` (``card`` to ``topic``, ``before`` / ``after``
-a card) and ``next`` (teach ``card`` next). An empty ``card`` means the target
+a card) and ``next`` (teach ``card`` next); ``app`` (``text``: a change to
+the app itself, ``tutor.app_change``). An empty ``card`` means the target
 card, an empty ``topic`` its topic. Read forgivingly: an entry without a known
 op is dropped, but a split or prereq keeps every slot of ``into`` (a junk draft
 is empty, so the edit is refused whole rather than quietly made smaller).
@@ -21,7 +22,7 @@ from dataclasses import dataclass
 from typing import Final
 
 STRUCTURE: Final = ("prereq", "requires", "move", "next")  # deck-edits §1
-OPS: Final = ("edit", "add", "remove", "mnemonic", "split", *STRUCTURE)
+OPS: Final = ("edit", "add", "remove", "mnemonic", "split", *STRUCTURE, "app")
 _STR: Final = {"type": "string"}
 _FIELDS: Final = (
     "card",
@@ -66,6 +67,8 @@ DOC: Final = (
     "switches to the first), requires (card, ids: exactly the card ids it "
     "needs first, [] clears), move (card, topic, before or after: a card id "
     "of that topic, both empty = last), next (card: teach it now); "
+    "app (text: a change to how the app itself works, which the learner "
+    "asked for; rule 15); "
     "`quote`: words of the page's supporting sentence, in the page's "
     "language (searched for, never copied); empty "
     "card = the target card, empty topic = its topic, an empty field keeps "

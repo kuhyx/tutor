@@ -44,6 +44,17 @@ would clear flags). Notices (`notice_kinds`): `prereq` "Prerequisites first
 (n): <cid's front>", `requires` "Prerequisites set: <front>", `moved` "Card
 moved: <front>", `next` "Left for later: <live card's front>".
 
+With `app` `{"text":change,"reason":why}`, the tutor asks to change the app.
+This op leaves the deck as it is (new on 2026-12-15).
+`tutor/app_change.py` writes it as one `request.app` row.
+It puts the row in `$XDG_STATE_HOME/app-errors/tutor-requests.json`.
+The row holds the change and the last words you typed.
+The board then builds, ships and deploys the change.
+No one has to click Start.
+Each session gets 3 of these at most.
+The chat then shows "App change requested: <change>" (`app_change`).
+A test run puts the row just in `$TUTOR_DATA/app_requests.jsonl`.
+
 ## 2. The session switch
 After the turn's edits, the LAST edit that moves the session decides (any
 other edit leaves it on the live card):

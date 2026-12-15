@@ -138,6 +138,9 @@ enum NoticeKind {
   /// The session switched to another card.
   next,
 
+  /// A change to the app itself was requested (built by the board).
+  appChange('app_change'),
+
   /// Not in the contract, or an older message with no kinds.
   other;
 

@@ -27,6 +27,7 @@
   ],
   "notice_kind": [
     "added",
+    "app_change",
     "mnemonic_cleared",
     "mnemonic_set",
     "moved",

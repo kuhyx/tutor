@@ -157,6 +157,10 @@ In a session, the tutor may also fix, add, or pull a card.
 It does not wipe a pulled card; it holds it back.
 It shows a note in the chat when it does so.
 No one can change a card ID, and the tutor wipes no card.
+You may ask the tutor to change the app: where it shows a hint.
+It then sends the change to the board (`tutor/app_change.py`).
+The board builds, ships and deploys it with no click from you.
+The chat shows a note when the tutor sends it.
 You change the deck JSON in the repo by hand.
 
 ### Pinned subjects use just your web links

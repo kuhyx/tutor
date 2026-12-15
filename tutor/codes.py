@@ -60,9 +60,11 @@ PREREQ: Final = "prereq"
 REQUIRES: Final = "requires"
 MOVED: Final = "moved"
 NEXT: Final = "next"
+# An ``app`` request filed for the board (``tutor.app_change``).
+APP_CHANGE: Final = "app_change"
 NOTICE_KIND: Final = frozenset(
     {REMOVED, ADDED, MNEMONIC_SET, MNEMONIC_CLEARED, SPLIT, UPDATED, OTHER}
-    | {PREREQ, REQUIRES, MOVED, NEXT}
+    | {PREREQ, REQUIRES, MOVED, NEXT, APP_CHANGE}
 )
 # ``clock.paused_reason`` is already a fixed sentence; the app keys on it.
 PAUSE_REASON: Final = {

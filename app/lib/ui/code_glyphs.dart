@@ -46,6 +46,7 @@ IconData noticeIcon(NoticeKind kind) => switch (kind) {
   NoticeKind.requires => Icons.account_tree_outlined,
   NoticeKind.moved => Icons.swap_vert,
   NoticeKind.next => Icons.skip_next_outlined,
+  NoticeKind.appChange => Icons.build_circle_outlined,
   NoticeKind.other => genericNoticeIcon,
 };
 

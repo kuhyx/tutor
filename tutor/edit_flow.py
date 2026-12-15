@@ -24,6 +24,9 @@ asking about it, not studying on. A switch (deck-edits §2: ``prereq`` or
 after a ``prereq`` / ``requires`` switch the turn's ``card_done`` is dropped.
 A rewrite of the live card reaches the
 model from the card's next session (the prompt is per session). Undo: the Editor.
+An ``app`` entry is no deck edit: it asks for a change to the app itself,
+filed for the board with the learner's last message (``tutor.app_change``),
+on any subject; its notice says it was requested, never that it is done.
 ``Engine`` mixes this in.
 """
 
@@ -34,7 +37,7 @@ from dataclasses import dataclass, field, replace
 import logging
 from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
-from tutor import card_requests, codes
+from tutor import app_change, card_requests, codes
 from tutor.curriculum import card_moves, card_ops, card_prereq, card_split
 from tutor.curriculum.errors import EDIT_REFUSED, RequestError
 
@@ -233,8 +236,13 @@ class EditFlow:
         the session leaves the live card (None when it stays).
         """
         notices, gone = list(carried), None
-        if turn.card_edits:
-            args = (self.ctx, self.source.subject, conv.card_id, turn.card_edits)
+        asks = [e for e in turn.card_edits if e.op == app_change.OP]
+        deck = tuple(e for e in turn.card_edits if e.op != app_change.OP)
+        refused = [r for e in asks if (r := await self._app(conv, e, notices))]
+        if refused:
+            conv.notes.append(_REFUSED + "; ".join(refused))
+        if deck:
+            args = (self.ctx, self.source.subject, conv.card_id, deck)
             done = await asyncio.to_thread(apply_edits, *args, self._opens)
             notices += map(Notice, done.notices, done.notice_kinds, strict=True)
             if done.refusals:
@@ -244,6 +252,26 @@ class EditFlow:
             message["notices"] = [n.text for n in notices]
             message["notice_kinds"] = [n.kind for n in notices]
         return gone
+
+    async def _app(self, conv: Conversation, edit: CardEdit, out: list[Notice]) -> str:
+        """File one ``app`` request; its refusal ("" when filed, notice in ``out``)."""
+        said = [m for m in conv.messages if m.get("role") == "learner"]
+        try:
+            ask = app_change.Ask(
+                text=edit.text,
+                reason=edit.reason,
+                learner=str(said[-1].get("text", "")) if said else "",
+                session=conv.session_id,
+                subject=self.source.subject,
+                card=conv.card_id,
+            )
+            text = await asyncio.to_thread(app_change.request, ask)
+        except (RequestError, OSError) as err:
+            why = getattr(err, "message", repr(err))
+            _logger.warning("app request refused: %s", why)
+            return f"app: {why}"
+        out.append(Notice(text, codes.APP_CHANGE))
+        return ""
 
     def _opens(self, cid: str) -> cards_mod.Card:
         """The explicit pick of ``cid``; the live card's module counts as started."""

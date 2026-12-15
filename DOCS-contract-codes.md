@@ -14,7 +14,7 @@ adding a value is a contract change. All additive: every sentence field stays.
 | failed result | `code` | `relay_code` (§4 codes) |
 | failed result | `reason` | `fail_reason`: `paste_statement` (`bad_request` of `lc_open`), `rate_limit`/`overloaded`/`network` (`claude_unavailable`); anything else is sent as `other` |
 | failed result, subject `meta`, plan module, `cardgen` result | `error_kind` | `error_kind`: `claude_limit`/`claude_overloaded`/`claude_network` (outage), `model_failed`, `sources_missing`, `too_few_cards`, `bad_request`, `other`; set by exception type (`codes.error_kind`), null/absent with no `error` |
-| tutor message | `notice_kinds` | `notice_kind`, same index as `notices` (`removed`, `added`, `updated`, `split`, `mnemonic_set`, `mnemonic_cleared`); absent on older messages |
+| tutor message | `notice_kinds` | `notice_kind`, one per `notices` line, as `codes.NOTICE_KIND` lists them; old lines lack it |
 | session `clock` | `paused_reason` | `pause_reason`: the two fixed sentences (`clock.LOW_EFFORT`, `clock.STALLED`) |
 | claim | `phase` | `relay_phase`, the 5 phases in order; an unknown phase gets a neutral glyph |
 | `unavailable` / `claude_unavailable` | `reason` | `unavailable_reason` (`unavailable.REASONS`; a window with another reason is never read back) |

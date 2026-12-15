@@ -82,3 +82,12 @@ exceptions:
       needs cli_util ^0.4.1, so pub cannot resolve 2.6.0 until
       flutter_launcher_icons allows cli_util 0.6.
     blocked_by: "transitive:flutter_launcher_icons@0.14.4"
+  - ecosystem: pub
+    package: material_ui
+    pinned: "1.13.0"
+    latest_known: "1.14.0"
+    reason: >-
+      crdt_sync_flutter-v0.10.0 (the tag the app is held at, a git dependency)
+      pins material_ui to exactly 1.13.0, so pub cannot resolve 1.14.0 until
+      the app can take a crdt_sync_flutter release that allows it.
+    blocked_by: "transitive:crdt_sync_flutter@0.10.0"
