@@ -114,26 +114,7 @@ Exit 75 means that the work still waits, so you call `wait` again.
 Each command takes 60 seconds or less.
 `DOCS-e2e-flows.md` lists the commands of `F1` to `F21`, and `DOCS-e2e-learn.md` the rest.
 
-`--as-of` (`HH:MM` or `HH:MM:SS`) sets the copy back to a time that you name.
-It drops later log events, transcripts, drill logs, and old transcripts' late parts.
-The sandbox worker runs `libfaketime` from that time, past or yet to come.
-The app and the emulator keep the real clock.
-`--gate` (`scripts/e2e_gate.py`) finds `N`, the first module that you did not start.
-It marks each card before `N` as taught, and it rates them Good.
-It leaves the last two cards of the module before `N` with no pass.
-It checks that the worker would pick the same card.
-`--struggle` (`scripts/e2e_seed.py`) gives the first due card of the subject two Again rates.
-A fresh device gives those rates, so the Again of `F5` makes the third.
-Then `Review` gives you help.
-The `<sandbox>/f5_seed.json` file holds the names of that card and a known new one.
-`--carry N` puts `N` minutes in the sandbox ledger, signed with its throw out key.
-They fill the end of the day before the worker's date.
-The server logs each system prompt to `<sandbox>/prompts.jsonl`.
-`F5` finds rule 16 there.
-The first turn of `F5` makes one real model turn, as `F1` does.
-`F6` calls no model.
-A flow exits 0 on a pass.
-If it fails, it prints `FAIL <flow> step N: ...`, the page's log errors, and a `_fail.png`.
+`DOCS-e2e-flows.md` also lists the flags that set up the sandbox.
 
 ## The deck holds the cards
 
