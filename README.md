@@ -241,7 +241,8 @@ A turn with a local model gets them too, when Claude is down (`tutor/weak_model.
 Code then sets right what it can.
 It turns an empty `check` to `null`.
 It drops a grade that has no live check.
-A free model can't end a card until a check has passed.
+It keeps a pass of a check that failed first.
+A pass of the check by a free or local model ends the card.
 Tutor rows hold `backend: claude|free|local`.
 These models mark each card they taught as `unchecked` (`src` free or local).
 Claude checks that card again in the next session.

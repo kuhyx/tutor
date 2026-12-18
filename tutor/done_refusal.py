@@ -20,7 +20,7 @@ from functools import partial
 import logging
 from typing import TYPE_CHECKING, Any, Final
 
-from tutor import free_schema
+from tutor import free_schema, weak_model
 from tutor.curriculum import phase_gate
 
 if TYPE_CHECKING:
@@ -141,6 +141,9 @@ async def settle(
     turn, reply = await free_schema.ask(session, prompt, log)  # re-asked once
     if not live.src.profile.diagrams:
         turn = replace(turn, diagram=None)
+    # A free or local model's pass ends the card (the gate below still asks).
+    backend = getattr(session, "backend", weak_model.CLAUDE)
+    turn = weak_model.ends_on_pass(turn, backend, live.conv.check, tap=tap)
     src, card = live.src, live.card
     wanted = wants_done(turn, live.conv, tap=tap)
     need = phase_gate.blockers(src, card) if wanted else []

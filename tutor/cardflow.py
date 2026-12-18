@@ -254,11 +254,12 @@ class CardFlow:
             conv.notes.append(gating.refused_note(card, need))
         elif done_refusal.wants_done(turn, conv, tap=tap) and not weak_model.may_end(
             backend, conv.check
-        ):  # a free model ends a card only after a passed typed check
+        ):  # a weak model ends a card only after a passed typed check
             logged["card_done"], logged["card_done_weak"] = False, True
         elif done_refusal.wants_done(turn, conv, tap=tap):  # b193: the word suffices
             conv.mark_card_done()  # the first time: a done card is a follow-up
-            finish(self.source, card.id, self.session_id, logged)
+            local = backend == weak_model.LOCAL  # never Claude's check
+            finish(self.source, card.id, self.session_id, logged, local=local)
             message["card_done"] = True
         conv.messages.append(message)
         event = {"type": "tutor", "turn": logged, "ui": message, "t": t}

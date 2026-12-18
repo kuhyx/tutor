@@ -30,6 +30,9 @@ class CheckState:
     open: bool = False
     # Checks passed on the CURRENT card (reset by ``switch_card``).
     passed: int = 0
+    # Checks failed on the CURRENT card (reset by ``switch_card``): a weak
+    # model's later pass still grades them (``weak_model.normalise``).
+    failed: int = 0
     # Active seconds when the last check resolved ("minutes since last check").
     mark: float = 0.0
     # Which answer of the open check is awaited (1..MAX_CHECK_ATTEMPTS), else 0.
@@ -104,6 +107,7 @@ class Conversation:
         self.check.open = False
         self.check.mark = self.clock.active_seconds
         self.check.passed += int(passed)
+        self.check.failed += int(not passed)
 
     def apply_checks(self, turn: dict[str, Any], t: float) -> bool:
         """A tutor turn's grading first, then any new check it poses.
@@ -171,7 +175,7 @@ class Conversation:
         self.cards.append(card_id)
         self.clock.check_dropped()
         self.check.open, self.check.attempt = False, 0
-        self.check.passed, self.card_done = 0, False
+        self.check.passed, self.check.failed, self.card_done = 0, 0, False
         self.check.mark = self.clock.active_seconds
         self.notes, self.resumed.note, self.resumed.restarts_seen = [], "", 0
         divider = {"role": "card", "text": front, "card_id": card_id}

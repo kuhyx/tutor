@@ -9,10 +9,11 @@ with that history, under the same :data:`TURN_SCHEMA`. Only when the local
 model is down too is the outage raised, and the app falls back to the drill.
 
 When Claude is back, its next prompt starts with the turns it missed.
-A local turn may teach, ask and grade a check, but never closes a card
-(``card_done``), records a mastered concept or edits the deck: those last
-for good, and a weak model must not decide them. The learner taps Next to
-move on, as with any card the tutor did not close.
+A local turn may teach, ask and grade a check, but never sets ``card_done``
+itself, records a mastered concept or edits the deck: those last for good,
+and a weak model must not decide them. Its PASS of the card's check ends the
+card (``weak_model.ends_on_pass``), marked ``unchecked`` so Claude checks it
+again (``check_flagged.finish``).
 """
 
 from __future__ import annotations

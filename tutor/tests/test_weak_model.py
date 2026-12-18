@@ -224,3 +224,106 @@ def test_local_cards_follow_the_card_of_each_row(tmp_path: Path) -> None:
     )
     assert weak_model.local_cards(path) == {"b"}
     assert weak_model.local_cards(tmp_path / "missing.jsonl") == set()
+
+
+FAIL = {"passed": False, "feedback": "Say what it is for."}
+
+
+def test_a_late_pass_of_a_failed_check_counts_and_a_late_fail_does_not() -> None:
+    # 20261218-081942-b6a2: the failed check was re-asked in `questions`.
+    after_fail = CheckState(open=False, failed=1)
+    late: dict[str, Any] = {"check": None, "check_result": PASS}
+    assert weak_model.normalise(late, dict(late), after_fail) == []
+    assert late["check_result"] == PASS
+    fail: dict[str, Any] = {"check": None, "check_result": FAIL}
+    fixed = weak_model.normalise(fail, dict(fail), after_fail)
+    assert fixed == ["grade with no open check"]
+    passed = CheckState(open=False, failed=1, passed=1)
+    again: dict[str, Any] = {"check": None, "check_result": PASS}
+    assert weak_model.normalise(again, dict(again), passed) == [
+        "grade with no open check"
+    ]
+
+
+def test_a_lead_in_with_no_check_shows_the_grade_instead() -> None:
+    state = CheckState(open=False, failed=1)
+    graded: dict[str, Any] = {"message": "Here is a check.", "check": None}
+    graded["check_result"] = PASS
+    page = {"text": "Here is a check.", "check": None, "check_result": PASS}
+    fixed = weak_model.normalise(graded, page, state)
+    assert fixed == ["check lead-in with no check"]
+    assert graded["message"] == page["text"] == "right"
+    blank: dict[str, Any] = {"message": "here's a check:", "check": None}
+    blank["check_result"] = {"passed": True, "feedback": ""}
+    page = {"text": "x"}
+    weak_model.normalise(blank, page, state)
+    assert page["text"] == "\N{CHECK MARK}"
+    nothing = CheckState(open=False)
+    dropped: dict[str, Any] = {"message": "Here is a check.", "check": None}
+    dropped["check_result"] = {"passed": False, "feedback": " "}
+    page = {"text": "x"}
+    fixed = weak_model.normalise(dropped, page, nothing)
+    assert fixed == ["grade with no open check", "check lead-in with no check"]
+    assert page["text"] == "\N{CROSS MARK}"
+    bare: dict[str, Any] = {"message": "Here is a check.", "check": None}
+    bare["check_result"] = None
+    assert weak_model.normalise(bare, {"text": "x"}, nothing) == []
+    posed: dict[str, Any] = {"message": "Here is a check.", "check": ASK}
+    posed["check_result"] = None
+    assert weak_model.normalise(posed, {"text": "x"}, nothing) == []
+
+
+def test_a_weak_pass_ends_the_card_and_asks_nothing_more() -> None:
+    ok = turn("Right.", check_result=PASS, questions=["And why?"])
+    open_check = CheckState(open=True)
+    ended = weak_model.ends_on_pass(ok, weak_model.LOCAL, open_check, tap=False)
+    assert ended.card_done
+    assert ended.questions == ()
+    assert ended.check is None
+    late = CheckState(open=False, failed=2)
+    assert weak_model.ends_on_pass(ok, weak_model.FREE, late, tap=False).card_done
+    same = [
+        weak_model.ends_on_pass(ok, weak_model.CLAUDE, open_check, tap=False),
+        weak_model.ends_on_pass(ok, weak_model.LOCAL, open_check, tap=True),
+        weak_model.ends_on_pass(ok, weak_model.LOCAL, CheckState(), tap=False),
+    ]
+    assert all(t is ok for t in same)
+    failed = turn("No.", check_result=FAIL)
+    assert (
+        weak_model.ends_on_pass(failed, weak_model.LOCAL, open_check, tap=False)
+        is failed
+    )
+    plain = turn("Thing 0.")
+    assert (
+        weak_model.ends_on_pass(plain, weak_model.LOCAL, open_check, tap=False) is plain
+    )
+    done = turn("Done.", check_result=PASS, card_done=True)
+    assert (
+        weak_model.ends_on_pass(done, weak_model.LOCAL, open_check, tap=False) is done
+    )
+
+
+def test_a_local_pass_after_a_re_asked_check_ends_the_card_unchecked(
+    tmp_path: Path,
+) -> None:
+    # Feedback 13 and 16: the answer was right, the learner had to tap done.
+    ctx = _ctx(tmp_path)
+    engine = _engine(
+        tmp_path,
+        weak_model.LOCAL,
+        turn("Here is a check.", check=ASK),
+        turn("Close.", check_result=FAIL, questions=["Say it again?"]),
+        turn("Here is a check.", check_result=PASS),
+    )
+    asyncio.run(engine.start(subject="car"))
+    asyncio.run(engine.reply("It is a thing."))
+    asyncio.run(engine.reply("Every thing is thing zero, so thing 1 is one."))
+    rows = _rows(tmp_path, engine)
+    assert rows[1]["turn"]["card_done"] is False
+    assert rows[2]["turn"]["card_done"] is True
+    assert rows[2]["turn"]["check_result"] == PASS
+    assert rows[2]["turn"]["message"] == "right"
+    assert engine.state()["card_done"]
+    assert ctx.fold().card("car", "c0").taught
+    assert _marks(ctx) == [("c0", LOCAL)]
+    assert ctx.fold().card("car", "c0").unchecked

@@ -14,7 +14,8 @@ one check question first, no teaching. When the tutor ends the card
 A card a free-model chat finishes is taught and marked ``unchecked``
 (``src: free``), like read mode (spec Q9): by the tutor (:func:`finish`) or
 by the learner's "Mark card done" (:func:`manual`). The same done after
-local-model turns on the card (Claude's outage) marks it ``src: local``.
+local-model turns on the card (Claude's outage) marks it ``src: local``, and
+so does the local model's own pass ending the card (:func:`finish`).
 """
 
 from __future__ import annotations
@@ -73,10 +74,24 @@ def first_grade(src: SubjectSource, session: str, turn: dict[str, Any]) -> bool:
     return False
 
 
-def finish(src: CardSource, card_id: str, session: str, turn: dict[str, Any]) -> None:
-    """The tutor ended ``card_id``: taught, checked or re-taught (module doc)."""
+def finish(
+    src: CardSource,
+    card_id: str,
+    session: str,
+    turn: dict[str, Any],
+    *,
+    local: bool = False,
+) -> None:
+    """The tutor ended ``card_id``: taught, checked or re-taught (module doc).
+
+    ``local``: the local model ended it on its own pass, which never counts
+    as Claude's check: the card is taught and (still) ``unchecked``.
+    """
     if not isinstance(src, SubjectSource):
         src.mark(card_id, session, done=True)
+        return
+    if local:
+        manual(src, card_id, session, done=True, local=True)
         return
     ref, dev = (src.subject, card_id), src.ctx.device
     if unchecked(src, card_id) and first_grade(src, session, turn):
