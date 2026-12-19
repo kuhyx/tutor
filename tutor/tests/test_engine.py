@@ -221,7 +221,8 @@ def test_the_daily_total_shown_never_exceeds_the_target(tmp_path: Path) -> None:
     asyncio.run(engine.start(CARD))
     clock.advance(70)
     state = asyncio.run(engine.reply(ANSWER))
-    assert state["credited_minutes"] == 60
+    # The day's own target, not a fixed 60 (kuhy, 2026-12-19: stuck at 60/72).
+    assert state["credited_minutes"] == credit.target_minutes(clock())
     assert state["target_minutes"] == credit.target_minutes(clock())
     assert state["session_credited_minutes"] == 1
 

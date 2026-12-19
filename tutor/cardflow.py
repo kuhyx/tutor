@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import asdict
 import logging
-from typing import TYPE_CHECKING, Any, Final
+from typing import TYPE_CHECKING, Any
 
 from tutor import (
     credit,
@@ -44,7 +44,6 @@ if TYPE_CHECKING:
     from tutor.session import TutorSession
     from tutor.store import Store
 
-TARGET_MINUTES: Final = 60
 _logger = logging.getLogger(__name__)
 
 
@@ -210,14 +209,17 @@ class CardFlow:
         """Everything the page needs to draw itself."""
         conv = self._conv
         card = self.card
+        target = credit.target_minutes(self.time())
         return {
             "session_id": self.session_id,
             "card": {"id": card.id, "front": card.front} if card else None,
             "messages": self.messages,
             "clock": conv.clock.snapshot(self.time()) if conv else {},
-            "credited_minutes": min(self.minutes_today, TARGET_MINUTES),
+            # Capped at the day's own target (year pace: 72 on 2026-12-19), not
+            # a fixed 60: the bar stuck at 60/72 (kuhy, 2026-12-19).
+            "credited_minutes": min(self.minutes_today, target),
             "session_credited_minutes": unit_credit.paid_minutes(self.receipts),
-            "target_minutes": credit.target_minutes(self.time()),
+            "target_minutes": target,
             "receipts": self.receipts,
             "mastered": self.source.mastered(),
             "check_open": bool(conv and conv.check.open),

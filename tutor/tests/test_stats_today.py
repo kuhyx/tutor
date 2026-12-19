@@ -68,6 +68,19 @@ def test_the_target_follows_the_weekday_quota() -> None:
     assert on(11) == 60  # before the quota: one unit per minute
 
 
+def test_credited_minutes_pass_60_on_a_bigger_target(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """The cap is the day's target, not a fixed 60 (kuhy, 2026-12-19: stuck at 60/72)."""
+    import tutor.curriculum.stats as stats_mod
+
+    ctx, fakes = make_ctx(tmp_path)
+    monkeypatch.setattr(stats_mod, "target_minutes", lambda _ts: 72)
+    day = stats_mod.local_day(fakes.clock() / 1000)[0]
+    assert stats(ctx, minutes={day: 70})["today"]["credited_minutes"] == 70
+    assert stats(ctx, minutes={day: 90})["today"]["credited_minutes"] == 72
+
+
 def test_stats_today_names_an_open_outage(tmp_path: Path) -> None:
     """Start must know Claude is out before it sends (fallback, e79be0be-0)."""
     ctx, fakes = make_ctx(tmp_path)

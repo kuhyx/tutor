@@ -36,7 +36,6 @@ from tutor import (
     today_minutes,
     unavailable,
 )
-from tutor.cardflow import TARGET_MINUTES
 from tutor.credit import local_day, target_minutes
 
 if TYPE_CHECKING:
@@ -78,6 +77,7 @@ def stats(ctx: Context, minutes: dict[str, int] | None = None) -> dict[str, Any]
     met = carry.met_exactly(paid, today_date)
     ahead = forecast.inputs_of(met, forecast.month_days(today_date), paid_rows=paid)
     mine = today_minutes.today(now / 1000)
+    target = target_minutes(now / 1000)
     days = {
         day: {
             "minutes": per_day.get(day, 0),
@@ -89,9 +89,9 @@ def stats(ctx: Context, minutes: dict[str, int] | None = None) -> dict[str, Any]
     return {
         "today": {
             "day": today,
-            "credited_minutes": min(per_day.get(today, 0), TARGET_MINUTES),
+            "credited_minutes": min(per_day.get(today, 0), target),
             "active_minutes": active_minutes(ctx.data_dir / "sessions", today),
-            "target": target_minutes(now / 1000),
+            "target": target,
             "new": taught[today],
             "banked": bank.banked,
             "prepaid": bank.prepaid,
