@@ -64,10 +64,10 @@ def test_validate_accepts_a_good_report() -> None:
     ("fields", "match"),
     [
         ({"category": "nope"}, "unknown category"),
-        ({"category": None}, "unknown category"),
         ({"text": ""}, "text is required"),
         ({"text": "   "}, "text is required"),
         ({"text": 5}, "text is required"),
+        ({"text": "", "files": []}, "text is required"),
         ({"text": "x" * (MAX_TEXT + 1)}, "the limit is"),
         ({"message_index": True}, "not a message"),
         ({"message_index": "1"}, "not a message"),
@@ -121,3 +121,17 @@ def test_markdown_with_snapshot() -> None:
     assert "Message #1 (learner), trimmed:\n> my reply" in md
     assert md.endswith("Reported message #2:\n> the answer")
     assert json.dumps(entry)  # round-trips as stored
+
+
+def test_category_optional_and_files_stand_in_for_text() -> None:
+    assert validate({"text": "hi"}, 0) == (None, "hi", None)
+    assert validate({"category": None, "files": [{"upload": "u"}]}, 0) == (
+        None,
+        "",
+        None,
+    )
+    md = to_markdown(
+        {"id": 7, "text": "", "attachments": ["/d/feedback_files/7/a.png"]}
+    )
+    assert md.splitlines()[0] == "### Tutor feedback #7 (open): -"
+    assert "- Attachment: /d/feedback_files/7/a.png" in md

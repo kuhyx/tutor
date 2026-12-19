@@ -24,9 +24,15 @@ Split out of `DOCS-contract.md` §6, §7 and §8 (the contract wins on any confl
   all devices show `busy.text` as a pending bubble. "Stalled" =
   `awaiting_since + 600 s < now` (client display only).
 - `session_index/{sid}`: `{"started":"2026-10-12 17:04","subject":"automation","cards":[{"id","front","done","done_here"}],"active_minutes":12,"credited_minutes":12,"stopped":true,"auto_archived":false,"rev":31}`.
-- `feedback/{fid}`: `{"category":"ui|response|experience|other","text":"<=4000","session":sid|null,"msg":"m0007"|null,"dev","at":ms,"route":"/session"}`;
-  worker attaches its message snapshot, appends `feedback.jsonl`, DELETEs the
-  node. Feedback never reaches the model.
+- `feedback/{fid}`: `{"text":"<=4000","files":[FILE],"session":sid|null,"msg":"m0007"|null,"dev","at":ms,"route":"/session"}`.
+  The worker adds its copy of the message and writes `feedback.jsonl`.
+  It then drops the node. The model never sees a note.
+
+A note names its files as `FILE` = `{"upload":ulid,"chunks":n,"sha256","mime","name"}`.
+The phone puts each file in `uploads/{ulid}` first, as `DOCS-contract-focus.md` says.
+One file lets the text stay empty.
+A new note has no `category`, and an old one keeps its own (2026-12-19).
+The worker puts each file in `feedback_files/<fid>/` and lists it in `attachments`.
 
 ## 7. Credit honesty (worker only)
 - Clock = existing `EngagementClock`, replayed only from local jsonl.

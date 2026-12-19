@@ -15,6 +15,7 @@ import re
 from typing import TYPE_CHECKING, Any, Final
 
 from tutor import feedback, feedback_snapshot, history, resume
+from tutor.relay import feedback_files
 from tutor.relay.protocol import valid_rid
 from tutor.relay.rtdb import RtdbError
 
@@ -82,7 +83,11 @@ async def drain(wiring: Wiring) -> int:
             continue
         if fid not in seen:
             try:
-                await asyncio.to_thread(feedback.record, entry(wiring, fid, node))
+                report = entry(wiring, fid, node)
+                saved = await feedback_files.save(wiring.rtdb, fid, node.get("files"))
+                if saved:
+                    report["attachments"] = saved
+                await asyncio.to_thread(feedback.record, report)
                 moved += 1
             except (ValueError, TypeError) as err:
                 _logger.warning("feedback %s dropped: %s", fid, err)

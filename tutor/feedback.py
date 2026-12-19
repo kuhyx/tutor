@@ -68,15 +68,24 @@ def load() -> list[dict[str, Any]]:
     return _read(feedback_path())
 
 
-def validate(body: dict[str, Any], message_count: int) -> tuple[str, str, int | None]:
-    """``(category, text, message_index)`` from a request body, or ValueError."""
+def validate(
+    body: dict[str, Any], message_count: int
+) -> tuple[str | None, str, int | None]:
+    """``(category, text, message_index)`` from a request body, or ValueError.
+
+    The category is optional since 2026-12-19 (the dialog has no chips; old
+    reports keep theirs). The text is required unless ``files`` lists at
+    least one attachment.
+    """
     category = body.get("category")
-    if category not in CATEGORIES:
+    if category is not None and category not in CATEGORIES:
         msg = f"unknown category {category!r}; expected one of {sorted(CATEGORIES)}"
         raise ValueError(msg)
-    text = body.get("text")
-    if not isinstance(text, str) or not text.strip():
-        msg = "describe the problem: text is required"
+    text = body.get("text", "")
+    files = body.get("files")
+    attached = isinstance(files, list) and bool(files)
+    if not isinstance(text, str) or not (text.strip() or attached):
+        msg = "describe the problem: text is required without an attachment"
         raise ValueError(msg)
     if len(text) > MAX_TEXT:
         msg = f"text is {len(text)} characters; the limit is {MAX_TEXT}"
@@ -137,7 +146,7 @@ def to_markdown(entry: dict[str, Any]) -> str:
     lines = [
         (
             f"### Tutor feedback #{entry['id']} ({entry.get('status', 'open')}): "
-            f"{CATEGORIES.get(entry.get('category', ''), entry.get('category'))}"
+            f"{CATEGORIES.get(entry.get('category') or '', entry.get('category') or '-')}"
         ),
         "",
         *_quote(entry.get("text", "")),
@@ -146,6 +155,7 @@ def to_markdown(entry: dict[str, Any]) -> str:
         f"- Session: {entry.get('session_id') or '-'}",
         f"- Card: {entry.get('card_id') or '-'}",
     ]
+    lines.extend(f"- Attachment: {path}" for path in entry.get("attachments", []))
     shot = entry.get("snapshot")
     if shot:
         msg = shot["message"]

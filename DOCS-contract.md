@@ -56,7 +56,7 @@ meta                    {"schema":1,"min_client":1}                    worker
 rev                     {"catalog":42,"stats":7}  bumped on change     worker
 presence/workers/{dev}  heartbeat (§5)                                 worker
 presence/clients/{dev}  {"platform":"android","app":"1.0.0","seen":sv} client
-uploads/{ulid}/c0001..    base64 text chunks of one image (focus_evidence file)  client; worker deletes
+uploads/{ulid}/c0001..    base64 text chunks of one file (focus_evidence, feedback)  client; worker deletes
 live                    {"session":sid,"subject":"automation","card":"ld-x","since":ms} | null
 requests/{rid}/req|claim|result                                        §4
 sessions/{sid}/meta|msgs/{m0001}|receipts/{r0001}|user|progress        §6
