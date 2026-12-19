@@ -71,22 +71,30 @@ class PutOutbox {
     _running = null;
   });
 
+  /// Passes until the queue is empty: a [put] during a run (a report's
+  /// attachment chunks, then the report) joins this run, not the next.
   Future<int> _drain() async {
     var written = 0;
-    for (final MapEntry(key: path, :value) in (await pending()).entries) {
-      try {
-        await client.put(path, value);
-      } on Object catch (error) {
-        // `on Object`: a token failure and a network error alike mean
-        // "not written yet"; the write stays queued for the next try.
-        log('write kept queued', level: 800, error: error);
-        _backoff.failed();
-        return written;
+    for (
+      var batch = await pending();
+      batch.isNotEmpty;
+      batch = await pending()
+    ) {
+      for (final MapEntry(key: path, :value) in batch.entries) {
+        try {
+          await client.put(path, value);
+        } on Object catch (error) {
+          // `on Object`: a token failure and a network error alike mean
+          // "not written yet"; the write stays queued for the next try.
+          log('write kept queued', level: 800, error: error);
+          _backoff.failed();
+          return written;
+        }
+        final queue = await pending();
+        if (jsonEncode(queue[path]) == jsonEncode(value)) queue.remove(path);
+        await kv.set(_key, jsonEncode(queue));
+        written++;
       }
-      final queue = await pending();
-      if (jsonEncode(queue[path]) == jsonEncode(value)) queue.remove(path);
-      await kv.set(_key, jsonEncode(queue));
-      written++;
     }
     _backoff.ok();
     return written;

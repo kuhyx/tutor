@@ -204,7 +204,6 @@ Future<void> showReport(
   required String route,
   String? session,
   String? msg,
-  String? preview,
 }) => showDialog<void>(
   context: context,
   builder: (_) => ReportDialog(
@@ -212,7 +211,6 @@ Future<void> showReport(
     route: route,
     session: session,
     msg: msg,
-    preview: preview,
   ),
 );
 

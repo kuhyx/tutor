@@ -151,7 +151,6 @@ class ChatTurns extends StatelessWidget {
               route: '/session',
               session: view.sid,
               msg: m.key,
-              preview: m.message.text,
             )
           : null,
     );

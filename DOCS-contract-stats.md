@@ -67,4 +67,7 @@ These screens match the old `static/*.js` page, which we threw out.
 - `Unlock` shows the own minutes that the gate asks on each next day.
   You reach it from the `Home` list, or at `/unlock`.
   `DOCS-contract-carry.md` has the rules.
-- `Report a problem` sends a note to `feedback/`, and you may tie it to one message.
+- `Report a problem` sends a note to `feedback/`.
+  It shows one text box, and you can add files to the note.
+  You can paste a file, pick files, or use the phone to snap one.
+  The flag's place sets the session and the message, and you never see them.

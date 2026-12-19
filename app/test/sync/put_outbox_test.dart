@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutor/feedback/feedback_sender.dart';
 import 'package:tutor/home/remote_bits.dart';
-import 'package:tutor/model/stats.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/put_outbox.dart';
@@ -79,11 +78,7 @@ void main() {
       ulid: UlidGenerator(),
       now: () => 42,
     );
-    final fid = await sender.send(
-      category: FeedbackCategory.ui,
-      text: 'offline report',
-      route: '/',
-    );
+    final fid = await sender.send(text: 'offline report', route: '/');
     expect(
       (await box.pendingAt('$_root/feedback/$fid'))! as Map,
       containsPair('at', 42),

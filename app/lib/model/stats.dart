@@ -174,35 +174,35 @@ enum FeedbackCategory {
 class Feedback {
   /// Creates the record.
   const new({
-    required this.category,
     required this.text,
     required this.dev,
     required this.at,
     required this.route,
+    this.category,
     this.session,
     this.msg,
+    this.files = const [],
   });
 
   /// Parses a report.
   factory fromJson(Json j) => Feedback(
-    category: byWire(
-      FeedbackCategory.values,
-      str(j, 'category'),
-      (c) => c.name,
-    ),
-    text: str(j, 'text'),
+    category: j['category'] == null
+        ? null
+        : byWire(FeedbackCategory.values, str(j, 'category'), (c) => c.name),
+    text: strOr(j, 'text') ?? '',
     dev: str(j, 'dev'),
     at: integer(j, 'at'),
     route: str(j, 'route'),
     session: strOr(j, 'session'),
     msg: strOr(j, 'msg'),
+    files: listOf(j, 'files', (f) => asJson(f, 'files')),
   );
 
   /// Maximum [text] length.
   static const maxText = 4000;
 
-  /// Category.
-  final FeedbackCategory category;
+  /// Category: old reports only; the dialog no longer asks (2026-12-19).
+  final FeedbackCategory? category;
 
   /// Report text (<= [maxText]).
   final String text;
@@ -222,10 +222,15 @@ class Feedback {
   /// Message key it concerns.
   final String? msg;
 
+  /// Attachments: `{"upload","chunks","sha256","mime","name"}` each, the
+  /// bytes waiting in `uploads/{upload}` (DOCS-contract-session.md).
+  final List<Json> files;
+
   /// Wire form.
   Json toJson() => compact({
-    'category': category.name,
+    'category': category?.name,
     'text': text,
+    'files': files.isEmpty ? null : files,
     'session': session,
     'msg': msg,
     'dev': dev,

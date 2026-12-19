@@ -102,7 +102,7 @@ void main() {
     );
     await t.tap(glyphsLabelled('Cancel'));
     await t.pumpAndSettle();
-    unawaited(showReport(ctx, s, route: '/', msg: 'm1', preview: 'text'));
+    unawaited(showReport(ctx, s, route: '/', msg: 'm1'));
     await t.pumpAndSettle();
     expectNoWords(t, 'report about a message');
   });

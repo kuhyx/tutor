@@ -60,6 +60,21 @@ void main() {
     'at': 1,
     'route': '/session',
   }, (j) => Feedback.fromJson(j).toJson());
+  _roundTrip('feedback with files, no category', {
+    'text': '',
+    'files': [
+      {
+        'upload': '01MA7BEF6NZ38TQNTPR1PSE1SV',
+        'chunks': 1,
+        'sha256': 'ab',
+        'mime': 'application/pdf',
+        'name': 'a.pdf',
+      },
+    ],
+    'dev': 'd',
+    'at': 1,
+    'route': '/',
+  }, (j) => Feedback.fromJson(j).toJson());
   _roundTrip('req', {
     'kind': 'message',
     'dev': 'd',
