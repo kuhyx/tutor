@@ -242,6 +242,9 @@ class CardFlow:
         # A tapped check answer: no pass, no mastery, no card_done (picked.py).
         if tap and picked.refuse(logged, message, conv.check):
             conv.notes.append(picked.REFUSED)
+        # A typed pass ends the check: no repeat ask in the same turn.
+        elif not tap and picked.end_on_pass(logged, message, conv.check):
+            conv.notes.append(picked.DROPPED)
         if not conv.apply_checks(logged, t):
             message["check"] = None  # a refused third attempt is never shown
         if not turn.low_effort and (mastered := logged["concepts_mastered"]):

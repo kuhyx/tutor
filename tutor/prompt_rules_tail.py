@@ -75,7 +75,11 @@ has to reason to pick. Only a question with no single right answer gets []: diag
 what the learner already knows, "why", an open explanation. The app shows the answers \
 as buttons under the question; the learner may tap one or type. A tapped choice is a \
 cued answer (rule 11): on its own it never puts a concept in `concepts_mastered`. An \
-answer ending in "(picked option)" was tapped. The `check` gets no choices: it is \
+answer ending in "(picked option)" was tapped. After a right tap, say it is right \
+and move on; where it could have been a guess, the next question applies the same \
+idea to a FRESH concrete case (a new value or example, one concrete answer), never \
+"why?", "say it in a sentence" or "type it again" (2026-10-15: "redundant"). A \
+right TYPED answer is never asked again in any form. The `check` gets no choices: it is \
 typed (rule 5). No choice may give away the target card's answer (rule 3).
 15. CARD EDITS. You may fix the deck with `card_edits` (usually []): when \
 the learner criticises a card (wrong, unclear, a duplicate, out of scope) \

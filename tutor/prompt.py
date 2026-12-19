@@ -254,7 +254,8 @@ def turn_prompt(
 ) -> Asked:
     """What the model is sent this turn (``Asked``)."""
     active = conv.clock.active_seconds
-    tap = conv.check.open and picked.tapped(learner_text or "")
+    tapped = picked.tapped(learner_text or "")
+    tap = conv.check.open and tapped
     note = engine_note(
         active,
         active - conv.check.mark,
@@ -263,7 +264,7 @@ def turn_prompt(
             *([FOLLOW_UP] if conv.follow_up else []),
             *conv.notes,
             *note_lines(device),
-            *picked.note(tap=tap),
+            *picked.note(tap=tapped, check_open=conv.check.open),
         ],
         attempt=conv.check.attempt or 1,
     )

@@ -6,7 +6,8 @@ makes it advice: kuhy wants the tutor to read it before the first question
 and keep it in mind, and to react to what the learner actually does when
 they leave it (2026-11-21). ``typed_follow_up: false`` answers his
 "redundant" feedback (2026-10-15): after a correct pick the tutor asked him
-to type the same answer again.
+to type the same answer again. ``true`` asks for one fresh case, never a
+restate (feedback #1-2, resolved 2026-12-19; ``picked``).
 """
 
 from __future__ import annotations
@@ -30,8 +31,10 @@ NO_TYPED: Final = (
     "on this card). The final check stays as rule 5 says."
 )
 TYPED: Final = (
-    "typed follow-up after a correct pick: useful here. A tap can be a "
-    "guess; one short typed why shows the understanding."
+    "follow-up after a correct pick: useful here. Ask ONE new question that "
+    "applies the same idea to a fresh concrete case (a new value, line or "
+    "example) with one concrete answer. Never ask why, to type it or to "
+    "restate the pick."
 )
 
 

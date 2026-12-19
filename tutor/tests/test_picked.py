@@ -1,5 +1,10 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""A tapped answer to the comprehension check never passes it on its own."""
+"""A tapped answer never passes on its own; a right answer is never asked again.
+
+Feedback #1-2 (2026-10-15, "redundant"): after a right answer the tutor asked
+for a typed why. A typed right answer now ends the check; a tapped one gets
+one fresh case, never "say it in your words".
+"""
 
 from __future__ import annotations
 
@@ -28,9 +33,7 @@ PASS = {"passed": True, "feedback": "Right."}
 FAIL = {"passed": False, "feedback": "Not yet."}
 TAP = "Q1: Which coil voltage is typical?\nA: 24 V DC (picked option)"
 TYPED = "Q1: Which coil voltage is typical?\nA: 24 V DC, the usual control supply"
-WHY_TYPED = (
-    "Q1: Why is that the right answer?\nA: it is the standard safe control voltage"
-)
+NEW_CASE_TYPED = f"Q1: {picked.NEW_CASE}\nA: a 24 V DC lamp on the same supply"
 
 
 def raw(**over: Any) -> dict[str, Any]:
@@ -86,6 +89,7 @@ def test_tapped_finds_only_an_answer_line_ending_in_the_marker() -> None:
     assert not picked.tapped("A: (picked option) then more")
     assert picked.note(tap=False) == []
     assert picked.note(tap=True) == [picked.NOTE]
+    assert picked.note(tap=True, check_open=False) == [picked.NOTE_QUESTION]
 
 
 def test_the_check_reaches_the_page_typed_without_choices(tmp_path: Path) -> None:
@@ -108,7 +112,9 @@ def test_a_bad_check_choice_list_becomes_empty() -> None:
     assert TutorTurn.from_json(raw(check=None)).check is None
 
 
-def test_a_tapped_right_answer_is_refused_and_a_why_is_asked(tmp_path: Path) -> None:
+def test_a_tapped_right_answer_is_refused_and_a_new_case_is_asked(
+    tmp_path: Path,
+) -> None:
     graded = turn(
         "Correct, card done!",
         check_result=PASS,
@@ -121,7 +127,7 @@ def test_a_tapped_right_answer_is_refused_and_a_why_is_asked(tmp_path: Path) -> 
     last = state["messages"][-1]
     assert last["check_result"] is None
     assert last["check"] == {
-        "question": picked.WHY,
+        "question": picked.NEW_CASE,
         "concept": "coil voltage",
         "choices": [],
     }
@@ -135,19 +141,23 @@ def test_a_tapped_right_answer_is_refused_and_a_why_is_asked(tmp_path: Path) -> 
     assert logged["check_result_refused"] == PASS
     assert logged["concepts_refused"] == ["coil voltage"]
     assert (logged["card_done"], logged["card_done_tapped"]) == (False, True)
-    # The typed why is what passes.
-    state = asyncio.run(engine.reply(WHY_TYPED, msg_id="m2"))
+    # The typed answer to the new case is what passes.
+    state = asyncio.run(engine.reply(NEW_CASE_TYPED, msg_id="m2"))
     assert picked.REFUSED in str(fake.prompts[-1])
     assert picked.NOTE not in str(fake.prompts[-1])
     assert state["check_open"] is False
     assert passed_so_far(engine) == 1
 
 
-def test_the_models_own_why_stays_but_loses_its_choices(tmp_path: Path) -> None:
-    why = {"question": "Why that one?", "concept": "coil voltage", "choices": OPTIONS}
-    engine, fake = make(tmp_path, turn("Right - but why?", check=why))
+def test_the_models_own_new_case_stays_but_loses_its_choices(tmp_path: Path) -> None:
+    case = {
+        "question": "A sensor needs 24 V DC. Which supply rail do you wire it to?",
+        "concept": "coil voltage",
+        "choices": OPTIONS,
+    }
+    engine, fake = make(tmp_path, turn("Right.", check=case))
     state = asyncio.run(engine.reply(TAP, msg_id="m1"))
-    assert state["messages"][-1]["check"] == {**why, "choices": []}
+    assert state["messages"][-1]["check"] == {**case, "choices": []}
     assert state["check_open"] is True
     assert "check_result_refused" not in tutor_log(engine)[-1]
     assert engine._conv is not None
@@ -155,10 +165,10 @@ def test_the_models_own_why_stays_but_loses_its_choices(tmp_path: Path) -> None:
     assert len(fake.prompts) == 2
 
 
-def test_an_ungraded_tap_gets_a_neutral_why(tmp_path: Path) -> None:
+def test_an_ungraded_tap_gets_the_new_case(tmp_path: Path) -> None:
     engine, _ = make(tmp_path, turn("Hmm, tell me more."))
     state = asyncio.run(engine.reply(TAP, msg_id="m1"))
-    assert state["messages"][-1]["check"]["question"] == picked.WHY_UNGRADED
+    assert state["messages"][-1]["check"]["question"] == picked.NEW_CASE
     assert state["check_open"] is True
     assert "check_result_refused" not in tutor_log(engine)[-1]
 
@@ -208,3 +218,123 @@ def test_replay_keeps_the_refusal(tmp_path: Path) -> None:
     state = again.state()
     assert (state["check_open"], state["card_done"]) == (True, False)
     assert passed_so_far(again) == 0
+
+
+# The two flagged turns of session 20261015-113259-82f7 (feedback #1 and #2).
+FLAGGED_1 = turn(
+    "That's right. One short why, typed in your own words.",
+    check={
+        "question": "Why is Instruction List called low-level and compared to assembly?",
+        "concept": "coil voltage",
+        "choices": [],
+    },
+)
+FLAGGED_2 = turn(
+    "Right, that's Instruction List. Since you picked it from options, I want "
+    "to hear it in your words.",
+    check={
+        "question": "In one sentence, which IEC 61131-3 language is low-level text "
+        "resembling assembly, and what makes it low-level?",
+        "concept": "coil voltage",
+        "choices": [],
+    },
+)
+
+
+def test_a_picked_right_answer_gets_one_new_case_never_a_restate(
+    tmp_path: Path,
+) -> None:
+    for i, flagged in enumerate((FLAGGED_1, FLAGGED_2)):
+        engine, _ = make(tmp_path / str(i), flagged)
+        state = asyncio.run(engine.reply(TAP, msg_id="m1"))
+        last = state["messages"][-1]
+        assert last["check"] == {
+            "question": picked.NEW_CASE,
+            "concept": "coil voltage",
+            "choices": [],
+        }
+        assert last["questions"] == []
+        shown = f"{last['text']} {last['check']['question']}".lower()
+        for phrase in ("own words", "why", "one sentence", "picked", "type it"):
+            assert phrase not in shown
+        assert state["check_open"] is True
+        assert tutor_log(engine)[-1]["check_restate_replaced"] == flagged.check
+
+
+def test_a_guess_remark_and_a_restate_question_are_cut_after_a_tap(
+    tmp_path: Path,
+) -> None:
+    live = turn(  # 20261219-152934-514e, message 2 (feedback #17's snapshot)
+        "Tak, `0 3 * * 6` to dobry wybór. Samo kliknięcie może jednak być "
+        "zgadywaniem, więc sprawdźmy uzasadnienie.",
+        questions=("Dlaczego `0 3 * 6 *` nie uruchomi skryptu w soboty?",),
+        choices=((),),
+        check={
+            "question": "Co uruchomi `0 3 1 * *`: 1. dnia miesiąca czy w poniedziałki?",
+            "concept": "coil voltage",
+            "choices": [],
+        },
+    )
+    engine, _ = make(tmp_path, live)
+    last = asyncio.run(engine.reply(TAP, msg_id="m1"))["messages"][-1]
+    assert last["text"] == "Tak, `0 3 * * 6` to dobry wybór."
+    assert last["questions"] == []
+    assert last["check"]["question"].startswith("Co uruchomi `0 3 1 * *`")
+
+
+def test_a_typed_right_answer_ends_the_check_with_no_repeat_ask(
+    tmp_path: Path,
+) -> None:
+    again = {"question": "Say it once more: which voltage?", "concept": "coil voltage"}
+    graded = turn(
+        "Yes, 24 V DC.",
+        check_result=PASS,
+        check=again,
+        questions=("Why is that the right answer?", "Ready for the next card?"),
+        choices=((), ()),
+    )
+    engine, fake = make(tmp_path, graded, turn("Next."))
+    state = asyncio.run(engine.reply(TYPED, msg_id="m1"))
+    last = state["messages"][-1]
+    assert last["check_result"] == PASS
+    assert last["check"] is None
+    assert last["questions"] == ["Ready for the next card?"]
+    assert state["check_open"] is False
+    assert passed_so_far(engine) == 1
+    logged = tutor_log(engine)[-1]
+    assert logged["check_dropped_on_pass"] == again
+    assert logged["questions_dropped"] == ["Why is that the right answer?"]
+    asyncio.run(engine.reply("thanks", msg_id="m2"))
+    assert picked.DROPPED in str(fake.prompts[-1])
+
+
+def test_a_typed_pass_with_nothing_more_asked_is_left_alone(tmp_path: Path) -> None:
+    engine, fake = make(tmp_path, turn("Yes.", check_result=PASS), turn("Ok."))
+    asyncio.run(engine.reply(TYPED, msg_id="m1"))
+    assert "check_dropped_on_pass" not in tutor_log(engine)[-1]
+    asyncio.run(engine.reply("thanks", msg_id="m2"))
+    assert picked.DROPPED not in str(fake.prompts[-1])
+
+
+def test_a_tap_on_an_ordinary_question_gets_the_move_on_note(tmp_path: Path) -> None:
+    engine, fake = make(tmp_path, turn("Yes.", check_result=PASS), turn("Good."))
+    asyncio.run(engine.reply(TYPED, msg_id="m1"))  # the check closes
+    asyncio.run(engine.reply(TAP, msg_id="m2"))
+    assert picked.NOTE_QUESTION in str(fake.prompts[-1])
+    assert picked.NOTE not in str(fake.prompts[-1])
+
+
+def test_restates_reads_english_and_polish_asks() -> None:
+    for ask in (
+        "Why is that right?",
+        "Say it in one sentence.",
+        "Type it once more.",
+        "Dlaczego jedynka nie oznacza 1. dnia miesiąca?",
+        "Powiedz to jak w karcie.",
+    ):
+        assert picked.restates(ask), ask
+    for fresh in (
+        "Which entry runs on the 1st of every month: `0 3 1 * *` or `0 3 * * 1`?",
+        "Co oznacza szóstka w `0 3 * 6 *`?",
+    ):
+        assert not picked.restates(fresh), fresh
