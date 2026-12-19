@@ -1,0 +1,12 @@
+[Unit]
+Description=Tutor day gate: lock (rank 150, ahead of cs2) until today's tutor quota is paid
+Documentation=file://%h/src/tutor/DOCS-evening-gate.md
+After=graphical-session.target
+
+[Service]
+Type=simple
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=%h/.Xauthority
+# System python, like the evening rung (gate modules: stdlib + gatelock + earned_time).
+ExecStart=/usr/bin/python3 -m tutor.gate --production --day
+Restart=no

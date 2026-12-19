@@ -72,6 +72,11 @@ install_unit() {
     systemctl --user daemon-reload
     systemctl --user enable --quiet "$UNIT"
     log "$UNIT $(systemctl --user is-enabled "$UNIT")"
+    # The day gate (kuhy, 2026-12-19: "tutor should lock before cs2"): its own timer.
+    install -m 644 "$REPO/systemd/tutor-gate.service" "$REPO/systemd/tutor-gate.timer" "$UNIT_DIR/"
+    systemctl --user daemon-reload
+    systemctl --user enable --quiet tutor-gate.timer
+    log "tutor-gate.timer $(systemctl --user is-enabled tutor-gate.timer)"
 }
 
 # `tutor` in any terminal opens the app: a wrapper (not a symlink: run.sh finds

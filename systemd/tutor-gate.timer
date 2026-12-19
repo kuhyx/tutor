@@ -1,0 +1,16 @@
+[Unit]
+Description=Fire the tutor day gate at cs2-guard's times, a minute ahead, so tutor locks first
+
+[Timer]
+# kuhy, 2026-12-19: "tutor should lock before cs2" (cs2-guard.timer: 09:00 09:30 11:00 13:00 17:00)
+OnCalendar=*-*-* 08:59:00
+OnCalendar=*-*-* 09:29:00
+OnCalendar=*-*-* 10:59:00
+OnCalendar=*-*-* 12:59:00
+OnCalendar=*-*-* 16:59:00
+Unit=tutor-gate.service
+Persistent=true
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

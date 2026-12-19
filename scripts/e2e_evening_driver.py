@@ -4,6 +4,8 @@
 
 ``seed``   append one signed credit row (today) to the sandbox ledger.
 ``probe``  print which gatelock claims hold the X grab right now.
+``day``  the day gate (``--day``): no end control on the panel or the strip,
+only the credit closes it.
 ``end`` / ``study`` / ``study-credit``  run the real gate (real HARD lock, real
 Arbiter, real global grab) on the private Xvfb in $DISPLAY and click its
 controls with xdotool THROUGH the grab, in the steps of PLANS. The gate's exit
@@ -65,8 +67,11 @@ def seed(minutes: int, number: int) -> None:
 
 
 def quota() -> int:
-    """Today's full quota in minutes."""
-    return earned_time.tutor_quota_for(datetime.now().astimezone().date()) or 60
+    """Today's full quota in minutes: the year pace's ask, as the gate reads it."""
+    data = Path(os.environ["TUTOR_DATA"])
+    key = Path(os.environ["TUTOR_KEY"])
+    today = datetime.now().astimezone().date()
+    return earned_time.tutor_quota_on(data / "ledger.json", key, today) or 60
 
 
 def probe() -> None:
@@ -142,14 +147,37 @@ def at_t0(lock: Scripted, label: str) -> None:
     """The grab is really held and both controls exist at t=0."""
     expect(ok=grab_held(), message="t=0: tutor_gate holds the X grab")
     panel = lock.panel()
-    mapped = panel.open_button.winfo_ismapped() and panel.end_button.winfo_ismapped()
+    end = panel.end_button
+    mapped = panel.open_button.winfo_ismapped() and end and end.winfo_ismapped()
     expect(ok=bool(mapped), message="t=0: open and end controls are mapped")
     shot(label)
 
 
+def day_t0(lock: Scripted) -> None:
+    """The day gate: grab held, open mapped, no end control at all."""
+    expect(ok=grab_held(), message="day t=0: tutor_gate holds the X grab")
+    panel = lock.panel()
+    expect(ok=bool(panel.open_button.winfo_ismapped()), message="day t=0: open mapped")
+    expect(ok=panel.end_button is None, message="day t=0: no end control")
+    shot("day-t0")
+
+
+def day_strip(lock: Scripted) -> None:
+    """The day gate's strip has back and no end control."""
+    studying(lock, "day-open")
+    expect(
+        ok=lock.strip is not None and lock.strip.end_button is None,
+        message="day study: the strip has no end control",
+    )
+
+
 def end_click(lock: Scripted) -> None:
     """Click end-evening under the grab."""
-    click(lock.panel().end_button)
+    end = lock.panel().end_button
+    if end is None:
+        fail("no end control to click")
+        return
+    click(end)
 
 
 def open_click(lock: Scripted) -> None:
@@ -201,6 +229,14 @@ PLANS: dict[str, list[tuple[int, Callable[[Scripted], None]]]] = {
         (2500, relocked),
         (200, end_click),
     ],
+    "day": [
+        (1500, day_t0),
+        (200, open_click),
+        (2000, day_strip),
+        (200, back_click),
+        (2500, relocked),
+        (200, credit_now),
+    ],
     "study-credit": [
         (1500, lambda lk: at_t0(lk, "credit-t0")),
         (200, open_click),
@@ -213,9 +249,12 @@ PLANS: dict[str, list[tuple[int, Callable[[Scripted], None]]]] = {
 def run_plan(name: str) -> None:
     """Run the real ``gate.main`` with the scripted lock; print EXIT=."""
     Scripted.plan = PLANS[name]
+    flag = "--day" if name == "day" else "--evening"
+    Scripted.ends_evening = flag == "--evening"
     gate_lock.EveningLock = Scripted
+    gate_lock.DayLock = Scripted
     started = time.monotonic()
-    code = gate.main(["--production", "--evening"])
+    code = gate.main(["--production", flag])
     say(f"EXIT={code} after {time.monotonic() - started:.1f}s")
     sys.exit(0)
 

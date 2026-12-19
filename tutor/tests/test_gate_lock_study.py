@@ -83,6 +83,7 @@ def test_end_evening_from_the_strip_exits_ten(rig: SimpleNamespace) -> None:
     lock = _lock()
     _buttons(lock).open_button.invoke()
     assert lock.strip is not None
+    assert lock.strip.end_button is not None
     lock.strip.end_button.invoke()
     assert lock.exit_code == 10
     assert lock.strip is None
@@ -131,3 +132,16 @@ def test_a_refused_suspend_flags_the_surface(rig: SimpleNamespace) -> None:
     _session(lock).suspend_ok = False
     _buttons(lock).open_button.invoke()
     assert _buttons(lock).warn.cget("text") == gate_view.WARN
+
+
+def test_the_day_gate_has_no_end_control_on_the_panel_or_the_strip(
+    rig: SimpleNamespace,
+) -> None:
+    lock = _lock(day=True)
+    assert _buttons(lock).end_button is None
+    _buttons(lock).open_button.invoke()
+    assert lock.strip is not None
+    assert lock.strip.end_button is None
+    lock.strip.back_button.invoke()
+    assert lock.exit_code == 0
+    assert lock.strip is None

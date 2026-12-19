@@ -37,7 +37,7 @@ class Controls:
     """What the two controls do."""
 
     primary: Callable[[], None]
-    end: Callable[[], None]
+    end: Callable[[], None] | None  # None: the day gate, no way out but the credit
 
 
 @dataclass(frozen=True)
@@ -82,7 +82,7 @@ class Panel:
         size: Size,
         *,
         on_open: Callable[[], None],
-        on_end: Callable[[], None],
+        on_end: Callable[[], None] | None,
     ) -> None:
         """Build the panel centred in ``parent``."""
         self._config = config
@@ -111,8 +111,10 @@ class Panel:
         pad = config.space("lg")
         self.open_button = _control(row, config, OPEN, on_open, look=("primary", scale))
         self.open_button.pack(side="left", padx=pad)
-        self.end_button = _control(row, config, END, on_end, look=("danger", scale))
-        self.end_button.pack(side="left", padx=pad)
+        self.end_button: tk.Button | None = None
+        if on_end is not None:  # the day gate has no end control
+            self.end_button = _control(row, config, END, on_end, look=("danger", scale))
+            self.end_button.pack(side="left", padx=pad)
         self.warn = tk.Label(
             inner,
             bg=palette.bg,
@@ -144,9 +146,9 @@ class Strip:
         window: tk.Toplevel,
         quota_bar: tk.Canvas,
         config: gatelock.LockConfig,
-        buttons: tuple[tk.Button, tk.Button],
+        buttons: tuple[tk.Button, tk.Button | None],
     ) -> None:
-        """Wrap an already-built strip window; ``buttons`` = (back, end)."""
+        """Wrap an already-built strip window; ``buttons`` = (back, end or None)."""
         self.window = window
         self.back_button, self.end_button = buttons
         self.quota_bar = quota_bar
@@ -204,6 +206,26 @@ def _place_top_right(
     window.attributes("-topmost", 1)
 
 
+def _strip_buttons(
+    row: tk.Frame, config: gatelock.LockConfig, controls: Controls, scale: float
+) -> tuple[tk.Button, tk.Button | None]:
+    """The strip's back control and its end control (None on the day gate)."""
+    marks = [(BACK, controls.primary, "primary")]
+    if controls.end is not None:
+        marks.append((END, controls.end, "danger"))
+    buttons: list[tk.Button] = []
+    for mark, command, variant in marks:
+        button = _control(row, config, mark, command, look=(variant, scale))
+        button.configure(
+            font=config.font("title", bold=True, scale=scale),
+            padx=int(12 * scale),
+            pady=int(2 * scale),
+        )
+        button.pack(side="left", padx=(config.space("sm"), 0))
+        buttons.append(button)
+    return buttons[0], buttons[1] if len(buttons) > 1 else None
+
+
 def build_strip(
     root: tk.Misc,
     config: gatelock.LockConfig,
@@ -234,21 +256,9 @@ def build_strip(
         highlightthickness=0,
     )
     quota_bar.pack(side="left", padx=(0, pad))
-    buttons: list[tk.Button] = []
-    for mark, command, variant in (
-        (BACK, controls.primary, "primary"),
-        (END, controls.end, "danger"),
-    ):
-        button = _control(row, config, mark, command, look=(variant, scale))
-        button.configure(
-            font=config.font("title", bold=True, scale=scale),
-            padx=int(12 * scale),
-            pady=int(2 * scale),
-        )
-        button.pack(side="left", padx=(pad, 0))
-        buttons.append(button)
+    buttons = _strip_buttons(row, config, controls, scale)
     _place_top_right(window, config, rect)
-    strip = Strip(window, quota_bar, config, (buttons[0], buttons[1]))
+    strip = Strip(window, quota_bar, config, buttons)
     strip.update(progress)
     strip.schedule()
     return strip

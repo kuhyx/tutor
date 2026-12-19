@@ -131,8 +131,10 @@ def make_lock(
     production: bool = True,
     progress: Progress | None = PART,
     opener: Callable[[str], gate_open.LaunchResult] | None = None,
+    day: bool = False,
 ) -> gate_lock.EveningLock:
-    return gate_lock.EveningLock(
+    kind = gate_lock.DayLock if day else gate_lock.EveningLock
+    return kind(
         sup.paths(),
         progress,
         today=lambda: sup.TUESDAY,

@@ -68,6 +68,7 @@ def test_both_controls_are_there_at_zero_minutes_and_call_back(root: tk.Tk) -> N
     panel = _panel(root, calls)
     panel.update(Progress(minutes=0, quota=50, paid=False))
     panel.open_button.invoke()
+    assert panel.end_button is not None
     panel.end_button.invoke()
     assert calls == ["open", "end"]
 
@@ -111,6 +112,7 @@ def test_the_strip_has_back_and_end_and_follows_progress(root: tk.Tk) -> None:
         ),
     )
     strip.back_button.invoke()
+    assert strip.end_button is not None
     strip.end_button.invoke()
     assert calls == ["back", "end"]
     assert len(strip.quota_bar.find_withtag("done")) == 3
@@ -215,3 +217,28 @@ def test_a_tick_that_ends_the_strip_does_not_reschedule(
         root.update()
         time.sleep(0.005)
     assert strip.window.winfo_exists() == 0
+
+
+def test_with_no_end_callback_the_panel_and_strip_have_no_end_control(
+    root: tk.Tk,
+) -> None:
+    calls: list[str] = []
+    panel = gate_view.Panel(
+        root,
+        CONFIG,
+        gate_view.Size(width=1920, height=1080),
+        on_open=lambda: calls.append("open"),
+        on_end=None,
+    )
+    assert panel.end_button is None
+    strip = gate_view.build_strip(
+        root,
+        CONFIG,
+        RECT,
+        Progress(minutes=3, quota=15, paid=False),
+        gate_view.Controls(primary=lambda: calls.append("back"), end=None),
+    )
+    assert strip.end_button is None
+    strip.back_button.invoke()
+    assert calls == ["back"]
+    strip.destroy()

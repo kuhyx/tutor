@@ -83,7 +83,9 @@ def test_end_evening_is_clickable_at_t0_and_exits_with_the_chain_code(
     rig: SimpleNamespace,
 ) -> None:
     lock = _lock(progress=Progress(minutes=0, quota=15, paid=False))
-    _buttons(lock).end_button.invoke()
+    end = _buttons(lock).end_button
+    assert end is not None
+    end.invoke()
     assert lock.exit_code == 10
     assert _Window.instances[0].closed == 1
 

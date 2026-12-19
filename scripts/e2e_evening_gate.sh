@@ -4,7 +4,9 @@
 # --evening` on a PRIVATE Xvfb (never :0), scratch HOME, tmp signed ledger and
 # key, a fake xdg-open, and a mtime canary on the live tutor ledger.
 #
-#   up | paid | nox | credit | end | study | study-credit | canary | down
+#   up | paid | nox | credit | end | study | study-credit | day | canary | down
+#
+# `day` runs `--day` (the day gate): no end control, only the credit closes it.
 #
 # One scenario per call (each < 60 s). Artefacts: $E2E_DIR (default
 # ~/data/claude-scratch/e2e/tutor): shots/*.png at 3840x2160, logs.
@@ -62,7 +64,7 @@ reseed() { # <minutes>: a fresh ledger with one row
 }
 
 cmd_paid() {
-    reseed 60
+    reseed 600 # over any day's ask (the year pace can ask more than the weekday quota)
     local start=$SECONDS code=0
     run_gate || code=$?
     log "paid: exit=${code} in $((SECONDS - start))s, windows left=$(windows_left)"
@@ -85,7 +87,7 @@ cmd_credit() {
     DISPLAY="$XDISP" import -window root "$E2E_DIR/shots/credit-cli-t5.png"
     log "window up: $(windows_left) entries; seeding the full credit"
     local landed=$SECONDS
-    driver seed 60 2
+    driver seed 600 2
     local code=0
     wait "$pid" || code=$?
     log "credit: exit=${code} ${SECONDS}-${landed} = $((SECONDS - landed))s after the row landed"
@@ -121,8 +123,8 @@ case "${1:-}" in
     paid) cmd_paid ;;
     nox) cmd_nox ;;
     credit) cmd_credit ;;
-    end | study | study-credit) cmd_scenario "$1" ;;
+    end | study | study-credit | day) cmd_scenario "$1" ;;
     canary) cmd_canary ;;
     down) cmd_down ;;
-    *) fail "usage: $0 up|paid|nox|credit|end|study|study-credit|canary|down" ;;
+    *) fail "usage: $0 up|paid|nox|credit|end|study|study-credit|day|canary|down" ;;
 esac

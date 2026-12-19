@@ -15,7 +15,7 @@ from __future__ import annotations
 import importlib
 import logging
 from traceback import format_exc
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, ClassVar, Final
 
 import gatelock
 
@@ -47,6 +47,9 @@ def end_evening_code() -> int:
 
 class EveningLock:
     """A gatelock consumer that releases once today's tutor quota is paid."""
+
+    ends_evening: ClassVar[bool] = True
+    """Whether the panel and the strip carry the end-evening control."""
 
     def __init__(
         self,
@@ -107,7 +110,11 @@ class EveningLock:
         """Paint one output. Every output gets the controls: none is a dead end."""
         size = gate_view.Size(surface.rect.width, surface.rect.height)
         panel = gate_view.Panel(
-            parent, self._config, size, on_open=self.open_tutor, on_end=self.end_evening
+            parent,
+            self._config,
+            size,
+            on_open=self.open_tutor,
+            on_end=self._end_control(),
         )
         panel.update(self._progress)
         self.panels[surface.output_name] = panel
@@ -193,8 +200,12 @@ class EveningLock:
             self._config,
             primary.rect,
             self._progress,
-            gate_view.Controls(primary=self.back_to_lock, end=self.end_evening),
+            gate_view.Controls(primary=self.back_to_lock, end=self._end_control()),
         )
+
+    def _end_control(self) -> Callable[[], None] | None:
+        """The end-evening control; None on the day gate (only the credit ends it)."""
+        return self.end_evening if self.ends_evening else None
 
     def back_to_lock(self) -> None:
         """Re-lock by request (the strip is destroyed before the grab returns)."""
@@ -219,3 +230,13 @@ class EveningLock:
     def run(self) -> None:
         """Hand control to Tk until the lock releases."""
         self._lock.run()
+
+
+class DayLock(EveningLock):
+    """The day gate's lock (kuhy, 2026-12-19: "tutor should lock before cs2").
+
+    The same window without the end-evening control: in the day only the
+    credit closes it, so it is never a free way past cs2's lock.
+    """
+
+    ends_evening: ClassVar[bool] = False
