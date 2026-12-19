@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""The ten card rules kuhy's flags and failures asked for, and the code checks.
+"""The eleven card rules kuhy's flags and failures asked for, and the code checks.
 
 Every rule comes from a card he flagged, feedback he filed or cards he kept
 failing in review (2026-10-15 to 2026-12-05; the last three from the
@@ -14,7 +14,9 @@ front asking for the source's exact words, and (where the card's
 ``requires`` are known: drafting and the redraft audit) a list card with no
 item cards before it. What needs judgement (an unguessable name or number,
 two terms in one card, a matter of opinion, a convoluted front) is the
-judge's; the list rule is code's alone (:data:`JUDGED`).
+judge's, as is a syntax or rule taught only abstractly with no concrete
+cases (``concrete_cases``, feedback #17); the list rule is code's alone
+(:data:`JUDGED`).
 """
 
 from __future__ import annotations
@@ -35,6 +37,7 @@ MNEMONIC: Final = "mnemonic"
 LIST: Final = "list_recall"
 WORDING: Final = "exact_wording"
 PLAIN: Final = "plain_front"
+CONCRETE: Final = "concrete_cases"
 RULE_IDS: Final = (
     ONE_QUESTION,
     UNGUESSABLE,
@@ -46,6 +49,7 @@ RULE_IDS: Final = (
     LIST,
     WORDING,
     PLAIN,
+    CONCRETE,
 )
 JUDGED: Final = tuple(r for r in RULE_IDS if r != LIST)
 """The rules the judge rules on: it never sees ``requires``, so not the list rule."""
@@ -89,6 +93,15 @@ asked ("Why is X not enough?" -> "What besides X does Y need?"), and an \
 open front ("What do X and Y have in common?") names what its one answer is \
 about. A term from outside the subject the front leans on (a metaphor's \
 image, another field's jargon) is explained in it in a few words.
+- `{CONCRETE}`: a concept with a syntax or a rule the learner can apply (a \
+cron line, a format, an operator, a formula, a protocol step) is taught \
+through a SERIES of small concrete cases, each card giving one concrete \
+input and asking for ONE concrete answer: pick the right line, compute the \
+value, read off what a field means (`0 3 * 6 *` or `0 3 * * 6`: which runs \
+every Saturday at 3:00? What does the 6 mean in `0 3 * 6 *`?). Never only \
+the abstract "what does each field mean" card. Many simple cards beat one \
+broad card: finishing them is satisfying and teaches more (kuhy, \
+2026-12-19, praise for the cron cards).
 """
 # "..., and how ...?" / "... i co ...?": a second question joined to the first.
 _ASKS: Final = (

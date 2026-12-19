@@ -153,6 +153,20 @@ made?" and kept its id as "why is intolerance for ugliness not enough?",
 which was then flagged. The matcher prompt already says "the same fact";
 one case is not enough to change it.
 
+### 10: Small cards teach a rule
+
+The user liked the time-table cards (note #17, 2026-12-19).
+Each card shows two lines, `0 3 * 6 *` and `0 3 * * 6`.
+It asks which one runs on day 6 of the week at 3:00.
+The next card asks what the 6 means in each line.
+He wants this in more decks, with lots of small cards.
+
+The rule: teach a rule by use, one small test at a time.
+Each card shows one line and asks for one exact answer.
+You pick a line, work out a sum, or read a field.
+Lots of small cards beat one big card.
+The judge flags a deck that only tells the rule.
+
 ## Module and plan level (no change)
 
 - Every module got 11-12 cards whatever the essay's length: 1,021 words
@@ -174,3 +188,4 @@ one case is not enough to change it.
 | 4-5, 7 | `tutor/prompt_rules.py` rules 1, 3, 5; `tutor/curriculum/paths.py` (`opening`, `tell`, `pass_criterion`) |
 | 6, 8 | `tutor/prompt_rules_tail.py` rules 11, 15 |
 | 7 | `tutor/curriculum/draft_prompt.py` (`back`, `requires`) |
+| 10 | `tutor/curriculum/quality.py` (`CONCRETE`), read by the drafter, the judge and the repair; `tutor/prompt_rules.py` rule 2 |

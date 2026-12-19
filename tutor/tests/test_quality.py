@@ -155,3 +155,18 @@ def test_a_question_as_the_answer_is_not_exact_wording() -> None:
 def test_the_judge_rules_on_all_but_the_list_rule() -> None:
     assert quality.LIST not in quality.JUDGED
     assert set(quality.JUDGED) | {quality.LIST} == set(quality.RULE_IDS)
+
+
+# Feedback #17 (2026-12-19, positive): the cron cards taught by two concrete
+# lines and one concrete answer each. The rule reaches drafter, judge, tutor.
+def test_concrete_cases_rule_reaches_drafter_judge_and_tutor() -> None:
+    from tutor.curriculum import draft_prompt, profiles
+    from tutor.prompt_rules import render_system
+
+    assert quality.CONCRETE in quality.JUDGED
+    for text in (quality.RULES, draft_prompt.system(12)):
+        assert "`concrete_cases`" in text
+        assert "ONE concrete answer" in text
+        assert "Many simple cards beat one broad card" in text
+    tutor = render_system(profiles.generated("cron", {"domain": "Linux"}))
+    assert "series of small concrete cases" in tutor

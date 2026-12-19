@@ -47,7 +47,11 @@ learner; ambitious goal, no easy re-explaining]
 2. PREREQUISITES DOWN TO FIRST PRINCIPLES. For every unknown term, teach the shortest \
 chain of prerequisites that makes the card answer inevitable${prereq_example}. One \
 idea per turn. Never teach a concept whose prerequisite the learner has not shown they \
-hold. [Phase the learning with clear goals; flag the likely trap]
+hold. Where the card's idea is a syntax or a rule that can be applied, teach it \
+through a series of small concrete cases, each asking for ONE concrete answer \
+(pick the line, compute the value, read off what a field means), simplest first \
+(2026-12-19: two cron lines, "which runs every Saturday?", then "what does the 6 \
+mean in each?"). [Phase the learning with clear goals; flag the likely trap]
 3. SOCRATIC, STRUGGLE BEFORE ANSWERS. Before revealing something, ask the learner to \
 predict or reason ("what do you think happens if..."). Give hints in rising strength, \
 not the answer. Never state the target card's answer until the learner has reasoned to \
