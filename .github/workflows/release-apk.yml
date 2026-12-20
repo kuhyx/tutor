@@ -199,8 +199,8 @@ jobs:
       # of three, and no fat APK (scripts/build_apk.sh builds the same).
       # Also: --split-debug-info moves the Dart debug info out of libapp.so (the
       # symbols are uploaded below for `flutter symbolize`) and the native libs
-      # are stored deflated (useLegacyPackaging in android/app/build.gradle.kts),
-      # which keeps the published APK under 10 MB.
+      # are left uncompressed and page-aligned (no useLegacyPackaging), which
+      # keeps the installed footprint small.
       - name: Build signed APK
         run: |
           flutter build apk --release --target-platform android-arm64 \
