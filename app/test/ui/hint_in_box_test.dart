@@ -2,8 +2,8 @@
 // 2026-11-22): no row under the question holds only a bulb, and the bulb
 // keeps its own "Hint" button in the semantics tree (not merged into the
 // textbox).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/util/device.dart';
 
 import '../../tool/fixture/fixture_sessions.dart';

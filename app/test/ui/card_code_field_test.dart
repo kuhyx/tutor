@@ -1,7 +1,7 @@
 // curriculum §3: a card's optional `code` skeleton, shown as monospace code
 // under the answer (review and the focus check-in), sent by the Editor.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/card.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/ui/review_answer.dart';

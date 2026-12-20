@@ -1,8 +1,8 @@
 // `/edit/<subject>/<card>`, leetcode-guard's link to a flagged card: the
 // route opens the Editor on that card's form; an unknown card stays on the
 // list. A `kuhytutor://edit/...` link and a new window's offer route there.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/card_form.dart';
 import 'package:tutor/ui/deep_link.dart';
 import 'package:tutor/ui/editor_screen.dart';

@@ -1,8 +1,8 @@
 // The outage chooser (plan e79be0be-0 step 2): due -> Review, else an
 // untaught card (the `read_next` probe) -> read mode, else a taught card ->
 // the drill, else read mode's empty glyph; always in the scope given.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/model/codes.dart';
 import 'package:tutor/model/log_event.dart';

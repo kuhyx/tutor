@@ -2,8 +2,8 @@
 // words (only icons, numbers, dates and content). Red on the text-heavy UI.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/home_screen.dart';
 import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/sign_in_screen.dart';

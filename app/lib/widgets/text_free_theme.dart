@@ -4,7 +4,7 @@
 /// [approvedTooltip].
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A wait no pointer ever reaches: hover never shows a tooltip.
 const spokenOnlyWait = Duration(days: 365);

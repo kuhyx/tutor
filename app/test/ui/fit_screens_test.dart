@@ -2,8 +2,8 @@
 // No vertical Scrollable may scroll, and each screen's primary actions
 // must be hit-testable between the status bar and the nav inset.
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/home_screen.dart';

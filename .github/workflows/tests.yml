@@ -64,7 +64,7 @@ jobs:
       - if: matrix.task == 'pytest'
         uses: actions/setup-node@v4
         with:
-          node-version: "26.15.0"
+          node-version: "26.15.1"
       # code_runner's sandbox tests need bwrap; Ubuntu 24.04 blocks the
       # unprivileged user namespaces it uses.
       - if: matrix.task == 'pytest'
@@ -125,7 +125,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.9
+          flutter-version: 3.50.3
           channel: stable
           cache: true
       - run: flutter pub get

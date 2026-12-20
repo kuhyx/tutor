@@ -2,8 +2,8 @@
 // (kuhy, 2026-11-22): cards to review open their review at once, a locked
 // later module opens the earlier module's review, and nothing to do is a
 // single calm glyph that leads Home. No red, never the worker's raw text.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/session/session_screen.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -113,7 +113,7 @@ void main() {
       bySpoken('That is locked until earlier modules are reviewed.'),
       findsOneWidget,
     );
-    await t.tap(find.byTooltip('Done'));
+    await t.tap(findByTooltip('Done'));
     for (var i = 0; i < 10; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }

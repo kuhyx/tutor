@@ -4,8 +4,8 @@
 // refusal (`retained_due`, `subject/card` keys in `gate_cards`) opens their
 // review inline, read mode offers them instead of new cards, and the outage
 // chooser sends to them first.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/drill/read_models.dart';
 import 'package:tutor/home/catalog.dart';

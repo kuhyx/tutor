@@ -2,7 +2,7 @@
 /// drawer and the body with a wheel that scrolls the chat.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/session.dart';
 import 'package:tutor/model/stats.dart';
 import 'package:tutor/session/leetcode_label.dart';

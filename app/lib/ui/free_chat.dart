@@ -4,7 +4,7 @@
 /// in that Session, and Back lands on read mode (or Home) untouched.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/ui/session/session_screen.dart';
 

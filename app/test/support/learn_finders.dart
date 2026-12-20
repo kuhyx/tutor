@@ -2,8 +2,8 @@
 /// control, by the spoken label it carries (the old wording).
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/progress/terms.dart';
 import 'package:tutor/ui/learn_bits.dart';

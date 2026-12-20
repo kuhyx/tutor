@@ -1,8 +1,8 @@
 // The keyboard-open fold of the tutor's latest message: exactly one rendered
 // line (the last non-blank one, cut with an ellipsis), a tap shows it all.
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/message.dart';
 import 'package:tutor/ui/session/collapsed_tile.dart';
 

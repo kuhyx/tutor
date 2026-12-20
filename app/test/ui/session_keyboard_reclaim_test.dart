@@ -2,8 +2,8 @@
 // no top bar, no sidebar, only the last tutor message as feed, no pencil,
 // one row [hint][field][action], 13 sp / 20 dp / 40 dp density, the status bar
 // hidden via SystemChrome; keyboard down brings the bar and sidebar back.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/session/collapsed_tile.dart';
 import 'package:tutor/ui/session/composer_parts.dart';
 import 'package:tutor/util/device.dart';

@@ -4,7 +4,7 @@
 library;
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/session/markdown.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
 import 'package:tutor/util/math_parts.dart';

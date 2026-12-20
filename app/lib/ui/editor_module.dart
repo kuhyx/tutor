@@ -1,7 +1,7 @@
 /// One module in the card editor.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A module's rows. Phone ([compact]): flat rows (header, Add card, then
 /// the cards) so pages break between cards and Add card is two taps away

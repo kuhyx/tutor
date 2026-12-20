@@ -2,7 +2,7 @@
 library;
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sql/lesson_models.dart';
 import 'package:tutor/sql/sql_models.dart';
 import 'package:tutor/ui/fit_layouts.dart';

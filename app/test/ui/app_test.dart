@@ -1,8 +1,8 @@
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
     show kE2ePassphraseKey;
 import 'package:crdt_sync_flutter/testing/fake_secure_storage.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/config/firebase_config.dart';
 import 'package:tutor/model/ids.dart';

@@ -2,8 +2,8 @@
 // plan screen's lock glyph on modules the guard does not let the tutor teach.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/plan.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/deep_link.dart';

@@ -1,7 +1,7 @@
 // build-mobile-app R7: the card editor and its form fit one Pixel 6a
 // screen; with the keyboard up the field typed in and Save stay visible.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/editor_screen.dart';
 import 'package:tutor/widgets/icon_field.dart';
 

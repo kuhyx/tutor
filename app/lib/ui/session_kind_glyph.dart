@@ -2,7 +2,7 @@
 /// word its tooltip shows (textgate, kuhy 2026-11-22).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/session/session_entry.dart';
 

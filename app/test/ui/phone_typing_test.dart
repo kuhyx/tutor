@@ -2,8 +2,8 @@
 // question and a tall answer box remain; a question with choices shows them
 // first and keeps the field behind a keyboard glyph; "I don't know" sits
 // beside Hint. Pixel 6a geometry, keyboard at its real height (~866 px).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/session/collapsed_tile.dart';
 import 'package:tutor/ui/session/composer_parts.dart';
 import 'package:tutor/ui/session/last_message.dart';

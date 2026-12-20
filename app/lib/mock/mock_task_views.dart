@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/mock/mock_models.dart';
 import 'package:tutor/mock/mock_run_view.dart';
 import 'package:tutor/mock/mock_session.dart';

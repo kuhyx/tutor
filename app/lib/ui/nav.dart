@@ -12,7 +12,7 @@
 /// `/practice/<subject>/<module>`, a module's practice: [openPractice]).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/drill/drill_models.dart';
 import 'package:tutor/mock/mock_entry.dart';

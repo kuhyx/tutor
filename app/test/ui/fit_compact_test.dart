@@ -1,8 +1,8 @@
 // The phone layout switch (`isCompact`) and the paged "+" tile's
 // accessibility box, which screenshot-driven phone taps rely on.
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/home_fit.dart';
 import 'package:tutor/ui/home_screen.dart';

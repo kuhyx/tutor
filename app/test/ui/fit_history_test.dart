@@ -1,7 +1,7 @@
 // build-mobile-app R7: History and a transcript fit one Pixel 6a screen; a
 // long list pages (prev/next) instead of scrolling.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/history_screen.dart';
 import 'package:tutor/ui/transcript_screen.dart';

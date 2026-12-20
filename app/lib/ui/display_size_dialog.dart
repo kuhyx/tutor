@@ -2,7 +2,7 @@
 /// 50%-200% of the automatic size for this screen, plus a reset glyph.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/ui_zoom.dart';
 import 'package:tutor/util/ui_scale.dart';
 import 'package:tutor/widgets/spoken_label.dart';

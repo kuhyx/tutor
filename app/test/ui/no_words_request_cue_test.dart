@@ -2,8 +2,8 @@
 // the request status line (offline, blocked, gate, locked, model error,
 // busy phases) painting no app words. Split from no_words_home_test.dart.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/request.dart';
 import 'package:tutor/relay/blocked.dart';
 import 'package:tutor/relay/request_relay.dart';

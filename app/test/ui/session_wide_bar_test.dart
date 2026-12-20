@@ -2,9 +2,9 @@
 // and every action sit in the top bar; the sidebar is a 300 px strip with
 // only the target card; Known opens as a dialog. Below about 1400 px the
 // stats take a second line under the title, and the actions never wrap.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/rtdb_event.dart';
 import 'package:tutor/ui/session/session_header.dart';

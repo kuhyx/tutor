@@ -6,8 +6,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/drill/anki_sync.dart';
 import 'package:tutor/ui/drill_parts.dart';
 import 'package:tutor/ui/fit_card.dart';

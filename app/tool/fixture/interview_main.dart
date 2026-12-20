@@ -10,7 +10,7 @@
 import 'package:crdt_sync/crdt_sync.dart'
     show FirebaseCredentials, InMemoryCredentialStore;
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/config/firebase_config.dart';
 import 'package:tutor/feedback/feedback_sender.dart';

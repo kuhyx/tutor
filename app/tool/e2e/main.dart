@@ -23,8 +23,8 @@ import 'package:crdt_sync/crdt_sync.dart'
     show FirebaseCredentials, InMemoryCredentialStore;
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
     show clearE2ePassphrase, saveE2ePassphrase;
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/config/firebase_config.dart';
 import 'package:tutor/focus/web_checkin.dart';

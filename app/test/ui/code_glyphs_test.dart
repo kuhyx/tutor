@@ -1,8 +1,8 @@
 // A glyph per machine code (DOCS-contract §4a): each cause paints its own
 // glyph, an unknown or missing code paints today's generic one, and the
 // worker's sentence stays the spoken label.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/drill/drill_models.dart';
 import 'package:tutor/model/codes.dart';
 import 'package:tutor/model/message.dart';

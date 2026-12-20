@@ -4,8 +4,8 @@
 /// here, so every content text on screen draws it the same way.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/util/math_parts.dart';
 
 /// [parts] as spans: words as [TextSpan]s in [words] style, math as

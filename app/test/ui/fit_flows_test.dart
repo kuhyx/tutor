@@ -1,8 +1,8 @@
 // Phone (narrow) Home and Plan (Progress: fit_progress_test.dart): tiles
 // keep their tap action and every former inline action or detail is
 // reachable from a sheet.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/log/event_log.dart';
 import 'package:tutor/model/log_event.dart';

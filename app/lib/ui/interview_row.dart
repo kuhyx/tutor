@@ -6,7 +6,7 @@ library;
 import 'dart:math';
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/focus/interview_models.dart';
 import 'package:tutor/ui/interview_labels.dart';
 import 'package:tutor/ui/relay_cue.dart';

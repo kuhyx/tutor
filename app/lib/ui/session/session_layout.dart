@@ -2,7 +2,7 @@
 /// at a reading width with the side panel beside it.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Width from which the side panel sits beside the chat.
 const kWideLayout = 900.0;

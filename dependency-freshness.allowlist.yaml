@@ -2,76 +2,6 @@
 # fleet-wide ~/src/utils/dependency-freshness.allowlist.yaml.
 
 exceptions:
-  - ecosystem: gittag
-    package: design_system
-    pinned: "0.3.1"
-    latest_known: "0.4.0"
-    reason: >-
-      design_system 0.4.0 returns material_ui's ThemeData (Flutter 3.50's
-      replacement for package:flutter/material.dart). The app is on Flutter
-      3.47.9 and package:flutter/material.dart, so taking it means migrating
-      every screen to material_ui and Flutter 3.50 in one go: its own task,
-      not part of the rtdb_relay switch that tripped the gate.
-    blocked_by: "migration:flutter-3.50-material_ui"
-    expires: "2027-01-09"
-  - ecosystem: toolchain
-    package: flutter
-    pinned: "3.47.9"
-    latest_known: "3.50.0"
-    reason: >-
-      Flutter 3.50 deprecates package:flutter/material.dart in favour of
-      material_ui, and `flutter analyze` treats every deprecated import as a
-      fatal info, so the SDK bump is the material_ui migration itself. It
-      lands together with design_system 0.4.0 (entry above), not in an
-      unrelated script fix.
-    blocked_by: "migration:flutter-3.50-material_ui"
-    expires: "2027-01-09"
-  - ecosystem: pub
-    package: very_good_analysis
-    pinned: "^11.0.0"
-    latest_known: "11.1.0"
-    reason: >-
-      very_good_analysis 11.1.0 requires Dart ^3.14.0 (Flutter 3.50); the
-      app's toolchain is Flutter 3.47.9 / Dart 3.13.7, so pub cannot resolve
-      it and the deploy fails. It lands with the Flutter 3.50 migration.
-    blocked_by: "migration:flutter-3.50-material_ui"
-    expires: "2027-01-09"
-  - ecosystem: pub
-    package: uuid
-    pinned: "4.6.0"
-    latest_known: "4.7.0"
-    reason: >-
-      crdt_sync_flutter-v0.10.0 (the newest tag, a git dependency) pins uuid
-      to exactly 4.6.0, so pub cannot resolve 4.7.0 until crdt_sync_flutter
-      publishes a release that allows it.
-    blocked_by: "transitive:crdt_sync_flutter@0.10.0"
-  - ecosystem: pub
-    package: http
-    pinned: "1.6.0"
-    latest_known: "1.7.0"
-    reason: >-
-      rtdb_relay-v0.2.4 (the newest tag, a git dependency) pins http to
-      exactly 1.6.0, so pub cannot resolve 1.7.0 until rtdb_relay publishes a
-      release that allows it.
-    blocked_by: "transitive:rtdb_relay@0.2.4"
-  - ecosystem: gittag
-    package: crdt_sync_dart
-    pinned: "0.14.2"
-    latest_known: "0.14.3"
-    reason: >-
-      rtdb-relay-v0.2.4 (the newest tag, a git dependency) pins crdt_sync to
-      the crdt_sync_dart-v0.14.2 tag, so pub cannot resolve 0.14.3 until
-      rtdb_relay publishes a release that allows it.
-    blocked_by: "transitive:rtdb_relay@0.2.4"
-  - ecosystem: gittag
-    package: crdt_sync_flutter
-    pinned: "0.10.0"
-    latest_known: "0.10.1"
-    reason: >-
-      rtdb-relay-v0.2.4 (the newest tag, a git dependency) pins
-      crdt_sync_flutter to the crdt_sync_flutter-v0.10.0 tag, so pub cannot
-      resolve 0.10.1 until rtdb_relay publishes a release that allows it.
-    blocked_by: "transitive:rtdb_relay@0.2.4"
   - ecosystem: pub
     package: flutter_svg
     pinned: "2.5.1"
@@ -82,12 +12,3 @@ exceptions:
       needs cli_util ^0.4.1, so pub cannot resolve 2.6.0 until
       flutter_launcher_icons allows cli_util 0.6.
     blocked_by: "transitive:flutter_launcher_icons@0.14.4"
-  - ecosystem: pub
-    package: material_ui
-    pinned: "1.13.0"
-    latest_known: "1.14.0"
-    reason: >-
-      crdt_sync_flutter-v0.10.0 (the tag the app is held at, a git dependency)
-      pins material_ui to exactly 1.13.0, so pub cannot resolve 1.14.0 until
-      the app can take a crdt_sync_flutter release that allows it.
-    blocked_by: "transitive:crdt_sync_flutter@0.10.0"

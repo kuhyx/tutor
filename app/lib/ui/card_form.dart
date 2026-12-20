@@ -4,7 +4,7 @@
 library;
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/editor/card_rules.dart';
 import 'package:tutor/model/card.dart';
 import 'package:tutor/model/request_body.dart';

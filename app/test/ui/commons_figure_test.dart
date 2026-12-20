@@ -2,8 +2,8 @@
 // transparent background (dark ink, made for a white page) must not vanish
 // into the dark theme. A crop the tutor chose shows only that part, marked.
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/media.dart';
 import 'package:tutor/ui/session/media.dart';
 

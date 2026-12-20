@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/ui/display_size_dialog.dart';
 import 'package:tutor/ui/ui_scale.dart';
@@ -24,7 +24,7 @@ void main() {
     final zoom = UiZoom();
     await zoom.set(1.2); // before load: nowhere to save yet
     expect(kv.data[UiZoom.key], '1.5');
-    await zoom.load(Future.value(kv));
+    await zoom.load(Future.syncValue(kv));
     expect(zoom.value, 1.5);
     await zoom.step(1);
     expect(kv.data[UiZoom.key], '1.6');
@@ -34,7 +34,7 @@ void main() {
     expect(kv.data[UiZoom.key], '1.0');
     // A missing or garbled value keeps the current zoom.
     kv.data[UiZoom.key] = 'huge';
-    await zoom.load(Future.value(kv));
+    await zoom.load(Future.syncValue(kv));
     expect(zoom.value, 1);
     expect(UiZoom(initial: 7).value, kMaxZoom);
   });
@@ -76,12 +76,12 @@ void main() {
       final unset = MemoryKv();
       final fresh = UiZoom();
       expect(fresh.value, 0.9);
-      await fresh.load(Future.value(unset)); // never set: stays 90%
+      await fresh.load(Future.syncValue(unset)); // never set: stays 90%
       expect(fresh.value, 0.9);
       expect(unset.data[UiZoom.key], isNull); // the default is not "saved"
       final saved = MemoryKv()..data[UiZoom.key] = '1.0';
       final zoom = UiZoom();
-      await zoom.load(Future.value(saved));
+      await zoom.load(Future.syncValue(saved));
       expect(zoom.value, 1);
       expect(UiZoom(initial: 1.4).value, 1.4);
       debugPhone = false;
@@ -172,7 +172,7 @@ void main() {
   testWidgets('dialog: drag applies on release, Reset, Done', (t) async {
     final kv = MemoryKv();
     final zoom = UiZoom();
-    await zoom.load(Future.value(kv));
+    await zoom.load(Future.syncValue(kv));
     await t.pumpWidget(
       MaterialApp(
         builder: (context, child) => UiZoomHost(zoom: zoom, child: child!),

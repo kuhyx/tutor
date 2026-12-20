@@ -1,8 +1,8 @@
 // The tutor's thinking: a collapsible panel under each tutor bubble
 // (collapsed by default), and live while a turn is in flight, where the
 // research steps show even while the reasoning is folded away.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/message.dart';
 import 'package:tutor/model/request.dart';
 import 'package:tutor/model/trace.dart';

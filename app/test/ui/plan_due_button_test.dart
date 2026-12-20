@@ -1,8 +1,8 @@
 // The Plan tile's due button (part e79be0be-1, mockup F7): a module with due
 // cards shows a due-count review glyph that runs only that module's due
 // cards; a module with nothing due shows none. The replay button stays.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/ui/plan_screen.dart';
 import 'package:tutor/ui/review_screen.dart';

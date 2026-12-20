@@ -6,7 +6,7 @@ library;
 import 'dart:async';
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/home/home_loader.dart';
 import 'package:tutor/model/subject.dart';
 import 'package:tutor/progress/progress.dart';
@@ -163,9 +163,8 @@ class _NewTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void open() => unawaited(
-      showDialog<void>(context: context, builder: (_) => _NewDialog(body)),
-    );
+    void open() =>
+        showDialog<void>(context: context, builder: (_) => _NewDialog(body));
     return SpokenLabel(
       semanticLabel: 'New subject',
       button: true,

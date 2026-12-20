@@ -1,7 +1,7 @@
 // Subject-scoped review: a subject's Review shows only its own due cards;
 // Home's global Review stays global but says how the due cards split.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/home_screen.dart';

@@ -1,8 +1,8 @@
 // The blocked panel draws a result without words: no_card_left draws one
 // ring for its due time, and a red failure never speaks the worker's
 // sentence (the kinds themselves: relay_kinds_test.dart).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/learn_bits.dart';
 import 'package:tutor/ui/relay_cue.dart';
 import 'package:tutor/ui/session/blocked_panel.dart';

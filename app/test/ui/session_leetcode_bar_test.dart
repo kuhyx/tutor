@@ -2,8 +2,8 @@
 // (a pencil and its name), then the LeetCode accounting as glyph + number,
 // in place of every tutor number, on desktop and on the phone.
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/rtdb_event.dart';
 import 'package:tutor/ui/session/session_header.dart';

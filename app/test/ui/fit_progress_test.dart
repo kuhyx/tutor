@@ -1,7 +1,7 @@
 // Phone (narrow) Progress: chips, All days and subject sheets; the empty
 // states. Split from fit_flows_test.dart (250-line gate).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/progress_screen.dart';
 

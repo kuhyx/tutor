@@ -1,8 +1,8 @@
 // textgate guard, SQL practice: the drill list, write and predict drills and
 // a lesson turn paint no app words (the other practice screens:
 // no_words_practice_test.dart).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/ui/sql/drill_screen.dart';
 import 'package:tutor/ui/sql/lesson_screen.dart';

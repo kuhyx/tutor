@@ -1,8 +1,8 @@
 // The due badge opens a module sheet (part e79be0be-1, mockup F6): one row
 // per module with due cards, then the whole subject. A module row runs that
 // module's due cards only, the subject row all of them.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/ui/home_screen.dart';

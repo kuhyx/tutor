@@ -1,7 +1,7 @@
 // `/practice/<subject>/<module>`, a module's practice: the route opens a
 // scenario, kind chips switch, own code picks a repo and attaches, a lab runs.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/plan.dart';
 import 'package:tutor/practice/practice_requests.dart';
 import 'package:tutor/sync/json_tree.dart';

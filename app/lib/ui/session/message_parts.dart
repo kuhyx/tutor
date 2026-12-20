@@ -3,7 +3,7 @@
 library;
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/session/answers.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';

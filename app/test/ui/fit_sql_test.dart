@@ -1,6 +1,6 @@
 // build-mobile-app R7: the SQL list fits one Pixel 6a screen.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/sql/sql_screen.dart';
 
 import '../sql/sql_fixtures.dart';

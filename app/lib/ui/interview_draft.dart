@@ -2,7 +2,7 @@
 /// trips or the explicit no-trip (one of the two is required). Icons only.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/focus/focus_models.dart';
 import 'package:tutor/focus/interview_models.dart';
 import 'package:tutor/model/interview_body.dart';

@@ -3,8 +3,8 @@
 /// `ensureSemantics()` needed: they read the widgets' own fields.
 library;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/icon_field.dart';
 import 'package:tutor/widgets/spoken_label.dart';
@@ -95,3 +95,19 @@ Finder cueContaining(String part) => find.byWidgetPredicate(
   (w) => w is CueChip && w.semanticLabel.contains(part),
   description: 'cue containing "$part"',
 );
+
+/// `find.byTooltip` for material_ui's [Tooltip]: flutter_test's own only
+/// matches package:flutter/material.dart's. Copied from material_ui's
+/// test/finders.dart (flutter/flutter#186966: port flutter_test to it).
+Finder findByTooltip(Pattern message, {bool skipOffstage = true}) =>
+    find.byWidgetPredicate((widget) {
+      bool matches(String text) =>
+          message is RegExp ? message.hasMatch(text) : text == message;
+      if (widget is Tooltip) {
+        final text = widget.message ?? widget.richMessage!.toPlainText();
+        if ((widget.excludeFromSemantics ?? false) || text.isEmpty) {
+          return matches(text);
+        }
+      }
+      return widget is RawTooltip && matches(widget.semanticsTooltip ?? '');
+    }, skipOffstage: skipOffstage);

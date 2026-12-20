@@ -1,8 +1,8 @@
 // "Module Anki": a done-but-not-reviewed module offers "Review this
 // module" (Home, Plan); the run holds every taught card of the module and
 // re-queues Again/Hard until Good/Easy.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/log/event_log.dart';
 import 'package:tutor/model/log_event.dart';

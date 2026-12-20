@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/feedback/attach_pickers.dart';
 import 'package:tutor/feedback/feedback_sender.dart';
 import 'package:tutor/sync/json_tree.dart';
@@ -97,17 +97,15 @@ void main() {
         },
       ),
     );
-    unawaited(
-      showDialog<void>(
-        context: ctx,
-        builder: (_) => ReportDialog(
-          sender: s.feedback,
-          route: '/',
-          pickers: AttachPickers(
-            files: files,
-            camera: () async => [(name: 'photo.jpg', bytes: png)],
-            pastes: () => pastes.stream,
-          ),
+    showDialog<void>(
+      context: ctx,
+      builder: (_) => ReportDialog(
+        sender: s.feedback,
+        route: '/',
+        pickers: AttachPickers(
+          files: files,
+          camera: () async => [(name: 'photo.jpg', bytes: png)],
+          pastes: () => pastes.stream,
         ),
       ),
     );
@@ -171,19 +169,17 @@ void main() {
         },
       ),
     );
-    unawaited(
-      showDialog<void>(
-        context: ctx,
-        builder: (_) => ReportDialog(
-          sender: s.feedback,
-          route: '/',
-          pickers: AttachPickers(
-            files: () async => [
-              for (var i = 0; i < maxAttachments; i++)
-                (name: 'x$i.bin', bytes: png),
-            ],
-            pastes: Stream.empty,
-          ),
+    showDialog<void>(
+      context: ctx,
+      builder: (_) => ReportDialog(
+        sender: s.feedback,
+        route: '/',
+        pickers: AttachPickers(
+          files: () async => [
+            for (var i = 0; i < maxAttachments; i++)
+              (name: 'x$i.bin', bytes: png),
+          ],
+          pastes: Stream.empty,
         ),
       ),
     );

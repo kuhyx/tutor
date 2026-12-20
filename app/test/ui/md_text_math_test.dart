@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/session/md_text.dart';
 
 import '../support/no_words.dart';
@@ -17,7 +17,7 @@ void main() {
             '\n\n'
             r'- none of $n!+2,\dots,n!+n$ is prime'
             '\n'
-            r'- so gaps grow'
+            '- so gaps grow'
             '\n\n'
             r'$$'
             '\n'

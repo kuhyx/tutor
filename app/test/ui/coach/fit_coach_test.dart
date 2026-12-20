@@ -1,8 +1,8 @@
 // build-mobile-app R7: Coach (picker, chat, statement, code, reveal,
 // post-mortem, paste form) fits one Pixel 6a screen; with the keyboard up
 // the field typed in and its action stay visible.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/coach/coach_picker.dart';
 import 'package:tutor/ui/coach/coach_postmortem.dart';
 

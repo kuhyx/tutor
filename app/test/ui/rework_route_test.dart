@@ -1,7 +1,7 @@
 // `/rework/<subject>/<module>/<slug>`, the LeetCode lock's `?` on a problem:
 // the route opens the rework chat, a turn shows the reply and its cards.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/coach/rework_requests.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/coach/rework_screen.dart';

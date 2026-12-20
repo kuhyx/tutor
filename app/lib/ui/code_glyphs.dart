@@ -4,7 +4,7 @@
 /// a neutral one. The worker's sentence stays the spoken label.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/codes.dart';
 
 /// The generic error glyph (`CueKind.error`'s default).

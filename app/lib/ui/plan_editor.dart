@@ -4,7 +4,7 @@
 library;
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/plan.dart';
 import 'package:tutor/plan/plan_ops.dart';
 import 'package:tutor/relay/request_relay.dart';

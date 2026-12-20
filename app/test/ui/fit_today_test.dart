@@ -1,6 +1,6 @@
 // build-mobile-app R7: Today and Start fit one Pixel 6a screen.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/plan/today_plan.dart';
 import 'package:tutor/ui/start_screen.dart';
 import 'package:tutor/ui/today_screen.dart';

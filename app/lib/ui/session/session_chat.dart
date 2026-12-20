@@ -3,7 +3,7 @@
 /// (Next card / Stop here) above the composer, or Start.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/model/stats.dart';

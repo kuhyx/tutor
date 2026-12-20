@@ -5,7 +5,7 @@ import 'package:tutor/util/refresher.dart';
 
 void main() {
   test('keeps the last value while reloading and after a failure', () async {
-    var next = Future<int?>.value(1);
+    var next = Future<int?>.syncValue(1);
     final r = Refresher<int?>(() => next);
     var notified = 0;
     r.addListener(() => notified++);
@@ -30,7 +30,7 @@ void main() {
   test('an older reload never overwrites a newer one', () async {
     final slow = Completer<int>();
     final fail = Completer<int>();
-    final queue = [slow.future, fail.future, Future.value(3)];
+    final queue = [slow.future, fail.future, Future.syncValue(3)];
     final r = Refresher<int>(() => queue.removeAt(0));
     final a = r.reload();
     final b = r.reload();

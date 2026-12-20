@@ -1,7 +1,7 @@
 // textgate guard, the drill: question, wrong, right, empty and failed paint
 // no app words (the other learning screens: no_words_learn_test.dart).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/drill/anki_sync.dart';
 import 'package:tutor/drill/drill_models.dart';
 import 'package:tutor/ui/review_screen.dart';

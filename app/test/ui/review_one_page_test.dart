@@ -4,9 +4,9 @@
 // and a bigger font shrinks the card (never under 0.8x), then scrolls it.
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/card.dart';
 import 'package:tutor/ui/card_code.dart';
 import 'package:tutor/ui/fit_card.dart';

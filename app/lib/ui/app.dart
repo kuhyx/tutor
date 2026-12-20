@@ -4,7 +4,7 @@ library;
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
     show E2ePassphraseButton;
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:material_ui/material_ui.dart' as mui;
 import 'package:tutor/app/services.dart';
 import 'package:tutor/config/firebase_config.dart';

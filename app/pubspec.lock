@@ -93,20 +93,20 @@ packages:
     dependency: "direct main"
     description:
       path: crdt_sync_dart
-      ref: "crdt_sync_dart-v0.14.2"
-      resolved-ref: "171a7f8ae34cec78df17a680e42878ca0b97c137"
+      ref: "crdt_sync_dart-v0.14.3"
+      resolved-ref: "68ad0c1fd8f2e2b55b41c23ee243470df657c890"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.14.2"
+    version: "0.14.3"
   crdt_sync_flutter:
     dependency: "direct main"
     description:
       path: crdt_sync_flutter
-      ref: "crdt_sync_flutter-v0.10.0"
-      resolved-ref: e3ef35a05088d33f5e0a0a09fa1c23674faf4f2c
+      ref: "crdt_sync_flutter-v0.10.2"
+      resolved-ref: "90881d3ea9cea23521507e4fb5b0167e2acc22d6"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.10.0"
+    version: "0.10.2"
   cross_file:
     dependency: transitive
     description:
@@ -151,11 +151,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.3.1"
-      resolved-ref: "8dfc4fb55ff5f5091e34e118f3134138cc83b8a3"
+      ref: "design_system-v0.5.3"
+      resolved-ref: fd7c25c598f861d56e94a2aa5c877b4f994c2fb6
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.3.1"
+    version: "0.5.3"
   fake_async:
     dependency: "direct dev"
     description:
@@ -389,10 +389,10 @@ packages:
     dependency: "direct main"
     description:
       name: http
-      sha256: "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"
+      sha256: "79f17b885a65319586e991fd2a5adaf1cb5d42e2a5c284ed9eb214fb7fa0346c"
       url: "https://pub.dev"
     source: hosted
-    version: "1.6.0"
+    version: "1.7.0"
   http_parser:
     dependency: transitive
     description:
@@ -525,11 +525,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.3.6"
-      resolved-ref: "2e1cb8adc6b99efc247672708a5e1c61c0f75011"
+      ref: "kuhy-credit-v0.3.7"
+      resolved-ref: f540f21862ff52e79ae9a8163eacafa04fa866e5
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.3.6"
+    version: "0.3.7"
   leak_tracker:
     dependency: transitive
     description:
@@ -554,6 +554,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.2"
+  listen:
+    dependency: transitive
+    description:
+      name: listen
+      sha256: "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
   logging:
     dependency: transitive
     description:
@@ -582,10 +590,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
+      sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.0"
+    version: "1.14.0"
   meta:
     dependency: transitive
     description:
@@ -814,11 +822,11 @@ packages:
     dependency: "direct main"
     description:
       path: "rtdb_relay/dart"
-      ref: "rtdb-relay-v0.2.4"
-      resolved-ref: e3ef35a05088d33f5e0a0a09fa1c23674faf4f2c
+      ref: "rtdb-relay-v0.2.5"
+      resolved-ref: fd7c25c598f861d56e94a2aa5c877b4f994c2fb6
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.2.4"
+    version: "0.2.5"
   sembast:
     dependency: transitive
     description:
@@ -940,10 +948,10 @@ packages:
     dependency: transitive
     description:
       name: test_api
-      sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
+      sha256: "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.12"
+    version: "0.7.14"
   tuple:
     dependency: transitive
     description:
@@ -1028,10 +1036,10 @@ packages:
     dependency: "direct main"
     description:
       name: uuid
-      sha256: "9b129329f58692f6e6578329498a8fe9fbe98f090beb764ffbb8ee2eadd01dcd"
+      sha256: "83dbef912bd344d484f1fabbde8e38e83c81b1a78d77f15d22017325e12ba013"
       url: "https://pub.dev"
     source: hosted
-    version: "4.6.0"
+    version: "4.7.0"
   vector_graphics:
     dependency: transitive
     description:
@@ -1068,10 +1076,10 @@ packages:
     dependency: "direct dev"
     description:
       name: very_good_analysis
-      sha256: "0bd5eb8d6be76aa0d71e70cbdae6cac8f784f761170568e3c2214a6948c7f6d3"
+      sha256: "352e9305e051c8183b2abed1802a1759c9111d0df39d99de14991af3e89e4f0d"
       url: "https://pub.dev"
     source: hosted
-    version: "11.0.0"
+    version: "11.1.0"
   vm_service:
     dependency: transitive
     description:
@@ -1129,5 +1137,5 @@ packages:
     source: hosted
     version: "3.1.4"
 sdks:
-  dart: ">=3.13.5 <4.0.0"
+  dart: ">=3.14.0 <4.0.0"
   flutter: ">=3.47.0"

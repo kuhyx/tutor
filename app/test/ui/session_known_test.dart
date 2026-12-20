@@ -1,8 +1,8 @@
 // The Known concepts (the bar's Known dialog on a wide window) follow the
 // catalog and the subject loading late.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/rtdb_event.dart';
 import 'package:tutor/ui/session/session_screen.dart';

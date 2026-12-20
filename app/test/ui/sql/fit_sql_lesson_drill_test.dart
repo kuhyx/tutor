@@ -1,7 +1,7 @@
 // build-mobile-app R7: an SQL lesson and drill fit one Pixel 6a screen;
 // with the keyboard up the input typed in and Run (or Send) stay visible.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/ui/sql/drill_screen.dart';
 import 'package:tutor/ui/sql/lesson_screen.dart';

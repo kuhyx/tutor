@@ -9,7 +9,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/progress/unlock_forecast.dart';
 import 'package:tutor/widgets/date_num.dart';
 import 'package:tutor/widgets/spoken_label.dart';

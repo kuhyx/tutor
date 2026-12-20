@@ -6,7 +6,7 @@
 library;
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/message.dart';
 import 'package:tutor/session/answers.dart';
 import 'package:tutor/ui/code_glyphs.dart';

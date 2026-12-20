@@ -2,7 +2,7 @@
 /// glyph names the field, the old label is spoken only.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The decoration of a field named by [icon] (no hint, no label).
 InputDecoration iconDecoration(

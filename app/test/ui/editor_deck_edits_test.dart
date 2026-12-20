@@ -3,8 +3,8 @@
 // (`card_restore` reverts the move or the requires change); a card a
 // `prereq` edit added (`prereq_for`) offers Remove, which takes every card of
 // that edit (`card_remove`).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/editor_screen.dart';
 

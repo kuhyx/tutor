@@ -2,8 +2,8 @@
 // original, marked `split`, shows "Split" with Restore (`card_restore` on the
 // original id reverts the whole split); its live children and a child an
 // earlier undo suspended (`unsplit`) offer no Restore.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/editor_screen.dart';
 

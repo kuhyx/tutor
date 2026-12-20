@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/util/math_parts.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/math_text.dart';

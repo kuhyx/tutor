@@ -2,8 +2,8 @@
 // and stay hidden behind one glyph until it is pressed; each part runs from
 // the fewest cards left for a tutor session to the most; on the desktop the
 // list pages to fit the window, with the new-subject field always in view.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/home/home_snapshot.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/model/subject.dart';

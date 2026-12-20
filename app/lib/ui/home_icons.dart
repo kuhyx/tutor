@@ -1,7 +1,7 @@
 /// The Home app bar's practice entries.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/presence/presence_watcher.dart';

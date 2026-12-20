@@ -1,8 +1,8 @@
 // textgate guard, session side: states the route sweep in no_words_test.dart
 // does not reach (questions, busy + trace, card end, blocks, struggle offer,
 // follow-up box, media, folded tile) paint no app words.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/card.dart';
 import 'package:tutor/model/media.dart';
 import 'package:tutor/presence/presence_watcher.dart';

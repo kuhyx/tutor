@@ -1,8 +1,8 @@
 // The answer composer on the phone (one question at a time, chips, Hint, the
 // keyboard-open layout) and on the desktop (all boxes, Ctrl+Enter).
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/rtdb_event.dart';
 import 'package:tutor/ui/session/collapsed_tile.dart';

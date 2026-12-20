@@ -3,8 +3,8 @@
 // markdown is plain Text.rich (a nested SelectableText would split the
 // selection per block); the composer's question texts are selectable too,
 // while its boxes and chips keep working.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/util/device.dart';
 
 import '../support/composer.dart';

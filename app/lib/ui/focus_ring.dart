@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A progress ring: [minutes] over [goal] inside, [caption] beneath.
 class FocusRing extends StatelessWidget {

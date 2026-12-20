@@ -1,7 +1,7 @@
 // The phone keyboard opening: header and feed hidden, and the
 // composer (focus, step, typed text) surviving the layout change.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/session/collapsed_tile.dart';
 import 'package:tutor/ui/session/composer.dart';
 import 'package:tutor/util/device.dart';

@@ -1,8 +1,8 @@
 // build-mobile-app R7: the session (chat, card, composer) fits one Pixel 6a
 // screen; a long chat pages, and with the keyboard up the box typed in and
 // Send stay visible.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/rtdb_event.dart';
 import 'package:tutor/util/device.dart';

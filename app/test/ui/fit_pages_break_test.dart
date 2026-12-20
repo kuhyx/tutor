@@ -1,8 +1,8 @@
 // A block taller than a page starts on the page it follows, so a short
 // block before it never sits alone on an otherwise empty first page
 // (kuhy, 2026-12-10): chat turns, lessons, every FitPages screen.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/fit_pages.dart';
 
 import '../support/fit.dart';

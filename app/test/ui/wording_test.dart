@@ -1,8 +1,8 @@
 // Three plain words, never "mastered": Done (taught), Known (concepts used
 // correctly), Recalled (right 20 h after learning); modules are done or
 // reviewed. Each comes with a one-line explanation as a tooltip.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/model/message.dart';
 import 'package:tutor/progress/terms.dart';

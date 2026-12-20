@@ -2,9 +2,9 @@
 // app bar, no subject name or count on screen (spoken only), back is the
 // system swipe; the one-row answer bar; the wide layout keeps its app bar
 // and Esc; Drill lives in Home's menu with the same chrome.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/drill/anki_sync.dart';
 import 'package:tutor/model/card.dart';
 import 'package:tutor/model/grade.dart';

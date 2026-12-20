@@ -3,8 +3,8 @@
 // every card sends the same request again with no extra click; leaving
 // early leaves one review glyph that reopens it; nothing to do is one glyph
 // and a refused Next shakes.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/sync/json_tree.dart';
@@ -123,7 +123,7 @@ void main() {
     await t.pageBack();
     await _settle(t);
     expect(controlByLabel('Review: The four-stroke engine'), findsNothing);
-    final glyph = find.byTooltip('Review');
+    final glyph = findByTooltip('Review');
     expect(glyph, findsOneWidget);
     await t.tap(glyph);
     await sent(t);
@@ -155,7 +155,7 @@ void main() {
       },
       settle: false,
     );
-    expect(find.byTooltip('Done'), findsOneWidget);
+    expect(findByTooltip('Done'), findsOneWidget);
     expect(find.byType(CueChip), findsNothing);
     expect(controlByLabel('Start session'), findsNothing);
   });
@@ -170,7 +170,7 @@ void main() {
       extra: const {'subject_id': 'car', 'next': 'none', 'writing': true},
       settle: false,
     );
-    expect(find.byTooltip('Writing'), findsOneWidget);
+    expect(findByTooltip('Writing'), findsOneWidget);
     expect(find.byIcon(Icons.edit), findsOneWidget);
   });
 
@@ -215,7 +215,7 @@ void main() {
     );
     await _settle(t);
     expect(_requests(db), retried); // no third try
-    expect(find.byTooltip('Review'), findsOneWidget);
+    expect(findByTooltip('Review'), findsOneWidget);
   });
 
   testWidgets('card end: no green check; a refused Next turns amber', (

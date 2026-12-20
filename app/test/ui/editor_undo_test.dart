@@ -3,8 +3,8 @@
 // "Removed" with Restore too (older ones, with no record, say Restore only
 // un-suspends); a card the tutor added can be removed (`card_remove`,
 // suspended, never deleted).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/editor_screen.dart';
 

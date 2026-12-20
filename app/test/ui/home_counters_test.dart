@@ -1,7 +1,7 @@
 // Home's Today counters: own minutes and LeetCode minutes as two more glyph
 // stats beside the bank, each only when > 0 (part e79be0be-1, mockup F8).
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/model/stats.dart';
 import 'package:tutor/ui/home_counters.dart';
@@ -43,8 +43,8 @@ void main() {
     expect(_stat(Icons.person_outline, '2'), findsOneWidget);
     expect(_stat(Icons.code, '1'), findsOneWidget);
     // One hover word each, not spoken twice.
-    expect(find.byTooltip('Own'), findsOneWidget);
-    expect(find.byTooltip('LeetCode'), findsOneWidget);
+    expect(findByTooltip('Own'), findsOneWidget);
+    expect(findByTooltip('LeetCode'), findsOneWidget);
   });
 
   testWidgets('zero, or an older worker, shows neither', (t) async {

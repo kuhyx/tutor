@@ -1,7 +1,7 @@
 // A module that waits for another subject says so: the hourglass and the
 // refs on the list tile, the hourglass alone on a phone grid tile.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/plan.dart';
 import 'package:tutor/plan/plan_ops.dart';
 import 'package:tutor/ui/learn_bits.dart';

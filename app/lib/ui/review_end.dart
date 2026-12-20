@@ -1,7 +1,7 @@
 /// Review's end of run: nothing due / nothing to review, or All done.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/review/review_session.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/learn_bits.dart';

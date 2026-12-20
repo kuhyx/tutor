@@ -1,7 +1,7 @@
 /// "I want to learn..." -> `subject_new` (the PC drafts a plan).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/ui/common.dart';

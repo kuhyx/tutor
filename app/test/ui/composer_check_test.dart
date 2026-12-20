@@ -1,9 +1,9 @@
 // The comprehension check's own choices: chips like any question's, and a
 // tapped one goes out marked `(picked option)` so the server can refuse to
 // pass the check on a tap alone; an edited one goes out as typed.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/session/answers.dart';
 import 'package:tutor/util/device.dart';
 

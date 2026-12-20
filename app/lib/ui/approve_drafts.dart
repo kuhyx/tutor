@@ -4,7 +4,7 @@
 /// six new drafts waiting, 2026-12-04).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/home/home_loader.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/model/subject.dart';

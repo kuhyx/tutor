@@ -1,7 +1,7 @@
 /// Home's overflow menu: each entry is a glyph with a spoken label.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The menu entries; [compact] adds Refresh (phone), [signOut] the last one;
 /// Drill (Home's Review sits on the page) is the first practice entry.

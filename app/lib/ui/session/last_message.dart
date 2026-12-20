@@ -3,7 +3,7 @@
 /// fills the room above the question and scrolls inside it when long.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/message.dart';
 import 'package:tutor/ui/session/message_tile.dart';
 

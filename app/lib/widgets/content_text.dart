@@ -10,7 +10,7 @@
 /// output) and text passed `math: false` (shell commands) stay verbatim.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/sql/data_grid.dart' show kMonoFamily;
 import 'package:tutor/util/math_parts.dart';
 import 'package:tutor/widgets/math_spans.dart';

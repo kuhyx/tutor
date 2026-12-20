@@ -1,9 +1,9 @@
 // The phone keyboard and the Android status bar (todo 340c295b-10): the bar
 // hides with the keyboard and comes back on close and on leaving the screen;
 // the desktop ignores keyboard insets.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/util/device.dart';
 
 import '../support/composer.dart';

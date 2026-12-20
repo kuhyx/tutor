@@ -3,8 +3,8 @@
 // passes them, so the app opens no review and resends nothing; it lists
 // them, each with the "unchecked" glyph, and its Start opens a Claude
 // session on the subject, which checks them first.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/relay/blocked.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/review_screen.dart';
@@ -112,7 +112,7 @@ void main() {
     expect(find.byType(ReviewScreen), findsNothing);
     expect(find.text('What does the crankshaft do?'), findsOneWidget);
     expect(find.byIcon(Icons.pending_actions), findsWidgets);
-    expect(find.byTooltip('Unchecked'), findsWidgets);
+    expect(findByTooltip('Unchecked'), findsWidgets);
     expect(bySpoken('Waiting for Claude’s check'), findsOneWidget);
     // Back: one glyph on the Session, which reopens the list.
     await t.pageBack();

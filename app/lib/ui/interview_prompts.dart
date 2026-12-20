@@ -3,7 +3,7 @@
 /// (textgate); the pickers are the app's digit-only ones.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/interview_labels.dart';
 import 'package:tutor/ui/interview_time_dialog.dart';
 import 'package:tutor/ui/numeric_date_picker.dart';

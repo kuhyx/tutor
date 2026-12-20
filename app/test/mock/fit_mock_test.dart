@@ -1,6 +1,6 @@
 // build-mobile-app R7: Mock start and result fit one Pixel 6a screen.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/mock/mock_result_screen.dart';
 import 'package:tutor/mock/mock_start_screen.dart';
 import 'package:tutor/mock/mock_test_screen.dart';

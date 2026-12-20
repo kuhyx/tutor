@@ -8,7 +8,7 @@
 /// refuses shows as its source, never as a blank.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/widgets/content_text.dart';
 
 export 'package:tutor/util/math_parts.dart' show MathPart, mathParts;

@@ -3,7 +3,7 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/interview_prompts.dart';
 
 /// Prompts that answer from fields and count how often each was asked.

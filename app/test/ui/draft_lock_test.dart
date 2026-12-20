@@ -1,8 +1,8 @@
 // While a plan draft or redraft is in flight its text box and button are
 // locked (greyed), a stalled request frees the button for a resend, success
 // clears the text and failure keeps it for the retry.
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/ui/home_screen.dart';
