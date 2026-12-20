@@ -197,11 +197,23 @@ jobs:
 
       # arm64 only: the APK is for kuhy's Pixel 6a. One AOT snapshot instead
       # of three, and no fat APK (scripts/build_apk.sh builds the same).
+      # Also: --split-debug-info moves the Dart debug info out of libapp.so (the
+      # symbols are uploaded below for `flutter symbolize`) and the native libs
+      # are stored deflated (useLegacyPackaging in android/app/build.gradle.kts),
+      # which keeps the published APK under 10 MB.
       - name: Build signed APK
         run: |
           flutter build apk --release --target-platform android-arm64 \
+            --split-debug-info="$RUNNER_TEMP/symbols" \
             --build-name="${{ steps.ver.outputs.semver }}" \
             --build-number="${{ steps.vc.outputs.code }}"
+
+      - name: Keep the Dart debug symbols
+        uses: actions/upload-artifact@v4
+        with:
+          name: dart-symbols
+          path: ${{ runner.temp }}/symbols
+          retention-days: 90
 
       # Fail closed: `findByName("release") ?: debug` silently falls back to
       # the debug key if key.properties is misplaced.
@@ -232,6 +244,11 @@ jobs:
           out="tutor-${{ steps.ver.outputs.semver }}-build.${{ steps.vc.outputs.code }}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$out"
           echo "name=$out" >> "$GITHUB_OUTPUT"
+          size=$(stat -c %s "$out")
+          echo "$out is $size bytes"
+          if [ "$size" -ge 10000000 ]; then
+            echo "::warning::$out is $size bytes, over the 10 MB size target."
+          fi
 
       # The same APK goes into the public release, so the artifact shows
       # nothing new; one day is enough for `publish` to pick it up.
