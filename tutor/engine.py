@@ -74,6 +74,11 @@ class Engine(CardFlow, EditFlow, FollowUpFlow, Upkeep):
         return self._conv.messages if self._conv else []
 
     @property
+    def session_cards(self) -> list[str]:
+        """The live session's card ids in the order they were shown."""
+        return self._conv.cards if self._conv else []
+
+    @property
     def receipts(self) -> list[dict[str, Any]]:
         """One row per credit attempt of the live session."""
         return self._conv.receipts if self._conv else []

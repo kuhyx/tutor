@@ -27,16 +27,30 @@ _MSG_KEY: Final = re.compile(r"m\d{4}", re.ASCII)
 _logger = logging.getLogger(__name__)
 
 
-def _messages(wiring: Wiring, sid: object) -> list[dict[str, Any]]:
-    """The page messages of session ``sid`` (live: the engine's; else replayed)."""
+def _session(wiring: Wiring, sid: object) -> tuple[list[dict[str, Any]], str | None]:
+    """The page messages of session ``sid`` and its first card (live: the engine's)."""
     engine = wiring.engine
     if not isinstance(sid, str):
-        return []
+        return [], None
     if sid == engine.session_id:
-        return engine.messages
+        return engine.messages, next(iter(engine.session_cards), None)
     path = history.transcript_path(engine.store.root / "sessions", sid)
     replayed = resume.replay(path) if path else None
-    return replayed.conversation.messages if replayed else []
+    if replayed is None:
+        return [], None
+    conv = replayed.conversation
+    return conv.messages, next(iter(conv.cards), None)
+
+
+def _card_at(
+    messages: list[dict[str, Any]], first: str | None, index: int
+) -> str | None:
+    """The card on screen at message ``index``: the last card divider, else the first."""
+    card = first
+    for message in messages[: index + 1]:
+        if message.get("role") == "card" and message.get("card_id"):
+            card = str(message["card_id"])
+    return card
 
 
 def _index(msg: object) -> int | None:
@@ -52,7 +66,7 @@ def entry(wiring: Wiring, fid: str, node: object) -> dict[str, Any]:
         msg = "feedback node is not an object"
         raise TypeError(msg)
     sid = node.get("session")
-    messages = _messages(wiring, sid)
+    messages, first_card = _session(wiring, sid)
     body = {**node, "message_index": _index(node.get("msg"))}
     category, text, index = feedback.validate(body, len(messages))
     out: dict[str, Any] = {
@@ -66,6 +80,7 @@ def entry(wiring: Wiring, fid: str, node: object) -> dict[str, Any]:
     }
     if index is not None:
         out["message_index"] = index
+        out["card_id"] = _card_at(messages, first_card, index)
         out["snapshot"] = feedback_snapshot.snapshot(messages, index)
     return out
 

@@ -145,12 +145,14 @@ def test_presence_beats_measure_skew_and_leave(
 def test_feedback_drain(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     eng, _ = engine(tmp_path, turn("Q?"))
     fake = FakeRtdb()
+    started: list[str] = []
 
     async def go() -> None:
         w = wiring(fake, eng)
         assert await feedback_drain.drain(w) == 0
         await eng.start()
         sid = eng.session_id
+        started.append(eng.session_cards[0])
         good = {
             "category": "ui",
             "text": "bubble cut",
@@ -188,3 +190,17 @@ def test_feedback_drain(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     assert stored[0]["fid"] == RIDS[0]
     assert stored[1]["session_id"] is None
     assert stored[2]["message_index"] == 0
+    # The card on screen is recorded (live session, then replayed after stop).
+    assert stored[0]["card_id"] == stored[2]["card_id"] == started[0]
+    assert stored[1]["card_id"] is None
+
+
+def test_feedback_card_is_the_last_divider_before_the_message() -> None:
+    msgs = [
+        {"role": "tutor"},
+        {"role": "card", "card_id": "b"},
+        {"role": "tutor"},
+    ]
+    assert feedback_drain._card_at(msgs, "a", 0) == "a"
+    assert feedback_drain._card_at(msgs, "a", 2) == "b"
+    assert feedback_drain._card_at(msgs, None, 0) is None
