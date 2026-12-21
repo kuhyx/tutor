@@ -13,6 +13,7 @@ import 'package:tutor/session/answers.dart';
 import 'package:tutor/session/session_feed.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_pages.dart';
+import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/session/composer.dart';
 import 'package:tutor/ui/session/last_message.dart';
 import 'package:tutor/ui/session/session_bits.dart';
@@ -179,6 +180,16 @@ class _SessionChatState extends State<SessionChat> {
             onSend: (t) => widget.onSend(view.sid, t),
             phone: widget.phone,
             keyboard: widget.keyboard,
+            // The flag on a question reports the tutor message it asks.
+            onReport: last == null
+                ? null
+                : () => showReport(
+                    context,
+                    widget.services,
+                    route: '/session',
+                    session: view.sid,
+                    msg: last.key,
+                  ),
           )
         // A block's call to action replaces Start (same result).
         else if (!(widget.runner.status.value?.blocks ?? false))

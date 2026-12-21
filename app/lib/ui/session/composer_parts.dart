@@ -7,6 +7,7 @@ library;
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/session/answers.dart';
+import 'package:tutor/ui/session/answer_box.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
@@ -61,10 +62,14 @@ class AnswerChips extends StatelessWidget {
 /// A question above its answer box, selectable so it can be copied.
 class QuestionLabel extends StatelessWidget {
   /// Creates the label for [asked]; [fontSize] null = the theme's.
-  const new(this.asked, {this.fontSize, super.key});
+  const new(this.asked, {this.fontSize, this.onReport, super.key});
 
   /// The question.
   final Asked asked;
+
+  /// Reports the card being answered (a small flag after the question);
+  /// null = no flag.
+  final VoidCallback? onReport;
 
   /// Text size (the phone's density); null = labelLarge's.
   final double? fontSize;
@@ -88,6 +93,15 @@ class QuestionLabel extends StatelessWidget {
             ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: ContentText(asked.text, style: style)),
+          if (onReport case final report?)
+            GlyphButton(
+              icon: Icons.flag_outlined,
+              semanticLabel: '⚑ Report this card',
+              size: kHintGlyph,
+              target: kHintTarget,
+              tint: Theme.of(context).colorScheme.onSurfaceVariant,
+              onPressed: report,
+            ),
         ],
       ),
     );

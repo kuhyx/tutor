@@ -32,8 +32,12 @@ class Composer extends StatefulWidget {
     required this.onSend,
     this.phone = false,
     this.keyboard = false,
+    this.onReport,
     super.key,
   });
+
+  /// Reports the card being answered (a flag on each question); null = none.
+  final VoidCallback? onReport;
 
   /// The phone keyboard is up (false on the desktop).
   final bool keyboard;
@@ -224,6 +228,7 @@ class _ComposerState extends State<Composer> {
       field: _box,
       chips: _chips,
       onSend: () => unawaited(_send()),
+      onReport: widget.onReport,
       step: () => PhoneStep(
         asked: _asked,
         step: _step,
@@ -238,6 +243,7 @@ class _ComposerState extends State<Composer> {
         onDontKnow: _dontKnow,
         onOpenField: _openField,
         onSend: () => unawaited(_send()),
+        onReport: widget.onReport,
       ),
     );
   }

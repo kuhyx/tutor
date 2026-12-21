@@ -20,8 +20,12 @@ class ComposerLayout extends StatelessWidget {
     required this.chips,
     required this.onSend,
     required this.step,
+    this.onReport,
     super.key,
   });
+
+  /// Reports the card being answered; null = no flag on the questions.
+  final VoidCallback? onReport;
 
   /// The questions (none: the plain box).
   final List<Asked> asked;
@@ -78,7 +82,7 @@ class ComposerLayout extends StatelessWidget {
             Flexible(child: step())
           else ...[
             for (final (i, a) in asked.indexed) ...[
-              QuestionLabel(a),
+              QuestionLabel(a, onReport: onReport),
               const SizedBox(height: AppSpacing.xs),
               chips(i),
               field(i, 'Your answer'),

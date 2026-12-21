@@ -31,8 +31,12 @@ class PhoneStep extends StatefulWidget {
     required this.onDontKnow,
     required this.onOpenField,
     required this.onSend,
+    this.onReport,
     super.key,
   });
+
+  /// Reports the card being answered; null = no flag on the question.
+  final VoidCallback? onReport;
 
   /// The questions.
   final List<Asked> asked;
@@ -95,7 +99,11 @@ class _PhoneStepState extends State<PhoneStep> {
     child: FitPages(
       key: ValueKey('step-${widget.step}'),
       children: [
-        QuestionLabel(widget.asked[widget.step], fontSize: kPhoneText),
+        QuestionLabel(
+          widget.asked[widget.step],
+          fontSize: kPhoneText,
+          onReport: widget.onReport,
+        ),
         const SizedBox(height: AppSpacing.sm),
         widget.chips(widget.step),
       ],

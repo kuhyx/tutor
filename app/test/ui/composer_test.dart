@@ -65,6 +65,29 @@ void main() {
     );
   });
 
+  for (final phone in [true, false]) {
+    testWidgets('${phone ? 'phone' : 'desktop'}: a flag on the question '
+        'reports the tutor message it asks', (t) async {
+      final (db, _) = await openComposer(t, phone: phone);
+      await t.tap(glyphsLabelled('⚑ Report this card').first);
+      await t.pumpAndSettle();
+      await t.enterText(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.byType(TextField),
+        ),
+        'split this card',
+      );
+      await t.tap(glyphsLabelled('Save report'));
+      await t.pumpAndSettle();
+      final report =
+          getAt(db.root, 'tutor/v1-e2e/feedback')! as Map<Object?, Object?>;
+      final sent = report.values.single as Map;
+      expect(sent['msg'], 'm0005');
+      expect(sent['session'], isNotEmpty);
+    });
+  }
+
   testWidgets('phone: Hint chip sends "Hint" at once', (t) async {
     final (db, stream) = await openComposer(t, phone: true);
     await t.tap(controlByLabel('Hint'));
