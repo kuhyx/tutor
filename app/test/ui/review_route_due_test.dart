@@ -1,6 +1,8 @@
 // `/review/<subject>/<module>` shows the module's cards in the due queue now:
 // the cards the signed review_due.json counts as due
-// (DOCS-contract-review-due.md). The rest of the route is review_route_test.
+// (DOCS-contract-review-due.md); with none due, the taught cards not yet
+// passed (the lock's "unreviewed" button); the plan only when both are empty.
+// The rest of the route is review_route_test.
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -109,13 +111,15 @@ void main() {
     expect(find.text('What are the four strokes?'), findsOneWidget);
   });
 
-  testWidgets('only cards due later: the subject plan', (t) async {
+  testWidgets('only never-passed cards due later: they are reviewed, not '
+      "the plan (the lock's unreviewed button)", (t) async {
     final s = await _taughtAt({'eng-strokes': _justNow, 'eng-crank': _justNow});
     final ctx = await _root(t);
     unawaited(openRoute(ctx, s, '/review/car/engine'));
     await t.pumpAndSettle();
-    expect(t.widget<PlanScreen>(find.byType(PlanScreen)).subject, 'car');
-    expect(find.byType(ReviewScreen), findsNothing);
+    expect(find.byType(ReviewScreen), findsOneWidget);
+    expect(find.byType(PlanScreen), findsNothing);
+    expect(reviewLeft(2), findsOneWidget);
   });
 
   testWidgets('flagged and suspended due cards are not shown', (t) async {

@@ -151,10 +151,16 @@ run ends when each card shown got Good/Easy. (The plan screen's "Review this
 module" is another list, `moduleItems`: taught cards not yet passed, due or
 not.) No request goes to the worker and no text is new.
 
+With no due card the route shows that other list (2026-12-21).
+The lock's `↻ N` button counts the held file's `unreviewed` cards.
+The tutor taught those cards, but they come due on the next day.
+The plan screen gave no way to pass them.
+
 Fallbacks, none of them a blank or error page:
-- The module has no due card (nothing taught, none due yet, all flagged or
-  suspended, no cards) or the plan lacks the module: that subject's plan
-  screen.
+- The module has no due card and no card left to pass.
+  The route shows the subject's plan screen.
+  A module the plan lacks gets the plan screen too.
+  A module with no cards, or none taught, has nothing left to pass.
 - An unknown subject stays on Home (as `/learn/...`).
 - `/review` alone, or with one segment, is the old due queue of every subject.
 
