@@ -65,5 +65,30 @@ void main() {
       const gone = '20200101-000000-abcd';
       expect((await call('session_resume', {'session': gone}))['ok'], isFalse);
     });
+
+    test('a mark by hand shows in History and can be undone', () async {
+      final sid =
+          _data(await call('session_start', {'subject': subject()}))['session']!
+              as String;
+      final card = (meta(sid)['card']! as Json)['id']! as String;
+      Future<(bool, bool)> marked() async {
+        final c = (await site.services.history.load()).single.row.cards.single;
+        return (c.done, c.doneHere);
+      }
+
+      Future<Json> mark({required bool done}) =>
+          call('card_done', {'subject': subject(), 'card': card, 'done': done});
+
+      await mark(done: true);
+      expect(await marked(), (true, true));
+      expect(meta(sid)['card_done'], isTrue);
+      await mark(done: false);
+      expect(await marked(), (false, true));
+      expect(meta(sid)['card_done'], isFalse);
+      // Marked again after the session ended.
+      await call('stop', {'session': sid});
+      await mark(done: true);
+      expect(await marked(), (true, true));
+    });
   });
 }

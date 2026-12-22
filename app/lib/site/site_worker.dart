@@ -9,10 +9,10 @@ import 'dart:math';
 import 'package:tutor/log/event_log.dart';
 import 'package:tutor/model/ids.dart';
 import 'package:tutor/model/json.dart';
-import 'package:tutor/model/log_event.dart';
 import 'package:tutor/session/answers.dart' show pickedMarker;
 import 'package:tutor/site/site_db.dart';
 import 'package:tutor/site/site_prompt.dart';
+import 'package:tutor/site/site_taught.dart';
 
 /// The learner's own "I had it" and "not yet" (no words to translate).
 const siteYes = '✓';
@@ -43,6 +43,12 @@ class SiteTutor {
 
   /// [SiteWorker].
   Future<Json> call(String kind, Json body) async {
+    final result = await _answer(kind, body);
+    await stampDone(db, events);
+    return result;
+  }
+
+  Future<Json> _answer(String kind, Json body) async {
     switch (kind) {
       case 'session_start':
         return await _start(body);
@@ -56,9 +62,11 @@ class SiteTutor {
         _stop('${body['session']}');
         return _ok();
       case 'card_done':
-        if (body['done'] != false) {
-          await _taught('${body['subject']}', '${body['card']}');
-        }
+        await _mark(
+          '${body['subject']}',
+          '${body['card']}',
+          done: body['done'] != false,
+        );
         return _ok();
       case 'subject_archive':
         return _move('${body['subject']}', Paths.subjects, _archived);
@@ -134,8 +142,8 @@ class SiteTutor {
       db.read('${Paths.subject(subject)}/cards') as Json? ?? const {};
 
   Future<Set<String>> _done(String subject) async => {
-    for (final e in await events.all())
-      if (e.event.subject == subject && e.event is TaughtEvent) e.event.card,
+    for (final (of, card) in await taughtCards(events))
+      if (of == subject) card,
   };
 
   // The first not-yet-taught card, in module then card order.
@@ -295,16 +303,32 @@ class SiteTutor {
         (m) => '${m[1]}${'·' * m[2]!.length}',
       );
 
-  Future<void> _taught(String subject, String card, {String? session}) async {
-    if ((await _done(subject)).contains(card)) return;
-    await events.record(
-      TaughtEvent(
-        subject: subject,
-        card: card,
-        at: now().millisecondsSinceEpoch,
-        session: session,
-      ),
-    );
+  Future<void> _taught(
+    String subject,
+    String card, {
+    String? session,
+    bool done = true,
+  }) => recordTaught(
+    events,
+    subject,
+    card,
+    at: now().millisecondsSinceEpoch,
+    session: session,
+    done: done,
+  );
+
+  // The learner's own "done" or "not done"; on the live card it also ends or
+  // reopens that card.
+  Future<void> _mark(String subject, String card, {required bool done}) async {
+    final sid = _liveSid;
+    final meta = sid == null ? null : _meta(sid);
+    final live =
+        meta != null && meta['subject'] == subject && _cardId(meta) == card;
+    await _taught(subject, card, session: live ? sid : null, done: done);
+    if (live) {
+      db.write('${Paths.session(sid!)}/meta', meta..['card_done'] = done);
+      _index(sid);
+    }
   }
 
   Future<Json> _next(String sid) async {
@@ -357,7 +381,7 @@ class SiteTutor {
     final old = db.read('${Paths.root}/session_index/$sid') as Json?;
     final doneBefore = {
       for (final c in old?['cards'] as List? ?? const [])
-        if ((c as Json)['done'] == true) c['id'],
+        if ((c as Json)['done_here'] == true) c['id'],
     };
     if (meta['card_done'] == true) doneBefore.add(_cardId(meta));
     String two(int v) => '$v'.padLeft(2, '0');

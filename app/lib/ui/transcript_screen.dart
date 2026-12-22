@@ -13,6 +13,7 @@ import 'package:tutor/history/history.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
+import 'package:tutor/site_app.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/follow_up_box.dart';
 import 'package:tutor/ui/history_screen.dart';
@@ -176,7 +177,8 @@ class _TranscriptScreenState extends State<TranscriptScreen> {
                 ),
               ],
             ),
-            if (doneHere) ...[
+            // Follow-ups need the PC's model.
+            if (doneHere && !siteApp) ...[
               const SizedBox(height: AppSpacing.sm),
               FollowUpBox(
                 sid: widget.sid,
