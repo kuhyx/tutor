@@ -11,6 +11,7 @@ import 'package:tutor/home/home_loader.dart';
 import 'package:tutor/model/subject.dart';
 import 'package:tutor/progress/progress.dart';
 import 'package:tutor/relay/request_relay.dart';
+import 'package:tutor/site_app.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_parts.dart';
 import 'package:tutor/ui/home_body.dart';
@@ -45,7 +46,8 @@ class HomeFit extends StatelessWidget {
         ),
       if (list.showDone)
         for (final s in list.done) (c) => _subject(c, s),
-      (_) => _NewTile(body),
+      // Drafting a subject needs a model: a deck file stands in.
+      if (!siteApp) (_) => _NewTile(body),
     ];
     return fitPage([
       _pad(Column(mainAxisSize: MainAxisSize.min, children: today)),

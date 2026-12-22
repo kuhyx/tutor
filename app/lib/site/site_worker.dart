@@ -261,6 +261,12 @@ class SiteTutor {
           'text': _source(card),
           'questions': [card['front']],
         });
+      } else if (text == 'Hint') {
+        _add(sid, {
+          'role': 'tutor',
+          'text': _hint(card),
+          'questions': [card['front']],
+        });
       } else {
         _add(sid, {
           'role': 'tutor',
@@ -280,6 +286,14 @@ class SiteTutor {
     }
     return _ok({'session': sid});
   }
+
+  // The deck's memory aid, or else each answer word cut to its first letter.
+  String _hint(Json card) =>
+      card['mnemonic'] as String? ??
+      '${card['back']}'.replaceAllMapped(
+        RegExp(r'\b(\w)(\w+)'),
+        (m) => '${m[1]}${'·' * m[2]!.length}',
+      );
 
   Future<void> _taught(String subject, String card, {String? session}) async {
     if ((await _done(subject)).contains(card)) return;

@@ -18,6 +18,7 @@ import 'package:tutor/ui/progress_chart.dart';
 import 'package:tutor/ui/progress_tiles.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
+import 'package:tutor/site_app.dart';
 
 /// The Progress screen.
 class ProgressScreen extends StatefulWidget {
@@ -72,8 +73,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
               height: 240,
               child: GlyphEmpty(
                 icon: Icons.insights,
-                semanticLabel:
-                    'No days yet. The PC writes a row per day once you learn.',
+                semanticLabel: siteApp
+                    ? 'No day-by-day log in the browser version.'
+                    : 'No days yet. The PC writes a row per day once you learn.',
               ),
             )
           else ...[

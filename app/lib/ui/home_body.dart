@@ -145,7 +145,9 @@ class HomeBody extends StatelessWidget {
               if (today == null)
                 const Icon(
                   Icons.timer_off_outlined,
-                  semanticLabel: 'No counters yet (the PC writes them).',
+                  semanticLabel: siteApp
+                      ? 'No time counters in the browser version.'
+                      : 'No counters yet (the PC writes them).',
                 )
               else ...[
                 HomeCounters(today),

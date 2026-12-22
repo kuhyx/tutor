@@ -33,6 +33,7 @@ import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/icon_field.dart';
 import 'package:tutor/widgets/spoken_label.dart';
+import 'package:tutor/site_app.dart';
 
 part 'plan_screen_fit.dart';
 
@@ -224,7 +225,8 @@ class _PlanScreenState extends State<PlanScreen> {
               onRetry: () => _send(RequestBody.planApprove(data.id, plan.rev)),
               onReview: () => _review(data, m),
               onReviewDue: () => _review(data, m, dueOnly: true),
-              onPractice: () => _practice(data, m),
+              // Practice tasks are written by the PC.
+              onPractice: siteApp ? null : () => _practice(data, m),
             ),
         ],
         if (plan != null && plan.history.isNotEmpty) ...[

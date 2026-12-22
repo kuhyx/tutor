@@ -16,7 +16,10 @@ SiteDeck parseDeck(String text, {required String name, required int now}) {
   final Object? raw = jsonDecode(text);
   final Object? cards = raw is Map<String, dynamic> ? raw['cards'] : raw;
   if (cards is! List || cards.isEmpty) {
-    throw const FormatException('no cards');
+    throw const FormatException(
+      'no cards. Expected {"title", "cards": [{"id", "front", "back", '
+      '"source", "excerpt"}]}',
+    );
   }
   final title = raw is Map<String, dynamic> && raw['title'] is String
       ? raw['title'] as String

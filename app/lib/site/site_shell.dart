@@ -41,19 +41,22 @@ class SiteShell extends StatelessWidget {
   /// The file picker.
   final PickDeck? pick;
 
+  // The bar sits under the app's own navigator, not around a second one: a
+  // dialog must find the app's zoom.
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Tutor',
-    debugShowCheckedModeBanner: false,
-    theme: buildLightTheme(),
-    darkTheme: buildDarkTheme(),
-    home: Scaffold(
+  Widget build(BuildContext context) => TutorApp(
+    config: siteConfig,
+    open: () async => site.services,
+    zoom: zoom,
+    frame: (app) => Scaffold(
       // The app inside handles the keyboard itself.
       resizeToAvoidBottomInset: false,
-      body: TutorApp(
-        config: siteConfig,
-        open: () async => site.services,
-        zoom: zoom,
+      // The app scales itself to the room above the bar, not to the window.
+      body: LayoutBuilder(
+        builder: (context, box) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(size: box.biggest),
+          child: app,
+        ),
       ),
       bottomNavigationBar: _SiteBar(site: site, pick: pick ?? _pickFile),
     ),

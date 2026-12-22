@@ -11,6 +11,7 @@ import 'package:tutor/site/site_deck.dart';
 import 'package:tutor/site/site_prompt.dart';
 import 'package:tutor/site/site_services.dart';
 import 'package:tutor/site/site_shell.dart';
+import 'package:tutor/ui/display_size_dialog.dart';
 import 'package:tutor/site/site_worker.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/rtdb_event.dart';
@@ -144,6 +145,9 @@ void main() {
       await call('session_resume', {'session': sid});
       await call('message', {'session': sid, 'text': 'my answer'});
       await call('message', {'session': sid, 'text': '$siteNo $pickedMarker'});
+      // A hint keeps the answer back.
+      await call('message', {'session': sid, 'text': 'Hint'});
+      expect(meta(sid)['card_done'], isFalse);
       await call('message', {
         'session': sid,
         'text': _reply({'message': 'a hint'}),
@@ -370,6 +374,12 @@ void main() {
     await tap(Icons.content_copy);
     await said('Prompt copied');
     expect(copied, contains('front a'));
+
+    // The app's own dialogs find its zoom (they crashed in a second app).
+    showDisplaySize(tester.element(find.byIcon(Icons.more_vert)));
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    expect(find.byType(Slider), findsOneWidget);
 
     handle.dispose();
     await tester.pumpWidget(const SizedBox());

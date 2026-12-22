@@ -16,7 +16,7 @@ cd "$copy/app"
 fvm flutter pub get >/dev/null
 fvm dart run tool/write_firebase_config.dart --placeholder
 fvm flutter build web --release --csp --no-web-resources-cdn --no-source-maps --no-wasm-dry-run \
-    --no-wasm-dry-run --base-href "${SITE_BASE:-/apps/tutor/}" \
+    --base-href "${SITE_BASE:-/apps/tutor/}" \
     --dart-define=SITE_APP=true -t lib/site/main.dart -o build/site
 
 # The stock page speaks of a PC; only the public build is rewritten.

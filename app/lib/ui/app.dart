@@ -34,6 +34,7 @@ class TutorApp extends StatelessWidget {
     required this.open,
     this.initialRoute,
     this.zoom,
+    this.frame,
     super.key,
   });
 
@@ -50,6 +51,10 @@ class TutorApp extends StatelessWidget {
   /// null = 100%, unsaved.
   final UiZoom? zoom;
 
+  /// Wraps the scaled app, inside its theme and zoom: the browser version puts
+  /// its bar there. Null = the app alone.
+  final Widget Function(Widget app)? frame;
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Tutor', // the proper noun: window / tab title
@@ -59,7 +64,7 @@ class TutorApp extends StatelessWidget {
     darkTheme: textFreeTheme(buildDarkTheme()),
     builder: (context, child) => UiZoomHost(
       zoom: zoom,
-      child: UiScale(child: child!),
+      child: frame?.call(UiScale(child: child!)) ?? UiScale(child: child!),
     ),
     home: config.isComplete
         ? _Gate(open: open, initialRoute: initialRoute)
