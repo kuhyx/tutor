@@ -10,6 +10,7 @@ import 'package:tutor/presence/presence_watcher.dart';
 import 'package:tutor/progress/card_progress.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/session/session_entry.dart';
+import 'package:tutor/site_app.dart';
 import 'package:tutor/ui/approve_drafts.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_parts.dart';
@@ -23,7 +24,6 @@ import 'package:tutor/ui/session_kind_glyph.dart';
 import 'package:tutor/ui/subject_tile.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
-import 'package:tutor/site_app.dart';
 
 /// Home's body.
 class HomeBody extends StatelessWidget {

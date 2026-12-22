@@ -14,7 +14,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final kv = await openKv();
   final zoom = UiZoom();
-  unawaited(zoom.load(Future.value(kv)));
+  unawaited(zoom.load(Future.syncValue(kv)));
   final site = await Site.open(kv);
   Timer.periodic(const Duration(seconds: 30), (_) => siteBeat(site.db));
   runApp(SiteShell(site: site, zoom: zoom));

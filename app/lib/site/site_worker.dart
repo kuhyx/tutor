@@ -45,13 +45,13 @@ class SiteTutor {
   Future<Json> call(String kind, Json body) async {
     switch (kind) {
       case 'session_start':
-        return _start(body);
+        return await _start(body);
       case 'session_resume':
         return _ok({'session': body['session']});
       case 'message':
-        return _message('${body['session']}', '${body['text']}');
+        return await _message('${body['session']}', '${body['text']}');
       case 'next':
-        return _next('${body['session']}');
+        return await _next('${body['session']}');
       case 'stop':
         _stop('${body['session']}');
         return _ok();
@@ -187,17 +187,18 @@ class SiteTutor {
         '${at.year}${two(at.month)}${two(at.day)}-'
         '${two(at.hour)}${two(at.minute)}${two(at.second)}-'
         '${random.nextInt(0x10000).toRadixString(16).padLeft(4, '0')}';
-    db.write(Paths.session(id), {
-      'meta': {
-        'subject': subject,
-        'started': at.millisecondsSinceEpoch,
-        'n': 0,
-        'rev': 0,
-        'clock': {'active_seconds': 0, 'reply_timeout_s': 600},
-      },
-    });
-    db.write('${Paths.root}/live', {'session': id, 'subject': subject});
-    db.write('${Paths.root}/prefs/current_subject', subject);
+    db
+      ..write(Paths.session(id), {
+        'meta': {
+          'subject': subject,
+          'started': at.millisecondsSinceEpoch,
+          'n': 0,
+          'rev': 0,
+          'clock': {'active_seconds': 0, 'reply_timeout_s': 600},
+        },
+      })
+      ..write('${Paths.root}/live', {'session': id, 'subject': subject})
+      ..write('${Paths.root}/prefs/current_subject', subject);
     _show(id, card);
     return _ok({'session': id});
   }

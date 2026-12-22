@@ -13,6 +13,8 @@ import 'package:tutor/ui/ui_zoom.dart';
 /// Picks a deck file; null when the visitor cancels.
 typedef PickDeck = Future<({String name, List<int> bytes})?> Function();
 
+// The browser's own file dialog: a widget test cannot open it.
+// coverage:ignore-start
 Future<({String name, List<int> bytes})?> _pickFile() async {
   final picked = await FilePicker.pickFiles(
     type: FileType.custom,
@@ -22,6 +24,8 @@ Future<({String name, List<int> bytes})?> _pickFile() async {
   if (file == null) return null;
   return (name: file.name, bytes: await file.readAsBytes());
 }
+
+// coverage:ignore-end
 
 /// The root widget of the site build.
 class SiteShell extends StatelessWidget {

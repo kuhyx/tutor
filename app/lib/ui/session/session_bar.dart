@@ -8,10 +8,10 @@ library;
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/session.dart';
+import 'package:tutor/site_app.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/spoken_label.dart';
-import 'package:tutor/site_app.dart';
 
 /// From this window width the stats share the title's line.
 const kBarOneLine = 1400.0;

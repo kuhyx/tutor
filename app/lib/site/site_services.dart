@@ -63,7 +63,7 @@ void siteBeat(SiteDb db) {
 
 /// Everything the site build runs on.
 class Site {
-  Site._(this.db, this.tutor, this.services);
+  new _(this.db, this.tutor, this.services);
 
   /// The database.
   final SiteDb db;

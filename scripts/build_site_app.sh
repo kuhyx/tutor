@@ -15,7 +15,7 @@ tar -C "$repo" --exclude=./.git --exclude=./.venv --exclude=build \
 cd "$copy/app"
 fvm flutter pub get >/dev/null
 fvm dart run tool/write_firebase_config.dart --placeholder
-fvm flutter build web --release --csp --no-web-resources-cdn --no-source-maps \
+fvm flutter build web --release --csp --no-web-resources-cdn --no-source-maps --no-wasm-dry-run \
     --no-wasm-dry-run --base-href "${SITE_BASE:-/apps/tutor/}" \
     --dart-define=SITE_APP=true -t lib/site/main.dart -o build/site
 
@@ -23,7 +23,7 @@ fvm flutter build web --release --csp --no-web-resources-cdn --no-source-maps \
 sed -i 's|<meta name="description" content="[^"]*">|<meta name="description" content="Flashcards checked against their source, and a tutor chat that teaches one card at a time. Kept in your own browser.">|' \
     build/site/index.html
 
-# --no-source-maps still ships flutter.js.map, and the publisher refuses maps.
+# --no-source-maps --no-wasm-dry-run still ships flutter.js.map, and the publisher refuses maps.
 find build/site -name '*.map' -delete
 
 rm -rf "$repo/app/build/site"

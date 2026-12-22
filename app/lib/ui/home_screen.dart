@@ -16,6 +16,7 @@ import 'package:tutor/presence/presence_watcher.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/session/fallback_route.dart';
+import 'package:tutor/site_app.dart';
 import 'package:tutor/ui/deep_link.dart';
 import 'package:tutor/ui/display_size_dialog.dart';
 import 'package:tutor/ui/home_archive.dart';
@@ -29,7 +30,6 @@ import 'package:tutor/ui/not_saved_snack.dart';
 import 'package:tutor/util/refresher.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
-import 'package:tutor/site_app.dart';
 
 /// Home screen.
 class HomeScreen extends StatefulWidget {

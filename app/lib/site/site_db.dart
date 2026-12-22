@@ -23,7 +23,7 @@ const _key = 'site/db';
 
 /// The tree, its REST face ([client]) and its listen face ([stream]).
 class SiteDb {
-  SiteDb._(this.kv, this.root);
+  new _(this.kv, this.root);
 
   /// Loads the saved tree, or starts from [seed].
   static Future<SiteDb> open(KvStore kv, Json Function() seed) async {

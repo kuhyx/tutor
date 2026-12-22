@@ -11,6 +11,7 @@ import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/session/answers.dart';
 import 'package:tutor/session/session_feed.dart';
+import 'package:tutor/site_app.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_pages.dart';
 import 'package:tutor/ui/nav.dart';
@@ -19,7 +20,6 @@ import 'package:tutor/ui/session/last_message.dart';
 import 'package:tutor/ui/session/session_bits.dart';
 import 'package:tutor/ui/session/session_header.dart';
 import 'package:tutor/ui/session/session_turns.dart';
-import 'package:tutor/site_app.dart';
 
 /// The chat column.
 class SessionChat extends StatefulWidget {

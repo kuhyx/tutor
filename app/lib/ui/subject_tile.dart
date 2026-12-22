@@ -11,11 +11,11 @@ import 'package:tutor/model/subject.dart';
 import 'package:tutor/progress/card_progress.dart';
 import 'package:tutor/progress/progress.dart';
 import 'package:tutor/progress/session_work.dart';
+import 'package:tutor/site_app.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 import 'package:tutor/widgets/status_glyph.dart';
-import 'package:tutor/site_app.dart';
 
 /// A subject's card on Home.
 class SubjectTile extends StatelessWidget {

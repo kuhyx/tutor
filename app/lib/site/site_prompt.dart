@@ -73,9 +73,10 @@ Json? parseReply(String text) {
     if (questions is List) 'questions': [...questions.whereType<String>()],
     if (choices is List)
       'choices': [
-        for (final c in choices) c is List ? [...c.whereType<String>()] : <String>[],
+        for (final c in choices)
+          if (c is List) [...c.whereType<String>()] else <String>[],
       ],
-    'check_result': ?(check is Map<String, dynamic> ? check : null),
+    if (check is Map<String, dynamic>) 'check_result': check,
     'card_done': raw['card_done'] == true,
   };
 }

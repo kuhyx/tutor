@@ -12,13 +12,13 @@ import 'package:tutor/app/services.dart';
 import 'package:tutor/model/message.dart';
 import 'package:tutor/model/session.dart';
 import 'package:tutor/session/session_feed.dart';
+import 'package:tutor/site_app.dart';
 import 'package:tutor/ui/fit_pages.dart';
 import 'package:tutor/ui/layout.dart';
 import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/session/collapsed_tile.dart';
 import 'package:tutor/ui/session/message_tile.dart';
 import 'package:tutor/ui/session/thinking_panel.dart';
-import 'package:tutor/site_app.dart';
 
 /// Every turn, the pending learner text and the live trace.
 class ChatTurns extends StatelessWidget {
