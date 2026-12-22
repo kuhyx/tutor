@@ -18,6 +18,7 @@ import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/session/collapsed_tile.dart';
 import 'package:tutor/ui/session/message_tile.dart';
 import 'package:tutor/ui/session/thinking_panel.dart';
+import 'package:tutor/site_app.dart';
 
 /// Every turn, the pending learner text and the live trace.
 class ChatTurns extends StatelessWidget {
@@ -144,7 +145,7 @@ class ChatTurns extends StatelessWidget {
     final tile = MessageTile(
       message: m.message,
       questionsAsBoxes: boxes && latest,
-      onReport: tutor
+      onReport: tutor && !siteApp
           ? () => showReport(
               context,
               services,

@@ -15,6 +15,7 @@ import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 import 'package:tutor/widgets/status_glyph.dart';
+import 'package:tutor/site_app.dart';
 
 /// A subject's card on Home.
 class SubjectTile extends StatelessWidget {
@@ -171,7 +172,7 @@ class SubjectTile extends StatelessWidget {
                   tooltip: (l) => l.tooltip_plan,
                   onPressed: onPlan,
                 ),
-                if (data != null && data.cards.isNotEmpty)
+                if (!siteApp && data != null && data.cards.isNotEmpty)
                   GlyphButton(
                     icon: Icons.view_carousel_outlined,
                     semanticLabel: 'Cards',
@@ -195,7 +196,7 @@ class SubjectTile extends StatelessWidget {
                     tooltip: (l) => l.tooltip_retry,
                     onPressed: onRetry,
                   ),
-                if (status == SubjectStatus.completed) ...[
+                if (!siteApp && status == SubjectStatus.completed) ...[
                   GlyphButton(
                     icon: Icons.keyboard_double_arrow_down,
                     semanticLabel: 'Go deeper',

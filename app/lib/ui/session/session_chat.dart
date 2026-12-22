@@ -19,6 +19,7 @@ import 'package:tutor/ui/session/last_message.dart';
 import 'package:tutor/ui/session/session_bits.dart';
 import 'package:tutor/ui/session/session_header.dart';
 import 'package:tutor/ui/session/session_turns.dart';
+import 'package:tutor/site_app.dart';
 
 /// The chat column.
 class SessionChat extends StatefulWidget {
@@ -181,7 +182,7 @@ class _SessionChatState extends State<SessionChat> {
             phone: widget.phone,
             keyboard: widget.keyboard,
             // The flag on a question reports the tutor message it asks.
-            onReport: last == null
+            onReport: siteApp || last == null
                 ? null
                 : () => showReport(
                     context,

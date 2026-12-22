@@ -23,6 +23,7 @@ import 'package:tutor/ui/session_kind_glyph.dart';
 import 'package:tutor/ui/subject_tile.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
+import 'package:tutor/site_app.dart';
 
 /// Home's body.
 class HomeBody extends StatelessWidget {
@@ -217,7 +218,9 @@ class HomeBody extends StatelessWidget {
           child: Icon(
             Icons.lightbulb_outline,
             size: 64,
-            semanticLabel: 'No subjects yet. Say what you want to learn below.',
+            semanticLabel: siteApp
+                ? 'No subjects yet. Add a deck file below.'
+                : 'No subjects yet. Say what you want to learn below.',
           ),
         ),
       for (final s in list.open) _tile(context, s),
@@ -236,8 +239,11 @@ class HomeBody extends StatelessWidget {
         first: first,
         subjects: tiles,
         footer: [
-          const Divider(height: AppSpacing.xl),
-          NewSubjectField(runner: runner, onSubmit: onNewSubject),
+          // Writing a new subject needs a model: a deck file stands in.
+          if (!siteApp) ...[
+            const Divider(height: AppSpacing.xl),
+            NewSubjectField(runner: runner, onSubmit: onNewSubject),
+          ],
         ],
       ),
     );

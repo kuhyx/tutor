@@ -29,6 +29,7 @@ import 'package:tutor/ui/not_saved_snack.dart';
 import 'package:tutor/util/refresher.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
+import 'package:tutor/site_app.dart';
 
 /// Home screen.
 class HomeScreen extends StatefulWidget {
@@ -181,8 +182,11 @@ class _HomeScreenState extends State<HomeScreen> {
         child: KuhyCredit(size: 36, below: true, alignStart: true),
       ),
       actions: [
-        PresenceChip(_presence.state),
-        ...homeIcons(context, _s, _go),
+        // Focus, SQL and Coach need the PC, as does its heartbeat.
+        if (!siteApp) ...[
+          PresenceChip(_presence.state),
+          ...homeIcons(context, _s, _go),
+        ],
         // Phone: no room beside the presence pill at 1.15 font; in the menu.
         if (!isCompact(context))
           GlyphButton(

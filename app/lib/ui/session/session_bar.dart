@@ -11,6 +11,7 @@ import 'package:tutor/model/session.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/spoken_label.dart';
+import 'package:tutor/site_app.dart';
 
 /// From this window width the stats share the title's line.
 const kBarOneLine = 1400.0;
@@ -75,24 +76,26 @@ class CardActions {
       tooltip: (l) => l.tooltip_stop,
       onPressed: onStop,
     ),
-    GlyphButton(
-      icon: Icons.edit_note,
-      semanticLabel: 'Edit cards',
-      tooltip: (l) => l.tooltip_edit,
-      onPressed: onEdit,
-    ),
+    if (!siteApp)
+      GlyphButton(
+        icon: Icons.edit_note,
+        semanticLabel: 'Edit cards',
+        tooltip: (l) => l.tooltip_edit,
+        onPressed: onEdit,
+      ),
     GlyphButton(
       icon: Icons.history,
       semanticLabel: 'History',
       tooltip: (l) => l.tooltip_history,
       onPressed: onHistory,
     ),
-    GlyphButton(
-      icon: Icons.flag_outlined,
-      semanticLabel: 'Report a problem',
-      tooltip: (l) => l.tooltip_report,
-      onPressed: onReport,
-    ),
+    if (!siteApp)
+      GlyphButton(
+        icon: Icons.flag_outlined,
+        semanticLabel: 'Report a problem',
+        tooltip: (l) => l.tooltip_report,
+        onPressed: onReport,
+      ),
   ];
 }
 

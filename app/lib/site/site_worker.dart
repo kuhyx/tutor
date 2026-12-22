@@ -60,6 +60,10 @@ class SiteTutor {
           await _taught('${body['subject']}', '${body['card']}');
         }
         return _ok();
+      case 'subject_archive':
+        return _move('${body['subject']}', Paths.subjects, _archived);
+      case 'subject_unarchive':
+        return _move('${body['subject']}', _archived, Paths.subjects);
       case 'drill_next':
         return _drill(body['subject'] as String?);
       case 'drill_answer':
@@ -67,6 +71,23 @@ class SiteTutor {
       default:
         return {'ok': false, 'code': 'bad_request'};
     }
+  }
+
+  static const _archived = '${Paths.root}/archived';
+
+  // Archives a subject, or undoes it: the node moves, the catalog reloads.
+  Json _move(String subject, String from, String to) {
+    final node = db.read('$from/$subject');
+    if (node == null) return _ok();
+    if (_liveSubject() == subject) {
+      if (_liveSid case final sid?) _stop(sid);
+    }
+    final catalog = db.read('${Paths.rev}/catalog') as int? ?? 0;
+    db
+      ..write('$to/$subject', node)
+      ..write('$from/$subject', null)
+      ..write('${Paths.rev}/catalog', catalog + 1);
+    return _ok();
   }
 
   /// The prompt for the live session's next turn, or null with no card on
