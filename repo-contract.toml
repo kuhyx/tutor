@@ -1,0 +1,11 @@
+# [site_app]: the browser version served at kuhy.duckdns.org/apps
+# (rules: ~/src/utils/site_app/CLAUDE.md).
+
+[site_app]
+name = "tutor"
+title = "Tutor"
+summary = "Flashcards with their sources and a tutor that teaches one card at a time, scheduled in your browser."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "app/build/site"
+limits = "No PC or account: subjects come from a sample deck or your own JSON file, and the tutor's replies from a chat of your own (copy the prompt, paste the answer)."

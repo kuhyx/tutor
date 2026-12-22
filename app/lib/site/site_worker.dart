@@ -1,0 +1,369 @@
+/// The stand-in for the PC worker: the model-free parts of a session. It
+/// shows a card's source and asks its question, lets the learner judge the
+/// answer, takes a pasted model reply as the tutor's turn, schedules the
+/// card, and runs the drill.
+library;
+
+import 'dart:math';
+
+import 'package:tutor/log/event_log.dart';
+import 'package:tutor/model/ids.dart';
+import 'package:tutor/model/json.dart';
+import 'package:tutor/model/log_event.dart';
+import 'package:tutor/session/answers.dart' show pickedMarker;
+import 'package:tutor/site/site_db.dart';
+import 'package:tutor/site/site_prompt.dart';
+
+/// The learner's own "I had it" and "not yet" (no words to translate).
+const siteYes = '✓';
+
+/// See [siteYes].
+const siteNo = '✗';
+
+/// Answers the app's requests over [db].
+class SiteTutor {
+  /// Creates the worker; [now] and [random] are for tests.
+  new(this.db, this.events, {DateTime Function()? now, Random? random})
+    : now = now ?? DateTime.now,
+      random = random ?? Random();
+
+  /// The tree.
+  final SiteDb db;
+
+  /// Where taught cards are recorded (the app schedules them from it).
+  final EventLog events;
+
+  /// The clock.
+  final DateTime Function() now;
+
+  /// Shuffles drill options.
+  final Random random;
+
+  final _drills = <String, int>{};
+
+  /// [SiteWorker].
+  Future<Json> call(String kind, Json body) async {
+    switch (kind) {
+      case 'session_start':
+        return _start(body);
+      case 'session_resume':
+        return _ok({'session': body['session']});
+      case 'message':
+        return _message('${body['session']}', '${body['text']}');
+      case 'next':
+        return _next('${body['session']}');
+      case 'stop':
+        _stop('${body['session']}');
+        return _ok();
+      case 'card_done':
+        if (body['done'] != false) {
+          await _taught('${body['subject']}', '${body['card']}');
+        }
+        return _ok();
+      case 'drill_next':
+        return _drill(body['subject'] as String?);
+      case 'drill_answer':
+        return _drillAnswer('${body['prompt_id']}', body['choice']);
+      default:
+        return {'ok': false, 'code': 'bad_request'};
+    }
+  }
+
+  /// The prompt for the live session's next turn, or null with no card on
+  /// screen.
+  String? prompt() {
+    final sid = _liveSid;
+    if (sid == null) return null;
+    final meta = _meta(sid);
+    final card = db.read(
+      '${Paths.subject('${meta['subject']}')}/cards/${_cardId(meta)}',
+    );
+    if (card is! Map<String, dynamic>) return null;
+    // Only this card's turns: those after its `card` message.
+    final msgs = _msgs(sid);
+    final from = msgs.lastIndexWhere((m) => m['role'] == 'card');
+    return sitePrompt(card, msgs.skip(from + 1));
+  }
+
+  Json _ok([Json? data]) => {
+    'ok': true,
+    'at': now().millisecondsSinceEpoch,
+    'data': data ?? <String, Object?>{},
+  };
+
+  static const _noCard = <String, Object?>{'ok': false, 'code': 'no_card_left'};
+  static const _notLive = <String, Object?>{'ok': false, 'code': 'not_live'};
+
+  String? get _liveSid {
+    final live = db.read('${Paths.root}/live');
+    return live is Map<String, dynamic> ? live['session'] as String? : null;
+  }
+
+  Json _meta(String sid) =>
+      (db.read('${Paths.session(sid)}/meta') as Json?) ?? <String, Object?>{};
+
+  String? _cardId(Json meta) => (meta['card'] as Json?)?['id'] as String?;
+
+  List<Json> _msgs(String sid) {
+    final all = db.read('${Paths.session(sid)}/msgs') as Json? ?? const {};
+    return [for (final k in all.keys.toList()..sort()) all[k]! as Json];
+  }
+
+  Json _cards(String subject) =>
+      db.read('${Paths.subject(subject)}/cards') as Json? ?? const {};
+
+  Future<Set<String>> _done(String subject) async => {
+    for (final e in await events.all())
+      if (e.event.subject == subject && e.event is TaughtEvent) e.event.card,
+  };
+
+  // The first not-yet-taught card, in module then card order.
+  Future<String?> _pick(String subject, {String? module, String? skip}) async {
+    final cards = _cards(subject);
+    final done = await _done(subject);
+    final plan = db.read('${Paths.subject(subject)}/plan') as Json?;
+    final order = [
+      for (final m in plan?['modules'] as List? ?? const [])
+        '${(m as Json)['id']}',
+    ];
+    int rank(String id) {
+      final c = cards[id]! as Json;
+      return order.indexOf('${c['module']}') * 100000 + (c['order']! as int);
+    }
+
+    final open = [
+      for (final id in cards.keys)
+        if (!done.contains(id) &&
+            id != skip &&
+            (module == null || (cards[id]! as Json)['module'] == module))
+          id,
+    ]..sort((a, b) => rank(a).compareTo(rank(b)));
+    return open.firstOrNull;
+  }
+
+  Future<Json> _start(Json body) async {
+    final subject = body['subject'] as String? ?? _liveSubject();
+    if (subject == null) return _noCard;
+    final module = body['module'] as String?;
+    var card = body['card'] as String?;
+    final sid = _liveSid;
+    if (sid != null) {
+      final meta = _meta(sid);
+      final same =
+          meta['subject'] == subject &&
+          meta['stopped'] != true &&
+          (card == null || card == _cardId(meta)) &&
+          (module == null ||
+              (_cards(subject)[_cardId(meta)] as Json?)?['module'] == module);
+      if (same) return _ok({'session': sid});
+    }
+    card ??= await _pick(subject, module: module);
+    if (card == null || _cards(subject)[card] == null) return _noCard;
+    if (sid != null) _stop(sid);
+    final at = now();
+    String two(int v) => '$v'.padLeft(2, '0');
+    final id =
+        '${at.year}${two(at.month)}${two(at.day)}-'
+        '${two(at.hour)}${two(at.minute)}${two(at.second)}-'
+        '${random.nextInt(0x10000).toRadixString(16).padLeft(4, '0')}';
+    db.write(Paths.session(id), {
+      'meta': {
+        'subject': subject,
+        'started': at.millisecondsSinceEpoch,
+        'n': 0,
+        'rev': 0,
+        'clock': {'active_seconds': 0, 'reply_timeout_s': 600},
+      },
+    });
+    db.write('${Paths.root}/live', {'session': id, 'subject': subject});
+    db.write('${Paths.root}/prefs/current_subject', subject);
+    _show(id, card);
+    return _ok({'session': id});
+  }
+
+  String? _liveSubject() =>
+      db.read('${Paths.root}/prefs/current_subject') as String?;
+
+  // Puts [card] on screen: its header, its source and its question.
+  void _show(String sid, String card) {
+    final meta = _meta(sid);
+    final c = _cards('${meta['subject']}')[card]! as Json;
+    meta['card'] = {'id': card, 'front': c['front']};
+    meta['card_done'] = false;
+    db
+      ..write('${Paths.session(sid)}/meta', meta)
+      ..write('${Paths.root}/live/card', card);
+    _add(sid, {'role': 'card', 'text': c['front'], 'card_id': card});
+    _add(sid, {
+      'role': 'tutor',
+      'text': _source(c),
+      'questions': [c['front']],
+    });
+    _index(sid);
+  }
+
+  String _source(Json c) {
+    final url = '${c['source']}';
+    return '> ${c['excerpt']}\n\n[${Uri.parse(url).host}]($url)';
+  }
+
+  void _add(String sid, Json msg) {
+    final meta = _meta(sid);
+    final n = (meta['n'] as int? ?? 0) + 1;
+    msg['at'] = now().millisecondsSinceEpoch;
+    db.write('${Paths.session(sid)}/msgs/m${'$n'.padLeft(4, '0')}', msg);
+    meta['n'] = n;
+    meta['rev'] = (meta['rev'] as int? ?? 0) + 1;
+    db.write('${Paths.session(sid)}/meta', meta);
+  }
+
+  Future<Json> _message(String sid, String text) async {
+    final meta = _meta(sid);
+    final id = _cardId(meta);
+    if (sid != _liveSid || id == null) return _notLive;
+    final card = _cards('${meta['subject']}')[id] as Json?;
+    if (card == null) return _notLive;
+    final reply = parseReply(text);
+    var done = false;
+    if (reply != null) {
+      done = reply['card_done'] == true;
+      _add(sid, {'role': 'tutor', ...reply});
+    } else {
+      _add(sid, {'role': 'learner', 'text': text});
+      if (text.contains('$siteYes $pickedMarker')) {
+        done = true;
+        _add(sid, {'role': 'tutor', 'text': siteYes, 'card_done': true});
+      } else if (text.contains('$siteNo $pickedMarker')) {
+        _add(sid, {
+          'role': 'tutor',
+          'text': _source(card),
+          'questions': [card['front']],
+        });
+      } else {
+        _add(sid, {
+          'role': 'tutor',
+          'text': '**${card['back']}**',
+          'questions': ['$siteYes / $siteNo ?'],
+          'choices': [
+            [siteYes, siteNo],
+          ],
+        });
+      }
+    }
+    if (done) {
+      await _taught('${meta['subject']}', id, session: sid);
+      final after = _meta(sid)..['card_done'] = true;
+      db.write('${Paths.session(sid)}/meta', after);
+      _index(sid);
+    }
+    return _ok({'session': sid});
+  }
+
+  Future<void> _taught(String subject, String card, {String? session}) async {
+    if ((await _done(subject)).contains(card)) return;
+    await events.record(
+      TaughtEvent(
+        subject: subject,
+        card: card,
+        at: now().millisecondsSinceEpoch,
+        session: session,
+      ),
+    );
+  }
+
+  Future<Json> _next(String sid) async {
+    final meta = _meta(sid);
+    if (sid != _liveSid) return _notLive;
+    final card = await _pick('${meta['subject']}', skip: _cardId(meta));
+    if (card == null) return _noCard;
+    _show(sid, card);
+    return _ok({'session': sid});
+  }
+
+  void _stop(String sid) {
+    final meta = _meta(sid);
+    if (meta.isEmpty) return;
+    db.write('${Paths.session(sid)}/meta', meta..['stopped'] = true);
+    _index(sid, stopped: true);
+    if (sid == _liveSid) db.write('${Paths.root}/live', null);
+  }
+
+  void _index(String sid, {bool stopped = false}) {
+    final meta = _meta(sid);
+    final cards = <String, Json>{};
+    for (final m in _msgs(sid)) {
+      final id = m['card_id'] as String?;
+      if (m['role'] == 'card' && id != null) {
+        cards[id] = {'id': id, 'front': m['text']};
+      }
+    }
+    final old = db.read('${Paths.root}/session_index/$sid') as Json?;
+    final doneBefore = {
+      for (final c in old?['cards'] as List? ?? const [])
+        if ((c as Json)['done'] == true) c['id'],
+    };
+    if (meta['card_done'] == true) doneBefore.add(_cardId(meta));
+    String two(int v) => '$v'.padLeft(2, '0');
+    final at = DateTime.fromMillisecondsSinceEpoch(meta['started']! as int);
+    db.write('${Paths.root}/session_index/$sid', {
+      'started':
+          '${at.year}-${two(at.month)}-${two(at.day)} '
+          '${two(at.hour)}:${two(at.minute)}',
+      'subject': meta['subject'],
+      'cards': [
+        for (final c in cards.values)
+          {
+            ...c,
+            'done': doneBefore.contains(c['id']),
+            'done_here': doneBefore.contains(c['id']),
+          },
+      ],
+      'active_minutes': 0,
+      'credited_minutes': 0,
+      'stopped': stopped,
+      'auto_archived': false,
+    });
+  }
+
+  // Multiple choice from the deck itself: the other cards' answers are the
+  // wrong options.
+  Json _drill(String? wanted) {
+    final subjects = db.read(Paths.subjects) as Json? ?? const {};
+    final pool = [
+      for (final s in subjects.keys)
+        if (wanted == null || s == wanted)
+          for (final id in _cards(s).keys) (s, id),
+    ];
+    if (pool.isEmpty) return _noCard;
+    final (subject, id) = pool[random.nextInt(pool.length)];
+    final card = _cards(subject)[id]! as Json;
+    final others = [
+      for (final e in _cards(subject).entries)
+        if (e.key != id) '${(e.value as Json)['back']}',
+    ]..shuffle(random);
+    final options = ['${card['back']}', ...others.take(3)]..shuffle(random);
+    final prompt = 'p${_drills.length}';
+    _drills['$prompt $subject $id'] = options.indexOf('${card['back']}');
+    return _ok({
+      'prompt_id': '$prompt $subject $id',
+      'card': {'subject': subject, 'id': id, 'front': card['front']},
+      'options': options,
+      'today': {'active_min': 0, 'credited_min': 0},
+    });
+  }
+
+  Json _drillAnswer(String prompt, Object? choice) {
+    final answer = _drills[prompt];
+    final parts = prompt.split(' ');
+    if (answer == null) return {'ok': false, 'code': 'unknown_prompt'};
+    final card = _cards(parts[1])[parts[2]]! as Json;
+    return _ok({
+      'correct': choice == answer,
+      'answer_index': answer,
+      'back': card['back'],
+      'excerpt': card['excerpt'],
+      'source': card['source'],
+      'today': {'active_min': 0, 'credited_min': 0},
+    });
+  }
+}
