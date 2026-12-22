@@ -358,6 +358,7 @@ class SiteTutor {
       'credited_minutes': 0,
       'stopped': stopped,
       'auto_archived': false,
+      'rev': meta['rev'],
     });
   }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -11,10 +12,10 @@ import 'package:tutor/site/site_deck.dart';
 import 'package:tutor/site/site_prompt.dart';
 import 'package:tutor/site/site_services.dart';
 import 'package:tutor/site/site_shell.dart';
-import 'package:tutor/ui/display_size_dialog.dart';
 import 'package:tutor/site/site_worker.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/rtdb_event.dart';
+import 'package:tutor/ui/display_size_dialog.dart';
 
 Json _card(String id, {String? module, String? mnemonic}) => {
   'id': id,
@@ -172,6 +173,23 @@ void main() {
         isFalse,
       );
       await call('stop', {'session': '20200101-000000-abcd'});
+    });
+
+    test('History lists a stopped session and opens it', () async {
+      final sid =
+          _data(await call('session_start', {'subject': subject()}))['session']!
+              as String;
+      await call('message', {'session': sid, 'text': 'my answer'});
+      await call('stop', {'session': sid});
+      final history = site.services.history;
+      final row = (await history.load()).single;
+      expect(row.sid, sid);
+      expect(row.row.stopped, isTrue);
+      final opened = await history.transcript(sid);
+      expect(
+        opened.view.messages.map((m) => m.message.text),
+        contains('my answer'),
+      );
     });
 
     test('a module or card start replaces the live session', () async {
@@ -376,7 +394,7 @@ void main() {
     expect(copied, contains('front a'));
 
     // The app's own dialogs find its zoom (they crashed in a second app).
-    showDisplaySize(tester.element(find.byIcon(Icons.more_vert)));
+    unawaited(showDisplaySize(tester.element(find.byIcon(Icons.more_vert))));
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
     expect(find.byType(Slider), findsOneWidget);
