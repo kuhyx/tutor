@@ -47,7 +47,7 @@ class SiteTutor {
       case 'session_start':
         return await _start(body);
       case 'session_resume':
-        return _ok({'session': body['session']});
+        return _resume('${body['session']}');
       case 'message':
         return await _message('${body['session']}', '${body['text']}');
       case 'next':
@@ -313,6 +313,27 @@ class SiteTutor {
     final card = await _pick('${meta['subject']}', skip: _cardId(meta));
     if (card == null) return _noCard;
     _show(sid, card);
+    return _ok({'session': sid});
+  }
+
+  // Continue on a past session: it is the live one again, on its last card.
+  Json _resume(String sid) {
+    final meta = _meta(sid);
+    final subject = '${meta['subject']}';
+    final card = meta.isEmpty ? null : _cardId(meta);
+    if (card == null || _cards(subject)[card] == null) return _noCard;
+    if (sid != _liveSid) {
+      if (_liveSid case final other?) _stop(other);
+      db
+        ..write('${Paths.session(sid)}/meta', meta..remove('stopped'))
+        ..write('${Paths.root}/live', {
+          'session': sid,
+          'subject': subject,
+          'card': card,
+        })
+        ..write('${Paths.root}/prefs/current_subject', subject);
+      _index(sid);
+    }
     return _ok({'session': sid});
   }
 
