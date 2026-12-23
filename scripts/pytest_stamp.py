@@ -135,15 +135,19 @@ def _work(tree: str, state: State, only: int | None, *, full: bool) -> int:
 def run(only: int | None, *, full: bool = False) -> int:
     """Run pending chunks within the time budget; stamp the tree when all pass.
 
-    ``full`` runs the whole suite even when nothing python is staged: a tree
-    from a dart-only commit has no stamp, and ``pre-commit run --all-files``
-    asks for a full one.
+    With no hook file staged the hook will not run, so there is nothing to do.
+    ``full`` runs the whole suite even then: a tree from a dart-only commit has
+    no stamp, and ``pre-commit run --all-files`` asks for a full one.
     """
     dirty = _unstaged()
     if dirty:
         sel.say(f"unstaged changes to {', '.join(dirty[:5])}: git add them first")
         return 2
-    tree, files = store.write_tree(), _staged()
+    files = _staged()
+    if not files and not full:  # plan([]) would be the whole suite
+        sel.say("no stamp needed: no staged .py or pyproject.toml (--full: all tests)")
+        return 0
+    tree = store.write_tree()
     todo = (
         sel.Plan(sel.all_tests(), [], full=True)
         if full

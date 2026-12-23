@@ -45,6 +45,23 @@ def test_nothing_staged_needs_no_step(tmp_path: Path) -> None:
     assert _steps(_repo(tmp_path, 3)) == []
 
 
+def test_a_dart_only_commit_runs_no_chunk(tmp_path: Path) -> None:
+    repo = _repo(tmp_path, 17)
+    (repo / "main.dart").write_text("void main() {}\n", encoding="utf-8")
+    _git(repo, "add", "main.dart")
+    out = subprocess.run(
+        [sys.executable, str(STAMP), "run"],
+        cwd=repo,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    said = out.stdout + out.stderr
+    assert out.returncode == 0, said
+    assert "no stamp needed" in said
+    assert "chunk" not in said
+
+
 def test_a_staged_pyproject_lists_one_call_per_chunk(tmp_path: Path) -> None:
     repo = _repo(tmp_path, 17)  # 16 files per chunk: two chunks
     _git(repo, "add", "-A")
