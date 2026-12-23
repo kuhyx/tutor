@@ -175,6 +175,17 @@ void main() {
       await call('stop', {'session': '20200101-000000-abcd'});
     });
 
+    test('a card shows its source without raw markup', () async {
+      final sid =
+          _data(await call('session_start', {'subject': subject()}))['session']!
+              as String;
+      final msgs = site.db.read('${Paths.session(sid)}/msgs')! as Json;
+      final text = (msgs['m0002']! as Json)['text']! as String;
+      expect(text, startsWith('“'));
+      expect(text, contains('\n\nhttps://en.wikipedia.org/wiki/'));
+      expect(text, isNot(contains('](')));
+    });
+
     test('a module or card start replaces the live session', () async {
       final cards = site.db.read('${Paths.subject(subject())}/cards')! as Json;
       final first =

@@ -232,10 +232,8 @@ class SiteTutor {
     _index(sid);
   }
 
-  String _source(Json c) {
-    final url = '${c['source']}';
-    return '> ${c['excerpt']}\n\n[${Uri.parse(url).host}]($url)';
-  }
+  // The app's markdown has no quotes and no links (`session/markdown.dart`).
+  String _source(Json c) => '“${c['excerpt']}”\n\n${c['source']}';
 
   void _add(String sid, Json msg) {
     final meta = _meta(sid);
