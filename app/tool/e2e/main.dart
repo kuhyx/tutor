@@ -25,6 +25,7 @@ import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
     show clearE2ePassphrase, saveE2ePassphrase;
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tutor/app/login_mirror_startup.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/config/firebase_config.dart';
 import 'package:tutor/focus/web_checkin.dart';
@@ -64,8 +65,11 @@ String emulatorToken() {
   return '${part({'alg': 'none', 'typ': 'JWT'})}.${part(claims)}.';
 }
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // As lib/main.dart: in a browser this turns the login mirror off, whose
+  // default directory throws there at the first saved passphrase.
+  await restoreSyncLogin();
   SemanticsBinding.instance.ensureSemantics();
   final config = FirebaseConfig(
     apiKey: 'e2e',
