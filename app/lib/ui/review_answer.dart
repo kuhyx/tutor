@@ -1,7 +1,7 @@
-/// Review's card face (front; once revealed the back, its code, mnemonic,
-/// excerpt and source) and its one-row answer bar: Flag and Show answer,
-/// then Undo, the four ratings (Back's undone rating marked) and Flag; and
-/// their keys.
+/// Review's card face (front; once revealed the mnemonic above it, then the
+/// back, its code, excerpt and source) and its one-row answer bar: Flag and
+/// Show answer, then Undo, the four ratings (Back's undone rating marked)
+/// and Flag; and their keys.
 library;
 
 import 'package:design_system/design_system.dart';
@@ -58,7 +58,8 @@ const backKeys = [
 /// The card's inner padding (dp).
 const double kCardPad = 12;
 
-/// The card: front; once [revealed], back, code, mnemonic, excerpt, source.
+/// The card: front; once [revealed], mnemonic (at the very top, the first
+/// thing seen: kuhy, 2026-12-23), front, back, code, excerpt, source.
 /// The spacing is the server's phone budget (`tutor/cards.py`).
 class CardFace extends StatelessWidget {
   /// Creates the face.
@@ -80,6 +81,11 @@ class CardFace extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (revealed)
+              if (card.mnemonic case final m? when m.isNotEmpty) ...[
+                MathText(m, style: text.bodyMedium),
+                const SizedBox(height: AppSpacing.sm),
+              ],
             MathText(card.front, style: text.titleLarge),
             if (revealed) ...[
               const Divider(height: AppSpacing.md),
@@ -87,10 +93,6 @@ class CardFace extends StatelessWidget {
               if (card.code case final c? when c.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.sm),
                 CardCode(c),
-              ],
-              if (card.mnemonic case final m? when m.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.sm),
-                MathText(m, style: text.bodyMedium),
               ],
               const SizedBox(height: kCardPad),
               ContentText(

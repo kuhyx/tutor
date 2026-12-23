@@ -35,6 +35,20 @@ const _card = StudyCard(
   origin: 'generated',
 );
 
+/// A card with every answer-side field and a memory aid.
+const _aided = StudyCard(
+  module: 'stack',
+  order: 1,
+  front: 'Front',
+  back: 'Back',
+  source: 'https://example.com/a',
+  excerpt: 'Quote',
+  rev: 1,
+  origin: 'generated',
+  code: 'let x = 1;',
+  mnemonic: 'a[0] is in all n totals, a[n - 1] in 1',
+);
+
 StudyCard _withCode(StudyCard c) => StudyCard(
   module: c.module,
   order: c.order,
@@ -114,6 +128,51 @@ void main() {
     for (final g in ['1 Again', '2 Hard', '3 Good', '4 Easy', 'Flag (F)']) {
       expectReachable(t, spoken(g));
     }
+  });
+
+  testWidgets('the mnemonic is the first thing on the answer side', (t) async {
+    phone360(t);
+    await openCards(t, [_aided]);
+    final aid = find.text(_aided.mnemonic!);
+    expect(aid, findsNothing); // the question side never gives it away
+    await _reveal(t);
+    _onePage(t);
+    // At the very top of the card: nothing on the card starts above it.
+    final top = t.getRect(find.byType(CardFace)).top + kCardPad;
+    expect(t.getRect(aid).top, closeTo(top, 0.01));
+    final order = [
+      aid,
+      find.text('Front'),
+      find.text('Back'),
+      find.byType(CardCode),
+      find.text('"Quote"'),
+      find.text('example.com'),
+    ];
+    for (var i = 1; i < order.length; i++) {
+      expect(
+        t.getRect(order[i]).top,
+        greaterThanOrEqualTo(t.getRect(order[i - 1]).bottom),
+      );
+    }
+  });
+
+  testWidgets('no or a blank mnemonic: the front stays at the top', (t) async {
+    phone360(t);
+    const plain = StudyCard(
+      module: 'stack',
+      order: 1,
+      front: 'Front',
+      back: 'Back',
+      source: 'https://example.com/a',
+      excerpt: 'Quote',
+      rev: 1,
+      origin: 'generated',
+      mnemonic: '',
+    );
+    await openCards(t, [plain]);
+    await _reveal(t);
+    final top = t.getRect(find.byType(CardFace)).top + kCardPad;
+    expect(t.getRect(find.text('Front')).top, closeTo(top, 0.01));
   });
 
   testWidgets('a 40-character code line is one line; 41 wraps', (t) async {

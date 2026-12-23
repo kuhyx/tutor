@@ -4,11 +4,16 @@ Extends `DOCS-contract-curriculum.md` (§3 card, §4 fold, §6 module gate) and
 `DOCS-relay.md` (`session_start`). Change this file first, then code.
 
 ## 1. Card fields
-- `mnemonic` (optional string): a memory aid the Review screen shows under
-  `back`. NOT excerpt-checked (it states no fact of its own); <= 40 words,
-  one line. Written by the tutor's `card_edits` op `mnemonic`
-  (`{"op":"mnemonic","card":cid,"text":"..."}`, empty text clears it) or the
-  Editor; setting or clearing it bumps `rev` like any `card_edit`.
+- `mnemonic` is a string, and a card can lack it.
+  It gives the card a short hint.
+  The app puts the hint first on the answer side, on top of `front`.
+  It states no new fact, so no one checks it with an excerpt.
+  It has 40 words at most and one line.
+  The tutor's `card_edits` op `mnemonic` sets it:
+  `{"op":"mnemonic","card":cid,"text":"..."}`.
+  A blank text clears it.
+  The app's card form can set it too.
+  Each such change adds one to `rev`.
 - `split_of` (optional card id): set on a child of a split, never edited.
 
 ## 2. Split (`card_edits` op `split`)

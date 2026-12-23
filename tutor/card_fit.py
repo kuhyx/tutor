@@ -65,7 +65,10 @@ GAP_EXCERPT: Final = 12
 GAP_SOURCE: Final = 4
 
 FIELDS: Final = ("front", "back", "code", "mnemonic", "excerpt", "source")
-"""The answer side's fields, top to bottom (a tie names the earlier one)."""
+"""The answer side's fields (a tie names the earlier one).
+
+Top to bottom as shown, but for the mnemonic, which is drawn above the front.
+"""
 TOO_TALL: Final = "too tall for a phone"
 DISPLAY_LINES: Final = 2  # a $$...$$ line: a display fraction stands two lines tall
 """Every refusal reads ``too tall for a phone: <field>``."""

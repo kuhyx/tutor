@@ -117,7 +117,8 @@ const kCodeMaxChars = 40;
 /// A tab counts (and shows) as this many characters.
 const kTabChars = 4;
 
-/// Gap before each answer-side field, top to bottom (front first, no gap).
+/// Gap of each answer-side field (front: none; the mnemonic is drawn above
+/// the front, its gap under it).
 const kFieldGaps = {
   'front': 0,
   'back': 16,
@@ -168,7 +169,8 @@ class CardMeasure {
   /// A measure of [heights].
   const new(this.heights, {required this.codeOk});
 
-  /// Each present field's height (absent fields left out), top to bottom.
+  /// Each present field's height (absent fields left out), in [kFieldGaps]
+  /// order.
   final Map<String, int> heights;
 
   /// Whether the code keeps the 10 x 40 limit.

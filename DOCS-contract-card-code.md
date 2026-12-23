@@ -100,6 +100,8 @@ The app's `Review` screen lays out each card just as below.
 
 The page shows the answer side from the top down.
 Each field with text gets the gap from the last row above it.
+The app puts the `mnemonic` on top of the `front`.
+The `mnemonic` has its gap of 8 at its foot.
 A blank field takes no room and no gap.
 
 | field | style | line height | chars per line | gap before |
@@ -143,7 +145,7 @@ A blank field takes no room and no gap.
 The text reads just `too tall for a phone: <field>`.
 If `code` has more than `10 x 40`, the text names `code`.
 Else the text names the field with the most height.
-For a tie, it names the one that shows first.
+For a tie, it names the one that comes first in the table.
 `card_edit` sends the text back as the `edit_refused` note.
 Then it writes no change and asks for no new draft.
 A `cards.CardError` from deck files or `check_set` lists it as one line.

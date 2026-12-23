@@ -1,7 +1,7 @@
 /// Review (curriculum §5): offline FSRS queue across all subjects (or one
 /// subject's, from a Review inside that subject). Front ->
-/// reveal back + mnemonic + excerpt + source link -> Again/Hard/Good/Easy,
-/// or Flag; a struggling card gets the help offer (`struggle_offer.dart`).
+/// reveal mnemonic (on top) + back + excerpt + source link ->
+/// Again/Hard/Good/Easy, or Flag; a struggling card gets the help offer (`struggle_offer.dart`).
 /// Keys: Space reveals, 1-4 rate, F flags, Backspace / Ctrl+Z go Back, Esc
 /// leaves (wide). [ReviewScreen.drill] opens Drill (`drill_view.dart`)
 /// instead: pick-an-answer cards from the PC, no model. On a phone neither
