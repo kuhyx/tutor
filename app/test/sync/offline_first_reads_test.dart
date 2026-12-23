@@ -35,6 +35,9 @@ const _reviewedListens = {
   // live-only: which workers are up now; a kept copy would claim a dead
   // worker is alive
   'lib/presence/presence_watcher.dart': 1,
+  // the browser version has no server: this database is the kept copy, in
+  // browser storage; test/site/site_test.dart
+  'lib/site/site_db.dart': 1,
 };
 
 final _listen = RegExp(r'stream\.listen\(');
