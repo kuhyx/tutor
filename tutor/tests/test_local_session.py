@@ -18,8 +18,9 @@ from tutor import (
     unavailable,
     weak_model,
 )
-from tutor.local_session import FallbackSession, as_text
+from tutor.local_session import FallbackSession
 from tutor.outage import ClaudeUnavailableError
+from tutor.revive import IMAGE_NOTE, as_text
 from tutor.session import Prompt, Reply, TutorSession
 from tutor.store import data_dir
 from tutor.tests._relay_support import engine
@@ -95,7 +96,7 @@ def test_as_text_keeps_text_and_marks_images() -> None:
         {"type": "image", "source": {}},
         {"type": "text", "text": ""},
     ]
-    assert as_text(blocks) == f"look\n\n{local_session.IMAGE_NOTE}"
+    assert as_text(blocks) == f"look\n\n{IMAGE_NOTE}"
     assert as_text("plain") == "plain"
 
 

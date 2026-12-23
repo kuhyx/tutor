@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from tutor import backend_mode, local_model, outage, research, weak_model
 from tutor.models import TURN_SCHEMA
+from tutor.revive import as_text
 from tutor.session import Prompt, Reply, TutorSession
 from tutor.trace import traced
 
@@ -44,24 +45,12 @@ _KEPT_OUT: Final[dict[str, Any]] = {
     "concepts_mastered": [],
     "card_edits": [],
 }
-IMAGE_NOTE: Final = "[an image was attached here]"
 RECAP: Final = (
     "[Your usage limit was spent for a while; a local model held these turns of"
     " this session. Carry on from them.]"
 )
 
 type Chat = Callable[[str, list[dict[str, str]], dict[str, Any]], dict[str, Any] | None]
-
-
-def as_text(prompt: Prompt) -> str:
-    """A prompt as plain text: the local model reads no image blocks."""
-    if isinstance(prompt, str):
-        return prompt
-    parts = [
-        str(b.get("text", "")) if b.get("type") == "text" else IMAGE_NOTE
-        for b in prompt
-    ]
-    return "\n\n".join(p for p in parts if p)
 
 
 class FallbackSession(TutorSession):

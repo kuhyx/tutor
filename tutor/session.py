@@ -19,11 +19,12 @@ from typing import TYPE_CHECKING, Any, Final, Literal
 from claude_agent_sdk import (
     ClaudeAgentOptions,
     ClaudeSDKClient,
+    CLIConnectionError,
     ResultMessage,
     SystemMessage,
 )
 
-from tutor import backend_mode, model_fault, outage, weak_model
+from tutor import backend_mode, model_fault, outage, revive, weak_model
 from tutor.futures import settle
 from tutor.models import TURN_SCHEMA, TurnError, TutorTurn
 from tutor.store import data_dir
@@ -133,7 +134,8 @@ class TutorSession:
 
     def __init__(self, options: ClaudeAgentOptions, timeout: float = 0.0) -> None:
         """Remember the options (stderr watched); nothing spawns until :meth:`ask`."""
-        self._options = replace(options, stderr=model_fault.watch(options.stderr))
+        self._stderr = revive.StderrTail(model_fault.watch(options.stderr))
+        self._options = replace(options, stderr=self._stderr)
         self._timeout = timeout  # one turn's limit; 0: ``TURN_TIMEOUT``
         self._queue: asyncio.Queue[_Item | None] = asyncio.Queue()
         self._task: asyncio.Task[None] | None = None
@@ -141,7 +143,8 @@ class TutorSession:
         self.last_init: dict[str, Any] = {}
         # Who wrote the last reply: claude, free or local (``weak_model``).
         self.backend = weak_model.CLAUDE
-        # CLI processes that ended: each makes the next ask a fresh, amnesic one.
+        # CLI processes that ended and failed their callers: each makes the next
+        # ask a fresh, amnesic one (one replaced by ``revive`` is not counted).
         self.restarts = 0
 
     async def ask_raw(self, prompt: Prompt, on_trace: Observer | None = None) -> Reply:
@@ -187,14 +190,41 @@ class TutorSession:
     async def _run(self) -> None:
         """Own the CLI process; serve queued prompts until the close sentinel.
 
-        Nothing is caught: whatever ends the process (failed start, death, an
-        SDK error) ends this task; :meth:`_on_exit` fails the waiting callers.
+        A process gone before a prompt reached it is replaced, once per turn
+        (``revive``). Nothing else is caught: whatever ends the process (failed
+        start, death, an SDK error) ends this task; :meth:`_on_exit` fails the
+        waiting callers.
         """
-        async with ClaudeSDKClient(self._options) as client:
-            while (item := await self._queue.get()) is not None:
-                self._inflight = item[1]
-                await self._serve(client, item)
-                self._inflight = None
+        memory = revive.Memory()
+        unsent: _Item | None = None
+        while True:
+            async with ClaudeSDKClient(self._options) as client:
+                if unsent is not None:
+                    await self._serve(client, unsent, memory)
+                    self._inflight = None
+                unsent = await self._until_gone(client, memory)
+            if unsent is None:
+                return
+
+    async def _until_gone(
+        self, client: ClaudeSDKClient, memory: revive.Memory
+    ) -> _Item | None:
+        """Serve prompts; the one the CLI was gone for, or None once closed."""
+        while (item := await self._queue.get()) is not None:
+            self._inflight = item[1]
+            try:
+                await self._serve(client, item, memory)
+            except CLIConnectionError as err:  # raised by the write: nothing sent
+                _logger.warning(
+                    "model process gone before the turn: %r; stderr: %s; "
+                    "sending it once more to a fresh one",
+                    err,
+                    self._stderr.take(),
+                )
+                memory.lost = True
+                return item
+            self._inflight = None
+        return None
 
     def _on_exit(self, task: asyncio.Task[None]) -> None:
         """The process is gone: fail its callers now, not at the turn timeout.
@@ -220,26 +250,36 @@ class TutorSession:
                 if not waiting:
                     return  # a clean close with nobody waiting
                 err = SessionError("the model session closed before replying")
-            _logger.error("model process ended: %r; failing %d", err, len(waiting))
+            _logger.error(
+                "model process ended: %r; stderr: %s; failing %d",
+                err,
+                self._stderr.take(),
+                len(waiting),
+            )
             model_fault.MONITOR.failed(err)
         for fut in waiting:
             settle(fut, err)
 
-    async def _serve(self, client: ClaudeSDKClient, item: _Item) -> None:
+    async def _serve(
+        self, client: ClaudeSDKClient, item: _Item, memory: revive.Memory
+    ) -> None:
         """One model call; a failed turn is relayed and the process kept.
 
         Only an error result or an outage (retried once) is caught: the turn
         was read whole, the stream is clean. Anything else ends :meth:`_run`.
         """
         prompt, fut, on_trace = item
+        sent = memory.lead(prompt)
         try:
-            reply = await outage.retrying(lambda: _once(client, prompt, on_trace))
+            reply = await outage.retrying(lambda: _once(client, sent, on_trace))
         except (SessionError, outage.ClaudeUnavailableError) as err:
             _logger.warning("model turn failed; relayed to the caller: %s", err)
             model_fault.MONITOR.failed(err)
             settle(fut, err)
             return
         model_fault.MONITOR.succeeded()
+        said = json.dumps(reply.structured) if reply.structured else reply.text
+        memory.answered(prompt, said)
         if reply.init:
             self.last_init = reply.init
         if not fut.done():  # the caller may have timed out meanwhile
