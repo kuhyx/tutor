@@ -30,6 +30,7 @@ class RtdbClient extends relay.RtdbClient {
     super.namespace,
     super.sealer,
     super.sealRequired,
+    super.retryWaits,
     this.kv,
   }) : super(layout: kTutorLayout);
 

@@ -38,6 +38,8 @@ class FakeRtdb {
     idToken: () async => 'tok',
     httpClient: MockClient(_handle),
     namespace: '',
+    // No waits between tries: an offline failure ends within the frame.
+    retryWaits: const [],
   );
 
   Object? _resolve(Object? v) {

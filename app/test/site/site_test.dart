@@ -361,6 +361,8 @@ void main() {
     }
 
     Future<void> said(String label) async {
+      // The floating snack bar fades in: semantics come a frame later.
+      await tester.pump(const Duration(seconds: 1));
       expect(find.bySemanticsLabel(RegExp(label)), findsWidgets);
       tester
           .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first)

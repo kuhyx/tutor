@@ -111,7 +111,8 @@ void main() {
     expect(h('Front one\nFront two'), closeTo(2 * 24 * 1.27, 1.5));
     expect(h('Back one\nBack two\nBack three'), closeTo(3 * 16 * 1.5, 1.5));
     expect(h('"Quote one\nQuote two\nQuote 3"'), closeTo(3 * 16 * 1.43, 1.5));
-    expect(h('example.com'), closeTo(12 * 1.43, 1));
+    // The source link is a small text button: the label's line, 14 x 1.5.
+    expect(h('example.com'), closeTo(14 * 1.5, 1));
     final code = find.byType(CardCode);
     expect(t.getSize(code).height, closeTo(10 * 16 + 16, 0.01));
     // The card: 344 wide (8 dp body padding), its content 320.
@@ -124,7 +125,7 @@ void main() {
     expect(card.bottom, lessThanOrEqualTo(bar.top));
     // 496 dp of content room; this card takes the measured rest.
     expect(bar.top - card.top - 2 * kCardPad, 496);
-    expect(card.height - 2 * kCardPad, closeTo(434.76, 1.5));
+    expect(card.height - 2 * kCardPad, closeTo(465, 1.5));
     for (final g in ['1 Again', '2 Hard', '3 Good', '4 Easy', 'Flag (F)']) {
       expectReachable(t, spoken(g));
     }
