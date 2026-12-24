@@ -7,7 +7,7 @@
 ``python -m tutor subject archive|unarchive ID``: hide a subject, or undo it.
 ``python -m tutor merge-subjects --into ID --title T SRC...``: merge subjects.
 ``python -m tutor review-due SUBJECT``: re-publish its ``review_due.json`` rows.
-``python -m tutor redraft start|status|drain|report``: the Fable backfill.
+``python -m tutor redraft start|status|drain|report``: the Opus backfill.
 ``python -m tutor postmortem UNIT --dry-run|--retry``: a unit's post-mortem;
 ``apply-postmortem UNIT [--module M]``: its approved future-module cards.
 ``python -m tutor module-state SUBJECT``: each module's done flag and why held.

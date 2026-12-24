@@ -1,9 +1,10 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""Model tiers: Fable 5.2 at xhigh drafts cards, Sonnet at high repeats."""
+"""Model tiers: Opus 5.6 at high drafts cards, Sonnet at high repeats."""
 
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -21,7 +22,8 @@ if TYPE_CHECKING:
 
 
 def test_the_two_tiers() -> None:
-    assert (tiers.DRAFT.model, tiers.DRAFT.effort) == ("claude-fable-5-2", "xhigh")
+    for tier in (tiers.DRAFT, tiers.OUTLINE):  # whatever writes cards
+        assert (tier.model, tier.effort) == ("claude-opus-5-6", "high")
     assert (tiers.REPEAT.model, tiers.REPEAT.effort) == ("claude-sonnet-5-5", "high")
     assert tiers.DRAFT.timeout > tiers.REPEAT.timeout
 
@@ -29,7 +31,7 @@ def test_the_two_tiers() -> None:
 def test_options_carry_the_tier(tmp_path: Path) -> None:
     del tmp_path
     made = modelcall.options("sys", {"type": "object"}, tiers.DRAFT)
-    assert (made.model, made.effort) == ("claude-fable-5-2", "xhigh")
+    assert (made.model, made.effort) == ("claude-opus-5-6", "high")
     plain = modelcall.options("sys", {"type": "object"})
     assert (plain.model, plain.effort) == ("claude-sonnet-5-5", "medium")
 
@@ -62,14 +64,14 @@ def test_each_call_logs_its_model_and_effort(
         assert modelcall.ask_draft("s", "p", {}) == {"ok": "p"}
         assert modelcall.ask_repeat("s", "q", {}) == {"ok": "q"}
     assert [(o.model, o.effort, t) for o, t in seen] == [
-        ("claude-fable-5-2", "xhigh", tiers.DRAFT.timeout),
+        ("claude-opus-5-6", "high", tiers.DRAFT.timeout),
         ("claude-sonnet-5-5", "high", tiers.REPEAT.timeout),
     ]
-    assert "claude-fable-5-2 at xhigh" in caplog.text
+    assert "claude-opus-5-6 at high" in caplog.text
     assert "claude-sonnet-5-5 at high" in caplog.text
 
 
-def _gen(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **mod: Any) -> Any:
+def _gen(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     ctx, fakes = make_ctx(tmp_path)
     used: list[str] = []
 
@@ -87,7 +89,7 @@ def _gen(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **mod: Any) -> Any:
     monkeypatch.setattr(judge, "gate", lambda _c, _s, cards, _t, _k: (cards, []))
     subject(
         ctx,
-        modules=[module("a", status="generating", **mod), module("b", "a")],
+        modules=[module("a", status="generating"), module("b", "a")],
         found={"old": card("z", 1)},
     )
     fakes.replies = [drafted(4)]
@@ -102,29 +104,16 @@ def test_a_new_module_is_drafted_by_the_draft_tier(
     assert set(used) == {"draft"}  # the draft and its judge
 
 
-def test_a_regenerated_module_is_drafted_by_the_repeat_tier(
+def test_a_regenerated_module_is_drafted_by_the_draft_tier(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ctx, used = _gen(tmp_path, monkeypatch, repeat=True)
-    assert cardgen.generate(ctx, "car", "a")["status"] == "ready"
-    assert set(used) == {"repeat"}
-    plan = ctx.subjects.plan("car")
-    assert plan is not None
-    assert plan.module("a").repeat is False
-
-
-def test_regenerate_marks_the_module_repeat(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    ctx, _ = make_ctx(tmp_path)
-    monkeypatch.setattr(judge, "gate", lambda _c, _s, cards, _t, _k: (cards, []))
-    subject(ctx, modules=[module("a", status="ready"), module("b", "a")])
+    ctx, used = _gen(tmp_path, monkeypatch)
+    plan_file = tmp_path / "subjects/car/plan.json"
+    raw = json.loads(plan_file.read_text())
+    raw["modules"][0] |= {"status": "ready", "repeat": True}  # an older plan's flag
+    plan_file.write_text(json.dumps(raw))
     regen.regenerate(ctx, "car", "a")
-    plan = ctx.subjects.plan("car")
-    assert plan is not None
-    mod = plan.module("a")
-    assert mod is not None
-    assert (mod.status, mod.repeat) == ("generating", True)
-    raw = (tmp_path / "subjects/car/plan.json").read_text()
-    assert '"repeat": true' in raw
-    assert raw.count('"repeat"') == 1  # unset: the old shape
+    used.clear()
+    assert cardgen.generate(ctx, "car", "a")["status"] == "ready"
+    assert set(used) == {"draft"}
+    assert '"repeat"' not in plan_file.read_text()

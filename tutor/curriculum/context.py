@@ -2,7 +2,7 @@
 """What every curriculum operation runs against, injectable for tests.
 
 ``Context(data_dir)`` is the real thing: the wall clock in ms, the isolated
-model on its two tiers (``model``: Sonnet for what repeats, ``draft``: Fable
+model on its two tiers (``model``: Sonnet for what repeats, ``draft``: Opus
 for writing cards; ``tutor.tiers``), the MediaWiki fetch and the excerpt
 check. Tests replace any of them.
 """
@@ -59,7 +59,7 @@ class Context:
     def planner(self) -> ModelFn:
         """Who outlines a module's cards: ``outline`` when set, the outline
         tier when ``model`` is the real draft tier, else ``model`` itself
-        (a repeat-tier regeneration, a test's fake).
+        (a test's fake).
         """
         if self.outline is not None:
             return self.outline

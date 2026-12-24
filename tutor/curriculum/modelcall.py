@@ -127,12 +127,12 @@ def _tiered(
 
 
 def ask_draft(system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
-    """:func:`ask_model` on the draft tier (Fable 5.2, ``xhigh``)."""
+    """:func:`ask_model` on the draft tier (Opus 5.6, ``high``)."""
     return _tiered(DRAFT, system, prompt, schema)
 
 
 def ask_outline(system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
-    """:func:`ask_model` on the outline tier (Fable 5.2, ``high``)."""
+    """:func:`ask_model` on the outline tier (Opus 5.6, ``high``)."""
     return _tiered(OUTLINE, system, prompt, schema)
 
 

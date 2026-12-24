@@ -12,14 +12,13 @@ from those texts (``outline``: an outline, then each card in its own call,
 side by side); a card is kept only if it passes the deck's rules
 (``card_rules``), the verbatim excerpt check, the card rules (``vet``:
 code checks, a judge, up to three repairs) and the per-card relevance gate
-(``judge.gate``). A new module is written by the draft tier (``tiers``), a
-requested regeneration (``Module.repeat``) by the repeat tier. No card
-kept, fewer than 2 on-topic sources, or a model failure: the module is
-``failed`` with the reason (``plan_approve`` on the same rev retries it) --
-unless it already has cards (a regeneration, ``regen``), then it stays
-``ready``. There is no minimum: one good card makes a module. Else
-``ready``; a module drafted ahead (``pregenerated``, ``pregen``) goes back
-to ``locked`` until it unlocks.
+(``judge.gate``). The draft tier (``tiers``) writes a new module and a
+requested regeneration alike. No card kept, fewer than 2 on-topic sources,
+or a model failure: the module is ``failed`` with the reason
+(``plan_approve`` on the same rev retries it) -- unless it already has cards
+(a regeneration, ``regen``), then it stays ``ready``. There is no minimum:
+one good card makes a module. Else ``ready``; a module drafted ahead
+(``pregenerated``, ``pregen``) goes back to ``locked`` until it unlocks.
 """
 
 from __future__ import annotations
@@ -195,10 +194,7 @@ def generate(ctx: Context, subject: str, module_id: str) -> dict[str, Any]:
     module = plan.module(module_id) if plan else None
     if module is None or module.status != "generating":
         return {"module": module_id, "status": module.status if module else None}
-    # A new module is written by the draft tier; a requested regeneration
-    # (``regen``) is a repeatable action and stays on the repeat tier.
-    drafter = ctx if module.repeat else ctx.drafting()
-    kept, error, kind = _outcome(drafter, subject, module)
+    kept, error, kind = _outcome(ctx.drafting(), subject, module)
     gated = subject in GATED and bool(kept)
     keep = (ctx.fold().taught_ids(subject) | set(kept)) if gated else set()
     gone: list[str] = []
@@ -228,7 +224,6 @@ def generate(ctx: Context, subject: str, module_id: str) -> dict[str, Any]:
         current.error = error if failed else None
         current.error_kind = kind if failed else None
         current.cards = count
-        current.repeat = current.repeat and failed  # a retry stays on its tier
         ctx.subjects.commit(subject, meta, Change(plan=plan, cards=cards))
     if gone:
         coverage.note_stale(ctx.subjects.root, subject, module_id, gone)

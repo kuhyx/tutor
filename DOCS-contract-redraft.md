@@ -17,7 +17,7 @@ PC-only: nothing here is published to the phone. Part of
   most 3 times, then dropped (`curriculum/vet.py`).
 - `curriculum/outline.py` and `curriculum/fanout.py` give the draft its speed.
   - The first call lists each card: its `id` and its `front`.
-  - Fable makes that list at `high`; it writes each card at `xhigh`.
+  - Opus makes that list at `high`; it writes each card at `high` too.
   - Then each card gets its own call. The pool runs 12 calls at once.
   - Then each card gets its own Lean check, judge call and fix.
   - Each card gets those checks right after its own draft call.
@@ -31,14 +31,19 @@ PC-only: nothing here is published to the phone. Part of
   - That fix call sees why the card failed.
   - Twelve Lean proofs in one call took 15 to 30 minutes.
   - Now the worst card sets the time of the whole set.
-- Model tiers (`tutor/tiers.py`, PC-only): the draft tier (`claude-fable-5-2`,
-  effort `xhigh`) writes a new module's cards (steps 1-7), drafts ahead,
-  judges the card rules, writes interrogation paths and runs the redraft;
-  the repeat tier (`claude-sonnet-5-5`, effort `high`) serves the live tutor,
-  plans, profiles, `card_edit`, card splits and a requested regeneration
-  (`python -m tutor regenerate`; the module carries `repeat:true` until it
-  is drafted). No fallback between tiers: a draft-tier failure is `failed`
-  (`model_failed` / `claude_unavailable`), retried by `plan_approve`.
+- `tutor/tiers.py` picks a model for each job, on the PC only.
+  - The draft tier runs `claude-opus-5-6` at `high`.
+  - It writes the cards of each new module.
+  - It writes the cards that `python -m tutor regenerate` asks for.
+  - It checks the card rules and writes the paths.
+  - It runs the `redraft` step too.
+  - The `REPEAT` tier runs `claude-sonnet-5-5` at `high`.
+  - It leads the live chat and writes the plans.
+  - It serves `card_edit` and card splits.
+  - One tier never does the work of the other tier.
+  - When the draft tier fails, the module gets the state `failed`.
+  - The module then shows the code `model_failed` or `claude_unavailable`.
+  - `plan_approve` tries it again.
 - Interrogation paths (PC-only, never published): `subjects/<id>/paths.json`,
   card id -> `{rev, path}`; `path` = `opening`, `probes`, `misconception`,
   `correction`, `hints`, `tell` (what to state, never ask: names, numbers,

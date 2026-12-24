@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""The backfill: every module's cards thrown away and drafted again by Fable.
+"""The backfill: every module's cards thrown away and drafted again by Opus.
 
 ``python -m tutor redraft start`` snapshots every subject (archived ones
 too) into ``$TUTOR_DATA/redraft/`` and queues one unit per module that has

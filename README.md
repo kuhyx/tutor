@@ -162,7 +162,7 @@ It keeps them in `subjects/<id>/pinned.json` (PC only), not in its text.
 ### Two models write the cards and lead the chat
 
 `tutor/tiers.py` sets two tiers of model.
-Fable 5.2, at `xhigh` effort, writes the cards of a new module once.
+Opus 5.6, at `high` effort, writes the cards of each module.
 It gives each card a path of asks.
 That path holds the first ask, probes, hints, and a wrong view to watch.
 It also holds what to state and a pass test.
@@ -171,7 +171,7 @@ It also writes a card again when you ask for a change.
 It reads the path of a card as a set of hints.
 It leaves that path each time that you do.
 The paths stay on the PC (`subjects/<id>/paths.json`), and the app never shows them.
-When Fable is down, a new module fails, and `Approve` tries it again.
+When Opus is down, a new module fails, and `Approve` tries it again.
 
 Each new or changed card must pass the card rules.
 `tutor/curriculum/quality.py` holds those rules, and `DOCS-contract-redraft.md` lists them.
@@ -187,7 +187,7 @@ Each card keeps a plain front.
 
 ### The `redraft` step writes the cards again
 
-`python -m tutor redraft start` drafts the cards of each module again with Fable.
+`python -m tutor redraft start` drafts the cards of each module again with Opus.
 It makes a backup first.
 Each card that it can match keeps its ID, taught state, and due date.
 `DOCS-contract-redraft.md` shows `status`, `report`, and the copy test run.

@@ -65,7 +65,7 @@ terms:
 names:
   PLC: A PLC runs the code that drives a plant.
   OT: OT means the tech that runs plants.
-  Fable: Fable means the strong Claude model.
+  Opus: Opus means the strong Claude model.
   Sonnet: Sonnet names the quick Claude model.
   Chrome: Chrome shows each web page.
   Chromium: Chromium builds the code base of Chrome.

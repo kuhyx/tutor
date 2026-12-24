@@ -4,11 +4,12 @@
 One call that writes all of a module's cards thinks through them in a row:
 on a Lean-checked subject that was 15 to 30 minutes for twelve proofs
 (kuhy, 2026-12-12: "make it 10x faster"). Here the drafter (same system
-prompt and module prompt; at ``high`` effort, ``tiers.OUTLINE``) first lists the cards it would write, ``id`` and
-``front`` only, in teaching order (:data:`OUTLINE`); then each card is written
-by its own call that sees the whole outline (:data:`ONE`), all at once
-(``fanout``), so the module takes about as long as its slowest card. The
-answers come back in outline order, as one drafted list for ``vet``; or
+prompt and module prompt; ``tiers.OUTLINE``) first lists the cards it would
+write, ``id`` and ``front`` only, in teaching order (:data:`OUTLINE`); then
+each card is written by its own call that sees the whole outline
+(:data:`ONE`), all at once (``fanout``), so the module takes about as long as
+its slowest card. The answers come back in outline order, as one drafted list
+for ``vet``; or
 :func:`plan` returns the outline and the one-card writer, and
 ``vet.stream`` checks each card as soon as its own call returns.
 """

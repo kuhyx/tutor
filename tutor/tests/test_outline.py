@@ -73,10 +73,10 @@ def test_the_real_draft_tier_outlines_at_high(tmp_path: Path) -> None:
     from tutor.curriculum.context import Context
     from tutor.tiers import OUTLINE
 
-    assert (OUTLINE.model, OUTLINE.effort) == ("claude-fable-5-2", "high")
+    assert (OUTLINE.model, OUTLINE.effort) == ("claude-opus-5-6", "high")
     live = Context(tmp_path, device="d").drafting()
     assert live.planner() is modelcall.ask_outline
-    repeat = Context(tmp_path, device="d")  # a regeneration stays on its tier
+    repeat = Context(tmp_path, device="d")  # not drafting: its own tier
     assert repeat.planner() is modelcall.ask_repeat
     fake = Drafter([])
     assert Context(tmp_path, model=fake, device="d").planner() is fake

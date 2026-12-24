@@ -52,9 +52,8 @@ def plan_json(plan: Plan) -> dict[str, Any]:
     """The plan's contract shape (flags only when set); <= 48 KB."""
     out = asdict(plan)
     for module in out["modules"]:  # an unset flag keeps the old shape
-        for flag in ("pregenerated", "repeat"):
-            if not module[flag]:
-                del module[flag]
+        if not module["pregenerated"]:
+            del module["pregenerated"]
         if module["error_kind"] is None:
             del module["error_kind"]
         for refs in ("needs", "waiting"):  # other subjects' (``needs``)

@@ -41,7 +41,6 @@ def modules(plan: Plan, old: Module, result: Result) -> list[Module]:
                 cards=len(piece["cards"]),
                 error=None,
                 error_kind=None,
-                repeat=False,
             )
         )
     at = plan.modules.index(old)

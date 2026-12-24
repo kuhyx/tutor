@@ -47,7 +47,7 @@ def one(ctx: Context, todo: Unit, wait: Callable[[], None] = _nothing) -> Unit:
     """Build and swap one unit; returns it with its new state (also stored)."""
     here = run.root(ctx)
     cached = Cached(ctx.draft, here / "replies", wait)
-    # The real draft tier outlines at ``high`` (``tiers.OUTLINE``), cached too.
+    # The real draft tier outlines on ``tiers.OUTLINE``, cached too.
     real = ctx.draft is modelcall.ask_draft
     plan = Cached(modelcall.ask_outline, here / "replies", wait) if real else None
     drafting = replace(ctx, model=cached, draft=cached, outline=plan)

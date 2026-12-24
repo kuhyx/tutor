@@ -149,7 +149,6 @@ class Module:  # pylint: disable=too-many-instance-attributes  # the contract's 
     error: str | None = None
     error_kind: str | None = None  # codes.ERROR_KIND, set with ``error``
     pregenerated: bool = False  # cards drafted ahead, still locked for study
-    repeat: bool = False  # a requested regeneration: the repeat tier drafts it
     needs: list[str] = field(default_factory=list)  # other subjects' (``needs``)
     waiting: list[str] = field(default_factory=list)  # ``needs`` not met yet
 
@@ -188,7 +187,6 @@ class Module:  # pylint: disable=too-many-instance-attributes  # the contract's 
             module.error = error if isinstance(error, str) else None
             module.error_kind = _kind(raw)
             module.pregenerated = raw.get("pregenerated") is True
-            module.repeat = raw.get("repeat") is True
             module.waiting = ref_list(raw.get("waiting", []), "waiting")
         return module
 
