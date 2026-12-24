@@ -140,6 +140,13 @@ Future<List<ReviewItem>> moduleDueItems({
 /// the retained gate's) minus the ones the newest log shows passed and
 /// not due at [now] (rated since the worker answered); unknown, flagged and
 /// suspended cards are left out.
+///
+/// The worker decides from the newest cards, this device from its cached
+/// catalog, which an open Session refreshes only for its own subject. So a
+/// card the cache leaves out is looked up again in a fresh copy first: a
+/// card flagged here and rewritten on the PC since (a new rev, so the flag
+/// no longer counts) held every next card while nothing opened (kuhy,
+/// 2026-12-24).
 Future<List<ReviewItem>> gateItems({
   required Catalog catalog,
   required EventLog events,
@@ -148,21 +155,52 @@ Future<List<ReviewItem>> gateItems({
   required DateTime now,
 }) async {
   await _pull(events);
-  final subjects = await catalog.cached();
-  final infos = cardInfos(subjects.values);
-  final folded = fold(await events.all(), infos);
+  final all = await events.all();
+  final keys = [
+    for (final id in cards)
+      if (id.contains('/')) id else '$subject/$id',
+  ];
+  var subjects = await catalog.cached();
+  var infos = cardInfos(subjects.values);
+  var folded = fold(all, infos);
+  bool leftOut(String key) =>
+      (infos[key]?.suspended ?? true) || folded.flagged.contains(key);
+  final stale = {
+    for (final key in keys)
+      if (leftOut(key)) subjectOf(key),
+  };
+  if (stale.isNotEmpty) {
+    subjects = {...subjects, ...await _fresh(catalog, stale)};
+    infos = cardInfos(subjects.values);
+    folded = fold(all, infos);
+  }
   bool open(String key) {
     final memory = folded.scheduled[key];
-    if (memory == null || folded.flagged.contains(key)) return false;
-    if (infos[key]?.suspended ?? true) return false;
+    if (memory == null || leftOut(key)) return false;
     return !folded.reviewed.contains(key) || !memory.due.isAfter(now);
   }
 
-  String key(String id) => id.contains('/') ? id : '$subject/$id';
   return [
-    for (final id in cards)
-      if (open(key(id))) ?_item(subjects, key(id)),
+    for (final key in keys)
+      if (open(key)) ?_item(subjects, key),
   ];
+}
+
+// Subjects [ids] as they are now; one that cannot be read (offline) is left
+// out, so its cached copy still serves.
+Future<Map<String, SubjectData>> _fresh(
+  Catalog catalog,
+  Set<String> ids,
+) async {
+  final found = <String, SubjectData>{};
+  for (final id in ids) {
+    try {
+      if (await catalog.fetch(id) case final s?) found[id] = s;
+    } on Exception catch (error) {
+      log('subject $id not refreshed', level: 800, error: error);
+    }
+  }
+  return found;
 }
 
 // The newest events of every device; offline, the cached log still serves.

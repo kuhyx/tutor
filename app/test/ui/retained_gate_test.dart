@@ -73,6 +73,60 @@ Future<void> _settle(WidgetTester t) async {
   }
 }
 
+const _x = 'tutor/v1-e2e/subjects/taste/cards/x';
+
+/// The PC's refusal of the car's next card while taste/x is due.
+const Map<String, Object> _held = {
+  'subject_id': 'car',
+  'subject_title': 'How a car works',
+  'next': 'reviews_due',
+  'due_at': 1,
+  'retained_due': 1,
+  'gate_cards': ['taste/x'],
+  'gate_unchecked': <String>[],
+  'writing': false,
+};
+
+/// Opens the car Session and answers its request with [_held].
+Future<void> _refuse(
+  WidgetTester t,
+  FakeRtdb db,
+  FakeStream stream,
+  TutorServices s,
+) async {
+  await pumpScreen(
+    t,
+    SessionScreen(
+      services: s,
+      subject: 'car',
+      resume: true,
+      now: () => DateTime.fromMillisecondsSinceEpoch(fixtureNow),
+    ),
+    settle: false,
+  );
+  await sent(t);
+  await answer(
+    t,
+    db,
+    stream,
+    code: 'no_card_left',
+    extra: _held,
+    settle: false,
+  );
+  await _settle(t);
+}
+
+/// Flags taste/x at rev 1, on this device.
+Future<void> _flagX(TutorServices s) => s.events.record(
+  FlagEvent(
+    subject: 'taste',
+    card: 'x',
+    at: _month + 1000,
+    rev: 1,
+    reason: 'too much at once',
+  ),
+);
+
 void main() {
   test("the refusal: how many finished subjects' cards hold it", () {
     final one = Blocked.fromResult({
@@ -183,37 +237,42 @@ void main() {
 
   testWidgets("a retained refusal opens those cards' review inline", (t) async {
     final (db, stream, s) = await _setUp();
-    await pumpScreen(
-      t,
-      SessionScreen(
-        services: s,
-        subject: 'car',
-        resume: true,
-        now: () => DateTime.fromMillisecondsSinceEpoch(fixtureNow),
-      ),
-      settle: false,
-    );
-    await sent(t);
+    await _refuse(t, db, stream, s);
+    expect(controlByLabel('Review: Product taste'), findsOneWidget);
+    expect(find.text('What is taste?'), findsOneWidget);
+  });
+
+  // kuhy, 2026-12-24: "no matter what button i click it thinks and then it
+  // does nothing": the due card was flagged here, then rewritten on the PC.
+  testWidgets('a flagged card the PC rewrote opens, newest text', (t) async {
+    final (db, stream, s) = await _setUp();
+    await _flagX(s);
+    db.root = setAt(db.root, '$_x/rev', 2);
+    db.root = setAt(db.root, '$_x/front', 'Taste, rewritten?');
+    await _refuse(t, db, stream, s);
+    expect(controlByLabel('Review: Product taste'), findsOneWidget);
+    expect(find.text('Taste, rewritten?'), findsOneWidget);
+  });
+
+  testWidgets('nothing to open even so: it names the subject that waits', (
+    t,
+  ) async {
+    final (db, stream, s) = await _setUp();
+    await _flagX(s); // the PC has not seen the flag yet
+    await _refuse(t, db, stream, s);
+    expect(find.text('Product taste'), findsNothing); // asked once more
     await answer(
       t,
       db,
       stream,
       code: 'no_card_left',
-      extra: const {
-        'subject_id': 'car',
-        'subject_title': 'How a car works',
-        'next': 'reviews_due',
-        'due_at': 1,
-        'retained_due': 1,
-        'gate_cards': ['taste/x'],
-        'gate_unchecked': <String>[],
-        'writing': false,
-      },
+      extra: _held,
       settle: false,
     );
     await _settle(t);
-    expect(controlByLabel('Review: Product taste'), findsOneWidget);
-    expect(find.text('What is taste?'), findsOneWidget);
+    expect(controlByLabel('Review: Product taste'), findsNothing);
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('Product taste'), findsOneWidget);
   });
 
   testWidgets('read mode held: one glyph opens the due queue', (t) async {

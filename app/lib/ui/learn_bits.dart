@@ -60,8 +60,15 @@ class GlyphEmpty extends StatelessWidget {
   );
 }
 
-/// A transient icon-only snack: [kind] glyph on a tinted chip.
-void showCueSnack(BuildContext context, CueKind kind, String semanticLabel) {
+/// A transient snack without sentences: [kind]'s glyph (or [icon]) on a
+/// tinted chip, then [trailing] (content only, such as a subject's title).
+void showCueSnack(
+  BuildContext context,
+  CueKind kind,
+  String semanticLabel, {
+  IconData? icon,
+  List<Widget> trailing = const [],
+}) {
   ScaffoldMessenger.maybeOf(context)
     ?..hideCurrentSnackBar()
     ..showSnackBar(
@@ -73,7 +80,12 @@ void showCueSnack(BuildContext context, CueKind kind, String semanticLabel) {
             : const Duration(seconds: 3),
         content: Align(
           alignment: Alignment.centerLeft,
-          child: CueChip(kind: kind, semanticLabel: semanticLabel),
+          child: CueChip(
+            kind: kind,
+            semanticLabel: semanticLabel,
+            icon: icon,
+            trailing: trailing,
+          ),
         ),
       ),
     );

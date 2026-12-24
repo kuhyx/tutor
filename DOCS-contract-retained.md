@@ -63,6 +63,9 @@ nothing there).
 - The gate review (`throughGate`, `gateItems`) takes a `subject/card` key as
   another subject's card: the refusal opens the retained cards' review inline
   (titled after their subject); passing them resends the request.
+- The app may hold an old copy of a gate card.
+- So `gateItems` gets a new copy of a card it would skip.
+- The app shows the name of the subject if it finds no card.
 - Home: while held, the main (filled) button is "Review retained cards (N)"
   (`HomeSnapshot.retainedDue`), opening Review on those cards only
   (`dueItems(retainedOnly: true)`); the session button stays, not filled.

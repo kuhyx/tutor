@@ -5,18 +5,23 @@
 /// without Claude (`gate_unchecked`) pass by its check only: when they are
 /// all that is left, the list of them opens instead and nothing is resent.
 /// The retained gate (`retained_due`) rides on the same review: its cards
-/// are other subjects' (`subject/card` keys) and come first.
+/// are other subjects' (`subject/card` keys) and come first. A refusal that
+/// opens nothing is never silent: a snack names the subject that waits.
 library;
 
 import 'dart:developer';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
+import 'package:tutor/log/fsrs_fold.dart' show subjectOf;
 import 'package:tutor/relay/blocked.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/review/review_items.dart';
+import 'package:tutor/ui/learn_bits.dart';
 import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/session/unchecked_gate.dart';
+import 'package:tutor/widgets/cue_chip.dart';
 
 /// What became of a gate review.
 enum GateOutcome {
@@ -119,10 +124,49 @@ Future<RelayStatus> throughGate(
     // Left early: the review glyph stays. Empty twice: the worker still
     // has not seen the ratings; the glyph stays rather than loop.
     if (outcome == GateOutcome.left || outcome == GateOutcome.held) break;
-    if (outcome == GateOutcome.empty && round > 0) break;
+    if (outcome == GateOutcome.empty && round > 0) {
+      final waiting = await _waitingIn(s, blocked, hint: hint);
+      if (context.mounted) _sayWaiting(context, blocked, waiting);
+      break;
+    }
     await flushRatings(s);
     if (!context.mounted) break;
     status = await send();
   }
   return status;
 }
+
+// The title of the subject whose card [blocked] waits for: the first gate
+// card's own (`subject/card`, the retained gate), else the refusal's.
+Future<String?> _waitingIn(
+  TutorServices s,
+  Blocked blocked, {
+  String? hint,
+}) async {
+  final subjects = await s.catalog.cached();
+  final first = blocked.gateCards.first;
+  final id = first.contains('/')
+      ? subjectOf(first)
+      : blocked.subjectId(subjects, hint: hint);
+  return subjects[id]?.meta.title ?? blocked.subjectTitle;
+}
+
+// The review glyph beside the waiting subject's title: before, the button
+// spun and came back as it was, saying nothing (kuhy, 2026-12-24).
+void _sayWaiting(BuildContext context, Blocked blocked, String? title) =>
+    showCueSnack(
+      context,
+      CueKind.blocked,
+      '${blocked.text()} ${title ?? 'It'} is not ready here yet; try again '
+      'in a moment.',
+      icon: Icons.style,
+      trailing: [
+        if (title != null)
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.sm),
+              child: Text(title),
+            ),
+          ),
+      ],
+    );

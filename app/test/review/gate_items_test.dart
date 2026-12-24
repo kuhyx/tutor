@@ -169,4 +169,71 @@ void main() {
     );
     expect(items.map((i) => i.cardId), ['a', 'b', 'c']);
   });
+
+  // kuhy, 2026-12-24: he flagged a card, the PC rewrote it (rev 2, so the
+  // flag no longer counts) and held the next card for it; the phone still
+  // had rev 1, saw a flagged card and opened nothing, on every tap.
+  group('gate review: a card only the cached catalog leaves out', () {
+    void online(Map<String, Object?> cards) => db.root = setAt(
+      db.root,
+      'tutor/v1-e2e/subjects/car',
+      {'meta': subjectMeta, 'cards': cards},
+    );
+    Future<List<ReviewItem>> gate(List<String> cards) => gateItems(
+      catalog: catalog,
+      events: events,
+      subject: 'car',
+      cards: cards,
+      now: _t0.add(const Duration(minutes: 5)),
+    );
+    Future<void> flag(String c) => events.record(
+      FlagEvent(
+        subject: 'car',
+        card: c,
+        at: _t0.millisecondsSinceEpoch + 1000,
+        rev: 1,
+        reason: 'too much at once',
+      ),
+    );
+
+    test('flagged, then rewritten: fetched and shown as rewritten', () async {
+      await flag('a');
+      online({
+        'a': {..._in('m', 1), 'rev': 2, 'front': 'Rewritten?'},
+        'b': _in('m', 2),
+      });
+      final items = await gate(const ['b', 'a']);
+      expect(items.map((i) => i.cardId), ['b', 'a']);
+      expect(items.last.card.rev, 2);
+      expect(items.last.card.front, 'Rewritten?');
+    });
+
+    test('a card this device never saw is fetched', () async {
+      final log = getAt(db.root, 'tutor/v1-e2e/log/$_pc')! as Map;
+      db.root = setAt(db.root, 'tutor/v1-e2e/log/$_pc', {
+        ...log.cast<String, Object?>(),
+        '01JA0000000000000000000009': {
+          'k': 'taught',
+          's': 'car',
+          'c': 'new',
+          'at': _t0.millisecondsSinceEpoch,
+        },
+      });
+      online({'new': _in('m', 9)});
+      expect((await gate(const ['new'])).map((i) => i.cardId), ['new']);
+    });
+
+    test('flagged at its newest rev: still left out', () async {
+      await flag('a');
+      online({'a': _in('m', 1), 'b': _in('m', 2)});
+      expect((await gate(const ['a', 'b'])).map((i) => i.cardId), ['b']);
+    });
+
+    test('offline: the cached catalog still serves', () async {
+      await flag('a');
+      await events.pull();
+      db.offline = true;
+      expect((await gate(const ['a', 'b'])).map((i) => i.cardId), ['b']);
+    });
+  });
 }
