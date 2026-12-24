@@ -76,6 +76,24 @@ void main() {
       expect(track.total, 6);
     });
 
+    test('a step that is over hands on to the next one', () {
+      final plan = LoadTrack(Steps.plan)..at(LoadStep.send);
+      final track = LoadTrack(three, parent: plan)..passed(LoadStep.queue);
+      expect(track.step, LoadStep.send, reason: 'queue does not run yet');
+      track.passed(LoadStep.send);
+      expect(track.step, LoadStep.queue);
+      expect(plan.step, LoadStep.queue);
+      track
+        ..at(LoadStep.claim)
+        ..passed(LoadStep.claim);
+      expect(track.step, LoadStep.claim, reason: 'the last step stays');
+      final over = LoadTrack(three)
+        ..done()
+        ..passed(LoadStep.send);
+      expect(over.step, LoadStep.send);
+      expect((LoadTrack(const [])..passed(LoadStep.send)).step, isNull);
+    });
+
     test('once done it stands still', () {
       final track = LoadTrack(three)
         ..done()
