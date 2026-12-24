@@ -163,6 +163,52 @@ def test_startup_backfills_every_module_once(tmp_path: Path) -> None:
     assert sorted(_flips(tmp_path)) == sorted(want)
 
 
+def _signed_elsewhere(module: str, *, done: bool, at: float) -> dict[str, Any]:
+    """A row of the other PC, which has another key."""
+    detail = {"subject": LC, "module": module, "done": done, "at": at}
+    row: dict[str, Any] = {"kind": "module_state", "entry_id": f"state:{LC}:{module}:9"}
+    row |= {"day": "2027-01-15", "detail": detail}
+    return row | {"hmac": str(earned_time.entry_signature(row, b"other pc"))}
+
+
+def test_startup_signs_again_what_the_other_pc_signed_last(tmp_path: Path) -> None:
+    """Else its rows stay the newest, and the guard could not check the file."""
+    ctx, _, _ = _lc(tmp_path, a0=card("a", 0), b0=card("b", 0))
+    _taught(ctx, "a0")
+    path = tmp_path / "module_state.json"
+    module_state.backfill(tmp_path, 100.0)
+    ours = [r for r in _rows(tmp_path) if r["detail"]["subject"] == LC]
+    assert [r["detail"]["module"] for r in ours] == ["a", "b"]
+    theirs = [
+        _signed_elsewhere("a", done=True, at=200.0),
+        _signed_elsewhere("b", done=False, at=50.0),  # older than ours: no matter
+    ]
+    noise: list[object] = ["junk", {"kind": "module_state", "detail": {"at": "x"}}]
+    path.write_text(json.dumps({"version": 1, "entries": [*ours, *theirs, *noise]}))
+
+    module_state.record(tmp_path, LC, 250.0)  # an event is no start: no flip, no row
+    assert len(_rows(tmp_path)) == 6
+    module_state.backfill(tmp_path, 300.0)
+    (again,) = _rows(tmp_path)[6:]
+    assert (again["detail"]["module"], again["detail"]["done"]) == ("a", True)
+    assert again["detail"]["at"] == 300.0
+    assert earned_time.verified(again, KEY)
+    module_state.backfill(tmp_path, 400.0)  # a second start writes nothing
+    assert len(_rows(tmp_path)) == 7
+
+
+def test_a_row_from_the_future_is_not_chased(tmp_path: Path) -> None:
+    """No row of now can replace it, so each start would add one more."""
+    ctx, _, _ = _lc(tmp_path, a0=card("a", 0))
+    _taught(ctx, "a0")
+    module_state.backfill(tmp_path, 100.0)
+    rows = [*_rows(tmp_path), _signed_elsewhere("a", done=True, at=9e9)]
+    path = tmp_path / "module_state.json"
+    path.write_text(json.dumps({"version": 1, "entries": rows}))
+    module_state.backfill(tmp_path, 300.0)
+    assert _rows(tmp_path) == rows
+
+
 def test_an_unverified_row_is_not_the_latest(tmp_path: Path) -> None:
     ctx, _, src = _lc(tmp_path, a0=card("a", 0))
     path = tmp_path / "module_state.json"

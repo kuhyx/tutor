@@ -31,7 +31,7 @@ import re
 from typing import TYPE_CHECKING, Any, Final
 
 from tutor import rework_context as rc
-from tutor.curriculum import module_state
+from tutor.curriculum import module_rows
 from tutor.postmortem import signed
 
 if TYPE_CHECKING:
@@ -268,7 +268,7 @@ def settle(solves: list[Solve]) -> list[Solve]:
 
 def theory_done_at(root: Path, subject: str, modules: tuple[str, ...]) -> float | None:
     """When the unit's theory was first done: the latest module's first ``done``."""
-    rows = signed.verified_rows(root / "module_state.json", module_state.KIND)
+    rows = signed.verified_rows(root / "module_state.json", module_rows.KIND)
     firsts: dict[str, float] = {}
     for row in rows or []:
         d = row.get("detail") or {}

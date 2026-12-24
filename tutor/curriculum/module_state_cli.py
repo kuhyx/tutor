@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from tutor.curriculum import module_state
+from tutor.curriculum import module_rows, module_state
 from tutor.ledger_io import default_paths, read_key, read_rows
 from tutor.store import data_dir
 
@@ -23,7 +23,7 @@ def lines(root: Path, subject: str) -> list[str]:
     key = read_key(default_paths().key_file)
     path = root / "module_state.json"
     rows = read_rows(path) if key is not None and path.exists() else []
-    signed = module_state.latest(rows, key) if key is not None else {}
+    signed = module_rows.latest(rows, key) if key is not None else {}
     out = []
     for module, status in module_state.statuses(root, subject).items():
         was = signed.get((subject, module))

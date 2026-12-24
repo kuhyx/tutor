@@ -83,8 +83,10 @@ Rows are written only for the three subjects of the LeetCode course:
 - Startup (`python -m tutor`, `python -m tutor worker`) runs
   `Engine.record_module_states()`: every plan module of the three subjects
   with no verified row gets its current truth, done or not, and any module
-  whose truth drifted (a change made outside a `Context`) gets a row. A second
-  start writes nothing.
+  whose truth drifted (a change made outside a `Context`) gets a row. So does a
+  module whose newest row fails its signature: the other PC signed it (the
+  failover), and the guard can not check the file until a later row of this PC
+  replaces it. A second start writes nothing.
 - The writer holds `module_state.lock` while it reads, decides and appends.
 - A failure (no signing key, an unreadable or corrupt file) logs a warning and
   writes nothing. It never reaches teaching: the event or commit it follows has

@@ -24,7 +24,7 @@ has already landed.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime
 import json
 import logging
 import os
@@ -32,11 +32,10 @@ from pathlib import Path
 import tempfile
 from typing import TYPE_CHECKING, Any, Final
 
-import earned_time
-
 from tutor.curriculum import review_due
 from tutor.curriculum.eventlog import EventLog
 from tutor.curriculum.fold import fold
+from tutor.curriculum.module_rows import latest, shadowed, signed_row
 from tutor.curriculum.subject_store import SubjectStore
 from tutor.ledger_io import (
     LedgerError,
@@ -61,7 +60,6 @@ SUBJECTS: Final = frozenset(
         "mysql-8-for-timed-sql-coding-tests-joins-and",
     }
 )
-KIND: Final = "module_state"
 VERSION: Final = 1
 _TEACHING: Final = frozenset({"taught", "untaught", "review", "flag"})
 HELD_FILE: Final = "module_held.json"  # display-only, unsigned (C2 "Held")
@@ -191,49 +189,13 @@ def truth(root: Path, subject: str) -> dict[str, bool]:
     return {m: s.done for m, s in statuses(root, subject).items()}
 
 
-def _latest(rows: list[object], key: bytes) -> dict[tuple[str, str], bool]:
-    """(subject, module) -> ``done`` of its last verified row, in file order."""
-    out: dict[tuple[str, str], bool] = {}
-    for row in rows:
-        if not isinstance(row, dict) or row.get("kind") != KIND:
-            continue
-        detail = row.get("detail")
-        if isinstance(detail, dict) and earned_time.verified(row, key):
-            ref = (str(detail.get("subject")), str(detail.get("module")))
-            out[ref] = detail.get("done") is True
-    return out
-
-
-def latest(rows: list[object], key: bytes) -> dict[tuple[str, str], bool]:
-    """Public :func:`_latest`: what leetcode-guard reads, per (subject, module)."""
-    return _latest(rows, key)
-
-
-def _row(
-    rows: list[object], ref: tuple[str, str], *, done: bool, at: float, key: bytes
-) -> dict[str, Any]:
-    """The signed row; ``n`` counts every row of ``ref``, verified or not."""
-    prefix = f"state:{ref[0]}:{ref[1]}:"
-    n = 1 + sum(
-        isinstance(r, dict) and str(r.get("entry_id", "")).startswith(prefix)
-        for r in rows
-    )
-    row: dict[str, Any] = {
-        "kind": KIND,
-        "entry_id": f"{prefix}{n}",
-        "day": datetime.fromtimestamp(at, tz=UTC).astimezone().date().isoformat(),
-        "detail": {"subject": ref[0], "module": ref[1], "done": done, "at": at},
-    }
-    row["hmac"] = str(earned_time.entry_signature(row, key))
-    return row
-
-
 def reconcile(
     root: Path, subject: str, at: float, *, backfill_all: bool = False
 ) -> list[dict[str, Any]]:
     """Append a row for each module whose truth differs from its latest row.
 
-    ``backfill_all`` also writes the truth of a module with no verified row yet.
+    ``backfill_all`` also writes the truth of a module with no verified row yet,
+    and again that of a :func:`shadowed` one.
     Returns the rows written.
 
     Raises:
@@ -246,20 +208,22 @@ def reconcile(
     path = root / "module_state.json"
     with exclusive(root / "module_state.lock"):
         rows = read_rows(path)
-        latest = _latest(rows, key)
+        signed = latest(rows, key)
+        again = shadowed(rows, key, at) if backfill_all else set()
         fresh: list[dict[str, Any]] = []
         held: dict[str, dict[str, list[str]]] = {}
         for module, status in statuses(root, subject).items():
-            was = latest.get((subject, module))
+            was = signed.get((subject, module))
             # Signed done stays done while every live card is taught; a flip
             # to done also needs a review of every taught card (the gate).
             done = status.done if was is True or not REVIEW_GATE else status.ready
             if not done and status.live:  # no cards yet: nothing holds it
                 held[module] = status.held()
-            if was == done or (was is None and not done and not backfill_all):
-                continue  # no flip (no row already reads as not done)
             ref = (subject, module)
-            fresh.append(_row([*rows, *fresh], ref, done=done, at=at, key=key))
+            no_flip = was == done or (was is None and not done and not backfill_all)
+            if no_flip and ref not in again:
+                continue  # no row already reads as not done
+            fresh.append(signed_row([*rows, *fresh], ref, done=done, at=at, key=key))
         if fresh:
             write_rows(path, [*rows, *fresh], version=VERSION)
         _write_held(root, subject, held)
