@@ -109,8 +109,13 @@ cmd_build() {
         echo "e2e web build is current"
         return 0
     fi
-    CAP_CPU_PCT=50 CAP_MEM=4G "$HOME/.claude/scripts/capped.sh" fvm flutter build web \
-        "${BUILD_FLAGS[@]}"
+    # The board's build slot is taken outside the cap: a wait for it is no build
+    # time (a build that queued 37 s was cut mid-compile, 2026-12-24). Exit 75 =
+    # still queued: the same command again keeps the place.
+    local queue; queue="$(dirname "$(command -v fvm)")/../buildlock.sh"
+    local -a slot=(); [[ -x "$queue" ]] && slot=("$queue")
+    CAP_CPU_PCT=50 CAP_MEM=4G "${slot[@]}" env "$HOME/.claude/scripts/capped.sh" fvm flutter \
+        build web "${BUILD_FLAGS[@]}"
     printf '%s\n' "$want" > "$stamp"
 }
 
