@@ -281,6 +281,7 @@ class MonthDayCell extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(2),
+        // one-look: a calendar day; fill and line say met, missed, picked
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppSpacing.xs),

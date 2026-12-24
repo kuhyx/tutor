@@ -71,28 +71,22 @@ class ThinkingGlyph extends StatelessWidget {
       expanded: open,
       semanticLabel: traceHeader(steps),
       onTap: onToggle,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        onTap: onToggle,
-        child: Padding(
-          // The live panel's header keeps its old, flush-left padding.
-          padding: leading == null
-              ? const EdgeInsets.all(AppSpacing.xs)
-              : const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (leading case final l?) ...[
-                l,
-                const SizedBox(width: AppSpacing.xs),
-              ],
-              Icon(Icons.psychology_outlined, size: 18, color: muted),
-              if (research > 0) ...[
-                const SizedBox(width: AppSpacing.xs),
-                CountBadge(research, icon: Icons.search),
-              ],
+      child: TextButton(
+        style: AppButton.small,
+        onPressed: onToggle,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (leading case final l?) ...[
+              l,
+              const SizedBox(width: AppSpacing.xs),
             ],
-          ),
+            Icon(Icons.psychology_outlined, size: 18, color: muted),
+            if (research > 0) ...[
+              const SizedBox(width: AppSpacing.xs),
+              CountBadge(research, icon: Icons.search),
+            ],
+          ],
         ),
       ),
     );

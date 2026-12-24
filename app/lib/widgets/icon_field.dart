@@ -14,7 +14,7 @@ InputDecoration iconDecoration(
   prefixIcon: Icon(icon),
   suffixIcon: suffixIcon,
   isDense: dense,
-  border: border ?? const OutlineInputBorder(),
+  border: border,
 );
 
 /// Gives the text field [child] the spoken label [semanticLabel], merged

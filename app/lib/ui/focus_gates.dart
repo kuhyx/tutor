@@ -57,16 +57,18 @@ class DateField extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: InputDecorator(
-      decoration: InputDecoration(
-        labelText: label,
-        suffixIcon: const Icon(Icons.event),
-      ),
-      child: Text(text),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      // one-look: the tap target of a field drawn by the theme
+      InkWell(
+        onTap: onTap,
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: label,
+            suffixIcon: const Icon(Icons.event),
+          ),
+          child: Text(text),
+        ),
+      );
 }
 
 /// A whole-number field.

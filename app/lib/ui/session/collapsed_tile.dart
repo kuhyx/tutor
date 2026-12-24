@@ -46,16 +46,13 @@ class _CollapsedTileState extends State<CollapsedTile> {
     return Semantics(
       button: true,
       label: _semanticLabel,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
+      child: AppCard(
         onTap: () => setState(() => _open = true),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: AppSpacing.md),
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
+        margin: const EdgeInsets.only(bottom: AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        // Full width, as a message is.
+        child: SizedBox(
+          width: double.infinity,
           // No chevron (kuhy, 2026-11-10): the whole tile is the tap.
           child: ContentText.rich(
             TextSpan(

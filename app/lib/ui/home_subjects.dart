@@ -128,23 +128,20 @@ class CompletedTile extends StatelessWidget {
     semanticLabel: completedLabel(count, shown: shown),
     button: true,
     onTap: onPressed,
-    child: Card(
+    child: AppCard(
       key: const ValueKey('completed-tile'),
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      color: shown ? Theme.of(context).colorScheme.secondaryContainer : null,
-      child: InkWell(
-        onTap: onPressed,
-        child: Center(
-          child: CountBadge.on(
-            Icon(
-              shown ? Icons.verified : Icons.verified_outlined,
-              size: 40,
-              color: AppPalette.success,
-            ),
-            count: count,
+      selected: shown,
+      onTap: onPressed,
+      padding: EdgeInsets.zero,
+      child: Center(
+        child: CountBadge.on(
+          Icon(
+            shown ? Icons.verified : Icons.verified_outlined,
+            size: 40,
             color: AppPalette.success,
           ),
+          count: count,
+          color: AppPalette.success,
         ),
       ),
     ),

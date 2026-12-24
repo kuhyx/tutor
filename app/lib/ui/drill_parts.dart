@@ -12,16 +12,6 @@ import 'package:tutor/widgets/date_num.dart';
 import 'package:tutor/widgets/math_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
-/// Thumb-sized: 48 high (the phone page counts it, `tutor/drill_fit.py`),
-/// horizontal padding twice the vertical.
-final ButtonStyle drillButton = FilledButton.styleFrom(
-  minimumSize: const Size.fromHeight(kDrillOptionMin),
-  padding: const EdgeInsets.symmetric(
-    horizontal: AppSpacing.lg,
-    vertical: AppSpacing.sm + AppSpacing.xs,
-  ),
-);
-
 /// An option button's least height (`OPTION_MIN` in `tutor/drill_fit.py`).
 const double kDrillOptionMin = 48;
 
@@ -71,15 +61,12 @@ class DrillOption extends StatelessWidget {
           Icon(mark! ? Icons.check : Icons.close, color: AppPalette.onFill),
       ],
     );
+    // A graded (disabled) option keeps its right or wrong colour.
+    // one-look: the text width is counted by tutor/drill_fit.py
     final style =
         (fill == null ? OutlinedButton.styleFrom : FilledButton.styleFrom)(
           minimumSize: const Size.fromHeight(kDrillOptionMin),
           alignment: Alignment.centerLeft,
-          // A stadium's curve cut into the corners of a 3-4 line option on
-          // the Pixel (C17); a rounded rectangle keeps the text inside.
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: kDrillOptionPad,
@@ -105,32 +92,17 @@ class DrillBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final at = gone.until;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: AppPalette.warning,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: SpokenLabel(
-        semanticLabel: gone.banner,
-        liveRegion: true,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(unavailableIcon(gone.kind), color: AppPalette.onFill),
-            if (at != null) ...[
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                clockNum(DateTime.fromMillisecondsSinceEpoch(at * 1000)),
-                style: const TextStyle(color: AppPalette.onFill, fontSize: 14),
-              ),
-            ],
-          ],
-        ),
-      ),
+    final icon = unavailableIcon(gone.kind);
+    return SpokenLabel(
+      semanticLabel: gone.banner,
+      liveRegion: true,
+      child: at == null
+          ? AppPill.icon(icon, label: gone.banner, tone: AppPillTone.warning)
+          : AppPill(
+              clockNum(DateTime.fromMillisecondsSinceEpoch(at * 1000)),
+              icon: icon,
+              tone: AppPillTone.warning,
+            ),
     );
   }
 }
@@ -160,7 +132,6 @@ class DrillFailed extends StatelessWidget {
         button: true,
         onTap: () => unawaited(onRetry()),
         child: FilledButton(
-          style: drillButton,
           onPressed: () => unawaited(onRetry()),
           child: const Icon(Icons.refresh),
         ),

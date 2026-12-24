@@ -273,89 +273,82 @@ class UnlockRow extends StatelessWidget {
       semanticLabel: _spoken,
       button: true,
       onTap: onTap,
-      child: InkWell(
+      child: AppCard(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.sm),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppSpacing.sm),
-            border: Border.all(
-              color: selected ? AppPalette.warning : Colors.transparent,
-            ),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 96,
-                // Scales down (never overflows) under a large UI zoom.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        dateNum(day.day),
-                        style: TextStyle(
-                          fontWeight: today ? FontWeight.w700 : null,
-                        ),
+        selected: selected,
+        margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 96,
+              // Scales down (never overflows) under a large UI zoom.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      dateNum(day.day),
+                      style: TextStyle(
+                        fontWeight: today ? FontWeight.w700 : null,
                       ),
-                      if (today) ...[
-                        const SizedBox(width: AppSpacing.xs),
-                        const DueMark(DueKind.today),
-                      ],
+                    ),
+                    if (today) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      const DueMark(DueKind.today),
                     ],
-                  ),
+                  ],
                 ),
               ),
-              Expanded(
-                child: QuotaBar(day: day, widest: widest),
+            ),
+            Expanded(
+              child: QuotaBar(day: day, widest: widest),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            SizedBox(
+              width: 64,
+              child: GlyphStat(
+                day.unmet
+                    ? Icons.lock
+                    : day.required == 0
+                    ? Icons.lock_open
+                    : Icons.lock_clock,
+                '${day.required}',
+                color: needColor,
+                size: AppTextSize.title,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              SizedBox(
-                width: 64,
-                child: GlyphStat(
-                  day.unmet
-                      ? Icons.lock
-                      : day.required == 0
-                      ? Icons.lock_open
-                      : Icons.lock_clock,
-                  '${day.required}',
-                  color: needColor,
-                  size: AppTextSize.title,
-                ),
+            ),
+            SizedBox(
+              width: 56,
+              child: GlyphStat(
+                Icons.savings_outlined,
+                '${day.carry}',
+                color: muted,
               ),
-              SizedBox(
-                width: 56,
-                child: GlyphStat(
-                  Icons.savings_outlined,
-                  '${day.carry}',
-                  color: muted,
-                ),
+            ),
+            SizedBox(
+              width: 56,
+              child: GlyphStat(
+                Icons.account_balance_outlined,
+                '${day.bank}',
+                color: muted,
               ),
-              SizedBox(
-                width: 56,
-                child: GlyphStat(
-                  Icons.account_balance_outlined,
-                  '${day.bank}',
-                  color: muted,
-                ),
-              ),
-              SizedBox(
-                width: 48,
-                child: day.simulated == 0
-                    ? null
-                    : Text(
-                        signedNum(day.simulated),
-                        style: const TextStyle(color: AppPalette.warning),
-                      ),
-              ),
-            ],
-          ),
+            ),
+            SizedBox(
+              width: 48,
+              child: day.simulated == 0
+                  ? null
+                  : Text(
+                      signedNum(day.simulated),
+                      style: const TextStyle(color: AppPalette.warning),
+                    ),
+            ),
+          ],
         ),
       ),
     );

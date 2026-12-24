@@ -166,14 +166,12 @@ class AnswerBar extends StatelessWidget {
           semanticLabel: 'Show answer (Space)',
           button: true,
           onTap: run.reveal,
-          child: FilledButton(
-            onPressed: run.reveal,
-            style: FilledButton.styleFrom(
-              fixedSize: const Size(96, 40),
-              minimumSize: const Size(96, 40),
-              padding: EdgeInsets.zero,
+          child: SizedBox(
+            width: 96,
+            child: FilledButton(
+              onPressed: run.reveal,
+              child: const Icon(Icons.visibility_outlined),
             ),
-            child: const Icon(Icons.visibility_outlined),
           ),
         ),
       ],
@@ -262,7 +260,6 @@ class AnswerBar extends StatelessWidget {
 }
 
 const _gradeSize = Size(_gradeWidth, 40);
-const _gradePadding = EdgeInsets.symmetric(horizontal: AppSpacing.xs);
 
 /// One rating: its digit key and glyph, tinted; [filled] = the lead one.
 class GradeButton extends StatelessWidget {
@@ -285,7 +282,15 @@ class GradeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = gradeTint(context, grade);
+    // The lead rating is filled in its tone (easy: the theme's gold); the
+    // others carry it on their glyph.
+    final tint = filled ? null : gradeTint(context, grade);
+    final tone = switch (grade) {
+      Grade.again => AppButton.filled(AppButtonTone.danger),
+      Grade.hard => AppButton.filled(AppButtonTone.warning),
+      Grade.good => AppButton.filled(AppButtonTone.success),
+      Grade.easy => null,
+    };
     // A huge system font scales the face down to the fixed button.
     final face = FittedBox(
       fit: BoxFit.scaleDown,
@@ -294,7 +299,7 @@ class GradeButton extends StatelessWidget {
         children: [
           Text('${grade.value}'),
           const SizedBox(width: AppSpacing.xs),
-          Icon(gradeIcon(grade)),
+          Icon(gradeIcon(grade), color: tint),
         ],
       ),
     );
@@ -303,29 +308,20 @@ class GradeButton extends StatelessWidget {
       button: true,
       enabled: onPressed != null,
       onTap: onPressed,
-      child: filled
-          ? FilledButton(
-              onPressed: onPressed,
-              style: FilledButton.styleFrom(
-                backgroundColor: tint,
-                foregroundColor: AppPalette.onFill,
-                fixedSize: _gradeSize,
-                minimumSize: _gradeSize,
-                padding: _gradePadding,
+      child: SizedBox.fromSize(
+        size: _gradeSize,
+        child: filled
+            ? FilledButton(
+                onPressed: onPressed,
+                style: AppButton.small.merge(tone),
+                child: face,
+              )
+            : OutlinedButton(
+                onPressed: onPressed,
+                style: AppButton.small,
+                child: face,
               ),
-              child: face,
-            )
-          : OutlinedButton(
-              onPressed: onPressed,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: tint,
-                side: BorderSide(color: tint),
-                fixedSize: _gradeSize,
-                minimumSize: _gradeSize,
-                padding: _gradePadding,
-              ),
-              child: face,
-            ),
+      ),
     );
   }
 }

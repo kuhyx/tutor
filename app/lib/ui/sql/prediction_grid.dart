@@ -100,7 +100,6 @@ class _PredictionGridState extends State<PredictionGrid> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     Widget cell(int r, int c) => Padding(
       padding: const EdgeInsets.all(AppSpacing.xs),
       child: TextField(
@@ -111,14 +110,13 @@ class _PredictionGridState extends State<PredictionGrid> {
         style: sqlMono,
         decoration: InputDecoration(
           isDense: true,
-          border: const OutlineInputBorder(),
+          // A cell marked wrong keeps its red line: it is the answer's grade.
           enabledBorder: widget.marked.contains((r, c))
+              // one-look: marks the wrong cell
               ? const OutlineInputBorder(
                   borderSide: BorderSide(color: AppPalette.danger, width: 3),
                 )
-              : OutlineInputBorder(
-                  borderSide: BorderSide(color: scheme.outline),
-                ),
+              : null,
         ),
       ),
     );

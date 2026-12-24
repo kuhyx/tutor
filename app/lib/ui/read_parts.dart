@@ -97,9 +97,10 @@ class ReadCardView extends StatelessWidget {
         ],
       ),
     );
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: flipped ? body : InkWell(onTap: onFlip, child: body),
+    return AppCard(
+      onTap: flipped ? null : onFlip,
+      padding: EdgeInsets.zero,
+      child: body,
     );
   }
 
@@ -170,11 +171,11 @@ class ReadRateBar extends StatelessWidget {
   );
 
   Widget _button(BuildContext context, ReadRating rating) {
-    final (icon, tint, label) = switch (rating) {
-      ReadRating.again => (Icons.replay, AppPalette.danger, 'Again'),
+    final (icon, tone, label) = switch (rating) {
+      ReadRating.again => (Icons.replay, AppButtonTone.danger, 'Again'),
       ReadRating.gotIt => (
         Icons.check_circle_outline,
-        AppPalette.success,
+        AppButtonTone.success,
         'Got it',
       ),
     };
@@ -188,15 +189,8 @@ class ReadRateBar extends StatelessWidget {
       onTap: tap,
       child: FilledButton(
         onPressed: tap,
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(72),
-          backgroundColor: tint.withValues(alpha: 0.18),
-          foregroundColor: tint,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
-        ),
-        child: Icon(icon, size: 36),
+        style: AppButton.filled(tone).merge(AppButton.big),
+        child: Icon(icon),
       ),
     );
     if (l10n != null) {

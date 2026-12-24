@@ -118,6 +118,7 @@ List<Widget> interviewFields(
       ],
     ),
     if (draft.on) ...[
+      // one-look: the tap target of a field drawn by the theme
       InkWell(
         key: const ValueKey('interview-test-at'),
         onTap: () async {

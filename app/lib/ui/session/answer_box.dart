@@ -92,7 +92,6 @@ class AnswerBox extends StatelessWidget {
               ? const BoxConstraints(minWidth: kHintTarget)
               : null,
           isDense: dense,
-          border: const OutlineInputBorder(),
         ),
       ),
     );

@@ -218,7 +218,6 @@ class _DrillViewState extends State<DrillView> {
         enabled: _run.stage != DrillStage.loading,
         onTap: _next,
         child: FilledButton(
-          style: drillButton,
           onPressed: _run.stage == DrillStage.loading ? null : _next,
           child: const Icon(Icons.arrow_forward),
         ),

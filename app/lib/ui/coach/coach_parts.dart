@@ -78,25 +78,15 @@ class FoldingStatement extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        InkWell(
+        ListTile(
           key: const ValueKey('statement-header'),
           onTap: onToggle,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.description_outlined, semanticLabel: 'Task'),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: ContentText(title, overflow: TextOverflow.ellipsis),
-                ),
-                Icon(open ? Icons.expand_less : Icons.expand_more),
-              ],
-            ),
+          leading: const Icon(
+            Icons.description_outlined,
+            semanticLabel: 'Task',
           ),
+          title: ContentText(title, overflow: TextOverflow.ellipsis),
+          trailing: Icon(open ? Icons.expand_less : Icons.expand_more),
         ),
         // Flexible: shares a short phone screen instead of overflowing.
         if (open)
@@ -182,7 +172,7 @@ class ChoiceButtons extends StatelessWidget {
       spacing: AppSpacing.sm,
       children: [
         for (final c in choices)
-          FilledButton.tonal(
+          OutlinedButton(
             key: ValueKey('choice-$c'),
             onPressed: () => onPick(c),
             child: ContentText(c),

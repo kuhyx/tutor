@@ -151,11 +151,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.5.3"
-      resolved-ref: "93994789ce9ce6752df47f817b8d71093346844c"
+      ref: "design_system-v0.6.5"
+      resolved-ref: "53c3e3f62404c0c76b6d634c4a73304dbe53577c"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.5.3"
+    version: "0.6.4"
   fake_async:
     dependency: "direct dev"
     description:
@@ -405,10 +405,10 @@ packages:
     dependency: "direct main"
     description:
       name: idb_shim
-      sha256: "8dc5d730e6130dbb345e63c4f69031052e2ab5a071be107daacc87a04da75a84"
+      sha256: "9b6f2caa1509d540ae35ab1736a323349eb09fc6c782e15065c6718ed844ef29"
       url: "https://pub.dev"
     source: hosted
-    version: "2.11.5"
+    version: "2.11.7"
   image:
     dependency: transitive
     description:
@@ -822,11 +822,11 @@ packages:
     dependency: "direct main"
     description:
       path: "rtdb_relay/dart"
-      ref: "rtdb-relay-v0.2.5"
-      resolved-ref: "93994789ce9ce6752df47f817b8d71093346844c"
+      ref: "rtdb-relay-v0.2.6"
+      resolved-ref: f79cc72f6e1b16f09e9bcd11d505825b9f2964c3
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.2.5"
+    version: "0.2.6"
   sembast:
     dependency: transitive
     description:

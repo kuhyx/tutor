@@ -90,10 +90,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   child: FilledButton(
                     autofocus: true,
                     onPressed: _busy ? null : _signIn,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.square(AppSpacing.xxl + 16),
-                      shape: const CircleBorder(),
-                    ),
+                    style: AppButton.big,
                     // The Google "G" mark: one letter, not a word.
                     child: const Text(
                       'G',

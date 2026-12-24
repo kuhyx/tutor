@@ -110,7 +110,7 @@ Widget mockTaskBody({
 
 Widget _buttons(MockSession session, MockTask task, VoidCallback? onRun) => Row(
   children: [
-    FilledButton.tonal(
+    OutlinedButton(
       key: const ValueKey('run'),
       onPressed: onRun,
       child: const Icon(Icons.play_arrow, semanticLabel: 'Run'),
@@ -136,36 +136,20 @@ class _Option extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Material(
-        color: selected ? scheme.primaryContainer : scheme.surface,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: selected ? scheme.primary : scheme.outline),
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+  Widget build(BuildContext context) => AppCard(
+    key: ValueKey('opt-$i'),
+    selected: selected,
+    onTap: onTap,
+    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+    child: Row(
+      children: [
+        Icon(
+          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          size: 20,
         ),
-        child: InkWell(
-          key: ValueKey('opt-$i'),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              children: [
-                Icon(
-                  selected
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
-                  size: 20,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: ContentText(text, style: sqlMono)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: ContentText(text, style: sqlMono)),
+      ],
+    ),
+  );
 }

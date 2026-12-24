@@ -1,7 +1,7 @@
 name: tutor
 description: "Tutor: learn any subject with a PC tutor and offline spaced review."
 publish_to: 'none'
-version: 1.0.20+1
+version: 1.0.21+1
 
 environment:
   sdk: ^3.14.0
@@ -31,7 +31,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.5.3
+      ref: design_system-v0.6.5
       path: design_system
   # The rules screenshot of an interview project (Android picker / web input).
   file_picker: 13.6.3
@@ -54,7 +54,7 @@ dependencies:
       path: google_account_token
   http: 1.7.0
   # Device id and the offline event queue on web live in IndexedDB.
-  idb_shim: 2.11.5
+  idb_shim: 2.11.7
   # The report dialog's camera button on the phone (feedback attachments).
   image_picker: 1.2.4
   intl: 0.20.3
@@ -74,7 +74,7 @@ dependencies:
   rtdb_relay:
     git:
       url: https://github.com/kuhyx/utils
-      ref: rtdb-relay-v0.2.5
+      ref: rtdb-relay-v0.2.6
       path: rtdb_relay/dart
   shared_preferences: 2.5.6
   # Source links and picture attribution open in the browser.

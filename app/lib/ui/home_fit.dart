@@ -171,13 +171,10 @@ class _NewTile extends StatelessWidget {
       semanticLabel: 'New subject',
       button: true,
       onTap: open,
-      child: Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: open,
-          child: const Center(child: Icon(Icons.add, size: 40)),
-        ),
+      child: AppCard(
+        onTap: open,
+        padding: EdgeInsets.zero,
+        child: const Center(child: Icon(Icons.add, size: 40)),
       ),
     );
   }

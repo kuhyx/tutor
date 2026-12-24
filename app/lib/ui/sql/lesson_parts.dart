@@ -48,29 +48,19 @@ class PinnedTables extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        InkWell(
+        ListTile(
           key: const ValueKey('tables-header'),
           onTap: onToggle,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.table_chart_outlined, semanticLabel: 'Tables'),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: ContentText(
-                    tables.map((t) => t.name).join(', '),
-                    overflow: TextOverflow.ellipsis,
-                    style: sqlMono,
-                  ),
-                ),
-                Icon(open ? Icons.expand_less : Icons.expand_more),
-              ],
-            ),
+          leading: const Icon(
+            Icons.table_chart_outlined,
+            semanticLabel: 'Tables',
           ),
+          title: ContentText(
+            tables.map((t) => t.name).join(', '),
+            overflow: TextOverflow.ellipsis,
+            style: sqlMono,
+          ),
+          trailing: Icon(open ? Icons.expand_less : Icons.expand_more),
         ),
         if (open)
           Flexible(

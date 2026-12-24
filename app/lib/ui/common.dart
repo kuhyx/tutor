@@ -68,15 +68,12 @@ class LinkText extends StatelessWidget {
   final String url;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: () => openLink(url),
+  Widget build(BuildContext context) => TextButton(
+    style: AppButton.small,
+    onPressed: () => openLink(url),
     child: ContentText(
       label,
-      style: TextStyle(
-        fontSize: AppTextSize.caption,
-        decoration: TextDecoration.underline,
-        color: Theme.of(context).colorScheme.primary,
-      ),
+      style: const TextStyle(decoration: TextDecoration.underline),
     ),
   );
 }

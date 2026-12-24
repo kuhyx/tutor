@@ -119,8 +119,11 @@ class GlyphButton extends StatelessWidget {
     if (n != null) glyph = CountBadge.on(glyph, count: n, color: tint);
     final t = target;
     // A dense target: exactly t x t, no padding up to the 48 dp default.
+    // The dense square is for rows the phone layout has no 48 dp for; the
+    // fill is a state colour (refused count). Corner and size else: theme.
     final style = t == null && tint == null
         ? null
+        // one-look: dense square, state fill
         : IconButton.styleFrom(
             backgroundColor: filled ? tint : null,
             fixedSize: t == null ? null : Size.square(t),
