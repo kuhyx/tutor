@@ -186,6 +186,56 @@ def test_a_failed_republish_is_logged_and_the_window_still_opens(
     assert "--app=" in _text(tmp_path / "browser.log")
 
 
+def _other_pc(tmp_path: Path) -> dict[str, str]:
+    """The failover's files of the PC that does not run the tutor now."""
+    drop_in = tmp_path / ".config/systemd/user/tutor.service.d/failover.conf"
+    drop_in.parent.mkdir(parents=True)
+    drop_in.touch()
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    return {"XDG_RUNTIME_DIR": str(runtime)}
+
+
+def _start(tmp_path: Path, **extra: str) -> tuple[list[str], str]:
+    """Run run.sh with no server up until systemctl is called; its calls."""
+    bindir, calls = tmp_path / "bin", tmp_path / "systemctl.log"
+    bindir.mkdir()
+    (tmp_path / ".local/lib/tutor-live/current").mkdir(parents=True)
+    _stub(bindir / "curl", f'grep -q start "{calls}"')
+    _stub(bindir / "systemctl", f'echo "$@" >> "{calls}"')
+    done = subprocess.run(
+        [str(RUN), "--no-open"],
+        env={"PATH": f"{bindir}:/usr/bin:/bin", "HOME": str(tmp_path), **extra},
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    return _text(calls).splitlines(), done.stdout
+
+
+def test_the_tutor_of_the_other_pc_comes_through_the_tunnel(tmp_path: Path) -> None:
+    """kuhy, 2026-12-24: the lock's Open did nothing here, the main PC had it."""
+    calls, said = _start(tmp_path, **_other_pc(tmp_path))
+    assert calls == ["--user restart tutor-peer.service"]
+    assert "from the other PC" in said
+
+
+def test_the_pc_that_took_over_starts_its_own(tmp_path: Path) -> None:
+    env = _other_pc(tmp_path)
+    active = Path(env["XDG_RUNTIME_DIR"]) / "failover" / "active"
+    active.parent.mkdir()
+    active.touch()
+    calls, _ = _start(tmp_path, **env)
+    assert calls == ["--user cat tutor.service", "--user start tutor.service"]
+
+
+def test_the_old_copy_here_is_not_republished(tmp_path: Path) -> None:
+    env = _other_pc(tmp_path)
+    assert _heal(tmp_path, "--route", "/review/s/m", **env) == []
+
+
 def test_the_default_interpreter_is_the_one_the_service_runs() -> None:
     """The frozen release has no .venv: run.sh must name tutor.service's python."""
     unit = (RUN.parent / "systemd" / "tutor.service").read_text(encoding="utf-8")

@@ -26,7 +26,7 @@ from starlette.responses import (
 )
 from starlette.routing import Route
 
-from tutor import delivery, diagrams, images, webapp
+from tutor import delivery, diagrams, images, signed_state, webapp
 from tutor.engine import Engine
 from tutor.local_guard import LocalGuard
 from tutor.outage import ClaudeUnavailableError
@@ -91,6 +91,7 @@ def create_app(
         Route("/api/message", message, methods=["POST"]),
         Route("/api/stop", stop, methods=["POST"]),
         Route("/media/{name}", media),
+        signed_state.route(),  # the other PC's locks (tutor/peer.py)
         # The Flutter client (desktop: Chrome --app window).
         *webapp.webapp_routes(*webapp.paths_from_env()),
     ]

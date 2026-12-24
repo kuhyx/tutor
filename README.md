@@ -46,6 +46,9 @@ So the phone finds the PC up and on line after a boot.
 - `~/.local/state/tutor/server.log` holds the server log.
 - `~/.local/lib/tutor-live` holds the releases.
 - `tutor.service` runs the `current` link there, so that path must not move.
+- You have two PCs, and just one runs the tutor.
+- `tutor-peer.service` shows the same tutor on the other PC.
+  It also copies your minutes to that PC.
 - `~/.cache/tutor/sandbox` holds the model's sandbox (`TUTOR_MODEL_SANDBOX`).
 - If you set `TUTOR_DATA`, the tutor puts it in that folder.
 

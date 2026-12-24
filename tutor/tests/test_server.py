@@ -9,7 +9,7 @@ from claude_agent_sdk import ProcessError
 import pytest
 from starlette.testclient import TestClient
 
-from tutor import server
+from tutor import server, signed_state
 from tutor.engine import Engine
 from tutor.outage import ClaudeUnavailableError
 from tutor.server import create_app
@@ -157,6 +157,11 @@ def test_resent_msg_id_is_answered_once(client: TestClient, rig: Rig) -> None:
     assert len(rig.fake.prompts) == 2
     assert rig.engine._conv is not None
     assert rig.engine._conv.resumed.answered_id == "m" * 64
+
+
+def test_the_other_pc_can_ask_for_the_signed_rows() -> None:
+    """tutor/peer.py there reads this route; the rows have tests of their own."""
+    assert signed_state.PATH in {getattr(r, "path", "") for r in create_app().routes}
 
 
 def test_unexpected_error_is_a_500_with_the_error_body(rig: Rig) -> None:

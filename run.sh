@@ -9,6 +9,10 @@
 # the working tree), installing the unit or deploying a first release when
 # missing. The server is the unit, so closing this terminal never kills a
 # session mid-block. Clicked from the i3 bar and the control panel too.
+#
+# On the PC that does not run the tutor now (kuhy has two; elsewhere() below),
+# tutor-peer.service brings the other PC's server to the same port, so the app
+# opens here all the same.
 # ============================================================================
 
 set -euo pipefail
@@ -21,6 +25,7 @@ readonly REPO
 readonly LIVE_PORT=8778
 readonly PORT="${TUTOR_DESKTOP_PORT:-$LIVE_PORT}"
 readonly UNIT="tutor.service"
+readonly PEER="tutor-peer.service"
 readonly URL="http://127.0.0.1:$PORT/"
 readonly LIVE_ROOT="$HOME/.local/lib/tutor-live"  # current/ = tutor.service cwd
 readonly LOG="$HOME/.local/state/tutor/server.log"
@@ -68,12 +73,21 @@ show_open_window() {
     timeout 2 i3-msg '[class="^tutor$"] focus' >/dev/null 2>&1 || true
 }
 
+# Whether the other PC runs the tutor: system-maintenance's failover lets
+# tutor.service start only on the PC that holds failover/active.
+elsewhere() {
+    [[ -e "$HOME/.config/systemd/user/$UNIT.d/failover.conf" \
+        && ! -e "${XDG_RUNTIME_DIR:-/run/user/$UID}/failover/active" ]]
+}
+
 # The lock's /review/<subject>/<module> asks for a review the window shows from
 # the log. A failed write leaves review_due.json reading more due than is true,
 # so re-publish that subject's rows now, from the live release like the service
 # (`python -m tutor review-due`). Detached, so the window never waits; its
-# stderr (and a failing exit's message) go to the server log. Live port only.
+# stderr (and a failing exit's message) go to the server log. Live port only,
+# and only where the tutor runs: the log here is an old copy when it does not.
 heal_review_due() {
+    ! elsewhere || return 0
     [[ "$PORT" == "$LIVE_PORT" \
         && "$APP_ROUTE" =~ ^/review/([A-Za-z0-9_.-]+)/[A-Za-z0-9_.-]+$ ]] || return 0
     mkdir -p "$(dirname "$LOG")"
@@ -102,7 +116,8 @@ open_ui() {
 }
 
 is_up() {
-    curl -sf -m 2 "${URL}api/state" >/dev/null
+    # 5 s: the answer may come from the other PC, over a phone's hotspot.
+    curl -sf -m 5 "${URL}api/state" >/dev/null
 }
 
 wait_up() {
@@ -116,7 +131,10 @@ wait_up() {
 
 # The live unit; install.sh installs it (and deploys a first release).
 start_server() {
-    if ! systemctl --user cat "$UNIT" >/dev/null 2>&1; then
+    if elsewhere; then
+        # restart: it may wait minutes for its next try, or hold a dead line.
+        systemctl --user restart "$PEER"
+    elif ! systemctl --user cat "$UNIT" >/dev/null 2>&1; then
         "$REPO/install.sh"
     elif [[ ! -d "$LIVE_ROOT/current" ]]; then
         echo "No live release yet; deploying one."
@@ -133,9 +151,15 @@ main() {
         echo "No tutor on sandbox port $PORT." >&2
         exit 1
     else
-        echo "Starting tutor from $(readlink -f "$LIVE_ROOT/current" || echo 'a new release')..."
+        local from log="$LOG"
+        from="$(readlink -f "$LIVE_ROOT/current" || echo 'a new release')"
+        if elsewhere; then
+            from="the other PC"
+            log="journalctl --user -u $PEER"
+        fi
+        echo "Starting tutor from $from..."
         start_server
-        wait_up || { echo "Tutor did not start; see $LOG" >&2; exit 1; }
+        wait_up || { echo "Tutor did not start; see $log" >&2; exit 1; }
     fi
     echo "Tutor: $(app_url)"
     if [[ $OPEN -eq 1 ]]; then

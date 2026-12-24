@@ -19,6 +19,8 @@ every card too tall for a phone page (``curriculum.fit_cards``).
 every transcript once (``tutor.relay.cli``).
 ``python -m tutor forecast [--days N] [--sim ±N[@DAY]]``: own minutes the gate
 will ask on each coming day (``tutor.forecast``).
+``python -m tutor peer``: the tutor of the other PC, on this one (``tutor.peer``).
+``python -m tutor signed-state export|absorb FILE``: signed rows between PCs.
 """
 
 from __future__ import annotations
@@ -31,7 +33,7 @@ from typing import TYPE_CHECKING, Final
 
 import uvicorn
 
-from tutor import forecast, local_backfill
+from tutor import forecast, local_backfill, peer, signed_state_cli
 from tutor.curriculum import (
     archive,
     coverage,
@@ -73,6 +75,8 @@ TOOLS: Final[dict[str, ModuleType]] = {
     "fit-cards": fit_cards,
     "backfill-local": local_backfill,
     "forecast": forecast,
+    "peer": peer,
+    "signed-state": signed_state_cli,
 }
 
 

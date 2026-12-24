@@ -1,0 +1,21 @@
+[Unit]
+Description=tutor of the other PC on loopback :8778, and its signed rows (standby PC)
+Documentation=file://%h/src/tutor/tutor/peer.py
+# While this PC runs the tutor itself, the port belongs to tutor.service.
+# system-maintenance bin/failover.py stops this unit before it starts that one.
+ConditionPathExists=!%t/failover/active
+ConditionPathExists=%h/.config/failover/peer
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/lib/tutor-live/current
+ExecStart=%h/src/tutor/.venv/bin/python -m tutor peer
+# The other PC may be off, or this one without a network, for hours.
+Restart=always
+RestartSec=5
+RestartSteps=6
+RestartMaxDelaySec=120
+
+[Install]
+WantedBy=default.target
