@@ -70,6 +70,17 @@ def test_suspend_leaves_vt_alone_when_the_lock_never_disabled_it(
     assert "vt_restore" not in _names(calls)
 
 
+def test_a_held_screen_keeps_vt_off_until_the_hold_is_lost(calls: MagicMock) -> None:
+    session = _session(calls)
+    assert session.suspend(held=True)
+    assert "vt_restore" not in _names(calls)
+    session.free_vt()
+    session.free_vt()
+    calls.vt_restore.assert_called_once()
+    session.resume()
+    calls.vt_disable.assert_called_once()
+
+
 def test_suspend_twice_is_a_no_op(calls: MagicMock) -> None:
     session = _session(calls)
     session.suspend()

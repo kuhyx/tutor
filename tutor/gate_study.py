@@ -5,9 +5,10 @@ The HARD lock holds an X *global* grab, so no other client receives a key. An
 "open tutor" button that only launched a browser would open one that swallows
 every keystroke (leetcode-guard 2026-08-05). The grab has to come down.
 
-Deliberate, like leetcode-guard's study mode: between ``suspend`` and
-``resume`` the machine is NOT locked and there is no timeout; it ends when the
-credit lands (the window closes), on "back to lock", or on "end evening".
+Between ``suspend`` and ``resume`` the grab is down and there is no timeout; it
+ends when the credit lands (the window closes), on "back to lock", or on "end
+evening". ``gate_hold`` keeps the tutor on the screen in that time; without it
+the machine is NOT locked, deliberately, like leetcode-guard's study mode.
 
 Only gatelock's public API is used. Order matters: stop the recovery loop and
 the output detector FIRST (left running they re-take the grab within a tick),
@@ -56,8 +57,11 @@ class StudySession:
         """Whether the lock is currently stood down."""
         return self._active
 
-    def suspend(self) -> bool:
-        """Release the grab and hide the surfaces. ``False`` = lock untouched/back."""
+    def suspend(self, *, held: bool = False) -> bool:
+        """Release the grab and hide the surfaces. ``False`` = lock untouched/back.
+
+        ``held``: ``gate_hold`` takes the screen, so VT switching stays off.
+        """
         if self._active:
             return True
         if not self._stop_loops():
@@ -71,7 +75,7 @@ class StudySession:
             self._start_loops()
             return False
         try:
-            self._hide()
+            self._hide(held=held)
         except Exception:  # pylint: disable=broad-exception-caught
             # A wedged timer or a gatelock bug must not leave the grab released
             # with the state still saying locked.
@@ -79,7 +83,7 @@ class StudySession:
             self._restore()
             return False
         self._active = True
-        _logger.warning("study mode ON: the grab is released, NOT locked")
+        _logger.warning("study mode ON: the grab is released (held=%s)", held)
         return True
 
     def resume(self) -> bool:
@@ -101,10 +105,15 @@ class StudySession:
             return False
         return True
 
-    def _hide(self) -> None:
-        if self._config.resolved_disable_vt():
+    def free_vt(self) -> None:
+        """VT switching back on, once: at a plain start, or when a hold is lost."""
+        if self._config.resolved_disable_vt() and not self._vt_restored:
             self._vt_restored = True  # before the call: if it raises we don't know
             gatelock.restore_vt_switching()
+
+    def _hide(self, *, held: bool) -> None:
+        if not held:
+            self.free_vt()
         self._lock.surfaces.set_visible(visible=False)
         self._lock.root.withdraw()
 

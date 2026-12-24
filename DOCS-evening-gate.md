@@ -11,6 +11,22 @@ timeout, like leetcode-guard) and end the evening (exit 10). The credit landing
 closes it (exit 0) within ~3 s. Read-only: it never writes the ledger. No words
 on screen (textgate).
 
+## The tutor holds the screen (2026-12-24)
+
+You press the button for the tutor, and the tutor takes the full screen.
+You can not close it, and the keys of the desktop do nothing.
+
+- The strip stays on top. Its back button brings the lock back.
+- You do your minutes, and the PC is free.
+- The program `exercise_hold` from `leetcode-guard` holds the screen (`tutor/gate_hold.py`).
+- The desktop needs the mode `exercise` for this. If it has none, you get the page in the browser.
+- You get the browser too if that program dies. The keys work again then.
+- The program ends if the gate dies.
+
+The test `scripts/e2e_gate_hold.py` shows all this on a hidden screen.
+
+## The Python it needs
+
 It runs under `/usr/bin/python3`, so `tutor` must import there without the
 venv. The gate modules (`gate*.py`) need only stdlib, `gatelock` and
 `earned_time`; `tutor/__init__.py` is empty. Install (system python, no deps,

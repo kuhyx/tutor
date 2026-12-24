@@ -3,9 +3,10 @@
 
 Shows today's minutes against the quota as a bar, plus two controls that work
 from t=0 under the grab: open the tutor (study mode: the grab comes down so the
-browser gets keys) and end the evening (exit 10; the chain stops and night
-lockdown follows at the next root tick). A credit landing closes the window
-(exit 0) within ~3 s through ``gatelock.watch_credit``.
+tutor gets keys, and ``gate_hold`` keeps it on the screen) and end the evening
+(exit 10; the chain stops and night lockdown follows at the next root tick). A
+credit landing closes the window (exit 0) within ~3 s through
+``gatelock.watch_credit``.
 
 No words on screen (textgate): numerals and pictograms only.
 """
@@ -19,7 +20,7 @@ from typing import TYPE_CHECKING, ClassVar, Final
 
 import gatelock
 
-from tutor import gate_open, gate_view
+from tutor import gate_hold, gate_open, gate_view
 from tutor.gate_state import Progress, local_today, read_progress
 from tutor.gate_study import StudySession
 
@@ -70,6 +71,8 @@ class EveningLock:
         self._progress = progress
         self._opener = opener
         self._closed = False
+        self._production = production
+        self.hold = gate_hold.TutorHold()
         config = gatelock.LockConfig(
             mode="hard",
             overrideredirect=True,
@@ -132,8 +135,9 @@ class EveningLock:
         self._flag_failure()
 
     def on_close(self) -> None:
-        """Every exit path: drop the strip."""
+        """Every exit path: drop the strip, let go of the screen."""
         self._drop_strip()
+        self.hold.stop()
 
     # -- behaviour --------------------------------------------------------------
 
@@ -158,25 +162,39 @@ class EveningLock:
         self.close()
 
     def open_tutor(self) -> None:
-        """Stand the lock down, then open the tutor page, in that order.
+        """Stand the lock down, then hold the tutor on the screen, in that order.
 
-        No browser means no suspend (the machine would be open for nothing); a
-        launch that fails puts the lock straight back.
+        Where no hold can work, the page opens in the browser. No browser means
+        no suspend (the machine would be open for nothing); a launch that fails
+        puts the lock straight back. The demo never takes the screen.
         """
         if self.study.active:
-            self._spawn()
+            if not self.hold.active:
+                self._spawn()
             return
         if gate_open.find_opener() is None:
             _logger.warning("no browser launcher; the lock is unchanged")
             self._flag_failure()
             return
-        if not self.study.suspend():
+        held = self._production and self.hold.ready()
+        if not self.study.suspend(held=held):
             self._flag_failure()
             return
-        if not self._spawn():
+        started = held and self.hold.start(self.root.after, self._hold_lost)
+        if not started and not self._open_plain():
             self.study.resume()
             return
         self._show_strip()
+
+    def _open_plain(self) -> bool:
+        """The page in the browser, with VT switching as before the hold."""
+        self.study.free_vt()
+        return self._spawn()
+
+    def _hold_lost(self) -> None:
+        """The hold ended by itself: the browser instead, or the lock again."""
+        if not self._open_plain():
+            self.back_to_lock()
 
     def _spawn(self) -> bool:
         try:
@@ -210,6 +228,7 @@ class EveningLock:
     def back_to_lock(self) -> None:
         """Re-lock by request (the strip is destroyed before the grab returns)."""
         self._drop_strip()
+        self.hold.stop()
         self.study.resume()
 
     def _drop_strip(self) -> None:

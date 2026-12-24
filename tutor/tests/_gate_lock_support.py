@@ -16,7 +16,7 @@ from unittest.mock import MagicMock
 import gatelock
 import pytest
 
-from tutor import gate_lock, gate_open, gate_view
+from tutor import gate_hold, gate_lock, gate_open, gate_view
 from tutor.gate_state import Progress
 from tutor.tests import _gate_support as sup
 from tutor.tests._x_display import open_root
@@ -72,10 +72,11 @@ class FakeSession:
         self.on_fail = on_fail
         self.active = False
         self.suspend_ok = True
+        self.vt_freed = False
         self.log: list[str] = []
 
-    def suspend(self) -> bool:
-        self.log.append("suspend")
+    def suspend(self, *, held: bool = False) -> bool:
+        self.log.append("suspend held" if held else "suspend")
         self.active = self.suspend_ok
         return self.suspend_ok
 
@@ -83,6 +84,31 @@ class FakeSession:
         self.log.append("resume")
         self.active = False
         return True
+
+    def free_vt(self) -> None:
+        self.vt_freed = True
+
+
+class FakeHold:
+    """A ``TutorHold`` that holds nothing; ``can`` and ``starts`` are its answers."""
+
+    can: ClassVar[bool] = False
+    starts: ClassVar[bool] = True
+
+    def __init__(self) -> None:
+        self.active = False
+        self.lost: Callable[[], None] | None = None
+
+    def ready(self) -> bool:
+        return self.can
+
+    def start(self, _after: Any, on_lost: Callable[[], None]) -> bool:
+        self.lost = on_lost
+        self.active = self.starts
+        return self.starts
+
+    def stop(self) -> None:
+        self.active = False
 
 
 @pytest.fixture
@@ -110,6 +136,9 @@ def rig(monkeypatch: pytest.MonkeyPatch) -> Iterator[SimpleNamespace]:
     monkeypatch.setattr(gatelock, "wait_for_turn", waited.append)
     monkeypatch.setattr(gatelock, "watch_credit", watching)
     monkeypatch.setattr(gate_lock, "StudySession", FakeSession)
+    monkeypatch.setattr(FakeHold, "can", False)
+    monkeypatch.setattr(FakeHold, "starts", True)
+    monkeypatch.setattr(gate_hold, "TutorHold", FakeHold)
     monkeypatch.setattr(gate_lock, "end_evening_code", lambda: 10)
     monkeypatch.setattr(gate_open, "find_opener", lambda: "/bin/xdg-open")
     yield SimpleNamespace(
@@ -145,6 +174,10 @@ def make_lock(
 
 def session(lock: gate_lock.EveningLock) -> FakeSession:
     return cast("FakeSession", lock.study)
+
+
+def hold(lock: gate_lock.EveningLock) -> FakeHold:
+    return cast("FakeHold", lock.hold)
 
 
 def buttons(lock: gate_lock.EveningLock) -> gate_view.Panel:
