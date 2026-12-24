@@ -86,6 +86,7 @@ $S down
   - The app still holds the old text.
   - The flow taps the `Review the 1 due card first.` sign.
   - The app must show the new text.
+  - The app from `c497687` shows no card there.
 
 - F34 (`scripts/e2e_offline.py`, one call). The page loads with `keep=1`
   (`app/tool/e2e/main.dart`: the real IndexedDB store, so a reload is a
