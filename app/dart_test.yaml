@@ -1,0 +1,3 @@
+# Read by todoImplementer's build wrapper: a --coverage run compiles one file per part instead of one per test file
+# (277 s -> under 60 s).
+# buildlock: one-bundle-coverage

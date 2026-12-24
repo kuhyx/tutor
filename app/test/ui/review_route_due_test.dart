@@ -186,7 +186,8 @@ void main() {
         card: 'fuel-spark',
         grade: Grade.good,
         rev: 1,
-        at: _justNow,
+        // Later than `taught`: two generators' ids in one ms sort at random.
+        at: _justNow + 1,
       ),
     );
     final ctx = await _root(t);

@@ -143,6 +143,10 @@ void main() {
   });
 
   test('watchLifecycle: hide holds, show drops, detach ends', () async {
+    // Left detached, the next file of a one-program run draws no frame.
+    addTearDown(
+      () => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+    );
     final t = open()
       ..watchLifecycle()
       ..watchLifecycle(); // a second call keeps the one listener
