@@ -69,6 +69,8 @@
     // screen shows the step it is on, how many remain and the time waited).
     // A step is over when the browser has its file. As in the app no words are
     // painted: a glyph for the step, its sentence only spoken.
+    // The app's first wait goes on from here (lib/ui/page_load.dart): one bar,
+    // one count and one clock until the first screen.
     var tutorLoad = (function () {
       // [name, the sentence, the file whose arrival ends it, the glyph].
       var left = [
@@ -94,7 +96,10 @@
       }) && 'BroadcastChannel' in window;
       if (!asks) left.shift();
 
-      var total = left.length;
+      // How many steps the app then takes: Steps.first in lib/util/load_steps.dart
+      // (test/ui/page_load_test.dart holds the two together).
+      var app = 25;
+      var page = left.length, total = page + app;
       var box = document.getElementById('load');
       var glyph = box.querySelector('svg');
       var counts = box.querySelectorAll('small');
@@ -104,12 +109,12 @@
 
       var two = function (n) { return String(n).padStart(2, '0'); };
       var draw = function () {
-        var step = left[0], done = total - left.length;
+        var step = left[0], done = page - left.length;
         var s = Math.floor(performance.now() / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60);
         glyph.querySelector('title').textContent = step[0];
         glyph.querySelector('path').setAttribute('d', step[3]);
         box.querySelector('b').textContent = (done + 1) + '/' + total;
-        counts[0].textContent = left.length - 1;
+        counts[0].textContent = total - done - 1;
         counts[1].textContent = h ? h + ':' + two(m % 60) + ':' + two(s % 60) : m + ':' + two(s % 60);
         [].forEach.call(bar.children, function (part, at) {
           part.className = at < done ? 'done' : at === done ? 'runs' : '';
@@ -139,6 +144,7 @@
       draw();
       return {
         asks: asks,
+        steps: page,
         asked: function () { over(function (step) { return step[0] === 'Window'; }); },
       };
     })();

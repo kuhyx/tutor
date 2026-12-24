@@ -151,10 +151,12 @@ enum LoadStep {
 class LoadTrack extends ChangeNotifier {
   /// Creates the wait of [steps]. [parent] follows along: a request sent
   /// inside a bigger wait moves that one's bar too. [since] = when the wait
-  /// began if not now; [clock] is the wall clock (tests).
+  /// began if not now, [before] = how many steps of it were over by then;
+  /// [clock] is the wall clock (tests).
   new(
     List<LoadStep> steps, {
     this.parent,
+    this.before = 0,
     DateTime? since,
     DateTime Function()? clock,
   }) : _steps = [...steps],
@@ -164,6 +166,10 @@ class LoadTrack extends ChangeNotifier {
 
   /// The wait this one is a part of.
   final LoadTrack? parent;
+
+  /// How many steps were over before the first of [steps]: they count and
+  /// show as done.
+  final int before;
 
   final List<LoadStep> _steps;
   final DateTime Function() _clock;
@@ -190,10 +196,10 @@ class LoadTrack extends ChangeNotifier {
   LoadStep? get step => _steps.isEmpty ? null : _steps[_at];
 
   /// The running step's number, from 1.
-  int get number => _steps.isEmpty ? 0 : _at + 1;
+  int get number => _steps.isEmpty ? 0 : before + _at + 1;
 
   /// How many steps there are.
-  int get total => _steps.length;
+  int get total => _steps.isEmpty ? 0 : before + _steps.length;
 
   /// How many steps come after the running one.
   int get remaining => total - number;
@@ -215,8 +221,9 @@ class LoadTrack extends ChangeNotifier {
 
   /// How full segment [index] of the bar is, 0 to 1.
   double fill(int index) {
-    if (_done || index < _at) return 1;
-    if (index > _at || _of == 0) return 0;
+    final running = before + _at;
+    if (_done || index < running) return 1;
+    if (index > running || _of == 0) return 0;
     return _part / _of;
   }
 
@@ -393,6 +400,9 @@ abstract final class Steps {
 
   /// The start screen: today's plan, else Home.
   static const List<LoadStep> start = [...plan, ...home];
+
+  /// The app's first wait: from its first frame to the first screen.
+  static const List<LoadStep> first = [...gate, ...key, ...start];
 
   /// One subject's plan.
   static const List<LoadStep> subject = [

@@ -31,6 +31,20 @@ void main() {
       expect(track.step, LoadStep.save);
     });
 
+    test('goes on from a wait that came before: its steps and its time', () {
+      final track = LoadTrack(
+        three,
+        before: 2,
+        since: DateTime(2026, 1, 1, 12),
+        clock: () => DateTime(2026, 1, 1, 12, 0, 9),
+      );
+      expect((track.number, track.total, track.remaining), (3, 5, 2));
+      expect(track.elapsed, const Duration(seconds: 9));
+      expect([for (var i = 0; i < 5; i++) track.fill(i)], [1, 1, 0, 0, 0]);
+      track.at(LoadStep.queue, part: 1, of: 2);
+      expect([for (var i = 0; i < 5; i++) track.fill(i)], [1, 1, 1, 0.5, 0]);
+    });
+
     test('goes forward only, and only through planned steps', () {
       final track = LoadTrack(three)
         ..at(LoadStep.claim)

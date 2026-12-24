@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart' as mui;
 import 'package:tutor/app/services.dart';
 import 'package:tutor/config/firebase_config.dart';
 import 'package:tutor/l10n/gen/app_localizations.dart';
+import 'package:tutor/ui/page_load.dart';
 import 'package:tutor/ui/route_inbox.dart';
 import 'package:tutor/ui/sign_in_screen.dart';
 import 'package:tutor/ui/start_screen.dart';
@@ -91,12 +92,15 @@ class _Gate extends StatefulWidget {
 class _GateState extends State<_Gate> {
   // One wait from the first frame to the first screen, so the bar never
   // starts over in between.
-  LoadTrack _track = LoadTrack(const [
-    ...Steps.gate,
-    ...Steps.key,
-    ...Steps.start,
-  ]);
+  LoadTrack _track = _first();
   late final Future<TutorServices> _services = _track.run(widget.open);
+
+  // In a browser it began with the page, which showed its own steps.
+  static LoadTrack _first() {
+    final (:steps, :since) = pageLoad();
+    return LoadTrack(Steps.first, before: steps, since: since);
+  }
+
   Future<bool>? _session;
 
   Future<bool> _hasSession(TutorServices services) => _track.run(() {

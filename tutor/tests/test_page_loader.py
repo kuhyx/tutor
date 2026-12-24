@@ -53,6 +53,9 @@ const out = [];
 const look = () => out.push(shown());
 """
 AT = "https://pc/app/"
+# The steps the app takes once the page is through: still to come on the page.
+APP = 25
+TO_COME = " -" * APP
 
 
 def _run(steps: str, route: str = "") -> list[dict[str, Any]]:
@@ -78,22 +81,30 @@ def test_each_file_that_arrives_is_a_step() -> None:
         files(['https://cdn/x/chromium/canvaskit.wasm', 0]); look();
         now = 125000; files(['{AT}main.dart.js', 200], ['{AT}other.js', 200]); look();
     """)
-    assert (first["count"], first["name"], first["left"]) == ("1/7", "Starter", 6)
-    assert (first["time"], first["bar"]) == ("0:00", "runs - - - - - -")
+    assert (first["count"], first["name"], first["left"]) == (
+        f"1/{7 + APP}",
+        "Starter",
+        6 + APP,
+    )
+    assert (first["time"], first["bar"]) == ("0:00", "runs - - - - - -" + TO_COME)
     assert first["booted"] == 1
-    assert (starter["count"], starter["name"]) == ("2/7", "App")
+    assert (starter["count"], starter["name"]) == (f"2/{7 + APP}", "App")
     assert starter["time"] == "0:07"
     # A later file came first: one more is done, the step shown still runs.
-    assert (engine["count"], engine["name"]) == ("3/7", "App")
-    assert engine["bar"] == "done done runs - - - -"
-    assert (app["count"], app["name"], app["left"]) == ("4/7", "Drawing", 3)
+    assert (engine["count"], engine["name"]) == (f"3/{7 + APP}", "App")
+    assert engine["bar"] == "done done runs - - - -" + TO_COME
+    assert (app["count"], app["name"], app["left"]) == (
+        f"4/{7 + APP}",
+        "Drawing",
+        3 + APP,
+    )
     assert app["time"] == "2:05"
-    assert app["spoken"] == "Downloading the drawing code, step 4 of 7"
+    assert app["spoken"] == "Downloading the drawing code, step 4 of 32"
 
 
 def test_a_file_that_failed_is_no_step_done() -> None:
     (shown,) = _run(f"files(['{AT}flutter_bootstrap.js', 503]); look();")
-    assert shown["count"] == "1/7"
+    assert shown["count"] == f"1/{7 + APP}"
 
 
 def test_the_last_step_stays_until_the_app_draws() -> None:
@@ -110,7 +121,11 @@ def test_the_last_step_stays_until_the_app_draws() -> None:
         now = 3725000; files({files}); look();
         heard['flutter-first-frame'](); look();
     """)
-    assert (starts["count"], starts["name"], starts["left"]) == ("7/7", "Start", 0)
+    assert (starts["count"], starts["name"], starts["left"]) == (
+        f"7/{7 + APP}",
+        "Start",
+        APP,
+    )
     assert (starts["time"], starts["gone"]) == ("1:02:05", False)
     assert (drawn["gone"], drawn["ticks"]) == (True, 0)
 
@@ -118,5 +133,13 @@ def test_the_last_step_stays_until_the_app_draws() -> None:
 @pytest.mark.parametrize("route", ["learn", "review", "rework", "edit"])
 def test_asking_the_open_window_is_a_step_too(route: str) -> None:
     asks, boots = _run("look(); heard.late(); look();", f"#/{route}/a/b")
-    assert (asks["count"], asks["name"], asks["booted"]) == ("1/8", "Window", 0)
-    assert (boots["count"], boots["name"], boots["booted"]) == ("2/8", "Starter", 1)
+    assert (asks["count"], asks["name"], asks["booted"]) == (
+        f"1/{8 + APP}",
+        "Window",
+        0,
+    )
+    assert (boots["count"], boots["name"], boots["booted"]) == (
+        f"2/{8 + APP}",
+        "Starter",
+        1,
+    )
