@@ -3,15 +3,20 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import os
 from pathlib import Path
-from typing import Any, Self
+from typing import TYPE_CHECKING, Any, Self
 
 import httpx
 import pytest
 
-from tutor import peer, signed_state
+from tutor import peer, peer_pages, signed_state
 from tutor.__main__ import main as tutor_main
+from tutor.local_guard import LocalGuard
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 EMPTY: dict[str, Any] = {"ledger": [], "module_state": [], "review_due": []}
 
@@ -64,11 +69,17 @@ def taken(monkeypatch: pytest.MonkeyPatch) -> list[object]:
     return states
 
 
-def test_ssh_ends_when_it_can_not_serve_the_port() -> None:
+def test_ssh_ends_when_it_can_not_serve_the_port(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("XDG_RUNTIME_DIR", "/run/me")
     line = peer.command("desktop")
     assert line[0] == "ssh"
-    assert line[-3:] == ["-L", "127.0.0.1:8778:127.0.0.1:8778", "desktop"]
+    assert line[-3:] == ["-L", "/run/me/tutor-peer.sock:127.0.0.1:8778", "desktop"]
     assert "ExitOnForwardFailure=yes" in line
+    assert "StreamLocalBindUnlink=yes" in line  # a killed ssh leaves its socket
+    monkeypatch.delenv("XDG_RUNTIME_DIR")
+    assert peer.link() == Path(f"/run/user/{os.getuid()}/tutor-peer.sock")
 
 
 def test_the_window_is_open_while_its_browser_lives(
@@ -175,23 +186,30 @@ def test_it_mirrors_until_ssh_ends(home: Path, monkeypatch: pytest.MonkeyPatch) 
     peer.peer_file().write_text("desktop\n", encoding="utf-8")
     assert peer.peer_file().is_relative_to(home)
     started: list[list[str]] = []
-    ticks: list[int] = []
+    ticks: list[str] = []
     slept: list[float] = []
+    ports: list[int] = []
     ssh = Ssh(ticks=2)
 
     def popen(line: list[str]) -> Ssh:
         started.append(line)
         return ssh
 
-    def tick(_self: object) -> None:
-        ticks.append(1)
+    @contextmanager
+    def served(app: object, port: int) -> Iterator[None]:
+        assert isinstance(app, LocalGuard)
+        ports.append(port)
+        yield
 
     monkeypatch.setattr(peer.subprocess, "Popen", popen)
-    monkeypatch.setattr(peer.Mirror, "tick", tick)
+    monkeypatch.setattr(peer.Mirror, "tick", lambda _: ticks.append("state"))
+    monkeypatch.setattr(peer_pages.Copy, "tick", lambda _: ticks.append("page"))
+    monkeypatch.setattr(peer_pages, "served", served)
     monkeypatch.setattr(peer.time, "sleep", slept.append)
     assert tutor_main(["peer"]) == 255
     assert started == [peer.command("desktop")]
-    assert (len(ticks), ssh.ended) == (2, True)
+    assert (ticks, ssh.ended) == (["state", "page"] * 2, True)
+    assert ports == [peer.PORT]
     assert slept == [peer.TICK_S] * 2
 
 

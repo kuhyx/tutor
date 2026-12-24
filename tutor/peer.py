@@ -5,7 +5,8 @@ kuhy, 2026-12-24: the LeetCode lock of the laptop asked for a tutor module and
 could not open it, because the main PC ran the tutor. Two PCs must never run it
 at once (one relay account), so ``tutor-peer.service`` brings the port of the
 other one here through ssh. The page has the same address on both PCs, so
-``run.sh`` and the browser profile with the sign-in work as they are.
+``run.sh`` and the browser profile with the sign-in work as they are. Its files
+come from a copy on this PC (:mod:`tutor.peer_pages`), the rest from the other.
 
 While the tunnel is up, the signed rows of the other PC are taken in
 (:mod:`tutor.signed_state`): the locks here see the lesson end. Every few
@@ -27,8 +28,9 @@ from typing import TYPE_CHECKING, Final
 
 import httpx
 
-from tutor import signed_state
+from tutor import peer_pages, signed_state
 from tutor.ledger_io import LedgerError
+from tutor.local_guard import LocalGuard
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -47,18 +49,29 @@ def peer_file() -> Path:
     return Path.home() / ".config" / "failover" / "peer"
 
 
-def command(host: str) -> list[str]:
-    """The ssh that serves ``host``'s tutor port here, and ends when it can not."""
+def link() -> Path:
+    """The socket here that is the other PC's tutor port: no web page reaches it."""
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    return Path(runtime, "tutor-peer.sock")
+
+
+def ssh_line(*more: str) -> list[str]:
+    """An ssh that never asks, and ends when the other PC is gone."""
     options = (
         "BatchMode=yes",
-        "ExitOnForwardFailure=yes",
         "ServerAliveInterval=15",
         "ServerAliveCountMax=3",
         "ControlPath=none",
+        *more,
     )
-    flags = [part for option in options for part in ("-o", option)]
-    # -C: the page is 4 MB of text, over a phone's hotspot.
-    return ["ssh", "-N", "-C", *flags, "-L", f"127.0.0.1:{PORT}:127.0.0.1:{PORT}", host]
+    return ["ssh", *(part for option in options for part in ("-o", option))]
+
+
+def command(host: str) -> list[str]:
+    """The ssh that serves ``host``'s tutor port at :func:`link`, or ends."""
+    start = ssh_line("ExitOnForwardFailure=yes", "StreamLocalBindUnlink=yes")
+    # -C: the answers are text, over a phone's hotspot.
+    return [*start, "-N", "-C", "-L", f"{link()}:127.0.0.1:{PORT}", host]
 
 
 def window_open() -> bool:
@@ -118,11 +131,12 @@ class Mirror:
         self._since = (datetime.now(tz=UTC) - RECENT).date().isoformat()
 
 
-def follow(ssh: subprocess.Popen[bytes], mirror: Mirror) -> int:
-    """Mirror until ``ssh`` ends; its exit status."""
+def follow(ssh: subprocess.Popen[bytes], *ticks: Callable[[], None]) -> int:
+    """Do ``ticks`` until ``ssh`` ends; its exit status."""
     while ssh.poll() is None:
         time.sleep(TICK_S)  # first: ssh needs a moment to serve the port
-        mirror.tick()
+        for tick in ticks:
+            tick()
     return ssh.wait()
 
 
@@ -136,11 +150,15 @@ def main(argv: list[str]) -> int:
         _logger.error("usage: python -m tutor peer, with the other PC in %s", path)
         return os.EX_USAGE
     base = f"http://127.0.0.1:{PORT}"
+    page = peer_pages.Page(peer_pages.folder(), peer_pages.far_client(link()))
+    copy = peer_pages.Copy(host, ssh_line())
     with (
+        peer_pages.served(LocalGuard(page, port=PORT), PORT),
         httpx.Client(base_url=base, timeout=TIMEOUT_S, trust_env=False) as client,
         subprocess.Popen(command(host)) as ssh,
     ):
         try:
-            return follow(ssh, Mirror(client))
+            return follow(ssh, Mirror(client).tick, copy.tick)
         finally:
+            copy.stop()
             ssh.terminate()

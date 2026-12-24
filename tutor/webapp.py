@@ -87,7 +87,7 @@ def paths_from_env() -> tuple[Path, Path]:
     return web_dir_from_env(), credentials_from_env()
 
 
-class _Revalidated(StaticFiles):
+class Revalidated(StaticFiles):
     """Static files the browser must revalidate before every use."""
 
     def file_response(
@@ -107,7 +107,7 @@ class _WebApp:
 
     def __init__(self, directory: Path) -> None:
         self.directory = directory
-        self.files = _Revalidated(directory=directory, html=True, check_dir=False)
+        self.files = Revalidated(directory=directory, html=True, check_dir=False)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if not (self.directory / "index.html").is_file():

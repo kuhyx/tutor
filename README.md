@@ -49,6 +49,7 @@ So the phone finds the PC up and on line after a boot.
 - You have two PCs, and just one runs the tutor.
 - `tutor-peer.service` shows the same tutor on the other PC.
   It also copies your minutes to that PC.
+  That PC keeps a copy of the page in `~/.cache/tutor/peer-page`.
 - `~/.cache/tutor/sandbox` holds the model's sandbox (`TUTOR_MODEL_SANDBOX`).
 - If you set `TUTOR_DATA`, the tutor puts it in that folder.
 
