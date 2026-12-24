@@ -213,7 +213,9 @@ def main(argv: list[str]) -> int:
         return 0
     todo = plan([Path(a) for a in argv])
     if todo.full or len(todo.tests) >= _INLINE_SHARE * len(all_tests()):
-        say(f"wide change: what fits runs here, CI runs all; to run all: {RUN_CMD}")
+        say(
+            f"wide change: what fits runs here, the night run has all; to run all: {RUN_CMD}"
+        )
     if not todo.tests and not todo.sources:
         say("no mapped python changes: nothing to test")
         return 0
