@@ -11,6 +11,7 @@ import 'package:tutor/home/catalog.dart';
 import 'package:tutor/log/event_log.dart';
 import 'package:tutor/log/fsrs_fold.dart';
 import 'package:tutor/model/plan.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// One card's state.
 class CardProgress {
@@ -147,8 +148,12 @@ Map<String, CardInfo> cardInfos(Iterable<SubjectData> subjects) => {
 };
 
 /// The fold over this device's copy of the log and the cached catalog.
-Future<FoldResult> foldAll(EventLog events, Catalog catalog) async =>
-    fold(await events.all(), cardInfos((await catalog.cached()).values));
+Future<FoldResult> foldAll(EventLog events, Catalog catalog) async {
+  final cards = cardInfos((await catalog.cached()).values);
+  final log = await events.all();
+  LoadTrack.current?.at(LoadStep.replay);
+  return fold(log, cards);
+}
 
 /// [s]'s progress from [fold] at [now].
 SubjectProgress subjectProgress(SubjectData s, FoldResult fold, DateTime now) {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/util/refresher.dart';
 
 void main() {
@@ -40,6 +41,34 @@ void main() {
     await a;
     await b;
     expect((r.data, r.error), (3, null));
+    r.dispose();
+  });
+
+  test('waiting: nothing to show but the wait, and how far it is', () async {
+    final first = LoadTrack(Steps.start);
+    var gate = Completer<int>();
+    final r = Refresher<int>(
+      () => gate.future,
+      steps: Steps.stats,
+      first: first,
+    );
+    expect(r.waiting, isTrue);
+    expect(r.track, same(first));
+    final load = r.reload();
+    expect(r.waiting, isTrue);
+    expect(r.track, same(first)); // the wait around it
+    gate.completeError(StateError('down'));
+    await load;
+    expect((r.waiting, first.isDone), (false, true)); // the error shows
+    gate = Completer();
+    final again = r.reload();
+    expect(r.waiting, isTrue);
+    expect(r.track.steps, Steps.stats); // a wait of its own
+    gate.complete(1);
+    await again;
+    expect((r.waiting, r.track.isDone), (false, true));
+    unawaited(r.reload());
+    expect(r.waiting, isFalse); // the old value stays on screen
     r.dispose();
   });
 

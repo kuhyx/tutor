@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/rtdb_event.dart';
 import 'package:tutor/ui/session/session_screen.dart';
+import 'package:tutor/ui/step_bar.dart';
 
 import '../../tool/fixture/fixture_sessions.dart';
 import '../support/fake_rtdb.dart';
@@ -35,7 +36,7 @@ void main() {
       SessionScreen(services: s, now: () => DateTime(2030)),
       settle: false,
     );
-    expect(find.byType(CircularProgressIndicator), findsWidgets);
+    expect(find.byType(StepBar), findsWidgets);
     await _feed(t, db, stream);
     await t.pumpAndSettle();
     expect(bySpoken('This card: 14 min', prefix: true), findsOneWidget);

@@ -19,6 +19,8 @@ import 'package:tutor/ui/focus_parts.dart';
 import 'package:tutor/ui/focus_ring.dart';
 import 'package:tutor/ui/interview_panel.dart';
 import 'package:tutor/ui/interview_prompts.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/content_text.dart';
 
 /// The most overtime the server banks for the next day (`focus_project`).
@@ -55,6 +57,7 @@ class FocusScreen extends StatefulWidget {
 
 class _FocusScreenState extends State<FocusScreen> {
   late final RequestRunner _runner = RequestRunner(_s.relay);
+  final _first = LoadTrack(Steps.focus);
   FocusStatus? _status;
   bool _autoStarted = false;
   late final CheckinCardRun _checkin = CheckinCardRun(
@@ -70,7 +73,7 @@ class _FocusScreenState extends State<FocusScreen> {
     super.initState();
     _timer.attach();
     unawaited(_timer.load());
-    unawaited(_load());
+    unawaited(_first.follow(_load));
   }
 
   @override
@@ -87,6 +90,7 @@ class _FocusScreenState extends State<FocusScreen> {
       setState(() => _status = cached);
       await _autoStart();
     }
+    LoadTrack.current?.at(LoadStep.unsent);
     await _timer.flush();
     final result = await _runner.run(RequestBody.focusStatus());
     if (!mounted || result is! RelayDone) return;
@@ -174,7 +178,18 @@ class _FocusScreenState extends State<FocusScreen> {
     final project = status?.active;
     if (status == null) {
       return Column(
-        children: [Expanded(child: Center(child: RequestStatusLine(_runner)))],
+        children: [
+          Expanded(
+            // The bar runs before the request does (the kept status and the
+            // time counted offline come first); once over, only its failure.
+            child: ListenableBuilder(
+              listenable: _first,
+              builder: (context, _) => _first.isDone
+                  ? Center(child: RequestStatusLine(_runner))
+                  : StepCenter(_first),
+            ),
+          ),
+        ],
       );
     }
     if (project == null) return NoProject(onNew: _form);

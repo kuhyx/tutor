@@ -160,7 +160,7 @@ void main() {
     await t.enterText(find.byType(TextField), 'how bridges stand');
     await t.tap(controlByLabel('Draft a plan'));
     await sent(t);
-    expect(cueContaining('drafts a plan'), findsOneWidget);
+    expect(spokenHas('drafts a plan'), findsOneWidget);
     await answer(t, db, stream, data: {'subject': 'garden'});
     expect(spoken('Modules (teaching order)'), findsOneWidget);
     await t.pageBack();

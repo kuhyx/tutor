@@ -1,7 +1,7 @@
 /// A request's status as a cue (textgate): kind + glyph instead of the
 /// worker's or the app's sentence. A failed result's `kind`
 /// (DOCS-relay-kinds.md, `relay_kinds.dart`) picks its glyph and a calm or
-/// error tint; a phase picks the glyph beside the spinner. The app's own
+/// error tint; a request in flight shows the step bar instead. The app's own
 /// sentence (`error_text.dart`, `blocked.dart`) is the spoken label only.
 /// Unknown kinds and phases fall back to a generic glyph, never text.
 library;
@@ -10,21 +10,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:tutor/model/request.dart';
-import 'package:tutor/relay/error_text.dart';
 import 'package:tutor/relay/relay_kinds.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/ui/code_glyphs.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 
-/// What a `RelayStatus` looks like: kind, glyph and the spoken sentence;
-/// `spin` = a spinner beside the glyph (a claimed request's phase).
-typedef RelayCue = ({
-  CueKind kind,
-  IconData? icon,
-  String semanticLabel,
-  bool spin,
-});
+/// What a `RelayStatus` looks like: kind, glyph and the spoken sentence.
+typedef RelayCue = ({CueKind kind, IconData? icon, String semanticLabel});
 
 /// The glyph of a kind this build does not know.
 const IconData fallbackErrorIcon = Icons.error_outline;
@@ -72,45 +64,22 @@ IconData failureIcon(RelayFailed f) => switch (f.unavailable) {
   null => kindIcon(f.kind),
 };
 
-/// The glyph beside the spinner for [phase]; unknown = [workingIcon].
-IconData phaseIcon(Phase phase) => switch (phase) {
-  Phase.claimed => Icons.inbox_outlined,
-  Phase.thinking => Icons.psychology_outlined,
-  Phase.images => Icons.image_search,
-  Phase.checkingImages => Icons.fact_check_outlined,
-  Phase.publishing => Icons.publish,
-  Phase.unknown => workingIcon,
-};
-
-/// The cue for [s]; null = nothing to show (idle or done). [stalled] is the
-/// sentence once the runner is stalled (no result, no progress for minutes).
+/// The cue for [s]; null = no cue: idle, done, or in flight (the step bar
+/// shows that one). [stalled] is the sentence once the runner is stalled (no
+/// result, no progress for minutes).
 RelayCue? relayCue(RelayStatus? s, {String? stalled}) {
   final lost = stalled;
   return switch (s) {
-    null || RelayDone() => null,
     RelayQueued() || RelayWorking() when lost != null => (
       kind: CueKind.error,
       icon: Icons.sync_problem,
       semanticLabel: lost,
-      spin: false,
     ),
-    RelayQueued() => (
-      kind: CueKind.pending,
-      icon: Icons.hourglass_top,
-      semanticLabel: 'Sent; waiting for the PC...',
-      spin: false,
-    ),
-    RelayWorking(:final phase) => (
-      kind: CueKind.pending,
-      icon: phaseIcon(phase),
-      semanticLabel: phaseText(phase),
-      spin: true,
-    ),
+    null || RelayDone() || RelayQueued() || RelayWorking() => null,
     RelayNotSent(:final text) => (
       kind: CueKind.error,
       icon: Icons.cloud_off,
       semanticLabel: text,
-      spin: false,
     ),
     final RelayFailed f => (
       kind: f.blocked != null || kindIsCalm(f.kind)
@@ -118,7 +87,6 @@ RelayCue? relayCue(RelayStatus? s, {String? stalled}) {
           : CueKind.error,
       icon: failureIcon(f),
       semanticLabel: f.text,
-      spin: false,
     ),
   };
 }

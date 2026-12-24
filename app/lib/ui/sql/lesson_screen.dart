@@ -212,12 +212,6 @@ class _SqlLessonScreenState extends State<SqlLessonScreen>
             ],
           ),
         ),
-        RunnerBuilder(
-          _turns,
-          (_) => _turns.busy
-              ? const LinearProgressIndicator()
-              : const SizedBox.shrink(),
-        ),
         RequestStatusLine(_turns),
         if (turn?.done ?? false)
           LessonEnd(next: next, onNext: () => unawaited(_next(next!)))

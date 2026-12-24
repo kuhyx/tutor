@@ -4,6 +4,7 @@ import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/ui/fit_pages.dart';
 import 'package:tutor/ui/sql/lesson_parts.dart';
 import 'package:tutor/ui/sql/lesson_screen.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 
 import '../../sql/sql_fixtures.dart';
@@ -85,7 +86,7 @@ void main() {
       'answer': 'Ann, since 2<>2',
     });
     expect(find.text('Ann, since 2<>2'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(StepBar), findsOneWidget);
     await answer(t, db, stream, data: _next);
     expect(find.textContaining('Now the NOT variant'), findsOneWidget);
     expect(find.text('customers'), findsWidgets);

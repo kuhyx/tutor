@@ -21,6 +21,7 @@ import 'package:tutor/ui/drill_parts.dart';
 import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/read_parts.dart';
 import 'package:tutor/ui/relay_cue.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
 /// The read-mode screen.
@@ -179,12 +180,10 @@ class _ReadScreenState extends State<ReadScreen> {
             null => null,
           },
         ),
-        _ when p == null => const Center(
-          child: Padding(
-            padding: EdgeInsets.all(AppSpacing.xl),
-            child: CircularProgressIndicator(),
-          ),
-        ),
+        _ when p == null => switch (_run.runner.track) {
+          final track? => StepCenter(track),
+          null => const SizedBox.shrink(),
+        },
         _ => ReadCardView(
           p.card,
           flipped: _run.flipped,

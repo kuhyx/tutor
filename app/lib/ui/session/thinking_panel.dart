@@ -9,10 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/request.dart';
 import 'package:tutor/model/session.dart';
 import 'package:tutor/model/trace.dart';
-import 'package:tutor/relay/error_text.dart';
-import 'package:tutor/ui/relay_cue.dart';
 import 'package:tutor/ui/session/thinking_glyph.dart';
-import 'package:tutor/widgets/spoken_label.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 
 export 'package:tutor/ui/session/thinking_glyph.dart';
 
@@ -74,50 +73,86 @@ class _ThinkingPanelState extends State<ThinkingPanel> {
   }
 }
 
-/// The busy line of a turn in flight, with its trace so far. Key it by the
-/// request id so an opened panel stays open across updates.
-class LiveTrace extends StatelessWidget {
+/// The busy line of a turn in flight: how far it is (the step bar, its time
+/// counted from when the PC took the turn), with its trace so far. Key it by
+/// the request id so an opened panel stays open across updates.
+class LiveTrace extends StatefulWidget {
   /// Creates the line.
-  const new({required this.phase, this.steps = const [], super.key});
+  const new({
+    required this.phase,
+    this.since,
+    this.track,
+    this.steps = const [],
+    super.key,
+  });
 
   /// Worker phase.
   final Phase phase;
+
+  /// When the turn began (ms since the epoch); null = now.
+  final int? since;
+
+  /// How far the turn is, when this screen sent it (it counts from the
+  /// press); null = another device's turn, or one from before a restart.
+  final LoadTrack? track;
 
   /// The request's steps so far (`progress`).
   final List<TraceStep> steps;
 
   @override
-  Widget build(BuildContext context) {
-    final researching = phase == Phase.thinking && steps.any((s) => s.isTool);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Busy: a spinner beside the phase glyph; the sentence is spoken.
-        SpokenLabel(
-          semanticLabel: researching ? 'Researching...' : phaseText(phase),
-          liveRegion: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox.square(
-                dimension: AppSpacing.md,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Icon(researching ? Icons.search : phaseIcon(phase)),
-            ],
-          ),
-        ),
-        if (steps.isNotEmpty) ThinkingPanel(steps: steps, live: true),
-      ],
-    );
-  }
+  State<LiveTrace> createState() => _LiveTraceState();
 }
 
-/// The busy line of [busy], with [progress] only when it is that request's;
-/// keyed by request id so an opened panel stays open across updates.
-Widget liveTrace(Busy busy, LiveProgress? progress) => LiveTrace(
-  key: ValueKey('live-${busy.rid}'),
-  phase: busy.phase,
-  steps: progress?.rid == busy.rid ? progress!.steps : const [],
-);
+class _LiveTraceState extends State<LiveTrace> {
+  late final LoadTrack _own = LoadTrack(
+    Steps.tutorRequest,
+    since: switch (widget.since) {
+      final ms? => DateTime.fromMillisecondsSinceEpoch(ms),
+      null => null,
+    },
+  );
+
+  LoadTrack get _track => widget.track ?? _own;
+
+  @override
+  void initState() {
+    super.initState();
+    _report();
+  }
+
+  @override
+  void didUpdateWidget(LiveTrace old) {
+    super.didUpdateWidget(old);
+    _report();
+  }
+
+  // The PC has the turn, also in a phase this build does not know.
+  void _report() {
+    _track.reach(Steps.ofPhase(widget.phase) ?? LoadStep.claim);
+    if (widget.phase == Phase.thinking && widget.steps.any((s) => s.isTool)) {
+      _track.reach(LoadStep.research);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      StepBar(_track),
+      if (widget.steps.isNotEmpty)
+        ThinkingPanel(steps: widget.steps, live: true),
+    ],
+  );
+}
+
+/// The busy line of [busy], with [progress] only when it is that request's
+/// and its [track] when this screen sent it; keyed by request id so an opened
+/// panel stays open across updates.
+Widget liveTrace(Busy busy, LiveProgress? progress, [LoadTrack? track]) =>
+    LiveTrace(
+      key: ValueKey('live-${busy.rid}'),
+      phase: busy.phase,
+      since: busy.since,
+      track: track,
+      steps: progress?.rid == busy.rid ? progress!.steps : const [],
+    );

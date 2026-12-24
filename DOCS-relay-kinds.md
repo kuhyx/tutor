@@ -29,11 +29,11 @@ appears only in the `result` node. Phases have no `kind`: they live in
 - Golden file: `contract/relay_kinds.json` (`cases`, `phases`), written by
   `.venv/bin/python scripts/gen_relay_kinds.py`. `tutor/tests/test_relay_kinds.py`
   fails when the file and the mapping drift.
-- App: `app/lib/relay/relay_kinds.dart` (derivation for old results),
-  `app/lib/ui/relay_cue.dart` (`kindIcons`, `phaseIcon`). The parity test
-  `app/test/ui/relay_kinds_test.dart` reads the golden file. Every kind and
-  phase there needs its own glyph. No glyph may repeat, and none may be a
-  fallback glyph.
+- App: `app/lib/relay/relay_kinds.dart` gives each old answer its kind.
+  `app/lib/ui/relay_cue.dart` has `kindIcons`: one image for each kind.
+  `app/lib/ui/step_bar.dart` has `stepGlyph`: one image for each phase.
+  `app/test/ui/relay_kinds_test.dart` reads the JSON file.
+  Each kind and each phase in the file needs its own image.
 
 ## How a kind is chosen
 

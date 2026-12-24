@@ -5,6 +5,7 @@ library;
 import 'dart:developer';
 
 import 'package:tutor/sync/rtdb_client.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// One answer of a [keptThenLive] stream.
 class Fetched<T> {
@@ -24,7 +25,19 @@ class Fetched<T> {
 /// The kept copy first (when there is one), then the live answer; when the
 /// live fetch fails after a kept copy, that copy again marked offline.
 /// With nothing kept a failure is the stream's error.
+///
+/// Both reads report to the [LoadTrack] this is called in: a stream's body
+/// runs where it is listened to, which is outside that wait.
 Stream<Fetched<T>> keptThenLive<T>(
+  Future<T?> Function() kept,
+  Future<T> Function() live,
+) {
+  final track = LoadTrack.current;
+  if (track == null) return _keptThenLive(kept, live);
+  return _keptThenLive(() => track.run(kept), () => track.run(live));
+}
+
+Stream<Fetched<T>> _keptThenLive<T>(
   Future<T?> Function() kept,
   Future<T> Function() live,
 ) async* {

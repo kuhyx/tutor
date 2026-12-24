@@ -3,7 +3,6 @@
 /// worker's `error` string is never shown or spoken.
 library;
 
-import 'package:tutor/model/request.dart';
 import 'package:tutor/relay/relay_kinds.dart';
 
 /// The error code that sends the app to the model-free drill.
@@ -50,13 +49,3 @@ String headlineFor(String? code) =>
 /// The spoken sentence of [kind] (else of [code]): fixed, from the app.
 String kindText(String? kind, String? code) =>
     _kindSentences[kind] ?? headlineFor(code);
-
-/// What the worker is doing, as the busy line shows it (§4 phases).
-String phaseText(Phase phase) => switch (phase) {
-  Phase.claimed => 'The PC picked it up...',
-  Phase.thinking => 'Tutor is thinking...',
-  Phase.images => 'Finding pictures...',
-  Phase.checkingImages => 'Checking the pictures...',
-  Phase.publishing => 'Publishing the reply...',
-  Phase.unknown => 'The PC is working on it...',
-};

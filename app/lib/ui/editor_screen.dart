@@ -28,6 +28,8 @@ import 'package:tutor/ui/editor_module.dart';
 import 'package:tutor/ui/flag_dialog.dart';
 import 'package:tutor/ui/layout.dart';
 import 'package:tutor/ui/learn_bits.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -60,6 +62,7 @@ class _EditorScreenState extends State<EditorScreen> {
   late final StreamSubscription<int> _changes;
   Map<String, SubjectData> _subjects = const {};
   FoldResult? _fold;
+  final _first = LoadTrack(Steps.charts);
   String? _subject;
   final _open = <String>{};
   bool _cardOpened = false;
@@ -68,7 +71,7 @@ class _EditorScreenState extends State<EditorScreen> {
   void initState() {
     super.initState();
     _subject = widget.subject;
-    unawaited(_load());
+    unawaited(_first.follow(_load));
     // Cards land while a module generates: refetch the open subject in
     // place (the list stays on screen; an open card form is its own page).
     _changes = widget.services.rev.catalogChanges.listen(
@@ -201,7 +204,9 @@ class _EditorScreenState extends State<EditorScreen> {
           RequestStatusLine(_runner),
           if (progress != null && progress.total.cards > 0)
             ProgressSummary(progress.total),
-          if (s == null)
+          if (s == null && fold == null)
+            SizedBox(height: 240, child: StepCenter(_first))
+          else if (s == null)
             const SizedBox(
               height: 240,
               child: GlyphEmpty(

@@ -3,8 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutor/editor/card_rules.dart';
-import 'package:tutor/model/request.dart';
-import 'package:tutor/relay/error_text.dart';
 
 void main() {
   test('word counts and problems', () {
@@ -95,9 +93,5 @@ void main() {
   test('host of a link', () {
     expect(hostOf('https://en.wikipedia.org/wiki/X'), 'en.wikipedia.org');
     expect(hostOf('nonsense'), 'nonsense');
-  });
-
-  test('phase text for every phase', () {
-    expect(Phase.values.map(phaseText).toSet(), hasLength(Phase.values.length));
   });
 }

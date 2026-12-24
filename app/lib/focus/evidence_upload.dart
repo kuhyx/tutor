@@ -14,6 +14,7 @@ import 'package:tutor/focus/image_downscale.dart';
 import 'package:tutor/model/ids.dart';
 import 'package:tutor/model/interview_body.dart';
 import 'package:tutor/sync/rtdb_client.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/util/ulid.dart';
 
 /// Largest decoded image: 16 chunks of 262140 base64 chars hold 3.14 MB.
@@ -87,8 +88,11 @@ class EvidenceUploader {
     }
     final id = ulid.next();
     final text = base64Encode(bytes);
+    final track = LoadTrack.current;
+    final of = (text.length / chunkChars).ceil();
     var n = 0;
     for (var i = 0; i < text.length; i += chunkChars) {
+      track?.at(LoadStep.upload, part: n, of: of);
       n++;
       final end = i + chunkChars > text.length ? text.length : i + chunkChars;
       await client.put(Paths.uploadChunk(id, n), text.substring(i, end));

@@ -29,7 +29,8 @@ void main() {
     final bodies = mockBodies(rig.db);
     expect(bodies.map((b) => b['op']), ['answer', 'finish']);
     expect(bodies.first['answer'], 'select 1');
-    expect(find.text('0:00'), findsOneWidget);
+    // The exam's own clock: the step bar has one of its own, for the wait.
+    expect(t.widget<Text>(key('clock')).data, '0:00');
     await answer(t, rig.db, rig.stream, data: resultData);
     expect(find.text('1/4'), findsOneWidget);
     expect(find.text('25%'), findsOneWidget);

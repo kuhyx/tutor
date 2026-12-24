@@ -72,7 +72,7 @@ void main() {
     await tester.pumpWidget(
       TutorApp(config: testConfig, open: () async => s, key: UniqueKey()),
     );
-    await tester.pumpAndSettle();
+    await _planWait(tester);
     expect(find.text('How a car works'), findsOneWidget);
     expect(bySpoken('Review (', prefix: true), findsNothing); // nothing due
     expect(bySpoken('PC: checking'), findsOneWidget);
@@ -167,7 +167,7 @@ void main() {
     db.root = setAt(db.root, 'tutor/e2e', _cheapHeader);
     await tester.tap(find.byIcon(Icons.refresh));
     await tester.runAsync(() => Future<void>.delayed(_settle));
-    await tester.pumpAndSettle();
+    await _planWait(tester);
     expect(s.e2e.locked, isFalse);
     expect(find.byIcon(Icons.lock), findsNothing);
   });
@@ -198,9 +198,17 @@ void main() {
     await tester.enterText(find.byType(EditableText), 'pw');
     await tester.tap(find.byIcon(Icons.check));
     await tester.runAsync(() => Future<void>.delayed(_settle));
-    await tester.pumpAndSettle();
+    await _planWait(tester);
     expect(s.e2e.locked, isFalse);
   });
+}
+
+// The start screen asks the PC for today's plan for 6 s before Home shows;
+// the step bar has no endless animation that would settle that long.
+Future<void> _planWait(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(seconds: 6));
+  await tester.pumpAndSettle();
 }
 
 const _settle = Duration(milliseconds: 300);

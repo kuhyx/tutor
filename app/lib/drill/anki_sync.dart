@@ -11,6 +11,7 @@ import 'package:tutor/drill/drill_models.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// Fires AnkiDroid's `com.ichi2.anki.DO_SYNC` intent.
 abstract interface class AnkiLauncher {
@@ -102,6 +103,9 @@ class AnkiSync extends ChangeNotifier {
   /// Whether a run is going.
   bool running = false;
 
+  /// How far the run is; null before the first.
+  LoadTrack? track;
+
   /// The result line ("+3 min from Anki", or why not); null before a run.
   String? message;
 
@@ -120,6 +124,7 @@ class AnkiSync extends ChangeNotifier {
     if (running) return;
     running = true;
     final deadline = _now().add(timeout);
+    final track = this.track = LoadTrack(Steps.anki);
     gained = 0;
     outcome = AnkiOutcome.syncing;
     _say('Syncing AnkiDroid...');
@@ -128,6 +133,7 @@ class AnkiSync extends ChangeNotifier {
       outcome = AnkiOutcome.notStarted;
       _end('AnkiDroid did not start a sync. Is it installed?');
     } else {
+      track.at(LoadStep.ankiCount);
       _end(await _wait(await baseline, deadline));
     }
   }
@@ -171,6 +177,7 @@ class AnkiSync extends ChangeNotifier {
 
   void _end(String text) {
     running = false;
+    track?.done();
     _say(text);
   }
 

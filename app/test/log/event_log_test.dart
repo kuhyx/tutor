@@ -81,12 +81,11 @@ void main() {
     expect(all.single.event, isA<TaughtEvent>());
     expect(db.log.last, startsWith('GET /tutor/v1-e2e/log/$_pc'));
 
-    db.root = setAt(db.root, 'tutor/v1-e2e/log/$_pc/01JA0000000000000000000003', {
-      'k': 'untaught',
-      's': 'car',
-      'c': 'eng',
-      'at': 6,
-    });
+    db.root = setAt(
+      db.root,
+      'tutor/v1-e2e/log/$_pc/01JA0000000000000000000003',
+      {'k': 'untaught', 's': 'car', 'c': 'eng', 'at': 6},
+    );
     db.log.clear();
     await log.pull();
     all = await log.all();

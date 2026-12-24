@@ -31,6 +31,7 @@ import 'package:tutor/sync/rev_watcher.dart';
 import 'package:tutor/sync/rtdb_client.dart';
 import 'package:tutor/sync/rtdb_stream.dart';
 import 'package:tutor/sync/wrapper_credentials.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/util/ulid.dart';
 
 /// Everything the screens need.
@@ -70,7 +71,9 @@ class TutorServices {
   }) async {
     // One HTTP client for REST, SSE, token refresh and the wrapper.
     final web = httpClient ?? http.Client();
+    final track = LoadTrack.current?..at(LoadStep.store);
     final kvStore = kv ?? await openKv();
+    track?.at(LoadStep.device);
     final dev = await loadDeviceId(kvStore);
     final credentials = store ?? secureCredentialStore();
     final auth = TutorAuth(

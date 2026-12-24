@@ -22,7 +22,9 @@ import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/session/blocked_panel.dart';
 import 'package:tutor/ui/session/gate_flow.dart';
 import 'package:tutor/ui/session/message_tile.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/util/device.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -45,8 +47,8 @@ class TranscriptScreen extends StatefulWidget {
 
 class _TranscriptScreenState extends State<TranscriptScreen> {
   late final RequestRunner _runner = RequestRunner(widget.services.relay);
-  late Stream<Fetched<(Transcript, HistoryEntry?)>> _data = _s.history
-      .watchTranscript(widget.sid);
+  late LoadTrack _track;
+  late Stream<Fetched<(Transcript, HistoryEntry?)>> _data = _load();
   late final VoidCallback _unwatch;
 
   TutorServices get _s => widget.services;
@@ -65,8 +67,12 @@ class _TranscriptScreenState extends State<TranscriptScreen> {
     super.dispose();
   }
 
-  void _reload() =>
-      setState(() => _data = _s.history.watchTranscript(widget.sid));
+  Stream<Fetched<(Transcript, HistoryEntry?)>> _load() {
+    _track = LoadTrack(Steps.transcript);
+    return _track.run(() => _s.history.watchTranscript(widget.sid));
+  }
+
+  void _reload() => setState(() => _data = _load());
 
   // Through the module gate (a gated Repeat opens its review first).
   Future<void> _toSession(RequestBody body) async {
@@ -96,6 +102,10 @@ class _TranscriptScreenState extends State<TranscriptScreen> {
     body: StreamBuilder<Fetched<(Transcript, HistoryEntry?)>>(
       stream: _data,
       builder: (context, snap) {
+        // Nothing yet, or loading once more after an error.
+        if (!snap.hasData && snap.connectionState == ConnectionState.waiting) {
+          return StepCenter(_track);
+        }
         if (snap.hasError) {
           return PageList(
             children: [
@@ -106,10 +116,7 @@ class _TranscriptScreenState extends State<TranscriptScreen> {
             ],
           );
         }
-        final data = snap.data;
-        if (data == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        final data = snap.requireData;
         final (t, entry) = data.value;
         final row = entry?.row;
         final subject = row?.subject ?? t.view.meta?.subject;

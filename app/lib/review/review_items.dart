@@ -13,6 +13,7 @@ import 'package:tutor/log/event_log.dart';
 import 'package:tutor/log/fsrs_fold.dart';
 import 'package:tutor/model/card.dart';
 import 'package:tutor/progress/card_progress.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// One card to review.
 class ReviewItem {
@@ -76,7 +77,7 @@ Future<List<ReviewItem>> dueItems({
   final infos = cardInfos(subjects.values);
   final retained = retainedSubjects(subjects.values);
   final queue = reviewQueue(
-    fold(await events.all(), infos),
+    await _folded(events, infos),
     infos,
     now,
     retained: retained,
@@ -101,7 +102,7 @@ Future<List<ReviewItem>> moduleItems({
   final subjects = await catalog.cached();
   final s = subjects[module.subject];
   if (s == null) return const [];
-  final folded = fold(await events.all(), cardInfos(subjects.values));
+  final folded = await _folded(events, cardInfos(subjects.values));
   return [
     for (final MapEntry(key: id, value: card) in s.cardsOf(module.module))
       if (!card.suspended &&
@@ -127,7 +128,7 @@ Future<List<ReviewItem>> moduleDueItems({
   final s = subjects[module.subject];
   if (s == null) return const [];
   final infos = cardInfos(subjects.values);
-  final queue = reviewQueue(fold(await events.all(), infos), infos, now);
+  final queue = reviewQueue(await _folded(events, infos), infos, now);
   final due = {for (final d in queue) d.key};
   return [
     for (final id in s.cardsOf(module.module).map((e) => e.key))
@@ -201,6 +202,13 @@ Future<Map<String, SubjectData>> _fresh(
     }
   }
   return found;
+}
+
+// What the kept answers say about [infos].
+Future<FoldResult> _folded(EventLog events, Map<String, CardInfo> infos) async {
+  final all = await events.all();
+  LoadTrack.current?.at(LoadStep.replay);
+  return fold(all, infos);
 }
 
 // The newest events of every device; offline, the cached log still serves.

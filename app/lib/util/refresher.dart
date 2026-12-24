@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// Loads, keeps and reloads one value of type [T] ([T] may be nullable:
 /// a record wraps it so "loaded null" differs from "not loaded yet").
@@ -13,7 +14,17 @@ class Refresher<T> extends ChangeNotifier {
   /// Creates the refresher; call [reload] to load the first time. `hold`
   /// decides whether a fresh value must wait (see [hasPending]) for
   /// [applyPending] rather than replace what is on screen (unsaved edits).
-  new(this._load, {this._hold});
+  /// [steps] are what a load is made of; `first` is the wait the first load
+  /// is a part of (null = its own).
+  new(this._load, {this._hold, this.steps = const [], LoadTrack? first})
+    : _track = first ?? LoadTrack(steps);
+
+  /// The steps of one load.
+  final List<LoadStep> steps;
+
+  /// How far the latest load is.
+  LoadTrack get track => _track;
+  LoadTrack _track;
 
   final Future<T> Function() _load;
   final bool Function(T current, T next)? _hold;
@@ -41,6 +52,10 @@ class Refresher<T> extends ChangeNotifier {
   /// or [applyPending]): key local-edit state on it to drop the edits.
   int get resets => _resets;
 
+  /// Whether there is nothing to show but the wait: no value yet, and a load
+  /// (the first, or one more after an error) is running.
+  bool get waiting => !hasData && (_loading || _error == null);
+
   /// Whether a reload is running.
   bool get loading => _loading;
 
@@ -48,11 +63,12 @@ class Refresher<T> extends ChangeNotifier {
   /// change is the user's own request landing) and drops any pending value.
   Future<void> reload({bool force = false}) async {
     final seq = ++_seq;
+    if (seq > 1) _track = LoadTrack(steps);
     _loading = true;
     _notify();
     T next;
     try {
-      next = await _load();
+      next = await _track.follow(_load);
     } on Object catch (error) {
       // `on Object`: any failure is shown by the screen, never thrown into
       // a fire-and-forget refresh.

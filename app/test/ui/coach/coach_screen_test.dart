@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/coach/coach_drafts.dart';
 import 'package:tutor/coach/coach_requests.dart';
 import 'package:tutor/ui/coach/coach_postmortem.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 
 import '../../coach/coach_fixtures.dart';
@@ -26,7 +27,7 @@ void main() {
     t,
   ) async {
     await rig.open(t, first: null);
-    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.byType(StepBar), findsOneWidget);
     await rig.reply(t, {...openData, 'langs': 5});
     expect(cueOfKind(CueKind.error), findsOneWidget);
   });
@@ -153,7 +154,7 @@ void main() {
       t.widget<IconButton>(find.byKey(const ValueKey('hint'))).onPressed,
       isNull,
     );
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(StepBar), findsOneWidget);
   });
 
   testWidgets('a statement over the limit is not sent', (t) async {

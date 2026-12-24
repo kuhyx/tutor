@@ -28,6 +28,8 @@ import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/plan_editor.dart';
 import 'package:tutor/ui/plan_grid.dart';
 import 'package:tutor/ui/practice/practice_screen.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/util/refresher.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -60,6 +62,7 @@ class _PlanScreenState extends State<PlanScreen> {
   // result, and the plan arriving then is the one just sent.
   late final _data = Refresher<SubjectData?>(
     () => widget.services.catalog.fetch(widget.subject),
+    steps: Steps.subject,
     hold: (now, next) =>
         _editorDirty &&
         !_runner.busy &&
@@ -147,12 +150,9 @@ class _PlanScreenState extends State<PlanScreen> {
       // The runner too: the comment box locks while a request runs.
       listenable: Listenable.merge([_data, _runner.changes]),
       builder: (context, _) {
+        if (_data.waiting) return StepCenter(_data.track);
         final error = _data.error;
-        if (!_data.hasData) {
-          return error == null
-              ? const Center(child: CircularProgressIndicator())
-              : _loadError(error);
-        }
+        if (!_data.hasData && error != null) return _loadError(error);
         final data = _data.data;
         if (data == null) return _missing();
         return _body(context, data);

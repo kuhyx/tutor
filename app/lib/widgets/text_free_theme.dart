@@ -17,8 +17,8 @@ ThemeData textFreeTheme(ThemeData base) => base.copyWith(
   ),
 );
 
-/// A tooltip kuhy approved (text-approvals.json) or a one-word `tooltip_*`
-/// ledger entry: shown on long-press and hover. [excludeFromSemantics] when
+/// A tooltip kuhy approved (text-approvals.json), a one-word `tooltip_*`
+/// ledger entry or a loading step's word (`ui/step_bar.dart`): shown on long-press and hover. [excludeFromSemantics] when
 /// [child] already speaks its own label.
 Widget approvedTooltip({
   required String message,

@@ -84,7 +84,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byIcon(cueIcon(CueKind.pending)), findsOneWidget);
     expect(find.byIcon(Icons.replay), findsOneWidget);
     expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
     expect(find.byIcon(Icons.close), findsOneWidget);

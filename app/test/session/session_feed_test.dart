@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tutor/session/session_feed.dart';
 import 'package:tutor/sync/rtdb_event.dart';
+import 'package:tutor/util/load_steps.dart';
 
 import '../model/samples.dart';
 import '../support/fake_stream.dart';
@@ -128,6 +129,40 @@ void main() {
     expect(parseMessages(null), isEmpty);
     expect(parseMeta('x'), isNull);
     expect(parseMeta(<String, dynamic>{'subject': 1}), isNull);
+  });
+
+  test('the track: kept copy, live, turns; Next card waits anew', () async {
+    final first = feed.track;
+    expect(first.steps, Steps.liveSession);
+    expect(first.step, LoadStep.keptSession);
+    feed.start();
+    await _tick();
+    expect(first.step, LoadStep.live);
+    final live = stream.listens['tutor/v1-e2e/live']!
+      ..add(const RtdbPut('/', {'session': _sid, 'subject': 'car'}));
+    await _tick();
+    expect(first.step, LoadStep.session);
+    final session = stream.listens[_base]!
+      ..add(const RtdbPut('/meta', sessionMeta));
+    await _tick();
+    expect(first.step, LoadStep.prepare);
+    session.add(const RtdbPut('/msgs', {'m0001': tutorMessage}));
+    await _tick();
+    expect(first.isDone, isTrue);
+    expect(feed.track, same(first));
+    live.add(const RtdbPut('/', {'session': _sid2, 'subject': 'car'}));
+    await _tick();
+    expect(feed.track, isNot(same(first)));
+    expect(feed.track.steps, Steps.followed);
+    await feed.dispose();
+  });
+
+  test('no session of ours runs: the wait is over', () async {
+    feed.start();
+    stream.listens['tutor/v1-e2e/live']!.add(const RtdbPut('/', null));
+    await _tick();
+    expect((feed.loaded.value, feed.track.isDone), (true, true));
+    await feed.dispose();
   });
 
   test('a subject feed follows only its own subject', () async {

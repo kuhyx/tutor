@@ -5,6 +5,7 @@ import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/rtdb_event.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/util/ulid.dart';
 
 import '../support/fake_rtdb.dart';
@@ -32,7 +33,8 @@ void main() {
 
   /// Delivers [event] for the latest request (over the shared listen).
   void toLatest(RtdbEvent event) {
-    final reqs = getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>;
+    final reqs =
+        getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>;
     final rid = (reqs.keys.toList()..sort()).last;
     expect(stream.emit('tutor/v1-e2e/requests/$rid', event), isTrue);
   }
@@ -69,6 +71,59 @@ void main() {
     await runner.dispose();
   });
 
+  test('the track follows the request, and the wait around it', () async {
+    expect((runner.track, runner.rid), (null, null));
+    final around = LoadTrack(Steps.plan);
+    final done = around.run(
+      () => runner.run(RequestBody.next('20261012-170448-5b71')),
+    );
+    final track = runner.track!;
+    expect(track.steps, Steps.tutorRequest);
+    expect(track.step, LoadStep.send);
+    await Future<void>.delayed(Duration.zero);
+    expect((track.step, around.step), (LoadStep.queue, LoadStep.queue));
+    final reqs =
+        getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>;
+    expect(runner.rid, reqs.keys.single);
+    Future<void> phase(String name) async {
+      toLatest(
+        RtdbPut('/claim', {
+          'by': _dev,
+          'lease_until': 1,
+          'attempt': 1,
+          'phase': name,
+          'at': 1,
+        }),
+      );
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    await phase('claimed');
+    expect(track.step, LoadStep.claim);
+    await phase('images'); // not planned: it joins the list
+    expect(track.step, LoadStep.images);
+    expect(track.total, Steps.tutorRequest.length + 1);
+    await phase('not-a-phase-yet');
+    expect(track.step, LoadStep.images);
+    await phase('publishing');
+    expect((track.step, track.remaining), (LoadStep.publish, 0));
+    toLatest(
+      const RtdbPut('/result', {
+        'ok': true,
+        'at': 2,
+        'data': <String, Object>{},
+      }),
+    );
+    await done;
+    expect((track.isDone, around.isDone), (true, false));
+    // The next request is a new wait.
+    db.offline = true;
+    await runner.run(RequestBody.stop('20261012-170448-5b71'));
+    expect(runner.track, isNot(same(track)));
+    expect(runner.track!.steps, Steps.request);
+    await runner.dispose();
+  });
+
   test('not sent -> retry re-PUTs the same rid', () async {
     db.offline = true;
     final first = await runner.run(RequestBody.next('20261012-170448-5b71'));
@@ -93,7 +148,8 @@ void main() {
     final sentAt = db.log.length;
     final third = runner.retry();
     await Future<void>.delayed(Duration.zero);
-    final reqs = getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>;
+    final reqs =
+        getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>;
     expect(reqs, hasLength(2), reason: 'retry:true -> a new rid');
     final sent = reqs.values
         .map((r) => ((r as Map)['req'] as Map)['sent_at'])

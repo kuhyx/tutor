@@ -31,8 +31,10 @@ import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/review_answer.dart';
 import 'package:tutor/ui/review_end.dart';
 import 'package:tutor/ui/status_bar.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/ui/struggle_offer.dart';
 import 'package:tutor/util/device.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
@@ -99,7 +101,10 @@ class ReviewScreen extends StatefulWidget {
 }
 
 class _ReviewScreenState extends State<ReviewScreen> {
-  late final Future<ReviewSession> _run = _start();
+  late final Load<ReviewSession> _run = Load(
+    widget.module == null ? Steps.charts : Steps.module,
+    _start,
+  );
   final _focus = FocusNode();
   late final _runner = RequestRunner(widget.services.relay);
 
@@ -148,7 +153,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   void dispose() {
     _focus.dispose();
     unawaited(_runner.dispose());
-    if (!widget.drill) unawaited(_run.then((r) => r.dispose()));
+    if (!widget.drill) unawaited(_run.future.then((r) => r.dispose()));
     super.dispose();
   }
 
@@ -203,10 +208,10 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   Widget _review() => FutureBuilder<ReviewSession>(
-    future: _run,
+    future: _run.future,
     builder: (context, snap) {
       if (snap.connectionState != ConnectionState.done) {
-        return const Center(child: CircularProgressIndicator());
+        return StepCenter(_run.track);
       }
       if (snap.hasError) {
         return PageList(

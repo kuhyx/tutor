@@ -94,12 +94,6 @@ class _PostMortemState extends State<CoachPostMortemScreen> {
         children: [
           if (summary != null) RichMd(summary),
           RequestStatusLine(_cards),
-          RunnerBuilder(
-            _cards,
-            (_) => _cards.busy
-                ? const LinearProgressIndicator()
-                : const SizedBox.shrink(),
-          ),
           if (_problem != null) problemCue(_problem!),
           if (r != null) ..._body(r),
         ],

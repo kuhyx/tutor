@@ -15,6 +15,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/relay/request_relay.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// How long the session waits in silence before offering Send again.
 const sessionStallAfter = Duration(minutes: 3);
@@ -42,9 +43,17 @@ class RequestRunner {
   /// phase for [stallAfter]. Cleared by any progress, a result, or a resend.
   final ValueNotifier<bool> stalled = ValueNotifier(false);
 
+  /// How far the last request is (its steps and the time waited); null
+  /// before the first. A resend of the same request keeps its time.
+  LoadTrack? get track => _track;
+  LoadTrack? _track;
+
   Timer? _stallTimer;
   PendingRequest? _pending;
   RequestBody? _lastBody;
+
+  /// The last request's id (null before the first).
+  String? get rid => _pending?.rid;
 
   /// The body of the last request [run] sent (null before the first).
   RequestBody? get lastBody => _lastBody;
@@ -80,12 +89,12 @@ class RequestRunner {
   Future<RelayStatus> run(RequestBody body) {
     final last = _pending;
     if (stalled.value && busy && last != null && _same(last, body)) {
-      return _follow(relay.resend(last), keepCaller: true);
+      return _follow(last, keepCaller: true);
     }
     final pending = relay.prepare(body);
     _pending = pending;
     _lastBody = body;
-    return _follow(relay.resend(pending));
+    return _follow(pending);
   }
 
   /// Re-sends the last request: unchanged when it never arrived; under a
@@ -99,7 +108,7 @@ class RequestRunner {
     if (status.value is RelayFailed) {
       pending = _pending = relay.renew(pending);
     }
-    return _follow(relay.resend(pending));
+    return _follow(pending);
   }
 
   /// Forgets the last status (the banner was dismissed).
@@ -124,21 +133,30 @@ class RequestRunner {
   // [keepCaller]: the same request again, so the awaiting caller stays the
   // one that its result settles (not settled early by this resend).
   Future<RelayStatus> _follow(
-    Stream<RelayStatus> statuses, {
+    PendingRequest pending, {
     bool keepCaller = false,
   }) {
     final kept = keepCaller ? _done : null;
     if (kept == null) _settle();
     unawaited(_sub?.cancel());
     final done = _done = kept ?? Completer<RelayStatus>();
+    final track = _track = switch (_track) {
+      final same? when keepCaller => same,
+      _ => LoadTrack(Steps.of(pending.req.kind), parent: LoadTrack.current),
+    };
     status.value = const RelayQueued();
     _restartStall(); // also when the status was already queued
-    _sub = statuses.listen((s) {
-      status.value = s;
-      // A final status settles the caller at once; the stream's own end
-      // can lag behind its last event (it first cancels its RTDB listen).
-      if (s is RelayDone || s is RelayFailed || s is RelayNotSent) _settle();
-    }, onDone: _settle);
+    _sub = track.run(
+      () => relay.resend(pending).listen((s) {
+        status.value = s;
+        // A final status settles the caller at once; the stream's own end
+        // can lag behind its last event (it first cancels its RTDB listen).
+        if (s is RelayDone || s is RelayFailed || s is RelayNotSent) {
+          track.done();
+          _settle();
+        }
+      }, onDone: _settle),
+    );
     return done.future;
   }
 

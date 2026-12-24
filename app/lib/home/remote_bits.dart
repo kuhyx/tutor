@@ -10,6 +10,7 @@ import 'package:tutor/model/stats.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/put_outbox.dart';
 import 'package:tutor/sync/rtdb_client.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// Picks the subject new material comes from (`prefs.current_subject`,
 /// client-written, last writer wins): kept on this install at once and
@@ -39,6 +40,7 @@ Future<Stats?> fetchStats(RtdbClient client, KvStore kv) async {
     log('stats unreachable; last kept copy', level: 900, error: error);
     return await _parseKept(kv, kStatsCacheKey, Stats.fromJson);
   }
+  LoadTrack.current?.at(LoadStep.save);
   await keepNode(kv, kStatsCacheKey, raw);
   return raw == null ? null : Stats.fromJson(asJson(raw, 'stats'));
 }

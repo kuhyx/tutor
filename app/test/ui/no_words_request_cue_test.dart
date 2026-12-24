@@ -1,6 +1,7 @@
 // textgate guard for the request cues: relayCue's kinds and glyphs, and
-// the request status line (offline, blocked, gate, locked, model error,
-// busy phases) painting no app words. Split from no_words_home_test.dart.
+// the request status line (offline, blocked, gate, locked, model error)
+// painting no app words; its busy phases are step_bar_test.dart's. Split
+// from no_words_home_test.dart.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,11 +36,9 @@ void main() {
     test('kinds and glyphs', () {
       expect(relayCue(null), isNull);
       expect(relayCue(const RelayDone({})), isNull);
-      expect(relayCue(const RelayQueued())?.kind, CueKind.pending);
-      expect(
-        relayCue(const RelayWorking(Phase.thinking, 1))?.kind,
-        CueKind.pending,
-      );
+      // In flight the step bar shows it, not a cue.
+      expect(relayCue(const RelayQueued()), isNull);
+      expect(relayCue(const RelayWorking(Phase.thinking, 1)), isNull);
       final off = relayCue(RelayNotSent(Exception('x')));
       expect(off?.kind, CueKind.error);
       expect(off?.icon, Icons.cloud_off);
@@ -72,11 +71,6 @@ void main() {
 
   group('request status line', () {
     final statuses = <String, RelayStatus>{
-      'queued': const RelayQueued(),
-      'claimed': const RelayWorking(Phase.claimed, 1),
-      'thinking': const RelayWorking(Phase.thinking, 1),
-      'images': const RelayWorking(Phase.images, 1),
-      'publishing': const RelayWorking(Phase.publishing, 1),
       'offline': RelayNotSent(Exception('down')),
       'model error': const RelayFailed(
         code: 'model_error',

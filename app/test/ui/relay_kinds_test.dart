@@ -11,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/request.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/ui/relay_cue.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 
 import '../support/ui.dart';
@@ -50,7 +52,6 @@ void main() {
     final glyphs = {for (final k in kinds) kindIcon(k)};
     expect(glyphs, hasLength(kinds.length), reason: 'glyphs repeat');
     expect(glyphs, isNot(contains(fallbackErrorIcon)));
-    expect(glyphs, isNot(contains(workingIcon)));
     expect(kindIcon('err_from_the_future'), fallbackErrorIcon);
     expect(kindIcon(null), fallbackErrorIcon);
     expect(kindIcons.keys.toSet(), kinds, reason: 'app has a stale kind');
@@ -59,11 +60,10 @@ void main() {
   test('every golden phase parses and has its own glyph', () {
     final phases = [for (final p in _phases) Phase.parse(p)];
     expect(phases, isNot(contains(Phase.unknown)));
-    final glyphs = {for (final p in phases) phaseIcon(p)};
+    final glyphs = {for (final p in phases) stepGlyph(Steps.ofPhase(p)!).icon};
     expect(glyphs, hasLength(_phases.length));
-    expect(glyphs, isNot(contains(workingIcon)));
     expect(Phase.parse('reticulating'), Phase.unknown);
-    expect(phaseIcon(Phase.unknown), workingIcon);
+    expect(Steps.ofPhase(Phase.unknown), isNull);
   });
 
   test('an old result without kind gets the golden kind from its code', () {
@@ -94,7 +94,7 @@ void main() {
     }
   });
 
-  test('an unknown phase is the working glyph beside the spinner', () {
+  test('in flight there is no cue, also in an unknown phase', () {
     final s = statusOf({
       'claim': {
         'by': 'pc',
@@ -105,9 +105,9 @@ void main() {
       },
     });
     expect(s, isA<RelayWorking>());
-    final cue = relayCue(s)!;
-    expect(cue.icon, workingIcon);
-    expect(cue.kind, CueKind.pending);
+    expect(relayCue(s), isNull);
+    expect(relayCue(const RelayQueued()), isNull);
+    expect(relayCue(s, stalled: 'lost')!.kind, CueKind.error);
   });
 
   test('the ring is time left over 24 h: full, partial, empty', () {

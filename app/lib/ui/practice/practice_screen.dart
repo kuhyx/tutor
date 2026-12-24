@@ -249,12 +249,6 @@ class _PracticeState extends State<PracticeScreen> {
           ),
           RequestStatusLine(_open),
           RequestStatusLine(_turns),
-          RunnerBuilder(
-            _turns,
-            (_) => _turns.busy
-                ? const LinearProgressIndicator()
-                : const SizedBox.shrink(),
-          ),
           if (t?.kind == PracticeKind.ownCode)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),

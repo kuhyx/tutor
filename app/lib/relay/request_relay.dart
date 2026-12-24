@@ -31,6 +31,7 @@ import 'package:tutor/relay/relay_kinds.dart';
 import 'package:tutor/relay/request_hub.dart';
 import 'package:tutor/sync/rtdb_client.dart';
 import 'package:tutor/sync/rtdb_stream.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/util/ulid.dart';
 
 /// A request with its identity fixed, ready to (re)send.
@@ -218,8 +219,10 @@ class RequestRelay {
   Stream<RelayStatus> send(RequestBody body) => resend(prepare(body));
 
   /// (Re)PUTs [pending]'s `req` and follows it to its result. Never mints a
-  /// new rid: retries are idempotent on the worker's done-map.
+  /// new rid: retries are idempotent on the worker's done-map. Each step is
+  /// told to the wait it is listened to in ([LoadTrack.current]).
   Stream<RelayStatus> resend(PendingRequest pending) async* {
+    final track = LoadTrack.current;
     try {
       // No await at all off the desktop: the PUT starts in this same turn.
       if (_local == null || !await _sendLocally(pending)) {
@@ -231,7 +234,14 @@ class RequestRelay {
       yield RelayNotSent(error);
       return;
     }
-    yield* watch(pending.rid);
+    track?.at(LoadStep.queue);
+    yield* watch(pending.rid).map((status) {
+      if (status case RelayWorking(:final phase)) {
+        // Taken by the PC, also in a phase this build does not know.
+        track?.reach(Steps.ofPhase(phase) ?? LoadStep.claim);
+      }
+      return status;
+    });
   }
 
   /// Hands [pending] to the PC's own server; false = PUT it to RTDB instead.

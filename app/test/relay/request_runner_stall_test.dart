@@ -27,7 +27,8 @@ void main() {
 
   /// Delivers [event] for the latest request (over the shared listen).
   void toLatest(RtdbEvent event) {
-    final reqs = getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>;
+    final reqs =
+        getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>;
     final rid = (reqs.keys.toList()..sort()).last;
     expect(stream.emit('tutor/v1-e2e/requests/$rid', event), isTrue);
   }
@@ -66,7 +67,8 @@ void main() {
         });
 
     int rids() =>
-        (getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>).length;
+        (getAt(db.root, 'tutor/v1-e2e/requests')! as Map<String, dynamic>)
+            .length;
 
     test('stalled after 3 minutes with no result or progress', () {
       fake((async, r) {

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/coach/coach_postmortem.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 
 import '../../coach/coach_fixtures.dart';
@@ -44,7 +45,7 @@ void main() {
     await open(t, summary: '| step | rung |\n| --- | --- |\n| 1 | H0 |');
     expect(lastRequest(db).$2['kind'], 'lc_cards');
     expect(body(), {'lc_id': lcId});
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(StepBar), findsOneWidget);
     await answer(t, db, stream, data: cardsData, settle: false);
     await t.pump(const Duration(milliseconds: 100));
     expect(find.text('rung'), findsOneWidget);

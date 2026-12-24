@@ -10,6 +10,7 @@ import 'package:tutor/ui/history_screen.dart';
 import 'package:tutor/ui/home_screen.dart';
 import 'package:tutor/ui/plan_screen.dart';
 import 'package:tutor/ui/progress_screen.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/ui/unlock_screen.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 
@@ -53,7 +54,7 @@ void main() {
     await t.enterText(find.byType(TextField), 'how bridges stand');
     await t.tap(glyphsLabelled('Draft a plan'));
     await sent(t);
-    expect(cueOfKind(CueKind.pending), findsOneWidget);
+    expect(find.byType(StepBar), findsOneWidget);
     final req = await answer(t, db, stream, data: {'subject': 'garden'});
     expect(req['kind'], 'subject_new');
     expect(find.byType(PlanScreen), findsOneWidget);

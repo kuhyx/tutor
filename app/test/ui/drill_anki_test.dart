@@ -61,8 +61,10 @@ void main() {
     await answer(t, db, stream, data: ankiStatus(5), settle: false);
     await sent(t);
     expect(launcher.launches, 1);
-    expect(cueOfKind(CueKind.pending), findsOne);
-    expect(cueLabelled('Syncing AnkiDroid...'), findsOne);
+    // The bar: AnkiDroid was told, now its reviews are counted.
+    expect(cueOfKind(CueKind.pending), findsNothing);
+    expect(bySpoken('Counting the Anki reviews'), findsOne);
+    expect(find.text('2/2'), findsOne);
     // Not yet: the same 5, so it polls again a second later.
     await _tick(t);
     await answer(t, db, stream, data: ankiStatus(5), settle: false);
@@ -120,8 +122,10 @@ void main() {
     await sent(t);
     // The intent did not wait for the baseline.
     expect(launcher.launches, 1);
-    expect(cueOfKind(CueKind.pending), findsOne);
-    expect(cueLabelled('Syncing AnkiDroid...'), findsOne);
+    // The bar: AnkiDroid was told, now its reviews are counted.
+    expect(cueOfKind(CueKind.pending), findsNothing);
+    expect(bySpoken('Counting the Anki reviews'), findsOne);
+    expect(find.text('2/2'), findsOne);
     await t.pump(const Duration(seconds: 11));
     expect(cueLabelled('No new credit from Anki yet', prefix: true), findsOne);
     expect(spoken(_sync), findsOne);

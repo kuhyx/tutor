@@ -24,6 +24,7 @@ import 'package:tutor/progress/session_work.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/put_outbox.dart';
 import 'package:tutor/sync/rtdb_client.dart';
+import 'package:tutor/util/load_steps.dart';
 
 export 'package:tutor/home/home_snapshot.dart';
 
@@ -87,7 +88,9 @@ class HomeLoader {
     String? current;
     Live? live;
     var offline = false;
+    final track = LoadTrack.current;
     try {
+      track?.at(LoadStep.meta);
       final meta = await client.get(Paths.meta);
       if (meta != null) {
         final m = SchemaMeta.fromJson(asJson(meta, 'meta'));
@@ -96,6 +99,7 @@ class HomeLoader {
         }
       }
       catalog = await _catalog();
+      track?.at(LoadStep.stats);
       // All of `stats`, kept for Progress too (prefetched on every sync,
       // so it opens offline even if it was never opened online).
       final st = await client.get(Paths.stats);
@@ -103,11 +107,13 @@ class HomeLoader {
       final t = st is Map ? st['today'] : null;
       today = t == null ? null : Today.fromJson(asJson(t, 'today'));
       await keepNode(kv, kTodayCacheKey, t);
+      track?.at(LoadStep.prefs);
       final p = await client.get(Paths.prefs);
       current = p == null ? null : Prefs.fromJson(asJson(p)).currentSubject;
       await (current == null
           ? kv.remove(_currentKey)
           : kv.set(_currentKey, current));
+      track?.at(LoadStep.live);
       final l = await client.get(Paths.live);
       live = l == null ? null : Live.fromJson(asJson(l, 'live'));
     } on RtdbError catch (error) {
@@ -145,15 +151,20 @@ class HomeLoader {
   }
 
   Future<Json> _catalog() async {
+    final track = LoadTrack.current?..at(LoadStep.revision);
     final revRaw = await client.get(Paths.rev);
     final rev = revRaw == null ? 0 : Revs.fromJson(asJson(revRaw)).catalog;
+    track?.at(LoadStep.keptSubjects);
     final cachedRaw = await kv.get(_cacheKey);
     if (cachedRaw != null) {
       final cached = asJson(jsonDecode(cachedRaw));
       if (cached['rev'] == rev) return cached;
     }
     final subjects = <String, dynamic>{};
-    for (final id in (await client.keys(Paths.subjects)).where(isSlug)) {
+    track?.at(LoadStep.subjectList);
+    final ids = (await client.keys(Paths.subjects)).where(isSlug).toList();
+    for (final (i, id) in ids.indexed) {
+      track?.at(LoadStep.subjects, part: i, of: ids.length);
       subjects[id] = await client.get(Paths.subject(id));
     }
     final catalog = {'rev': rev, 'subjects': subjects};
@@ -164,6 +175,7 @@ class HomeLoader {
   Future<void> _syncLog({required bool offline}) async {
     if (offline) return;
     try {
+      LoadTrack.current?.at(LoadStep.unsent);
       // First: it never throws, so a log failure cannot hold it back.
       await flushMore?.call();
       await outbox?.flush();
@@ -200,7 +212,9 @@ class HomeLoader {
       }
     }
     entries.sort((a, b) => a.meta.title.compareTo(b.meta.title));
-    final folded = fold(await events.all(), cards);
+    final all = await events.all();
+    LoadTrack.current?.at(LoadStep.replay);
+    final folded = fold(all, cards);
     final now = _now().toUtc();
     final retained = {
       for (final e in entries)

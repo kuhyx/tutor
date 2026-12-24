@@ -16,6 +16,8 @@ import 'package:tutor/ui/drill_parts.dart';
 import 'package:tutor/ui/module_tile.dart';
 import 'package:tutor/ui/relay_cue.dart';
 import 'package:tutor/ui/session/message_tile.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/status_glyph.dart';
 
@@ -40,12 +42,12 @@ void main() {
     expect(out, isNot(contains(genericErrorIcon)));
   });
 
-  test('C11: five distinct phase glyphs; an unknown phase is neutral', () {
-    final shown = [
+  test('C11: five distinct phase glyphs; an unknown phase has no step', () {
+    final shown = {
       for (final p in Phase.values.where((p) => p != Phase.unknown))
-        relayCue(RelayWorking(p, 1))!.icon,
-    ];
-    expect(shown.toSet(), hasLength(5));
+        stepGlyph(Steps.ofPhase(p)!).icon,
+    };
+    expect(shown, hasLength(5));
     final odd = statusOf({
       'claim': {
         'by': 'pc',
@@ -55,8 +57,8 @@ void main() {
         'phase': 'dreaming',
       },
     });
-    expect(odd, isA<RelayWorking>());
-    expect(relayCue(odd)!.icon, Icons.more_horiz);
+    expect((odd as RelayWorking).phase, Phase.unknown);
+    expect(Steps.ofPhase(odd.phase), isNull); // shown as taken
   });
 
   testWidgets('C5: each notice kind its glyph; old messages generic', (

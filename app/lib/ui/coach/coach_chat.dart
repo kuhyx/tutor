@@ -134,7 +134,6 @@ class _CoachChatState extends State<CoachChat> {
             ),
           const Divider(height: 1),
           Expanded(child: _thread(context)),
-          if (_s.turns.busy) const LinearProgressIndicator(),
           RequestStatusLine(_s.turns),
           if (_s.note != null) noteCue(_s.note!, key: const ValueKey('note')),
           if (_s.choices.isNotEmpty)

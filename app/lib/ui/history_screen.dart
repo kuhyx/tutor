@@ -10,6 +10,8 @@ import 'package:tutor/app/services.dart';
 import 'package:tutor/history/history.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/nav.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -28,12 +30,19 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
+  late LoadTrack _track;
   late Stream<Fetched<HistoryLists>> _lists = _load();
   bool _showArchived = false;
 
-  Stream<Fetched<HistoryLists>> _load() => widget.services.history.watch().map(
-    (f) => Fetched(splitHistory(f.value), live: f.live, offline: f.offline),
-  );
+  Stream<Fetched<HistoryLists>> _load() {
+    _track = LoadTrack(Steps.sessions);
+    return _track
+        .run(widget.services.history.watch)
+        .map(
+          (f) =>
+              Fetched(splitHistory(f.value), live: f.live, offline: f.offline),
+        );
+  }
 
   void _reload() => setState(() => _lists = _load());
 
@@ -56,6 +65,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
     body: StreamBuilder<Fetched<HistoryLists>>(
       stream: _lists,
       builder: (context, snap) {
+        // Nothing yet, or loading once more after an error.
+        if (!snap.hasData && snap.connectionState == ConnectionState.waiting) {
+          return StepCenter(_track);
+        }
         if (snap.hasError) {
           return PageList(
             children: [
@@ -66,10 +79,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ],
           );
         }
-        final data = snap.data;
-        if (data == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        final data = snap.requireData;
         final lists = data.value;
         return PageList(
           children: [

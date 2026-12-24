@@ -113,12 +113,6 @@ class _SqlPracticeScreenState extends State<SqlPracticeScreen> {
           RequestStatusLine(_list),
           RequestStatusLine(_generate),
           if (_problem != null) problemCue(_problem!),
-          RunnerBuilder(
-            _generate,
-            (_) => _generate.busy
-                ? const LinearProgressIndicator()
-                : const SizedBox.shrink(),
-          ),
           for (final topic in topics) ..._topic(topic, drills),
         ],
       ),

@@ -1,5 +1,5 @@
 /// A request's status as a cue (textgate): the PC-offline banner and the
-/// status line under a request's button.
+/// status line under a request's button (a step bar while it is in flight).
 library;
 
 import 'package:design_system/design_system.dart';
@@ -9,6 +9,7 @@ import 'package:tutor/relay/error_text.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/ui/relay_cue.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
@@ -32,10 +33,10 @@ class PcOfflineBanner extends StatelessWidget {
   );
 }
 
-/// The status of a [RequestRunner]'s last request as a cue: a spinner or
-/// glyph while waiting, a red shaking error chip on failure (a block shows
-/// its call-to-action glyph), a retry button, nothing once done. The
-/// sentences are spoken only.
+/// The status of a [RequestRunner]'s last request: the step bar ([StepBar])
+/// while it is in flight; else a cue: a red shaking error chip on failure (a
+/// block shows its call-to-action glyph), a retry button, nothing once done.
+/// The sentences are spoken only.
 class RequestStatusLine extends StatelessWidget {
   /// Creates the line.
   const new(
@@ -43,6 +44,7 @@ class RequestStatusLine extends StatelessWidget {
     this.queuedText,
     this.queuedSpoken,
     this.stalledText,
+    this.steps = true,
     super.key,
   });
 
@@ -53,8 +55,12 @@ class RequestStatusLine extends StatelessWidget {
   /// (no result and no progress for minutes); null keeps the plain line.
   final String? stalledText;
 
-  /// A ledger-approved sentence painted next to the waiting glyph while
-  /// queued (focus: "Saved, sending later"); null = glyph only.
+  /// Whether the step bar shows while the request is in flight (false: the
+  /// screen shows its track elsewhere).
+  final bool steps;
+
+  /// A ledger-approved sentence painted under the step bar while
+  /// queued (focus: "Saved, sending later"); null = the bar only.
   final String? queuedText;
 
   /// Spoken instead of the default "waiting for the PC" while queued.
@@ -67,30 +73,35 @@ class RequestStatusLine extends StatelessWidget {
       final s = runner.status.value;
       final lost = runner.stalled.value ? stalledText : null;
       final cue = relayCue(s, stalled: lost);
+      final track = runner.track;
+      if (runner.busy && lost == null && track != null) {
+        if (!steps) return const SizedBox.shrink();
+        final queued = s is RelayQueued ? queuedText : null;
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.sm,
+            children: [
+              StepBar(track, spoken: queuedSpoken),
+              if (queued != null) Text(queued),
+            ],
+          ),
+        );
+      }
       if (cue == null) return const SizedBox.shrink();
-      final queued = s is RelayQueued && lost == null ? queuedText : null;
       final error = cue.kind == CueKind.error;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         child: Row(
           children: [
-            // Expanded: the approved queued words wrap at large fonts.
             Expanded(
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: CueChip(
                   kind: cue.kind,
                   icon: cue.icon,
-                  spin: cue.spin,
-                  semanticLabel: s is RelayQueued && queuedSpoken != null
-                      ? queuedSpoken!
-                      : cue.semanticLabel,
-                  trailing: [
-                    if (queued != null) ...[
-                      const SizedBox(width: AppSpacing.sm),
-                      Flexible(child: Text(queued)),
-                    ],
-                  ],
+                  semanticLabel: cue.semanticLabel,
                 ),
               ),
             ),

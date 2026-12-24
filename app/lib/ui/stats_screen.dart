@@ -13,6 +13,8 @@ import 'package:tutor/progress/card_progress.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/learn_tiles.dart';
 import 'package:tutor/ui/stats_body.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
@@ -35,7 +37,7 @@ class StatsScreen extends StatefulWidget {
 typedef _Data = (StudyLog, Map<String, String>);
 
 class _StatsScreenState extends State<StatsScreen> {
-  late final Future<_Data> _data = _load();
+  late final Load<_Data> _data = Load(Steps.charts, _load);
   String? _subject;
   StatsPeriod _period = StatsPeriod.month;
   bool _byRating = false;
@@ -43,7 +45,9 @@ class _StatsScreenState extends State<StatsScreen> {
   Future<_Data> _load() async {
     final subjects = (await widget.services.catalog.cached()).values.toList()
       ..sort((a, b) => a.meta.title.compareTo(b.meta.title));
-    final log = replay(await widget.services.events.all(), cardInfos(subjects));
+    final events = await widget.services.events.all();
+    LoadTrack.current?.at(LoadStep.replay);
+    final log = replay(events, cardInfos(subjects));
     return (log, {for (final s in subjects) s.id: s.meta.title});
   }
 
@@ -100,10 +104,10 @@ class _StatsScreenState extends State<StatsScreen> {
       ),
     ),
     body: FutureBuilder<_Data>(
-      future: _data,
+      future: _data.future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return StepCenter(_data.track);
         }
         if (snap.hasError) {
           return PageList(

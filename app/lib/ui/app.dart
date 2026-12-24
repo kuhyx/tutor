@@ -12,8 +12,10 @@ import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/ui/route_inbox.dart';
 import 'package:tutor/ui/sign_in_screen.dart';
 import 'package:tutor/ui/start_screen.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/ui/ui_scale.dart';
 import 'package:tutor/ui/ui_zoom.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/text_free_theme.dart';
 
@@ -87,8 +89,20 @@ class _Gate extends StatefulWidget {
 }
 
 class _GateState extends State<_Gate> {
-  late final Future<TutorServices> _services = widget.open();
+  // One wait from the first frame to the first screen, so the bar never
+  // starts over in between.
+  LoadTrack _track = LoadTrack(const [
+    ...Steps.gate,
+    ...Steps.key,
+    ...Steps.start,
+  ]);
+  late final Future<TutorServices> _services = _track.run(widget.open);
   Future<bool>? _session;
+
+  Future<bool> _hasSession(TutorServices services) => _track.run(() {
+    LoadTrack.current?.at(LoadStep.login);
+    return services.auth.hasSession();
+  });
 
   @override
   Widget build(BuildContext context) => FutureBuilder<TutorServices>(
@@ -96,21 +110,28 @@ class _GateState extends State<_Gate> {
     builder: (context, snap) {
       final services = snap.data;
       if (snap.hasError) return _Message('Could not start: ${snap.error}');
-      if (services == null) return const _Loading();
+      if (services == null) return _Loading(_track);
       return FutureBuilder<bool>(
-        future: _session ??= services.auth.hasSession(),
+        future: _session ??= _hasSession(services),
         builder: (context, session) {
-          if (!session.hasData) return const _Loading();
+          if (!session.hasData) return _Loading(_track);
           void recheck() => setState(() {
-            _session = services.auth.hasSession();
+            _track = LoadTrack(const [
+              LoadStep.login,
+              ...Steps.key,
+              ...Steps.start,
+            ]);
+            _session = _hasSession(services);
           });
           return session.data!
               ? E2eUnlock(
                   services: services,
+                  track: _track,
                   child: RouteInbox(
                     services: services,
                     child: StartScreen(
                       services: services,
+                      track: _track,
                       onSignedOut: recheck,
                       initialRoute: widget.initialRoute,
                     ),
@@ -127,10 +148,18 @@ class _GateState extends State<_Gate> {
 /// (icon only, no text) and a retry: nothing syncs in plaintext meanwhile.
 class E2eUnlock extends StatefulWidget {
   /// Creates the gate.
-  const new({required this.services, required this.child, super.key});
+  const new({
+    required this.services,
+    required this.child,
+    this.track,
+    super.key,
+  });
 
   /// Whose key to open.
   final TutorServices services;
+
+  /// The wait the unlock is a part of; null = its own.
+  final LoadTrack? track;
 
   /// Shown once unlocked.
   final Widget child;
@@ -140,10 +169,12 @@ class E2eUnlock extends StatefulWidget {
 }
 
 class _E2eUnlockState extends State<E2eUnlock> {
-  late Future<bool> _open = widget.services.e2e.unlock();
+  late LoadTrack _track = widget.track ?? LoadTrack(Steps.key);
+  late Future<bool> _open = _track.run(widget.services.e2e.unlock);
 
   void _retry() => setState(() {
-    _open = widget.services.e2e.unlock();
+    _track = LoadTrack(Steps.key);
+    _open = _track.run(widget.services.e2e.unlock);
   });
 
   @override
@@ -152,7 +183,7 @@ class _E2eUnlockState extends State<E2eUnlock> {
     builder: (context, snap) {
       if (snap.data ?? false) return widget.child;
       if (snap.connectionState != ConnectionState.done) {
-        return const _Loading();
+        return _Loading(_track);
       }
       final why = snap.hasError ? '${snap.error}' : widget.services.e2e.reason;
       return Scaffold(
@@ -182,11 +213,12 @@ class _E2eUnlockState extends State<E2eUnlock> {
 }
 
 class _Loading extends StatelessWidget {
-  const new();
+  const new(this.track);
+
+  final LoadTrack track;
 
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) => StepScreen(track);
 }
 
 class _Message extends StatelessWidget {

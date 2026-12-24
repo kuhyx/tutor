@@ -214,7 +214,6 @@ class UntaughtEvent extends LogEvent {
   Json toJson() => {'k': 'untaught', 's': subject, 'c': card, 'at': at};
 }
 
-
 /// An event with its log identity: `log/{dev}/{eid}`.
 class LoggedEvent {
   /// Creates the pair.

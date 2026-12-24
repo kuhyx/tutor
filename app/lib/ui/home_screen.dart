@@ -27,6 +27,8 @@ import 'package:tutor/ui/layout.dart';
 import 'package:tutor/ui/module_due_sheet.dart';
 import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/not_saved_snack.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/util/refresher.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
@@ -40,6 +42,7 @@ class HomeScreen extends StatefulWidget {
     required this.onSignedOut,
     this.initialRoute,
     this.allowSignOut = !kIsWeb,
+    this.track,
     super.key,
   });
 
@@ -56,13 +59,20 @@ class HomeScreen extends StatefulWidget {
   /// per server start, so a sign-out there could not be undone in-app.
   final bool allowSignOut;
 
+  /// The cold start the first load is a part of; null = its own wait.
+  final LoadTrack? track;
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   // The last snapshot stays on screen while a refresh runs (no flash).
-  late final _snapshot = Refresher<HomeSnapshot>(widget.services.home.load);
+  late final _snapshot = Refresher<HomeSnapshot>(
+    widget.services.home.load,
+    steps: Steps.home,
+    first: widget.track,
+  );
   late final StreamSubscription<int> _changes;
   late final AppLifecycleListener _lifecycle;
   late final StreamSubscription<void> _opens;
@@ -228,6 +238,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, _) {
         // A failed load shows an error cue (the loader already falls back
         // to the cache when offline, so what is left is worth reading).
+        if (_snapshot.waiting) return StepCenter(_snapshot.track);
         final error = _snapshot.error;
         if (error != null) {
           return Center(
@@ -236,9 +247,6 @@ class _HomeScreenState extends State<HomeScreen> {
               semanticLabel: 'Could not load: $error',
             ),
           );
-        }
-        if (!_snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
         }
         return HomeBody(
           data: _snapshot.data,

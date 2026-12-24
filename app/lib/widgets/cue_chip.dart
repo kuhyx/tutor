@@ -1,5 +1,5 @@
 /// Status without sentences: a tinted glyph chip. An error shakes once
-/// (unless animations are off) in red with the error glyph; busy spins; a
+/// (unless animations are off) in red with the error glyph; a
 /// block shows its call-to-action glyph. The old sentence is the spoken
 /// label (a live region), never painted.
 library;
@@ -15,7 +15,7 @@ enum CueKind {
   /// Something failed (red, error glyph, shake).
   error,
 
-  /// Waiting or working (spinner).
+  /// Waiting or working (hourglass).
   pending,
 
   /// Blocked: a next step, not a failure (amber, the step's glyph).
@@ -46,14 +46,13 @@ Color cueColor(BuildContext context, CueKind kind) => switch (kind) {
   CueKind.offline => Theme.of(context).colorScheme.onSurfaceVariant,
 };
 
-/// A status cue: glyph (or spinner) on a tinted chip.
+/// A status cue: glyph on a tinted chip.
 class CueChip extends StatefulWidget {
   /// Creates the cue; [icon] overrides the kind's glyph.
   const new({
     required this.kind,
     required this.semanticLabel,
     this.icon,
-    this.spin = false,
     this.trailing = const [],
     super.key,
   });
@@ -66,9 +65,6 @@ class CueChip extends StatefulWidget {
 
   /// Glyph override (a block's call to action).
   final IconData? icon;
-
-  /// A spinner beside [icon] (a claimed request's phase).
-  final bool spin;
 
   /// Controls after the glyph (retry, dismiss), each icon-only.
   final List<Widget> trailing;
@@ -112,23 +108,7 @@ class _CueChipState extends State<CueChip> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final color = cueColor(context, widget.kind);
-    final spinner = SizedBox.square(
-      dimension: AppSpacing.md + 2,
-      child: CircularProgressIndicator(strokeWidth: 2, color: color),
-    );
-    final icon = widget.icon;
-    final glyph = widget.kind == CueKind.pending && icon == null
-        ? spinner
-        : widget.spin
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              spinner,
-              const SizedBox(width: AppSpacing.sm),
-              Icon(icon, color: color),
-            ],
-          )
-        : Icon(icon ?? cueIcon(widget.kind), color: color);
+    final glyph = Icon(widget.icon ?? cueIcon(widget.kind), color: color);
     final chip = Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(

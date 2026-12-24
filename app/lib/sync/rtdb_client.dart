@@ -14,6 +14,7 @@ import 'package:crdt_sync/crdt_sync.dart' show FirebaseAuthError;
 import 'package:rtdb_relay/rtdb_relay.dart' as relay;
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/e2e_seal.dart';
+import 'package:tutor/util/load_steps.dart';
 
 export 'package:rtdb_relay/rtdb_relay.dart'
     show ConditionalResult, IdTokenSource, RtdbError, Tagged, keyRangeQuery;
@@ -40,8 +41,11 @@ class RtdbClient extends relay.RtdbClient {
 
   @override
   Future<Uri> uri(String path, {Map<String, String> query = const {}}) async {
+    final track = LoadTrack.current?..at(LoadStep.token);
     try {
-      return await super.uri(path, query: query);
+      final uri = await super.uri(path, query: query);
+      track?.passed(LoadStep.token);
+      return uri;
     } on FirebaseAuthError catch (error) {
       // Signed out stays an auth error; only "no network" is unreachable.
       if (!error.message.startsWith('network error')) rethrow;
@@ -61,11 +65,13 @@ class RtdbClient extends relay.RtdbClient {
     try {
       final header = await super.get(path, query: query);
       if (header is String) await store.set(kHeaderKey, header);
+      LoadTrack.current?.at(LoadStep.keyOpen);
       return header;
     } on relay.RtdbError catch (error) {
       final kept = await store.get(kHeaderKey);
       if (kept == null) rethrow;
       log('e2e header unreachable; kept copy', level: 900, error: error);
+      LoadTrack.current?.at(LoadStep.keyOpen);
       return kept;
     }
   }

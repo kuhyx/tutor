@@ -16,6 +16,8 @@ import 'package:tutor/ui/learn_rows.dart';
 import 'package:tutor/ui/learn_tiles.dart';
 import 'package:tutor/ui/progress_chart.dart';
 import 'package:tutor/ui/progress_tiles.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 import 'package:tutor/site_app.dart';
@@ -33,7 +35,10 @@ class ProgressScreen extends StatefulWidget {
 }
 
 class _ProgressScreenState extends State<ProgressScreen> {
-  late final Future<(Stats?, List<ModuleProgress>)> _data = _load();
+  late final Load<(Stats?, List<ModuleProgress>)> _data = Load(
+    Steps.progress,
+    _load,
+  );
 
   Future<(Stats?, List<ModuleProgress>)> _load() async {
     final stats = await fetchStats(widget.services.client, widget.services.kv);
@@ -50,10 +55,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
       ),
     ),
     body: FutureBuilder<(Stats?, List<ModuleProgress>)>(
-      future: _data,
+      future: _data.future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return StepCenter(_data.track);
         }
         if (snap.hasError) {
           return PageList(
@@ -75,7 +80,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
                 icon: Icons.insights,
                 semanticLabel: siteApp
                     ? 'No day-by-day log in the browser version.'
-                    : 'No days yet. The PC writes a row per day once you learn.',
+                    : 'No days yet. The PC writes a row per day once '
+                          'you learn.',
               ),
             )
           else ...[

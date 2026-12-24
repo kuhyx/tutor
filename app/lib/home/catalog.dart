@@ -13,6 +13,7 @@ import 'package:tutor/model/plan.dart';
 import 'package:tutor/model/subject.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/rtdb_client.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// kv key of the catalog cache (`{"rev":n,"subjects":{...}}`).
 const kCatalogCacheKey = 'catalog.cache';
@@ -97,6 +98,7 @@ class Catalog {
 
   /// Every cached subject, by id.
   Future<Map<String, SubjectData>> cached() async {
+    LoadTrack.current?.at(LoadStep.keptSubjects);
     final subjects = objOr(await _cache(), 'subjects') ?? const {};
     return {
       for (final MapEntry(:key, :value) in subjects.entries)
@@ -108,9 +110,12 @@ class Catalog {
   /// rev is kept, so Home still refetches when `rev.catalog` moves).
   Future<SubjectData?> fetch(String id) async {
     if (!isSlug(id)) return null;
+    final track = LoadTrack.current;
     final node = await client.get(Paths.subject(id));
+    track?.at(LoadStep.keptSubjects);
     final cache = await _cache();
     final subjects = {...?objOr(cache, 'subjects'), id: node};
+    track?.at(LoadStep.save);
     await kv.set(
       kCatalogCacheKey,
       jsonEncode({...cache, 'subjects': subjects}),

@@ -40,7 +40,7 @@ extension on _ReviewScreenState {
         final nav = Navigator.of(context);
         if (mounted && nav.canPop()) nav.pop(true);
       });
-      return const Center(child: CircularProgressIndicator());
+      return const SizedBox.shrink();
     }
     if (item == null) return ReviewEnd(run, module: widget.module != null);
     final face = CardFace(item.card, revealed: run.revealed);

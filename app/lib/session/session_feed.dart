@@ -26,6 +26,7 @@ import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/rtdb_event.dart';
 import 'package:tutor/sync/rtdb_stream.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// A message with its RTDB key (`m0007`).
 class KeyedMessage {
@@ -115,6 +116,11 @@ class SessionFeed {
   /// The session on screen.
   final ValueNotifier<SessionView?> view = ValueNotifier(null);
 
+  /// How far the wait for something to show is; a session followed after it
+  /// is over (Next card) starts a new one.
+  LoadTrack get track => _track;
+  LoadTrack _track = LoadTrack(Steps.liveSession);
+
   // Cancelled in stop(); the lint cannot see across methods.
   // ignore: cancel_subscriptions
   StreamSubscription<RtdbEvent>? _sessionSub;
@@ -143,6 +149,8 @@ class SessionFeed {
       loaded.value = true;
       if (next != null && isSessionId(next.session) && _mine(next)) {
         follow(next.session);
+      } else {
+        _track.done(); // nothing of ours runs: nothing to wait for
       }
     });
     final shown = view.value?.sid;
@@ -151,8 +159,10 @@ class SessionFeed {
 
   Future<void> _restore() async {
     final store = kv;
-    if (store == null) return;
-    final kept = await keptSession(store, keptSessionKey(subject));
+    final kept = store == null
+        ? null
+        : await keptSession(store, keptSessionKey(subject));
+    _track.passed(LoadStep.keptSession);
     // The stream may have answered first: its view is newer.
     if (view.value == null && kept != null) view.value = kept;
   }
@@ -164,6 +174,8 @@ class SessionFeed {
     if (view.value?.sid == sid && _sessionSub != null) return;
     _cancelSession();
     _session = null;
+    if (_track.isDone) _track = LoadTrack(Steps.followed);
+    _track.at(LoadStep.session);
     view.value = SessionView(sid: sid);
     _subscribe(sid);
   }
@@ -178,13 +190,18 @@ class SessionFeed {
 
   void _publish(String sid) {
     final tree = _session;
-    view.value = SessionView(
+    final shown = view.value = SessionView(
       sid: sid,
       meta: parseMeta(getAt(tree, 'meta')),
       messages: parseMessages(getAt(tree, 'msgs')),
       // The turn's thinking / research, live (DOCS-contract §6).
       progress: LiveProgress.parse(getAt(tree, 'progress')),
     );
+    if (shown.messages.isNotEmpty) {
+      _track.done();
+    } else if (shown.meta != null) {
+      _track.at(LoadStep.prepare); // all there is; the first turn comes next
+    }
     final store = kv;
     if (store == null) return;
     // Progress events re-publish often; write only when meta/msgs moved.

@@ -18,7 +18,9 @@ import 'package:tutor/model/unlock_forecast.dart';
 import 'package:tutor/progress/unlock_forecast.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/learn_bits.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/ui/unlock_month.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/date_num.dart';
@@ -52,9 +54,9 @@ class UnlockScreen extends StatefulWidget {
 }
 
 class _UnlockScreenState extends State<UnlockScreen> {
-  late final Future<Stats?> _data = fetchStats(
-    widget.services.client,
-    widget.services.kv,
+  late final Load<Stats?> _data = Load(
+    Steps.stats,
+    () => fetchStats(widget.services.client, widget.services.kv),
   );
   DateTime? _simDay;
   int _delta = 0;
@@ -68,10 +70,10 @@ class _UnlockScreenState extends State<UnlockScreen> {
       ),
     ),
     body: FutureBuilder<Stats?>(
-      future: _data,
+      future: _data.future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return StepCenter(_data.track);
         }
         if (snap.hasError) {
           return PageList(

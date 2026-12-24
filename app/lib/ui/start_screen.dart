@@ -12,7 +12,9 @@ import 'package:tutor/plan/today_plan.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/ui/home_screen.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/ui/today_screen.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// How long a cold start waits for the plan before showing Home.
 const startWait = Duration(seconds: 6);
@@ -24,6 +26,7 @@ class StartScreen extends StatefulWidget {
     required this.services,
     required this.onSignedOut,
     this.initialRoute,
+    this.track,
     super.key,
   });
 
@@ -36,12 +39,16 @@ class StartScreen extends StatefulWidget {
   /// A route to open over Home.
   final String? initialRoute;
 
+  /// The cold start this screen is a part of; null = its own wait.
+  final LoadTrack? track;
+
   @override
   State<StartScreen> createState() => _StartScreenState();
 }
 
 class _StartScreenState extends State<StartScreen> {
   late final RequestRunner _runner = RequestRunner(widget.services.relay);
+  late final LoadTrack _track = widget.track ?? LoadTrack(Steps.start);
   TodayPlan? _plan;
   bool _decided = false;
 
@@ -53,7 +60,7 @@ class _StartScreenState extends State<StartScreen> {
     if (widget.initialRoute != null) {
       _decided = true;
     } else {
-      unawaited(_decide());
+      unawaited(_track.run(_decide));
     }
   }
 
@@ -66,6 +73,7 @@ class _StartScreenState extends State<StartScreen> {
 
   Future<void> _decide() async {
     final s = widget.services;
+    _track.at(LoadStep.keptPlan);
     final cached = await cachedPlan(s.kv, localDay());
     if (cached != null) {
       _set(cached);
@@ -96,7 +104,9 @@ class _StartScreenState extends State<StartScreen> {
     });
   }
 
-  Widget _home() => HomeScreen(
+  // Home opened from Today is a new wait; else it ends this one.
+  Widget _home({LoadTrack? track}) => HomeScreen(
+    track: track,
     services: widget.services,
     onSignedOut: widget.onSignedOut,
     initialRoute: widget.initialRoute,
@@ -105,10 +115,10 @@ class _StartScreenState extends State<StartScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_decided) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return StepScreen(_track);
     }
     final plan = _plan;
-    if (plan == null) return _home();
+    if (plan == null) return _home(track: _track);
     return TodayScreen(
       services: widget.services,
       plan: plan,

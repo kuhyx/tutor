@@ -24,6 +24,7 @@ import 'package:tutor/ui/fit_card.dart';
 import 'package:tutor/ui/layout.dart';
 import 'package:tutor/ui/learn_bits.dart';
 import 'package:tutor/ui/relay_cue.dart';
+import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -167,12 +168,10 @@ class _DrillViewState extends State<DrillView> {
           null => null,
         },
       ),
-      _ when q == null => const Center(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.xl),
-          child: CircularProgressIndicator(),
-        ),
-      ),
+      _ when q == null => switch (_run.runner.track) {
+        final track? => StepCenter(track),
+        null => const SizedBox.shrink(),
+      },
       _ => _question(context, q),
     };
   }

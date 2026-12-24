@@ -14,6 +14,8 @@ import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/session/session_feed.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/session/blocked_panel.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
@@ -139,8 +141,13 @@ class NotLiveStatus extends StatelessWidget {
     required this.onRun,
     this.onGate,
     this.subject,
+    this.steps = true,
     super.key,
   });
+
+  /// Whether the step bar shows while the request is in flight (false: the
+  /// chat above already shows this request's).
+  final bool steps;
 
   /// Reopens the module gate's review (the block's review glyph).
   final VoidCallback? onGate;
@@ -177,7 +184,7 @@ class NotLiveStatus extends StatelessWidget {
             onGate: onGate,
           )
         else
-          RequestStatusLine(runner, stalledText: noReplyText),
+          RequestStatusLine(runner, stalledText: noReplyText, steps: steps),
         if (s is RelayFailed && s.code == 'not_live' && view != null)
           Align(
             alignment: Alignment.centerRight,
@@ -206,45 +213,26 @@ Widget sessionPanel(Widget child, {required bool phone, bool dense = false}) =>
         child: child,
       );
 
-/// A session with nothing to show yet: the first tutor turn (or the
-/// request that finds the session) is on its way.
-class Preparing extends StatelessWidget {
-  /// Creates the wait.
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) => const Center(
-    child: SpokenLabel(
-      semanticLabel: 'The tutor is preparing this card...',
-      liveRegion: true,
-      child: CircularProgressIndicator(),
-    ),
-  );
-}
-
-/// The chat area while there is nothing to show: [waiting] = something is on
-/// its way, else the empty state once [loaded], else a spinner.
+/// The chat area while there is nothing to show: the bar of [track] while
+/// something is on its way, else the empty state.
 class NoChat extends StatelessWidget {
   /// Creates the placeholder.
-  const new({required this.waiting, required this.loaded, super.key});
+  const new({required this.track, super.key});
 
-  /// A request or a first tutor turn is on its way.
-  final bool waiting;
-
-  /// The feed has answered.
-  final bool loaded;
+  /// The wait for the first turn, or for the request that finds the session;
+  /// null = nothing is on its way.
+  final LoadTrack? track;
 
   @override
-  Widget build(BuildContext context) => waiting
-      ? const Preparing()
-      : loaded
-      ? const Center(
-          child: SpokenLabel(
-            semanticLabel:
-                'No session yet. Start one: the tutor first asks what you '
-                'already know, then teaches what is missing.',
-            child: Icon(Icons.chat_bubble_outline, size: 64),
-          ),
-        )
-      : const Center(child: CircularProgressIndicator());
+  Widget build(BuildContext context) => switch (track) {
+    final track? => StepCenter(track),
+    null => const Center(
+      child: SpokenLabel(
+        semanticLabel:
+            'No session yet. Start one: the tutor first asks what you '
+            'already know, then teaches what is missing.',
+        child: Icon(Icons.chat_bubble_outline, size: 64),
+      ),
+    ),
+  };
 }

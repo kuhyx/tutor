@@ -18,6 +18,7 @@ import 'package:tutor/session/session_feed.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/retry_backoff.dart';
 import 'package:tutor/sync/rtdb_client.dart';
+import 'package:tutor/util/load_steps.dart';
 
 export 'package:tutor/history/kept_then_live.dart';
 
@@ -112,6 +113,7 @@ class HistoryRepo {
 
   /// The kept list (queued archive flags applied), or null when none.
   Future<List<HistoryEntry>?> kept() async {
+    LoadTrack.current?.at(LoadStep.keptSessions);
     final copy = await store.list();
     if (copy == null) return null;
     return _entries(copy.index, copy.users, await store.pending());
@@ -120,6 +122,7 @@ class HistoryRepo {
   /// Every index row with its archived flag, live (queued flags are pushed
   /// first); the answer is kept. Throws [RtdbError] when unreachable.
   Future<List<HistoryEntry>> load() async {
+    final track = LoadTrack.current;
     await flush();
     // Taken before the GETs: a flag pushed while they run may be missing
     // from their answer, so the queue as it was then still overrides it.
@@ -127,15 +130,22 @@ class HistoryRepo {
     final node = await client.get(Paths.sessionIndex);
     final index = node is Json ? node : <String, dynamic>{};
     final sids = index.keys.where(isSessionId).toList();
-    final got = await Future.wait([
-      for (final sid in sids) client.get('${Paths.session(sid)}/user'),
-    ]);
+    var done = 0;
+    track?.at(LoadStep.sessionFlags, of: sids.length);
+    Future<Object?> userOf(String sid) async {
+      final user = await client.get('${Paths.session(sid)}/user');
+      track?.at(LoadStep.sessionFlags, part: ++done, of: sids.length);
+      return user;
+    }
+
+    final got = await Future.wait(sids.map(userOf));
     final users = <String, dynamic>{
       for (final (n, sid) in sids.indexed)
         if (got[n] case final Json user) sid: user,
       for (final MapEntry(key: sid, value: a) in q.entries)
         sid: SessionUser(archived: a).toJson(),
     };
+    track?.at(LoadStep.save);
     await store.saveList(index, users);
     return _entries(index, users, q);
   }
@@ -154,6 +164,7 @@ class HistoryRepo {
 
   /// The kept copy of [sid]'s transcript, or null when never opened.
   Future<Transcript?> keptTranscript(String sid) async {
+    LoadTrack.current?.at(LoadStep.keptSession);
     final j = await store.transcript(sid);
     return j == null ? null : _transcript(sid, j, await store.pending());
   }
@@ -166,6 +177,7 @@ class HistoryRepo {
       if (node is Json) ...node,
       if (q[sid] case final bool a) 'user': SessionUser(archived: a).toJson(),
     };
+    LoadTrack.current?.at(LoadStep.save);
     await store.saveTranscript(sid, j);
     return _transcript(sid, j, q);
   }
@@ -209,12 +221,17 @@ class HistoryRepo {
   /// Returns how many were written.
   Future<int> flush() async {
     var written = 0;
-    for (final MapEntry(key: sid, value: archived)
-        in (await store.pending()).entries) {
+    final track = LoadTrack.current?..at(LoadStep.sessionPush);
+    final pending = await store.pending();
+    for (final MapEntry(key: sid, value: archived) in pending.entries) {
+      track?.at(LoadStep.sessionPush, part: written, of: pending.length);
       try {
-        await client.put(
-          '${Paths.session(sid)}/user',
-          SessionUser(archived: archived).toJson(),
+        // Aside: its own token check must not move the bar past this step.
+        await LoadTrack.aside(
+          () => client.put(
+            '${Paths.session(sid)}/user',
+            SessionUser(archived: archived).toJson(),
+          ),
         );
       } on RtdbError catch (error) {
         log('archive flag kept queued', level: 800, error: error);

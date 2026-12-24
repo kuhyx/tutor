@@ -78,6 +78,12 @@ extension on _DrillViewState {
 
   // The sync's outcome as a cue; "+3 min" shows as the number.
   Widget _ankiCue() {
+    if (_anki.track case final track? when _anki.running) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: StepBar(track),
+      );
+    }
     final (kind, icon) = switch (_anki.outcome) {
       AnkiOutcome.syncing || null => (CueKind.pending, null),
       AnkiOutcome.gained => (CueKind.ok, Icons.timer_outlined),

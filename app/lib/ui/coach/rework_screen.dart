@@ -174,12 +174,6 @@ class _ReworkState extends State<ReworkScreen> {
         RequestStatusLine(_turns),
         RunnerBuilder(
           _turns,
-          (_) => _turns.busy
-              ? const LinearProgressIndicator()
-              : const SizedBox.shrink(),
-        ),
-        RunnerBuilder(
-          _turns,
           (_) => AnswerBox(
             controller: _answer,
             focus: _focus,

@@ -7,12 +7,13 @@ void main() {
     'one timer at a time, doubling, reset by a push that got through',
     () async {
       var runs = 0;
-      final b = RetryBackoff(
-        () async => runs++,
-        first: const Duration(milliseconds: 10),
-      )
-        ..failed()
-        ..failed(); // already waiting: no second timer
+      final b =
+          RetryBackoff(
+              () async => runs++,
+              first: const Duration(milliseconds: 10),
+            )
+            ..failed()
+            ..failed(); // already waiting: no second timer
       expect(b.armed, isTrue);
       expect(b.wait, const Duration(milliseconds: 20));
       await Future<void>.delayed(const Duration(milliseconds: 40));

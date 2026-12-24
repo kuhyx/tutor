@@ -15,6 +15,7 @@ import 'package:tutor/model/json.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/rtdb_client.dart';
+import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/util/ulid.dart';
 
 const _queueKey = 'log.queue';
@@ -71,7 +72,9 @@ class EventLog {
     final queue = await _readMap(_queueKey);
     final own = await _readMap(_eventsKey(dev));
     var written = 0;
-    for (final eid in queue.keys.toList()..sort()) {
+    final track = LoadTrack.current;
+    for (final (i, eid) in (queue.keys.toList()..sort()).indexed) {
+      track?.at(LoadStep.logPush, part: i, of: written + queue.length);
       await client.put(Paths.logEvent(dev, eid), queue[eid]);
       own[eid] = queue.remove(eid);
       await _writeMap(_eventsKey(dev), own);
@@ -85,9 +88,11 @@ class EventLog {
   /// local cache): a shallow listing, then per device only keys after its
   /// cursor.
   Future<void> pull() async {
+    final track = LoadTrack.current?..at(LoadStep.logDevices);
     final devices = (await client.keys(Paths.log)).where(isDeviceId).toList();
     await kv.set(_devicesKey, jsonEncode(devices));
-    for (final d in devices) {
+    for (final (i, d) in devices.indexed) {
+      track?.at(LoadStep.logPull, part: i, of: devices.length);
       final cursor = await kv.get(_cursorKey(d));
       final fetched = await client.get(
         Paths.logOf(d),
@@ -106,6 +111,7 @@ class EventLog {
   /// device's queue. Malformed remote events are skipped (and logged):
   /// RTDB content is untrusted and one bad node must not stop reviews.
   Future<List<LoggedEvent>> all() async {
+    LoadTrack.current?.at(LoadStep.logRead);
     final raw = await kv.get(_devicesKey);
     final devices = {
       dev,

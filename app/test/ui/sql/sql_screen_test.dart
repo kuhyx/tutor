@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/sql/drill_screen.dart';
 import 'package:tutor/ui/sql/lesson_screen.dart';
 import 'package:tutor/ui/sql/sql_screen.dart';
+import 'package:tutor/ui/step_bar.dart';
 
 import '../../sql/sql_fixtures.dart';
 import '../../support/fake_rtdb.dart';
@@ -119,7 +120,7 @@ void main() {
     final (_, req) = lastRequest(db);
     expect(req['kind'], 'sql_generate');
     expect((req['body'] as Map)['topic'], 'basics');
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(StepBar), findsOneWidget);
     await answer(
       t,
       db,

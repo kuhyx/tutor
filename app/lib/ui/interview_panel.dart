@@ -16,6 +16,8 @@ import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/ui/interview_prompts.dart';
 import 'package:tutor/ui/interview_row.dart';
+import 'package:tutor/ui/step_bar.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// Milestone icons for an interview [project]; a successful action hands the
 /// redrawn state to [onChanged].
@@ -70,7 +72,8 @@ class _InterviewPanelState extends State<InterviewPanel> {
   );
   String? _error;
   String? _errorKind;
-  bool _busy = false;
+  LoadTrack? _track; // the action that runs, null = none
+  bool get _busy => _track != null;
   bool _slotEntered = false; // entered here, not yet confirmed
 
   InterviewState get _state => widget.project.interview!;
@@ -114,16 +117,20 @@ class _InterviewPanelState extends State<InterviewPanel> {
   };
 
   // Runs one action; a result redraws, a failure shows (never swallowed).
-  Future<bool> _run(Future<RelayStatus> Function() act) async {
+  Future<bool> _run(
+    Future<RelayStatus> Function() act, {
+    List<LoadStep> steps = Steps.request,
+  }) async {
+    final track = LoadTrack(steps);
     setState(() {
       _error = null;
       _errorKind = null;
-      _busy = true;
+      _track = track;
     });
-    final result = await act();
+    final result = await track.follow(act);
     if (!mounted) return false;
     setState(() {
-      _busy = false;
+      _track = null;
       _error = failureText(result);
       _errorKind = result is RelayFailed ? result.kind : null;
     });
@@ -138,7 +145,7 @@ class _InterviewPanelState extends State<InterviewPanel> {
     if (m == null || _busy) return;
     final bytes = await widget.pickImage();
     if (bytes == null || !mounted) return;
-    await _run(() => _actions.file(m.id, bytes));
+    await _run(() => _actions.file(m.id, bytes), steps: Steps.evidence);
   }
 
   Future<void> _trip() async {
@@ -215,10 +222,10 @@ class _InterviewPanelState extends State<InterviewPanel> {
               MilestoneIcon(s, _light(s), onTap: _handler(s)),
           ],
         ),
-        if (_busy)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: LinearProgressIndicator(),
+        if (_track case final track?)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Center(child: StepBar(track)),
           ),
         if (error != null)
           Padding(

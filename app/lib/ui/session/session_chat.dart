@@ -141,13 +141,19 @@ class _SessionChatState extends State<SessionChat> {
         askedOf(last.message).isNotEmpty;
     _follow(messages.length + (busy == null ? 0 : 1));
     final empty = view == null || (messages.isEmpty && busy == null);
+    final runner = widget.runner;
     // Nothing shown yet but something is coming: a request or a first turn.
-    final waiting =
-        widget.runner.busy || (view != null && !(meta?.stopped ?? false));
+    final waiting = runner.busy
+        ? runner.track
+        : (view == null ? !widget.feed.loaded.value : !(meta?.stopped ?? false))
+        ? widget.feed.track
+        : null;
     // Phone keyboard up over question boxes: the feed is the latest tutor
     // message alone, above the question and a small box (kuhy, 2026-11-16).
     // A plain box keeps the folded last line: it is the ask.
     final typing = widget.keyboard && boxes;
+    // The chat shows how far the screen's own request is: one bar, not two.
+    final ours = busy != null && busy.rid == runner.rid;
     final panel = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -159,6 +165,7 @@ class _SessionChatState extends State<SessionChat> {
           subject: meta?.subject ?? widget.subject,
           onRun: widget.onRun,
           onGate: widget.onGate,
+          steps: typing || !(empty || ours),
         ),
         // Card done: Next card / Stop here, and the composer
         // stays for follow-up questions (kuhy, 2026-10-20).
@@ -214,15 +221,13 @@ class _SessionChatState extends State<SessionChat> {
             child: typing
                 ? LastMessage(last.message)
                 : empty
-                ? NoChat(
-                    waiting: waiting,
-                    loaded: widget.feed.loaded.value || view != null,
-                  )
+                ? NoChat(track: waiting)
                 : SelectionArea(
                     child: ChatTurns(
                       messages: messages,
                       boxes: boxes,
                       busy: busy,
+                      track: ours && runner.busy ? runner.track : null,
                       view: view,
                       services: widget.services,
                       keyboard: widget.keyboard,

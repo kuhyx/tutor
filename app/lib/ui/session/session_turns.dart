@@ -19,6 +19,7 @@ import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/session/collapsed_tile.dart';
 import 'package:tutor/ui/session/message_tile.dart';
 import 'package:tutor/ui/session/thinking_panel.dart';
+import 'package:tutor/util/load_steps.dart';
 
 /// Every turn, the pending learner text and the live trace.
 class ChatTurns extends StatelessWidget {
@@ -32,6 +33,7 @@ class ChatTurns extends StatelessWidget {
     required this.keyboard,
     required this.pages,
     required this.scroll,
+    this.track,
     this.desk = false,
     super.key,
   });
@@ -47,6 +49,9 @@ class ChatTurns extends StatelessWidget {
 
   /// The turn in flight, if any.
   final Busy? busy;
+
+  /// How far that turn's request is, when this screen sent it.
+  final LoadTrack? track;
 
   /// The session.
   final SessionView view;
@@ -79,7 +84,7 @@ class ChatTurns extends StatelessWidget {
           message: Message(role: 'learner', text: busy.text!),
           pending: true,
         ),
-      if (busy != null) liveTrace(busy, view.progress),
+      if (busy != null) liveTrace(busy, view.progress, track),
       if (draft.isNotEmpty)
         MessageTile(
           message: Message(role: 'tutor', text: draft),
