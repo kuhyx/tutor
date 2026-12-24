@@ -97,6 +97,12 @@ Rows are written only for the three subjects of the LeetCode course:
   `done: true` row, so the module reads as not done and its theory pays
   again. A signed row that is not `kind: module_state` or has no valid
   `detail` is skipped; it is not a C2 row.
+- One exception (2026-12-24): the guard skips a bad row when a verified row of
+  the same module has a later `at`. The bad row could not change the answer.
+  Each PC has its own key, so the rows of the old PC fail on a new one. The
+  tutor signs each module again when it starts there, and the file works again.
+  A bad row with the same `at`, a later `at` or no verified row of its module
+  still makes the file "cannot check".
 - "Cannot check" is not "not done": the guard keeps its last signed phase,
   mints no theory credit, and solves still pay. The lock keeps its Open
   rows, escape hatch and break-glass (the THEORY card is only a slot).
