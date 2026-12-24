@@ -192,30 +192,36 @@ class _PasteFormState extends State<_PasteForm> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        FieldLabel(
-          semanticLabel: 'Statement',
-          child: TextField(
-            key: const ValueKey('paste-statement'),
-            controller: _statement,
-            minLines: 8,
-            maxLines: 16,
-            maxLength: coachMaxText,
-            keyboardType: TextInputType.multiline,
-            decoration: iconDecoration(Icons.description_outlined),
-          ),
-        ),
-        ListenableBuilder(
-          listenable: _statement,
-          builder: (context, _) => FilledButton(
-            key: const ValueKey('paste-go'),
-            onPressed: _statement.text.trim().isEmpty
-                ? null
-                : () => widget.session.pasteStatement(
-                    _title.text,
-                    _statement.text,
-                  ),
-            child: const Icon(Icons.arrow_forward, semanticLabel: 'Start'),
-          ),
+        // One child, so a page break never parts the text from its button.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FieldLabel(
+              semanticLabel: 'Statement',
+              child: TextField(
+                key: const ValueKey('paste-statement'),
+                controller: _statement,
+                minLines: 8,
+                maxLines: 16,
+                maxLength: coachMaxText,
+                keyboardType: TextInputType.multiline,
+                decoration: iconDecoration(Icons.description_outlined),
+              ),
+            ),
+            ListenableBuilder(
+              listenable: _statement,
+              builder: (context, _) => FilledButton(
+                key: const ValueKey('paste-go'),
+                onPressed: _statement.text.trim().isEmpty
+                    ? null
+                    : () => widget.session.pasteStatement(
+                        _title.text,
+                        _statement.text,
+                      ),
+                child: const Icon(Icons.arrow_forward, semanticLabel: 'Start'),
+              ),
+            ),
+          ],
         ),
       ],
     ),
