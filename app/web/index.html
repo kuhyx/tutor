@@ -31,8 +31,118 @@
 
   <title>Tutor</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    /* The look and the colours of lib/ui/step_bar.dart: paper, or ink in the dark. */
+    body { background: #f6f4f3; }
+    #load { --text: #211d1b; --muted: #70625b; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: min(360px, 100vw - 48px); color: var(--text); font: 14px/24px Roboto, sans-serif; }
+    #load p { margin: 0 0 8px; display: flex; align-items: center; gap: 4px; }
+    #load svg { width: 16px; height: 16px; fill: var(--muted); }
+    #load p > :first-child { width: 24px; height: 24px; margin-right: 4px; fill: #b8862e; }
+    #load small { font-size: 12px; }
+    #load small:first-of-type { margin-right: 8px; }
+    #load b { flex: 1; font-weight: 500; }
+    #load div { display: flex; gap: 2px; }
+    #load i { flex: 1; height: 6px; border-radius: 8px; background: color-mix(in srgb, var(--text) 14%, transparent); }
+    #load i.runs { background: #b8862e66; }
+    #load i.done { background: #b8862e; }
+    #load [role] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (prefers-color-scheme: dark) {
+      body { background: #211d1b; }
+      #load { --text: #eceae9; --muted: #aaa09a; }
+    }
+  </style>
 </head>
 <body>
+  <div id="load">
+    <p aria-hidden="true">
+      <svg viewBox="0 0 24 24"><title></title><path/></svg><b></b>
+      <svg viewBox="0 0 24 24"><title>Remaining</title><path d="M19 5V19H5V5H19ZM19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3ZM18 6H13.6V9.3H11V12.7H8.4V16H6V18H10.4V14.7H13V11.3H15.6V8H18V6Z"/></svg><small></small>
+      <svg viewBox="0 0 24 24"><title>Waited</title><path d="M15 1H9V3H15V1ZM11 14H13V8H11V14ZM19 7.4 20.4 6C20 5.4 19.5 5 19 4.5L17.6 6C16.1 4.7 14.1 4 12 4C7 4 3 8 3 13C3 18 7 22 12 22C17 22 21 18 21 13C21 10.9 20.2 9 19 7.4ZM12 20C8.1 20 5 16.9 5 13C5 9.1 8.1 6 12 6C15.9 6 19 9.1 19 13C19 16.9 15.9 20 12 20Z"/></svg><small></small>
+    </p>
+    <div aria-hidden="true"></div>
+    <span role="status"></span>
+  </div>
+  <script>
+    // How far the page is until the app draws its first picture; from there on
+    // lib/ui/step_bar.dart shows each wait (kuhy, 2026-12-24: every loading
+    // screen shows the step it is on, how many remain and the time waited).
+    // A step is over when the browser has its file. As in the app no words are
+    // painted: a glyph for the step, its sentence only spoken.
+    var tutorLoad = (function () {
+      // [name, the sentence, the file whose arrival ends it, the glyph].
+      var left = [
+        ['Window', 'Asking the window that is already open', null,
+          'M21 3H3C1.9 3 1 3.9 1 5V19C1 20.1 1.9 21 3 21H21C22.1 21 23 20.1 23 19V5C23 3.9 22.1 3 21 3ZM21 19H3V5H13V9H21V19Z'],
+        ['Starter', 'Downloading the starter', /\/flutter_bootstrap\.js$/,
+          'M13 3H11V13H13V3ZM17.8 5.2 16.4 6.6C18 7.9 19 9.8 19 12C19 15.9 15.9 19 12 19C8.1 19 5 15.9 5 12C5 9.8 6 7.9 7.6 6.6L6.2 5.2C4.2 6.8 3 9.3 3 12C3 17 7 21 12 21C17 21 21 17 21 12C21 9.3 19.8 6.8 17.8 5.2Z'],
+        ['App', 'Downloading the app', /\/main\.dart\.js$/,
+          'M5 20H19V18H5V20ZM19 9H15V3H9V9H5L12 16L19 9Z'],
+        ['Drawing', 'Downloading the drawing code', /\/canvaskit\.js$/,
+          'M7 16C7.5 16 8 16.5 8 17C8 18.1 7.1 19 6 19C5.8 19 5.7 19 5.5 18.9C5.8 18.4 6 17.7 6 17C6 16.5 6.5 16 7 16ZM18.7 3C18.4 3 18.1 3.1 18 3.3L9 12.2L11.8 15L20.7 6C21.1 5.7 21.1 5 20.7 4.6L19.4 3.3C19.2 3.1 18.9 3 18.7 3ZM7 14C5.3 14 4 15.3 4 17C4 18.3 2.9 19 2 19C2.9 20.2 4.5 21 6 21C8.2 21 10 19.2 10 17C10 15.3 8.7 14 7 14Z'],
+        ['Engine', 'Downloading the drawing engine', /\/canvaskit\.wasm$/,
+          'M12 22C6.5 22 2 17.5 2 12C2 6.5 6.5 2 12 2C17.5 2 22 6 22 11C22 14.3 19.3 17 16 17H14.2C14 17 13.7 17.2 13.7 17.5C13.7 17.6 13.8 17.7 13.9 17.8C14.2 18.3 14.5 18.9 14.5 19.5C14.5 20.9 13.4 22 12 22ZM12 4C7.6 4 4 7.6 4 12C4 16.4 7.6 20 12 20C12.3 20 12.5 19.8 12.5 19.5C12.5 19.4 12.4 19.2 12.4 19.2C12 18.7 11.7 18.1 11.7 17.5C11.7 16.1 12.8 15 14.2 15H16C18.2 15 20 13.2 20 11C20 7.1 16.4 4 12 4ZM5 11.5C5 10.7 5.7 10 6.5 10C7.3 10 8 10.7 8 11.5C8 12.3 7.3 13 6.5 13C5.7 13 5 12.3 5 11.5ZM8 7.5C8 6.7 8.7 6 9.5 6C10.3 6 11 6.7 11 7.5C11 8.3 10.3 9 9.5 9C8.7 9 8 8.3 8 7.5ZM13 7.5C13 6.7 13.7 6 14.5 6C15.3 6 16 6.7 16 7.5C16 8.3 15.3 9 14.5 9C13.7 9 13 8.3 13 7.5ZM16 11.5C16 10.7 16.7 10 17.5 10C18.3 10 19 10.7 19 11.5C19 12.3 18.3 13 17.5 13C16.7 13 16 12.3 16 11.5Z'],
+        ['Fonts', 'Asking which fonts there are', /\/FontManifest\.json$/,
+          'M2.5 4V7H7.5V19H10.5V7H15.5V4H2.5ZM21.5 9H12.5V12H15.5V19H18.5V12H21.5V9Z'],
+        ['Icons', 'Downloading the icons', /\/MaterialIcons-Regular\.otf$/,
+          'M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z'],
+        ['Start', 'Starting the app', null, 'M8 5V19L19 12L8 5Z'],
+      ];
+      // Not a step of a page that has no other window to ask.
+      var asks = ['/learn/', '/review/', '/rework/', '/edit/'].some(function (p) {
+        return decodeURIComponent(location.hash.slice(1)).indexOf(p) === 0;
+      }) && 'BroadcastChannel' in window;
+      if (!asks) left.shift();
+
+      var total = left.length;
+      var box = document.getElementById('load');
+      var glyph = box.querySelector('svg');
+      var counts = box.querySelectorAll('small');
+      var bar = box.querySelector('div');
+      var spoken = box.querySelector('[role]');
+      for (var i = 0; i < total; i++) bar.append(document.createElement('i'));
+
+      var two = function (n) { return String(n).padStart(2, '0'); };
+      var draw = function () {
+        var step = left[0], done = total - left.length;
+        var s = Math.floor(performance.now() / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60);
+        glyph.querySelector('title').textContent = step[0];
+        glyph.querySelector('path').setAttribute('d', step[3]);
+        box.querySelector('b').textContent = (done + 1) + '/' + total;
+        counts[0].textContent = left.length - 1;
+        counts[1].textContent = h ? h + ':' + two(m % 60) + ':' + two(s % 60) : m + ':' + two(s % 60);
+        [].forEach.call(bar.children, function (part, at) {
+          part.className = at < done ? 'done' : at === done ? 'runs' : '';
+        });
+        var said = step[1] + ', step ' + (done + 1) + ' of ' + total;
+        if (spoken.textContent !== said) spoken.textContent = said; // told again only when it changed
+      };
+      // The files come in any order: a step may be over before the one shown.
+      var over = function (ends) {
+        left = left.filter(function (step) { return step[0] === 'Start' || !ends(step); });
+        draw();
+      };
+      var seen = new PerformanceObserver(function (list) {
+        list.getEntries().forEach(function (file) {
+          if (file.responseStatus >= 400) return;
+          var path = new URL(file.name).pathname;
+          over(function (step) { return step[2] && step[2].test(path); });
+        });
+      });
+      seen.observe({type: 'resource', buffered: true});
+      var tick = setInterval(draw, 250);
+      addEventListener('flutter-first-frame', function () {
+        seen.disconnect();
+        clearInterval(tick);
+        box.remove();
+      }, {once: true});
+      draw();
+      return {
+        asks: asks,
+        asked: function () { over(function (step) { return step[0] === 'Window'; }); },
+      };
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
@@ -52,16 +162,14 @@
     // answer within a second, or the close refused: boot as usual.
     (function () {
       var boot = function () {
+        tutorLoad.asked();
         var s = document.createElement('script');
         s.src = 'flutter_bootstrap.js';
         s.async = true;
         document.body.appendChild(s);
       };
       var route = decodeURIComponent(location.hash.slice(1));
-      var handed = ['/learn/', '/review/', '/rework/', '/edit/'].some(function (p) {
-        return route.indexOf(p) === 0;
-      });
-      if (!handed || !('BroadcastChannel' in window)) {
+      if (!tutorLoad.asks) {
         boot();
         return;
       }
