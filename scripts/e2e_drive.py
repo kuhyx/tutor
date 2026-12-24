@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
 """Agent-E2E flows: tap the real web build, assert on the emulator, screenshot.
 
-Run by ``scripts/e2e_sandbox.sh flow <F1|F3|...|F26|F28|F29> [PHASE]``
+Run by ``scripts/e2e_sandbox.sh flow <F1|F3|...|F29|F35> [PHASE]``
 against a sandbox that is ``up``. Every step is printed before it runs, so on
 failure the last line names it; a failure also saves ``<out>_fail.png``.
 Exit 0 = PASS.
@@ -24,7 +24,8 @@ Exit 0 = PASS.
   (``e2e_takeover.py``). F27, the takeover under i3, has its own runner
   (``e2e_i3_handover.sh``: a private Xvfb with its own i3). F28 the second
   unit's module gate (``e2e_unit_gate.py``; ``up --unit-gate``). F29 the
-  rework chat (``e2e_rework.py``; ``up --rework``).
+  rework chat (``e2e_rework.py``; ``up --rework``). F35 a due card rewritten
+  on the PC (``e2e_stale_gate.py``; ``up --stale-gate``).
 
 A tutor turn can outlast one 60 s call, so F1, F3 and F4 run in phases, one
 call each: ``send`` taps up to the request and saves ``--state``; ``wait``
@@ -64,6 +65,7 @@ from e2e_learn_gate import F25_PHASES, f23, f24_check, f24_send, f25
 from e2e_path import f20_check, f20_send
 from e2e_rework import F29_PHASES, f29
 from e2e_split import f18_check, f18_send
+from e2e_stale_gate import f35
 from e2e_start import f1_check, f1_send
 from e2e_struggle import f5_check, f5_send
 from e2e_takeover import LC, AppBrowser, f26
@@ -90,7 +92,7 @@ PHASED: dict[str, tuple[Callable[[Flow], State], Callable[[Flow, State], None]]]
     ),
     "F24": (f24_send, f24_check),
 }
-FLOWS = ["F1", *(f"F{n}" for n in (*range(3, 27), 28, 29))]  # no F2 (the cap)
+FLOWS = ["F1", *(f"F{n}" for n in (*range(3, 27), 28, 29, 35))]  # no F2 (the cap)
 ONE_CALL: dict[str, Callable[[Flow], None]] = {
     "F7": f7,
     "F8": f8,
@@ -107,6 +109,7 @@ ONE_CALL: dict[str, Callable[[Flow], None]] = {
     "F23": f23,
     "F25": f25,
     "F26": f26,
+    "F35": f35,
 }
 
 

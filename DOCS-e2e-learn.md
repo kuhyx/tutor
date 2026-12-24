@@ -69,8 +69,24 @@ E2E_SUBJECT=product-and-design-taste $S flow F33 check   # then checkwait, check
 $S up; $S flow F33 pregen          # then pregencheck (75 = again) once the worker drafted
 # F34: offline-first from a cold start (no model)
 $S up; $S flow F34
+# `F35`: the PC gives a due card new text, and the app shows it
+export E2E_SUBJECT=rags-pratical-theoretical
+$S up --stale-gate; $S flow F35
 $S down
 ```
+
+- `scripts/e2e_stale_gate.py` runs `F35` in one call.
+  It asks no model.
+  - `up --stale-gate` leaves one due card in the copy.
+  - That card holds up the next card of `E2E_SUBJECT`.
+  - `E2E_SUBJECT` needs a new card, and it can't be a `LeetCode` one.
+  - The flow taps `Continue learning`, and the app shows the due card.
+  - The flow goes back and gives the card new text on the PC.
+  - Then it flags the old text, as a phone would.
+  - The app still holds the old text.
+  - The flow taps the `Review the 1 due card first.` sign.
+  - The app must show the new text.
+  - The app from `c497687` shows no card there.
 
 - F34 (`scripts/e2e_offline.py`, one call). The page loads with `keep=1`
   (`app/tool/e2e/main.dart`: the real IndexedDB store, so a reload is a

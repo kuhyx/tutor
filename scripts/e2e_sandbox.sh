@@ -13,6 +13,7 @@
 #        [--struggle] [--carry N]   # F5: seed 2 Again; F6: N signed minutes
 #        [--nocard due|review]      # F12: no card left (reviews due / module review)
 #        [--gate]                   # F21: the next module waits on 2 unpassed cards
+#        [--stale-gate]             # F35: one due card of another subject holds S
 #        [--learn S/M]              # F22: one untaught card left in module M of S
 #        [--unit-gate fresh|taught] # F28: LC on day one, or prefix-sums taught
 #        [--phase "MODE [S/M ...]"] # the guard's C3 row (default missing)
@@ -24,7 +25,7 @@
 #        [--scripted]               # F31: the model is a queue (e2e_script_session)
 #        [--outage rate_limit|overloaded|network]  # F33: an open 2 h outage window
 #        [--fallback due|read|drill|empty|gate]  # F33: the log for one Start branch
-#   scripts/e2e_sandbox.sh flow F1|F3..F26|F28..F31|F33|F34 [PHASE]
+#   scripts/e2e_sandbox.sh flow F1|F3..F26|F28..F31|F33..F35 [PHASE]
 #                                    # drive one flow; exit 0 = PASS. A tutor
 #                                    # turn can outlast 60 s, so F1/F3/F4/F5
 #                                    # run as send, wait (75 = still pending:
@@ -131,13 +132,14 @@ cmd_down() {
 cmd_up() {
     [[ -f "$WEB/index.html" ]] || die "no e2e web build: run $0 build"
     cmd_down >/dev/null
-    local sandbox db_port port dev db as_of="" clock="" struggle=0 carry="" nocard="" model="" gate=0 scripted=0
+    local sandbox db_port port dev db as_of="" clock="" struggle=0 carry="" nocard="" model="" gate=0 stale=0 scripted=0
     local learn="" unarchive="" unit_gate="" guard="" rework="" outage="" fallback=""
     local -a pass=() c3=(missing) at=()
     while (($#)); do
         case "$1" in
             --struggle) struggle=1 ;;
             --gate) gate=1 ;;
+            --stale-gate) stale=1 ;;
             --scripted) scripted=1 ;;
             --carry) carry="${2:?--carry N}"; shift ;;
             --nocard) nocard="${2:?--nocard due|review}"; shift ;;
@@ -167,6 +169,7 @@ cmd_up() {
     dev="$("$PY" "$ROOT/scripts/e2e_prepare.py" "$SRC_DATA" "$sandbox/data" "${pass[@]}")"
     ((struggle)) && "$PY" "$ROOT/scripts/e2e_seed.py" struggle "$sandbox/data" --subject "$SUBJECT"
     ((gate)) && "$PY" "$ROOT/scripts/e2e_gate.py" seed "$sandbox/data" --subject "$SUBJECT"
+    ((stale)) && "$PY" "$ROOT/scripts/e2e_stale_gate.py" seed "$sandbox/data" --subject "$SUBJECT"
     if [[ -n "$nocard" ]]; then  # F12: no card left to teach
         "$PY" "$ROOT/scripts/e2e_seed.py" nocard "$sandbox/data" --subject "$SUBJECT" --next "$nocard"
     fi
@@ -224,7 +227,7 @@ cmd_restart() {
 }
 
 cmd_flow() {
-    local flow="${1:?flow F1..F34}" phase="${2:-all}" db port sandbox driver=e2e_drive.py
+    local flow="${1:?flow F1..F35}" phase="${2:-all}" db port sandbox driver=e2e_drive.py
     [[ -f "$STATE" ]] || die "no sandbox: run $0 up"
     case "$flow" in F30) driver=e2e_log_wake.py ;; F31) driver=e2e_done_refusal.py ;; F33) driver=e2e_fallback.py ;; F34) driver=e2e_offline.py ;; esac
     db="$(sed -n 's/^DB=//p' "$STATE")"
@@ -248,7 +251,7 @@ main() {
             write_phase "$(sed -n 's/^SANDBOX=//p' "$STATE")" "$@" ;;
         flow) cmd_flow "$@" ;;
         down) cmd_down ;;
-        *) die "usage: $0 build | up [--as-of T] [--struggle] [--gate] [--carry N] [--nocard due|review] [--model-down network|refuse] [--unit-gate fresh|taught] [--guard-theory JSON] [--scripted] [--outage R] [--fallback B] | restart [--model-down M] [--free-down] [--free-schema fail-once|fail-always|none] | hold | phase MODE [S/M ...] | flow F1|F3..F26|F28..F31|F33|F34 [PHASE] | down" ;;
+        *) die "usage: $0 build | up [--as-of T] [--struggle] [--gate] [--stale-gate] [--carry N] [--nocard due|review] [--model-down network|refuse] [--unit-gate fresh|taught] [--guard-theory JSON] [--scripted] [--outage R] [--fallback B] | restart [--model-down M] [--free-down] [--free-schema fail-once|fail-always|none] | hold | phase MODE [S/M ...] | flow F1|F3..F26|F28..F31|F33..F35 [PHASE] | down" ;;
     esac
 }
 
