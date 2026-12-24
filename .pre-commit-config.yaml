@@ -42,13 +42,12 @@ repos:
         types_or: [python, pyi]
   - repo: local
     hooks:
-      # Always under 60 s: a pass stamp for the staged tree (written by
-      # `.venv/bin/python scripts/pytest_stamp.py run`, chunked, 100% branch
-      # coverage) passes instantly; a small change runs inline; anything bigger
-      # fails fast with that command. require_serial: one process, not one per
-      # CPU, since pre-commit would otherwise split the file list across jobs.
+      # A few seconds: a pass stamp for the staged tree passes at once, else the
+      # tests of the change run until the time is up (scripts/fit.sh). CI
+      # (tests.yml) runs all at 100% branch coverage. require_serial: one
+      # process, since pre-commit would else split the files across jobs.
       - id: pytest
-        name: pytest (pass stamp, else changed files)
+        name: pytest (pass stamp, else the tests of the change)
         entry: .venv/bin/python scripts/pytest_changed.py
         language: system
         files: ^(.*\.py|pyproject\.toml)$

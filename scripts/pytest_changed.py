@@ -2,14 +2,12 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
 """Pre-commit pytest gate: pass stamp, else the tests that reach the change.
 
-The hook must always finish under the 60 s per-action cap, at any machine load.
+The hook must always finish under the 10 s a commit may take.
 1. A pass stamp for the staged tree (``git write-tree``, see ``pytest_store``)
    written by ``scripts/pytest_stamp.py run`` passes instantly.
-2. No stamp and a small change (under a quarter of the test files reach it):
-   run those tests inline.
-3. No stamp and anything bigger (``pyproject.toml``, any ``conftest.py``,
-   ``--all-files``, a wide fan-out): fail in about a second with the command
-   that runs the suite in chunks of under 60 s each and writes the stamp.
+2. No stamp: run the tests that reach the change, for the few seconds
+   ``scripts/fit.sh`` gives them. A failure in that time fails the commit; the
+   tests that did not get their turn run in CI (tests.yml runs the whole suite).
 
 Usage: ``pytest_changed.py [changed files...]`` from the repo root.
 """
@@ -40,8 +38,9 @@ _PYTEST = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q"]
 # the narrowed gate: run the full suite (also under the 60 s cap).
 _FULL_SHARE = 0.6
 RUN_CMD = ".venv/bin/python scripts/pytest_stamp.py run"
-# Above this share of the tests the hook will not run inline: it asks for the
-# chunked, stamped run instead (inline would not be sure to fit the 60 s cap).
+# The few seconds a commit may take: the run stops there (scripts/fit.sh).
+_FIT = ["scripts/fit.sh", "--"]
+# Above this share of the tests the hook says how to run them all.
 _INLINE_SHARE = 0.25
 # pytest-xdist workers: the sandbox waits (bubblewrap) dominate wall time.
 WORKERS = int(os.environ.get("PYTEST_WORKERS", "6"))
@@ -214,8 +213,7 @@ def main(argv: list[str]) -> int:
         return 0
     todo = plan([Path(a) for a in argv])
     if todo.full or len(todo.tests) >= _INLINE_SHARE * len(all_tests()):
-        say(f"no pass stamp; each call < 60 s, repeat until done: {RUN_CMD}")
-        return 1
+        say(f"wide change: what fits runs here, CI runs all; to run all: {RUN_CMD}")
     if not todo.tests and not todo.sources:
         say("no mapped python changes: nothing to test")
         return 0
@@ -223,7 +221,7 @@ def main(argv: list[str]) -> int:
         say(f"no test reaches {', '.join(todo.sources)}")
         return 1
     say(f"{len(todo.tests)} test files")
-    return _run([*pytest_cmd(WORKERS), *map(str, todo.tests)])
+    return _run([*_FIT, *pytest_cmd(WORKERS), *map(str, todo.tests)])
 
 
 if __name__ == "__main__":
