@@ -9,6 +9,7 @@ import 'package:tutor/drill/anki_sync.dart';
 import 'package:tutor/model/card.dart';
 import 'package:tutor/model/grade.dart';
 import 'package:tutor/review/review_session.dart';
+import 'package:tutor/ui/drill_parts.dart';
 import 'package:tutor/ui/home_screen.dart';
 import 'package:tutor/ui/review_answer.dart';
 import 'package:tutor/ui/review_screen.dart';
@@ -303,7 +304,7 @@ void main() {
     );
     await answer(t, db, stream, data: drillQuestion());
     expect(find.byType(AppBar), findsNothing);
-    final options = find.byType(OutlinedButton);
+    final options = find.byType(DrillOption);
     expect(options, findsWidgets);
     for (final e in options.evaluate()) {
       expectReachable(t, find.byWidget(e.widget));

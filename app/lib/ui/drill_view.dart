@@ -198,7 +198,7 @@ class _DrillViewState extends State<DrillView> {
             const SizedBox(height: AppSpacing.sm),
             DrillOption(
               q.options[i],
-              mark: a == null ? null : true,
+              right: a != null,
               onTap: a == null && !busy ? () => unawaited(_run.pick(i)) : null,
             ),
           ],

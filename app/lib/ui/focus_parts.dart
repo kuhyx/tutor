@@ -73,7 +73,7 @@ List<Widget> unbackedRow(int minutes) => [
   if (minutes > 0) const SizedBox(height: AppSpacing.xs),
 ];
 
-/// The big start / stop button of the timer.
+/// The start / stop button of the timer.
 class StartStopButton extends StatelessWidget {
   /// Creates the button; [running] picks its glyph and label.
   const new({required this.running, required this.onPressed, super.key});
@@ -87,13 +87,10 @@ class StartStopButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return SizedBox(
-      height: 72,
-      child: FilledButton.icon(
-        onPressed: onPressed,
-        icon: Icon(running ? Icons.stop : Icons.play_arrow),
-        label: Text(running ? l.stop : l.start),
-      ),
+    return FilledButton.icon(
+      onPressed: onPressed,
+      icon: Icon(running ? Icons.stop : Icons.play_arrow),
+      label: Text(running ? l.stop : l.start),
     );
   }
 }

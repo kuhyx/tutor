@@ -1,10 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
-/// Dp above the keyboard and below the status bar.
+/// Dp above the keyboard and below the status bar; 0 when the keyboard is
+/// taller than a small window.
 double visibleHeight(BuildContext context) {
   final v = View.of(context);
   final px = v.physicalSize.height - v.viewInsets.bottom - v.padding.top;
-  return px / v.devicePixelRatio;
+  return math.max(0, px / v.devicePixelRatio);
 }
 
 /// Whether the on-screen keyboard is up.

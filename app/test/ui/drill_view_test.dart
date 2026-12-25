@@ -57,7 +57,7 @@ void main() {
     expect(spoken('Today: 23 min credited'), findsOne);
     expect(find.text('What does the crankshaft do?'), findsOne);
     expect(find.byType(TextField), findsNothing);
-    final first = find.widgetWithText(OutlinedButton, 'Opens valves');
+    final first = find.widgetWithText(DrillOption, 'Opens valves');
     expect(t.getSize(first).height, greaterThanOrEqualTo(kDrillOptionMin));
     await t.tap(first);
     await sent(t);
@@ -87,7 +87,7 @@ void main() {
 
   testWidgets('a long excerpt shrinks, then scrolls; never pages', (t) async {
     final (db, stream) = await _open(t, question: drillQuestion());
-    await t.tap(find.widgetWithText(OutlinedButton, 'Opens valves'));
+    await t.tap(find.widgetWithText(DrillOption, 'Opens valves'));
     await sent(t);
     final long = 'A long quoted excerpt from the source page. ' * 40;
     await answer(t, db, stream, data: {...drillGrade(0), 'excerpt': long});

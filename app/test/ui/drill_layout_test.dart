@@ -107,7 +107,7 @@ void main() {
     // titleLarge 24 x 1.27 a line (FRONT_STYLE); the test engine rounds
     // each line to whole dp.
     expect(front, closeTo(3 * 24 * 1.27 + 2 * kDrillFrontPad, 2));
-    final options = find.byType(OutlinedButton);
+    final options = find.byType(DrillOption);
     expect(options, findsNWidgets(4));
     for (final e in options.evaluate()) {
       final f = find.byWidget(e.widget);
@@ -144,8 +144,8 @@ void main() {
     _onePage(t);
     expect(spoken('Not quite'), findsOne);
     expect(find.text(v['right'] as String), findsOne);
-    expect(find.byType(OutlinedButton), findsNothing);
-    expect(find.byType(FilledButton), findsNWidgets(2)); // right one + Next
+    expect(find.byType(DrillOption), findsOne); // the right one
+    expect(find.byType(FilledButton), findsOne); // Next
     expectReachable(t, find.text('example.com'));
     final next = spoken('Next (Space)');
     expectReachable(t, next);
