@@ -23,8 +23,8 @@ check pre-commit bash -c '.venv/bin/python -m pip install --quiet pre-commit &&
 check pytest env TUTOR_TESTS_NEED_SANDBOX=1 \
     xvfb-run -a .venv/bin/python -m pytest -p no:cacheprovider -q -n 4
 check firebase-config bash -c 'cd app && fvm dart run tool/write_firebase_config.dart --placeholder'
-# One call runs every chunk and then the 100 % coverage gate.
-check app env TEST_CHUNK_BUDGET_S=2400 app/tool/test_chunks.sh
+# The whole app suite, then the 100 % coverage gate.
+check app app/tool/test_all.sh
 
 if ((${#red[@]})); then
     echo "nightly: red: ${red[*]}" >&2
