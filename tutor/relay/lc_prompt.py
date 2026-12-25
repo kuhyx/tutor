@@ -49,7 +49,8 @@ Answer with JSON: reply_md (markdown for kuhy), rung, belief.
 - No emoji. Never answer your own question."""
 OPENER: Final = (
     "Session start. Restate the problem in at most 3 sentences, then ask ONE "
-    "calibration question: is the problem or the tool unclear? Do not hint."
+    "calibration question: is the problem or the tool unclear? Do not hint. The "
+    "app already shows the starter code: leave it out and do not mention it."
 )
 REVEAL: Final = (
     "kuhy typed reveal. Walk the solution line by line, tied to the hint rungs "
