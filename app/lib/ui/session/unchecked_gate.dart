@@ -59,7 +59,9 @@ class UncheckedGateScreen extends StatelessWidget {
     body: PageList(
       children: [
         for (final MapEntry(key: id, value: front) in fronts.entries)
-          Card(
+          AppCard(
+            margin: const EdgeInsets.all(AppSpacing.xs),
+            padding: EdgeInsets.zero,
             key: ValueKey('unchecked-$id'),
             child: ListTile(
               leading: const UncheckedGlyph(),

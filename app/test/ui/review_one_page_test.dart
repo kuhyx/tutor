@@ -111,10 +111,10 @@ void main() {
     expect(h('Front one\nFront two'), closeTo(2 * 24 * 1.27, 1.5));
     expect(h('Back one\nBack two\nBack three'), closeTo(3 * 16 * 1.5, 1.5));
     expect(h('"Quote one\nQuote two\nQuote 3"'), closeTo(3 * 16 * 1.43, 1.5));
-    // The source link is a text button: the label's line, 16 x 1.5.
-    expect(h('example.com'), closeTo(16 * 1.5, 1));
+    // The source link is a text button: the label's line, 14 x 1.5.
+    expect(h('example.com'), closeTo(14 * 1.5, 1));
     final code = find.byType(CardCode);
-    expect(t.getSize(code).height, closeTo(10 * 16 + 16, 0.01));
+    expect(t.getSize(code).height, closeTo(10 * 16 + 2 * kCardCodePad, 0.01));
     // The card: 344 wide (8 dp body padding), its content 320.
     final card = t.getRect(find.byType(CardFace));
     expect(card.width, 344);
@@ -125,7 +125,7 @@ void main() {
     expect(card.bottom, lessThanOrEqualTo(bar.top));
     // 496 dp of content room; this card takes the measured rest.
     expect(bar.top - card.top - 2 * kCardPad, 496);
-    expect(card.height - 2 * kCardPad, closeTo(465, 1.5));
+    expect(card.height - 2 * kCardPad, closeTo(473, 1.5));
     for (final g in ['1 Again', '2 Hard', '3 Good', '4 Easy', 'Flag (F)']) {
       expectReachable(t, spoken(g));
     }
@@ -199,8 +199,8 @@ void main() {
         matching: find.byType(SelectableText),
       ),
     );
-    // RobotoMono: 0.6 em a character, 301 dp of text (304 less the caret).
-    expect(text.style!.fontSize, closeTo(12.53, 0.02));
+    // RobotoMono: 0.6 em a character, 293 dp of text (296 less the caret).
+    expect(text.style!.fontSize, closeTo(12.20, 0.02));
     expect(text.textScaler, TextScaler.noScaling);
     final box = t.getSize(find.byType(CardCode)).height - 2 * kCardCodePad;
     expect(box, closeTo(3 * kCardCodeLine, 0.01)); // 40: 1 line, 41: 2
@@ -208,11 +208,11 @@ void main() {
 
   testWidgets('wide: the code keeps the phone size', (t) async {
     final style = cardCodeStyle(900);
-    final phone = cardCodeStyle(301);
+    final phone = cardCodeStyle(293);
     expect(style.fontSize, phone.fontSize);
     expect(style.fontSize! * style.height!, closeTo(kCardCodeLine, 0.001));
     final narrow = cardCodeStyle(250, shrink: 0.9);
-    expect(narrow.fontSize, closeTo(phone.fontSize! * 250 / 301 * 0.9, 1e-9));
+    expect(narrow.fontSize, closeTo(phone.fontSize! * 250 / 293 * 0.9, 1e-9));
   });
 
   testWidgets('font 1.3: the card text shrinks a little, one page', (t) async {

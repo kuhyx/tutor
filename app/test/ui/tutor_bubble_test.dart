@@ -2,6 +2,7 @@
 // left; the flag, the thinking head (with its research count, no chevron,
 // no rule) and, on a low-effort reply only, the sad face sit in a column
 // at the top right. The head opens the thinking under the message text.
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/message.dart';
@@ -61,6 +62,10 @@ void main() {
       ),
     );
     expect(ruled, findsNothing);
+    expect(
+      find.ancestor(of: controlByLabel(_head), matching: find.byType(AppQuote)),
+      findsNothing,
+    );
   });
 
   testWidgets('the head opens the thinking under the text', (t) async {

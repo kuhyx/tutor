@@ -136,7 +136,9 @@ class HomeBody extends StatelessWidget {
         ),
       PcOfflineBanner(presence),
       OutageBanner(today?.unavailable, onFreeChat: onFreeChat),
-      Card(
+      AppCard(
+        margin: const EdgeInsets.all(AppSpacing.xs),
+        padding: EdgeInsets.zero,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(

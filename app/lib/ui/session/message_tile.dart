@@ -94,7 +94,6 @@ class _MessageTileState extends State<MessageTile> {
     final m = widget.message;
     final pending = widget.pending;
     final mediaHeight = widget.mediaHeight;
-    final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     if (m.role == 'card') {
       return Padding(
@@ -197,35 +196,30 @@ class _MessageTileState extends State<MessageTile> {
       alignment: tutor ? Alignment.centerLeft : Alignment.centerRight,
       child: Container(
         margin: const EdgeInsets.only(bottom: AppSpacing.md),
-        padding: const EdgeInsets.all(AppSpacing.md),
         constraints: const BoxConstraints(maxWidth: 680),
-        decoration: BoxDecoration(
-          color: tutor
-              ? scheme.surfaceContainerLow
-              : scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: pending ? Border.all(color: scheme.outline) : null,
-        ),
-        child: tutor
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // The "Tutor" tag is spoken only (no glyph).
-                  Flexible(
-                    child: Semantics(
-                      container: true,
-                      label: m.lowEffort
-                          ? 'Tutor (last reply was low effort)'
-                          : 'Tutor',
-                      child: body,
+        child: AppBubble(
+          mine: !tutor,
+          selected: pending,
+          child: tutor
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(
+                      child: Semantics(
+                        container: true,
+                        label: m.lowEffort
+                            ? 'Tutor (last reply was low effort)'
+                            : 'Tutor',
+                        child: body,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  _glyphs(m),
-                ],
-              )
-            : body,
+                    const SizedBox(width: AppSpacing.sm),
+                    _glyphs(m),
+                  ],
+                )
+              : body,
+        ),
       ),
     );
   }

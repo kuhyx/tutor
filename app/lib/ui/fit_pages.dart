@@ -5,6 +5,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -140,8 +141,7 @@ class FitPagerBar extends StatelessWidget {
       final l10n = AppLocalizations.of(context);
       return SizedBox(
         height: kFitPagerHeight,
-        child: Material(
-          color: Theme.of(context).colorScheme.surface,
+        child: AppPanel(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

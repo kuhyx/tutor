@@ -146,26 +146,23 @@ class ShareStrip extends StatelessWidget {
   final List<Color> colors;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(AppRadius.sm),
-    child: SizedBox(
-      height: 12,
-      child: Row(
-        children: [
-          if (values.every((v) => v == 0))
-            Expanded(
-              child: ColoredBox(
-                color: Theme.of(context).colorScheme.outlineVariant,
-              ),
+  Widget build(BuildContext context) => SizedBox(
+    height: 12,
+    child: Row(
+      children: [
+        if (values.every((v) => v == 0))
+          Expanded(
+            child: ColoredBox(
+              color: Theme.of(context).colorScheme.outlineVariant,
             ),
-          for (final (i, v) in values.indexed)
-            if (v > 0)
-              Expanded(
-                flex: v,
-                child: ColoredBox(color: colors[i]),
-              ),
-        ],
-      ),
+          ),
+        for (final (i, v) in values.indexed)
+          if (v > 0)
+            Expanded(
+              flex: v,
+              child: ColoredBox(color: colors[i]),
+            ),
+      ],
     ),
   );
 }

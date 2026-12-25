@@ -74,8 +74,9 @@ class CardFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Card(
-      margin: EdgeInsets.zero,
+    return AppCard(
+      padding: EdgeInsets.zero,
+
       child: Padding(
         padding: const EdgeInsets.all(kCardPad),
         child: Column(
@@ -309,16 +310,8 @@ class GradeButton extends StatelessWidget {
       child: SizedBox.fromSize(
         size: _gradeSize,
         child: filled
-            ? FilledButton(
-                onPressed: onPressed,
-                style: AppButton.small.merge(tone),
-                child: face,
-              )
-            : OutlinedButton(
-                onPressed: onPressed,
-                style: AppButton.small,
-                child: face,
-              ),
+            ? FilledButton(onPressed: onPressed, style: tone, child: face)
+            : OutlinedButton(onPressed: onPressed, child: face),
       ),
     );
   }

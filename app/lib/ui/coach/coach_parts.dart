@@ -123,33 +123,32 @@ class PinnedSnippet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Column(
       key: const ValueKey('pinned'),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: CappedHeight(
-              share: 0.22,
-              child: fitScroll(
-                context,
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: RichMd(md),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Divider(height: 1),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: CappedHeight(
+                share: 0.22,
+                child: fitScroll(
+                  context,
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: RichMd(md),
+                ),
               ),
             ),
-          ),
-          IconButton(
-            key: const ValueKey('unpin'),
-            onPressed: onClose,
-            icon: const Icon(Icons.close, semanticLabel: 'Unpin'),
-          ),
-        ],
-      ),
+            IconButton(
+              key: const ValueKey('unpin'),
+              onPressed: onClose,
+              icon: const Icon(Icons.close, semanticLabel: 'Unpin'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

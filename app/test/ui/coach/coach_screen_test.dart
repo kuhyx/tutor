@@ -84,7 +84,8 @@ void main() {
       t.getTopLeft(find.byKey(const ValueKey('pinned'))).dy,
       greaterThan(0),
     );
-    expect(find.byKey(const ValueKey('pinned')).hitTestable(), findsOneWidget);
+    // The pin's own area takes no taps; its close button is what must be.
+    expect(find.byKey(const ValueKey('unpin')).hitTestable(), findsOneWidget);
   });
 
   testWidgets('Hint sends the bare word', (t) async {

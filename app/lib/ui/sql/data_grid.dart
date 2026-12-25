@@ -55,26 +55,30 @@ class DataGridView extends StatelessWidget {
     final width = rows.fold(columns.length, (n, r) => max(n, r.length));
     if (width == 0) return const SizedBox.shrink();
     Widget cell(String text, {bool head = false, Key? key, bool hit = false}) =>
-        Container(
+        Padding(
           key: key,
           padding: EdgeInsets.symmetric(
             horizontal: dense ? AppSpacing.xs : AppSpacing.sm,
             vertical: dense ? 1 : AppSpacing.xs,
           ),
-          decoration: BoxDecoration(
-            color: hit
-                ? AppPalette.danger.withValues(alpha: 0.28)
-                : head
-                ? scheme.surfaceContainerHighest
-                : null,
-            border: hit ? Border.all(color: AppPalette.danger, width: 2) : null,
-          ),
-          child: ContentText(
-            text,
-            style: (dense ? sqlMonoDense : sqlMono).copyWith(
-              fontWeight: head || hit ? FontWeight.w700 : null,
-            ),
-          ),
+          child: hit
+              ? AppQuote(
+                  tone: AppPillTone.danger,
+                  child: ContentText(
+                    text,
+                    style: (dense ? sqlMonoDense : sqlMono).copyWith(
+                      fontWeight: head || hit ? FontWeight.w700 : null,
+                      color: head ? scheme.onSurfaceVariant : null,
+                    ),
+                  ),
+                )
+              : ContentText(
+                  text,
+                  style: (dense ? sqlMonoDense : sqlMono).copyWith(
+                    fontWeight: head || hit ? FontWeight.w700 : null,
+                    color: head ? scheme.onSurfaceVariant : null,
+                  ),
+                ),
         );
     List<Widget> pad(List<Widget> cells) => [
       ...cells,
@@ -84,7 +88,10 @@ class DataGridView extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Table(
         defaultColumnWidth: const IntrinsicColumnWidth(),
-        border: TableBorder.all(color: scheme.outlineVariant),
+        border: TableBorder(
+          horizontalInside: BorderSide(color: scheme.outlineVariant),
+          bottom: BorderSide(color: scheme.outlineVariant),
+        ),
         children: [
           if (columns.isNotEmpty)
             TableRow(

@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
-import 'package:tutor/ui/home_archive.dart';
 import 'package:tutor/ui/home_screen.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 
@@ -36,7 +35,7 @@ void main() {
     await sent(t);
     // Hidden at once, before the PC answers; undo is offered as a glyph.
     expect(glyphsLabelled(_car), findsNothing);
-    expect(glyphsLabelled(_undo), findsOneWidget);
+    expect(bySpoken(_undo), findsOneWidget);
     expect(find.textContaining('Undo'), findsNothing);
     final (_, req) = lastRequest(db);
     expect(req['kind'], 'subject_archive');
@@ -52,14 +51,14 @@ void main() {
     await sent(t);
     expect(glyphsLabelled(_car), findsNothing);
 
-    await t.tap(glyphsLabelled(_undo));
+    await t.tap(bySpoken(_undo));
     // The snack slides out (then a frame to drop it).
     await t.pump(const Duration(seconds: 1));
     await t.pump(const Duration(seconds: 1));
     final (_, back) = lastRequest(db);
     expect(back['kind'], 'subject_unarchive');
     expect(back['body'], {'subject': 'car'});
-    expect(glyphsLabelled(_undo), findsNothing);
+    expect(bySpoken(_undo), findsNothing);
     // Republished by the worker.
     final car = getAt(fixtureDb().root, 'tutor/v1-e2e/subjects/car');
     db.root = setAt(db.root, 'tutor/v1-e2e/subjects/car', car);
@@ -75,12 +74,12 @@ void main() {
     await pumpScreen(t, HomeScreen(services: s, onSignedOut: () {}));
     await t.tap(glyphsLabelled(_car));
     await sent(t);
-    expect(glyphsLabelled(_undo), findsOneWidget);
+    expect(bySpoken(_undo), findsOneWidget);
     // Shown in (entrance), then the timer runs, then it slides out.
     await t.pump(const Duration(seconds: 1));
-    await t.pump(undoArchiveFor);
+    await t.pump(const Duration(seconds: 8));
     await t.pump(const Duration(seconds: 1));
-    expect(glyphsLabelled(_undo), findsNothing);
+    expect(bySpoken(_undo), findsNothing);
   });
 
   testWidgets('a refused archive shows the subject again with an error cue', (
@@ -114,6 +113,6 @@ void main() {
     await sent(t);
     expect(lastRequest(db).$2['kind'], 'subject_archive');
     expect(find.byKey(const ValueKey('subject-tile-car')), findsNothing);
-    expect(glyphsLabelled(_undo), findsOneWidget);
+    expect(bySpoken(_undo), findsOneWidget);
   });
 }

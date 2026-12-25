@@ -40,12 +40,7 @@ class CommonsFigure extends StatelessWidget {
           if (img.loadable)
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxHeight),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                // Commons line drawings are mostly dark ink on a transparent
-                // background, drawn for a white page: on the dark theme they
-                // vanish. A light backing (as the diagrams have) keeps them
-                // readable; an opaque photo covers it and looks unchanged.
+              child: AppPhoto(
                 child: ColoredBox(
                   key: CommonsFigure.backingKey,
                   color: AppPalette.paperRaised,
@@ -53,8 +48,7 @@ class CommonsFigure extends StatelessWidget {
                     img.url,
                     semanticLabel: img.title,
                     fit: BoxFit.contain,
-                    // A crop applies to the loaded picture only; the error
-                    // glyph (errorBuilder) is never cut.
+
                     frameBuilder: (context, child, frame, sync) =>
                         switch (img.crop) {
                           final crop? => CroppedPicture(crop, child),

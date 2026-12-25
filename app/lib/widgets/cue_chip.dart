@@ -54,6 +54,7 @@ class CueChip extends StatefulWidget {
     required this.semanticLabel,
     this.icon,
     this.trailing = const [],
+    this.bare = false,
     super.key,
   });
 
@@ -68,6 +69,9 @@ class CueChip extends StatefulWidget {
 
   /// Controls after the glyph (retry, dismiss), each icon-only.
   final List<Widget> trailing;
+
+  /// The glyph alone, in the ink of its surface: inside a toast.
+  final bool bare;
 
   @override
   State<CueChip> createState() => _CueChipState();
@@ -107,16 +111,15 @@ class _CueChipState extends State<CueChip> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final color = cueColor(context, widget.kind);
-    final glyph = Icon(widget.icon ?? cueIcon(widget.kind), color: color);
-    final chip = Container(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: glyph,
-    );
+    final icon = widget.icon ?? cueIcon(widget.kind);
+    final chip = widget.bare
+        ? Icon(icon)
+        : AppPill.icon(
+            icon,
+            // Spoken by the [SpokenLabel] around the pill.
+            label: '',
+            color: cueColor(context, widget.kind),
+          );
     return AnimatedBuilder(
       animation: _shake,
       builder: (context, child) => Transform.translate(

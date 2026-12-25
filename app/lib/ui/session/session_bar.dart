@@ -204,27 +204,27 @@ Widget knownGlyph(List<String> mastered) => Builder(
 Future<void> showKnown(BuildContext context, List<String> mastered) =>
     showDialog<void>(
       context: context,
-      builder: (context) => Dialog(
-        child: ConstrainedBox(
+      builder: (context) => AlertDialog(
+        content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                knownCount(mastered),
-                const SizedBox(height: AppSpacing.sm),
-                Flexible(
-                  child: ListView(
-                    shrinkWrap: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              knownCount(mastered),
+              const SizedBox(height: AppSpacing.sm),
+              Flexible(
+                // Not a ListView: the dialog measures its content's width.
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       for (final c in mastered.reversed) ContentText('• $c'),
                     ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

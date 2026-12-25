@@ -73,10 +73,9 @@ class MilestoneIcon extends StatelessWidget {
       label: a11y('interview-ms-${slot.name}'),
       button: onTap != null,
       excludeSemantics: true,
-      child: InkResponse(
+      child: AppTap(
         key: ValueKey('ms:${slot.name}'),
         onTap: onTap,
-        radius: 28,
         child: SizedBox.square(
           dimension: 48,
           child: Stack(
@@ -113,7 +112,6 @@ class InterviewError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = kindIsCalm(kind) ? AppPalette.warning : AppPalette.danger;
     return Semantics(
       label: text,
       excludeSemantics: true,
@@ -124,14 +122,15 @@ class InterviewError extends StatelessWidget {
           offset: Offset(8 * (1 - t) * sin(t * 10 * pi), 0), // dies out
           child: child,
         ),
-        child: Container(
-          alignment: Alignment.center,
+        child: SizedBox(
           height: 40,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(AppSpacing.sm),
+          child: Center(
+            child: AppPill.icon(
+              kindIcon(kind),
+              label: text,
+              tone: kindIsCalm(kind) ? AppPillTone.warning : AppPillTone.danger,
+            ),
           ),
-          child: Icon(kindIcon(kind), color: color),
         ),
       ),
     );

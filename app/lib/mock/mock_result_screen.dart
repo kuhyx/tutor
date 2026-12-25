@@ -97,7 +97,6 @@ class _StudyButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: OutlinedButton(
-        style: AppButton.small,
         key: ValueKey('study-${item.id}'),
         onPressed: () => unawaited(
           lesson

@@ -29,35 +29,8 @@ class CountBadge extends StatelessWidget {
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final fill = color ?? scheme.secondaryContainer;
-    final ink = color == null ? scheme.onSecondaryContainer : AppPalette.onFill;
-    final glyph = icon;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs / 2,
-      ),
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (glyph != null) ...[
-            Icon(glyph, size: AppTextSize.label, color: ink),
-            const SizedBox(width: AppSpacing.xs),
-          ],
-          Text(
-            '$count',
-            style: TextStyle(fontSize: AppTextSize.caption, color: ink),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      AppPill('$count', icon: icon, color: color);
 }
 
 /// A stat: [icon] plus a [value] (digits, a ratio, a date).
@@ -109,21 +82,7 @@ class IdChip extends StatelessWidget {
   final String id;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.sm,
-      vertical: AppSpacing.xs / 2,
-    ),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-    ),
-    child: ContentText(
-      id.length > 4 ? id.substring(id.length - 4) : id,
-      style: const TextStyle(
-        fontFamily: 'monospace',
-        fontSize: AppTextSize.caption,
-      ),
-    ),
+  Widget build(BuildContext context) => ContentScope(
+    child: AppPill(id.length > 4 ? id.substring(id.length - 4) : id),
   );
 }

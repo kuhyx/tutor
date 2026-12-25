@@ -177,7 +177,9 @@ class _PlanEditorState extends State<PlanEditor> {
 
   Widget _tile(int i, Module m) {
     final names = {for (final x in _modules) x.id: x.title};
-    return Card(
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

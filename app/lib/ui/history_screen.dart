@@ -156,7 +156,9 @@ class _Row extends StatelessWidget {
       semanticLabel: '${r.started} · ${r.subject}',
       button: true,
       onTap: onTap,
-      child: Card(
+      child: AppCard(
+        margin: const EdgeInsets.all(AppSpacing.xs),
+        padding: EdgeInsets.zero,
         child: ListTile(
           onTap: onTap,
           // Wrap: a long subject drops under the date instead of overflowing.

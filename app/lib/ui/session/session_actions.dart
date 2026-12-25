@@ -39,12 +39,15 @@ List<Widget> sessionActions({
 ];
 
 Future<void> _copy(BuildContext context, String sid) async {
-  final messenger = ScaffoldMessenger.of(context);
   await Clipboard.setData(ClipboardData(text: sid));
   // Copied: a check glyph, never a sentence.
-  messenger.showSnackBar(
-    const SnackBar(
-      content: CueChip(kind: CueKind.ok, semanticLabel: 'Session id copied'),
+  if (!context.mounted) return;
+  showMark(
+    context,
+    const CueChip(
+      kind: CueKind.ok,
+      semanticLabel: 'Session id copied',
+      bare: true,
     ),
   );
 }

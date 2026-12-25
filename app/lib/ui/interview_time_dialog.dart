@@ -73,25 +73,23 @@ class _DigitTimePickerState extends State<DigitTimePicker> {
   );
 
   @override
-  Widget build(BuildContext context) => Dialog(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.sm,
-        children: [
-          _field(DigitTimePicker.hourKey, _hour),
-          Text(':', style: Theme.of(context).textTheme.titleLarge),
-          _field(DigitTimePicker.minuteKey, _minute),
-          IconButton.filled(
-            key: DigitTimePicker.okKey,
-            icon: const Icon(Icons.check, semanticLabel: 'Confirm'),
-            onPressed: _value == null
-                ? null
-                : () => Navigator.of(context).pop(_value),
-          ),
-        ],
-      ),
+  Widget build(BuildContext context) => AlertDialog(
+    contentPadding: const EdgeInsets.all(AppSpacing.md),
+    content: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.sm,
+      children: [
+        _field(DigitTimePicker.hourKey, _hour),
+        Text(':', style: Theme.of(context).textTheme.titleLarge),
+        _field(DigitTimePicker.minuteKey, _minute),
+        IconButton.filled(
+          key: DigitTimePicker.okKey,
+          icon: const Icon(Icons.check, semanticLabel: 'Confirm'),
+          onPressed: _value == null
+              ? null
+              : () => Navigator.of(context).pop(_value),
+        ),
+      ],
     ),
   );
 }

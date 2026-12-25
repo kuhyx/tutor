@@ -185,8 +185,9 @@ class _DrillViewState extends State<DrillView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          margin: EdgeInsets.zero,
+        AppCard(
+          padding: EdgeInsets.zero,
+
           child: Padding(
             padding: const EdgeInsets.all(kDrillFrontPad),
             child: MathText(q.card.front, style: text.titleLarge),

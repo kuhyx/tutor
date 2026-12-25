@@ -191,8 +191,9 @@ class _ProgressFitState extends State<ProgressFit> {
       for (final (i, (icon, label, value)) in cells.indexed) ...[
         if (i > 0) const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: Card(
-            margin: EdgeInsets.zero,
+          child: AppCard(
+            padding: EdgeInsets.zero,
+
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),
               child: SpokenLabel(

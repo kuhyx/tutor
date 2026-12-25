@@ -26,15 +26,9 @@ class FocusGates extends StatelessWidget {
       alignment: WrapAlignment.center,
       children: [
         for (final label in gateLabels(status, off: true))
-          Chip(
-            avatar: const Icon(Icons.block, size: 16),
-            label: ContentText(label),
-          ),
+          ContentScope(child: AppPill(label, icon: Icons.block)),
         for (final label in gateLabels(status, off: false))
-          Chip(
-            avatar: const Icon(Icons.check, size: 16),
-            label: ContentText(label),
-          ),
+          ContentScope(child: AppPill(label, icon: Icons.check)),
       ],
     );
   }
@@ -57,7 +51,7 @@ class DateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       // one-look: the tap target of a field drawn by the theme
-      InkWell(
+      AppTap(
         onTap: onTap,
         child: InputDecorator(
           decoration: InputDecoration(

@@ -24,15 +24,11 @@ class PlanDots extends StatelessWidget {
       spacing: AppSpacing.sm,
       children: [
         for (final s in plan.steps)
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: s.done
-                  ? color.primary
-                  : (s == current ? color.secondary : color.outlineVariant),
-            ),
+          AppDot(
+            color: s.done || s == current
+                ? color.primary
+                : color.outlineVariant,
+            hollow: !s.done && s == current,
           ),
       ],
     );
@@ -78,7 +74,9 @@ class StepCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l10n = AppLocalizations.of(context);
-    return Card(
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(

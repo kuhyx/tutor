@@ -28,23 +28,10 @@ class ReadDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = rated == 0 ? 0 : (rated - 1) % kReadDots + 1;
-    final off = Theme.of(context).colorScheme.outlineVariant;
     return SpokenLabel(
       semanticLabel: 'Read: $rated',
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (var i = 0; i < kReadDots; i++)
-            Container(
-              width: AppSpacing.sm,
-              height: AppSpacing.sm,
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i < on ? AppPalette.accent : off,
-              ),
-            ),
-        ],
+      child: Center(
+        child: AppPageDots(count: kReadDots, current: on - 1, upTo: true),
       ),
     );
   }
@@ -108,14 +95,7 @@ class ReadCardView extends StatelessWidget {
       const Divider(height: AppSpacing.xl),
       MathText(card.back, style: text.bodyLarge),
       const SizedBox(height: AppSpacing.md),
-      Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: const BoxDecoration(
-          border: Border(left: BorderSide(color: AppPalette.accent, width: 3)),
-        ),
+      AppQuote(
         child: ContentText(
           '“${card.excerpt}”',
           style: text.bodyMedium?.copyWith(
@@ -187,7 +167,7 @@ class ReadRateBar extends StatelessWidget {
       onTap: tap,
       child: FilledButton(
         onPressed: tap,
-        style: AppButton.filled(tone).merge(AppButton.big),
+        style: AppButton.filled(tone),
         child: Icon(icon),
       ),
     );

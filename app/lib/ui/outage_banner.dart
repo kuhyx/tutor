@@ -78,39 +78,32 @@ class _OutageBannerState extends State<OutageBanner> {
     final free = widget.onFreeChat;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppPalette.danger.withValues(alpha: 0.14),
-          border: Border.all(color: AppPalette.danger.withValues(alpha: 0.5)),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              SpokenLabel(
-                semanticLabel: said,
-                child: Icon(
-                  unavailableIcon(w.reason),
-                  color: AppPalette.danger,
-                ),
+      child: AppBanner(
+        '',
+        tone: AppPillTone.danger,
+        icon: unavailableIcon(w.reason),
+        action: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.md,
+          children: [
+            // [said] names the reason and the time back.
+            SpokenLabel(
+              semanticLabel: said,
+              child: DueRing(
+                w.until * 1000,
+                now: widget.now,
+                span: OutageBanner.span,
               ),
-              const SizedBox(width: AppSpacing.md),
-              DueRing(w.until * 1000, now: widget.now, span: OutageBanner.span),
-              const Spacer(),
-              if (free != null)
-                GlyphButton(
-                  icon: Icons.forum_outlined,
-                  semanticLabel: 'Free chat',
-                  tooltip: (l) => l.tooltip_ask,
-                  tint: AppPalette.accent,
-                  onPressed: free,
-                ),
-            ],
-          ),
+            ),
+            if (free != null)
+              GlyphButton(
+                icon: Icons.forum_outlined,
+                semanticLabel: 'Free chat',
+                tooltip: (l) => l.tooltip_ask,
+                tint: AppPalette.accent,
+                onPressed: free,
+              ),
+          ],
         ),
       ),
     );

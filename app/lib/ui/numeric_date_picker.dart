@@ -132,41 +132,38 @@ class _NumericDatePickerState extends State<NumericDatePicker> {
   );
 
   @override
-  Widget build(BuildContext context) => Dialog(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      // The 7-day grid is wider than a narrow phone leaves inside a dialog.
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: DayCell.size * 7,
-              child: _header(Theme.of(context).textTheme),
+  Widget build(BuildContext context) => AlertDialog(
+    contentPadding: const EdgeInsets.all(AppSpacing.md),
+    content: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: DayCell.size * 7,
+            child: _header(Theme.of(context).textTheme),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _grid(),
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: DayCell.size * 7,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              spacing: AppSpacing.sm,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.close, semanticLabel: 'Cancel'),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+                IconButton.filled(
+                  icon: const Icon(Icons.check, semanticLabel: 'Confirm'),
+                  onPressed: () => Navigator.of(context).pop(_selected),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            _grid(),
-            const SizedBox(height: AppSpacing.sm),
-            SizedBox(
-              width: DayCell.size * 7,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                spacing: AppSpacing.sm,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.close, semanticLabel: 'Cancel'),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  IconButton.filled(
-                    icon: const Icon(Icons.check, semanticLabel: 'Confirm'),
-                    onPressed: () => Navigator.of(context).pop(_selected),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
@@ -185,7 +182,7 @@ class DayCell extends StatelessWidget {
   });
 
   /// Side of a cell in logical pixels.
-  static const double size = 44;
+  static const double size = 48;
 
   /// The day this cell picks.
   final DateTime date;
@@ -204,12 +201,6 @@ class DayCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final fg = selected
-        ? scheme.onPrimary
-        : enabled
-        ? scheme.onSurface
-        : scheme.onSurface.withValues(alpha: 0.38);
     return SizedBox.square(
       dimension: size,
       child: Semantics(
@@ -222,18 +213,11 @@ class DayCell extends StatelessWidget {
         // excludeSemantics drops the InkWell's tap: give it back here.
         onTap: enabled ? onTap : null,
         // one-look: a day in a calendar grid; the grid sets the cell size
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: AppDayCell(
+          '$day',
           onTap: enabled ? onTap : null,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              color: selected ? scheme.primary : null,
-            ),
-            child: Center(
-              child: Text('$day', style: TextStyle(color: fg)),
-            ),
-          ),
+          selected: selected,
+          muted: !enabled,
         ),
       ),
     );

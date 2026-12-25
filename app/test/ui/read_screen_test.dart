@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,7 +124,8 @@ void main() {
     for (final b in [_again, _gotIt]) {
       final r = t.getRect(b);
       expect(r.bottom, lessThanOrEqualTo(kPhone.height));
-      expect(r.height, greaterThanOrEqualTo(56));
+      // The library's one button size: the whole touch area, never less.
+      expect(r.height, AppButtonSize.touch);
     }
     expect(find.byKey(const ValueKey('fit-next')), findsOne);
   });

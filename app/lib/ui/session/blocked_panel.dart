@@ -15,6 +15,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/home/remote_bits.dart';
@@ -96,8 +97,7 @@ class BlockedPanel extends StatelessWidget {
         child: SpokenLabel(
           semanticLabel: text,
           onTap: () => unawaited(_home(context)),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          child: AppTap(
             onTap: () => unawaited(_home(context)),
             child: Padding(
               padding: const EdgeInsets.all(12),

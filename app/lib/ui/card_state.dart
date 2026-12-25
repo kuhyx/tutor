@@ -20,7 +20,9 @@ class ProgressSummary extends StatelessWidget {
   final Tally tally;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => AppCard(
+    margin: const EdgeInsets.all(AppSpacing.xs),
+    padding: EdgeInsets.zero,
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(

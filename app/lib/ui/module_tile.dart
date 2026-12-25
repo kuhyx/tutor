@@ -111,7 +111,9 @@ class ModuleProgressTile extends StatelessWidget {
           )
         : null;
     final actions = [?dueButton, ?replay, ?practice];
-    return Card(
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: EdgeInsets.zero,
       child: ListTile(
         leading: ModuleMarkIcon(mark),
         title: ContentText(m.title),

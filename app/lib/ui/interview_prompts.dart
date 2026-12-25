@@ -105,20 +105,18 @@ class MaterialPrompts implements InterviewPrompts {
   Future<bool?> _choice(BuildContext context, List<_Option> options) =>
       showDialog<bool>(
         context: context,
-        builder: (ctx) => SimpleDialog(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                for (final o in options)
-                  IconButton.filledTonal(
-                    key: ValueKey(o.key),
-                    onPressed: () => Navigator.of(ctx).pop(o.value),
-                    icon: Semantics(label: a11y(o.key), child: Icon(o.icon)),
-                  ),
-              ],
-            ),
-          ],
+        builder: (ctx) => AlertDialog(
+          content: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              for (final o in options)
+                IconButton.filledTonal(
+                  key: ValueKey(o.key),
+                  onPressed: () => Navigator.of(ctx).pop(o.value),
+                  icon: Semantics(label: a11y(o.key), child: Icon(o.icon)),
+                ),
+            ],
+          ),
         ),
       );
 }

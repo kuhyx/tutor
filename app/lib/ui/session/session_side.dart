@@ -128,14 +128,19 @@ Future<void> switchCard(
 Future<String?> pickCard(BuildContext context, SubjectData subject) =>
     showDialog<String>(
       context: context,
-      builder: (context) => SimpleDialog(
-        children: [
-          for (final m in subject.plan?.modules ?? const <Module>[])
-            for (final e in subject.cardsOf(m.id))
-              SimpleDialogOption(
-                onPressed: () => Navigator.pop(context, e.key),
-                child: ContentText('${m.title}: ${e.value.front}'),
-              ),
-        ],
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final m in subject.plan?.modules ?? const <Module>[])
+              for (final e in subject.cardsOf(m.id))
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context, e.key),
+                  child: ContentText('${m.title}: ${e.value.front}'),
+                ),
+          ],
+        ),
       ),
     );

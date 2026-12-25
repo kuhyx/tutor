@@ -8,6 +8,7 @@ import 'package:tutor/app/services.dart';
 import 'package:tutor/home/remote_bits.dart';
 import 'package:tutor/model/stats.dart';
 import 'package:tutor/progress/progress.dart';
+import 'package:tutor/site_app.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_parts.dart';
 import 'package:tutor/ui/layout.dart';
@@ -20,7 +21,6 @@ import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
-import 'package:tutor/site_app.dart';
 
 /// The Progress screen.
 class ProgressScreen extends StatefulWidget {

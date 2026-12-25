@@ -87,7 +87,8 @@ List<InlineSpan> mdInlineSpans(
   final code = TextStyle(
     fontFamily: kMonoFamily,
     fontFamilyFallback: const ['monospace'],
-    backgroundColor: scheme.surfaceContainerHighest,
+    // A tint, so it shows on either bubble fill and keeps the ink readable.
+    backgroundColor: scheme.onSurface.withValues(alpha: 0.08),
   );
   return [
     for (final s in spans)

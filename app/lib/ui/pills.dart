@@ -19,14 +19,13 @@ class Pill extends StatelessWidget {
   final bool warn;
 
   @override
-  Widget build(BuildContext context) => _PillShell(
-    warn: warn,
-    child: Text(
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    widthFactor: 1,
+    heightFactor: 1,
+    child: AppPill(
       text,
-      style: TextStyle(
-        fontSize: AppTextSize.caption,
-        color: warn ? AppPalette.onFill : null,
-      ),
+      tone: warn ? AppPillTone.warning : AppPillTone.neutral,
     ),
   );
 }
@@ -57,58 +56,17 @@ class GlyphPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = warn
-        ? AppPalette.onFill
-        : Theme.of(context).colorScheme.onSurface;
+    final tone = warn ? AppPillTone.warning : AppPillTone.neutral;
     return SpokenLabel(
       semanticLabel: semanticLabel,
-      child: _PillShell(
-        warn: warn,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: AppTextSize.label, color: color),
-            if (value != null) ...[
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                value!,
-                style: TextStyle(fontSize: AppTextSize.caption, color: color),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PillShell extends StatelessWidget {
-  const new({required this.warn, required this.child});
-
-  final bool warn;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    // Sized to its content even where a list stretches its children.
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      widthFactor: 1,
-      heightFactor: 1,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
-        ),
-        decoration: BoxDecoration(
-          color: warn ? AppPalette.warning : scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: warn ? AppPalette.onFill : scheme.onSurface),
-          child: child,
-        ),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: 1,
+        heightFactor: 1,
+        child: value == null
+            // Spoken by the [SpokenLabel] around it.
+            ? AppPill.icon(icon, label: '', tone: tone)
+            : AppPill(value!, icon: icon, tone: tone),
       ),
     );
   }

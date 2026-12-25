@@ -20,8 +20,8 @@ const double kCardCodeLine = 16;
 /// The card's content width on a 360 dp phone (dp).
 const double kCardContentWidth = 320;
 
-/// The code block's padding on each side (dp).
-const double kCardCodePad = AppSpacing.sm;
+/// The code block's padding on each side (dp): the shared `AppWell`'s.
+const double kCardCodePad = AppSpacing.md - AppSpacing.xs;
 
 // The mono style; no spacing inherited from the body text (its 0.25 dp a
 // letter would push the 40th column to a new line).

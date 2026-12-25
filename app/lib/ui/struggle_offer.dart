@@ -47,7 +47,8 @@ class StruggleOffer extends StatelessWidget {
       heightFactor: 1,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: kPageMaxWidth),
-        child: Card(
+        child: AppCard(
+          padding: EdgeInsets.zero,
           margin: const EdgeInsets.all(AppSpacing.md),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),

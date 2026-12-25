@@ -63,19 +63,21 @@ extension on _PlanScreenState {
     final text = Theme.of(context).textTheme;
     return [
       if (_data.hasPending)
-        MaterialBanner(
-          content: const CueChip(
+        AppBanner(
+          '',
+          tone: AppPillTone.warning,
+          action: CueChip(
             kind: CueKind.blocked,
             icon: Icons.sync_problem,
             semanticLabel: 'Plan changed — reload',
+            trailing: [
+              GlyphButton(
+                icon: Icons.refresh,
+                semanticLabel: 'Reload plan',
+                onPressed: _data.applyPending,
+              ),
+            ],
           ),
-          actions: [
-            GlyphButton(
-              icon: Icons.refresh,
-              semanticLabel: 'Reload plan',
-              onPressed: _data.applyPending,
-            ),
-          ],
         ),
       if (_data.error != null)
         CueChip(

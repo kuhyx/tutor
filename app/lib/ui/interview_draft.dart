@@ -2,6 +2,7 @@
 /// trips or the explicit no-trip (one of the two is required). Icons only.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/focus/focus_models.dart';
 import 'package:tutor/focus/interview_models.dart';
@@ -119,7 +120,7 @@ List<Widget> interviewFields(
     ),
     if (draft.on) ...[
       // one-look: the tap target of a field drawn by the theme
-      InkWell(
+      AppTap(
         key: const ValueKey('interview-test-at'),
         onTap: () async {
           final picked = await prompts.pickDateTime(

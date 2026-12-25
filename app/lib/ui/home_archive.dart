@@ -1,11 +1,12 @@
 /// Archiving a subject from Home (DOCS-relay-kinds.md "Archived subjects"):
 /// one tap hides it at once and sends `subject_archive`; an undo glyph stays
-/// for [undoArchiveFor] and sends `subject_unarchive`. No words: glyphs with
+/// for eight seconds and sends `subject_unarchive`. No words: glyphs with
 /// spoken labels only.
 library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/request.dart';
 import 'package:tutor/model/request_body.dart';
@@ -13,10 +14,6 @@ import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/ui/learn_bits.dart';
 import 'package:tutor/widgets/cue_chip.dart';
-import 'package:tutor/widgets/spoken_label.dart';
-
-/// How long the undo glyph stays on screen.
-const undoArchiveFor = Duration(seconds: 8);
 
 /// `subject_archive` for [subject].
 RequestBody archiveBody(String subject) =>
@@ -44,29 +41,20 @@ class SubjectArchiver {
   /// Hides [subject], offers undo, and archives it on the PC. A refusal
   /// shows it again with an error cue.
   void archive(BuildContext context, String subject, String title) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
     hidden.value = {...hidden.value, subject};
-    messenger
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          duration: undoArchiveFor,
-          content: Align(
-            alignment: Alignment.centerLeft,
-            child: GlyphButton(
-              icon: Icons.undo,
-              semanticLabel: 'Undo archive $title',
-              filled: true,
-              onPressed: () {
-                messenger.hideCurrentSnackBar();
-                unawaited(_send(context, unarchiveBody(subject), subject));
-              },
-            ),
-          ),
-        ),
-      );
+    showMark(
+      context,
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Icon(Icons.archive_outlined, semanticLabel: 'Archived $title'),
+      ),
+      action: (
+        icon: Icons.undo,
+        label: 'Undo archive $title',
+        onPressed: () =>
+            unawaited(_send(context, unarchiveBody(subject), subject)),
+      ),
+    );
     unawaited(_send(context, archiveBody(subject), subject));
   }
 

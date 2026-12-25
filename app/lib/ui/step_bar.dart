@@ -210,10 +210,7 @@ class _StepBarState extends State<StepBar> {
               children: [
                 for (var i = 0; i < track.total; i++)
                   Expanded(
-                    child: _Segment(
-                      fill: track.fill(i),
-                      runs: i == track.number - 1 && !track.isDone,
-                    ),
+                    child: LinearProgressIndicator(value: track.fill(i)),
                   ),
               ],
             ),
@@ -288,33 +285,4 @@ class StepCenter extends StatelessWidget {
       child: StepBar(track),
     ),
   );
-}
-
-/// One step of the bar: full when done; the running one is tinted, and full
-/// as far as its parts are.
-class _Segment extends StatelessWidget {
-  const new({required this.fill, required this.runs});
-
-  final double fill;
-  final bool runs;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: Container(
-        height: 6,
-        alignment: AlignmentDirectional.centerStart,
-        color: runs
-            ? scheme.primary.withValues(alpha: 0.4)
-            : scheme.onSurface.withValues(alpha: 0.14),
-        child: FractionallySizedBox(
-          widthFactor: fill,
-          heightFactor: 1,
-          child: ColoredBox(color: scheme.primary),
-        ),
-      ),
-    );
-  }
 }

@@ -39,35 +39,28 @@ class AskedQuestion extends StatelessWidget {
   final Asked asked;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(top: AppSpacing.sm),
-    padding: const EdgeInsets.only(left: AppSpacing.sm),
-    decoration: BoxDecoration(
-      border: Border(
-        left: BorderSide(
-          color: Theme.of(context).colorScheme.primary,
-          width: 3,
-        ),
-      ),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            SpokenLabel(
-              semanticLabel: asked.heading,
-              child: Text(
-                asked.label,
-                style: Theme.of(context).textTheme.labelMedium,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.sm),
+    child: AppQuote(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SpokenLabel(
+                semanticLabel: asked.heading,
+                child: Text(
+                  asked.label,
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
               ),
-            ),
-            if (asked.check)
-              const Icon(Icons.fact_check_outlined, size: AppTextSize.label),
-          ],
-        ),
-        ContentText(asked.text),
-      ],
+              if (asked.check)
+                const Icon(Icons.fact_check_outlined, size: AppTextSize.label),
+            ],
+          ),
+          ContentText(asked.text),
+        ],
+      ),
     ),
   );
 }
@@ -96,30 +89,19 @@ class MessageBanner extends StatelessWidget {
   final String? feedback;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    margin: const EdgeInsets.only(top: AppSpacing.sm),
-    padding: const EdgeInsets.all(AppSpacing.sm),
-    decoration: BoxDecoration(
-      color: ok ? AppPalette.success : AppPalette.warning,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-    ),
-    child: Row(
-      children: [
-        SpokenLabel(
-          semanticLabel: spoken,
-          child: Icon(icon, color: AppPalette.onFill),
-        ),
-        if (feedback != null && feedback!.isNotEmpty) ...[
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: ContentText(
-              feedback!,
-              style: const TextStyle(color: AppPalette.onFill),
-            ),
-          ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.sm),
+    child: AppQuote(
+      tone: ok ? AppPillTone.success : AppPillTone.warning,
+      child: Row(
+        children: [
+          SpokenLabel(semanticLabel: spoken, child: Icon(icon)),
+          if (feedback != null && feedback!.isNotEmpty) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: ContentText(feedback!)),
+          ],
         ],
-      ],
+      ),
     ),
   );
 }

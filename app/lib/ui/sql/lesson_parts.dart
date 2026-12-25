@@ -96,34 +96,25 @@ class BubbleView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final grid = bubble.grid;
     return Align(
       alignment: bubble.mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: bubble.mine
-                ? scheme.primaryContainer
-                : scheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: grid != null
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.output, semanticLabel: 'Result'),
-                      const SizedBox(height: AppSpacing.xs),
-                      DataGridView(columns: grid.columns, rows: grid.rows),
-                    ],
-                  )
-                : bubble.mine
-                ? SelectableText(bubble.md ?? '')
-                : RichMd(bubble.md ?? ''),
-          ),
+        child: AppBubble(
+          mine: bubble.mine,
+          child: grid != null
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.output, semanticLabel: 'Result'),
+                    const SizedBox(height: AppSpacing.xs),
+                    DataGridView(columns: grid.columns, rows: grid.rows),
+                  ],
+                )
+              : bubble.mine
+              ? SelectableText(bubble.md ?? '')
+              : RichMd(bubble.md ?? ''),
         ),
       ),
     );

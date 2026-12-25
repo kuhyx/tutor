@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/widgets/count_badge.dart';
@@ -30,9 +31,8 @@ void main() {
     expect(find.text('7'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
     expect(find.text('18'), findsOneWidget);
-    // The chip shows the short tail of the id, monospaced.
-    final id = t.widget<Text>(find.text('5b71'));
-    expect(id.style?.fontFamily, 'monospace');
+    // The chip shows the short tail of the id, in the shared pill.
+    expect(find.widgetWithText(AppPill, '5b71'), findsOneWidget);
     expect(find.text('ab'), findsOneWidget);
     expectNoWords(t, 'badges');
   });

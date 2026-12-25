@@ -69,26 +69,20 @@ void showCueSnack(
   IconData? icon,
   List<Widget> trailing = const [],
 }) {
-  ScaffoldMessenger.maybeOf(context)
-    ?..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        duration: kind == CueKind.error
-            ? const Duration(seconds: 5)
-            : const Duration(seconds: 3),
-        content: Align(
-          alignment: Alignment.centerLeft,
-          child: CueChip(
-            kind: kind,
-            semanticLabel: semanticLabel,
-            icon: icon,
-            trailing: trailing,
-          ),
-        ),
+  showMark(
+    context,
+    Align(
+      alignment: Alignment.centerLeft,
+      child: CueChip(
+        kind: kind,
+        semanticLabel: semanticLabel,
+        icon: icon,
+        trailing: trailing,
+        bare: true,
       ),
-    );
+    ),
+    error: kind == CueKind.error,
+  );
 }
 
 /// Done / recalled / due as glyph + number marks; `total` shows `x/y` done.

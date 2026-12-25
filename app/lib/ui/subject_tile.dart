@@ -92,7 +92,9 @@ class SubjectTile extends StatelessWidget {
     final cards = tally;
     final session = work;
     final scheme = Theme.of(context).colorScheme;
-    return Card(
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -45,29 +45,26 @@ class _ThinkingPanelState extends State<ThinkingPanel> {
         : (widget.live
               ? steps.where((s) => s.isTool).toList()
               : const <TraceStep>[]);
-    return Container(
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
-      padding: const EdgeInsets.only(left: AppSpacing.sm),
-      decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(color: scheme.outlineVariant, width: 2),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ThinkingGlyph(
-            steps: steps,
-            open: _open,
-            onToggle: () => setState(() => _open = !_open),
-            leading: Icon(
-              _open ? Icons.expand_less : Icons.expand_more,
-              size: 18,
-              color: muted,
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: AppQuote(
+        color: scheme.outlineVariant,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ThinkingGlyph(
+              steps: steps,
+              open: _open,
+              onToggle: () => setState(() => _open = !_open),
+              leading: Icon(
+                _open ? Icons.expand_less : Icons.expand_more,
+                size: 18,
+                color: muted,
+              ),
             ),
-          ),
-          ThinkingBody(shown),
-        ],
+            ThinkingBody(shown),
+          ],
+        ),
       ),
     );
   }

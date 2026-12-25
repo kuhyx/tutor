@@ -71,7 +71,9 @@ class PracticeTaskCard extends StatelessWidget {
   final List<String> files;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => AppCard(
+    margin: const EdgeInsets.all(AppSpacing.xs),
+    padding: EdgeInsets.zero,
     key: const ValueKey('practice-task'),
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -113,9 +115,8 @@ class PracticeTaskCard extends StatelessWidget {
               spacing: AppSpacing.sm,
               children: [
                 for (final f in files)
-                  Chip(
-                    avatar: const Icon(Icons.description_outlined),
-                    label: Text(f, style: sqlMono),
+                  ContentScope(
+                    child: AppPill(f, icon: Icons.description_outlined),
                   ),
               ],
             ),

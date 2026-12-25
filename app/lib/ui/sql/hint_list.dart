@@ -14,28 +14,20 @@ class HintList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final h in hints)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.lightbulb_outline, semanticLabel: 'Hint'),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: SelectableText(h)),
-                  ],
-                ),
+            child: AppWell(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.lightbulb_outline, semanticLabel: 'Hint'),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: SelectableText(h)),
+                ],
               ),
             ),
           ),

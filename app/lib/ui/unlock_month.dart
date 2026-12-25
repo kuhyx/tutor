@@ -224,13 +224,8 @@ class _WeekdayDots extends StatelessWidget {
             for (var i = 0; i < 7; i++)
               Expanded(
                 child: Center(
-                  child: Container(
-                    width: i >= 5 ? 10 : 5,
-                    height: i >= 5 ? 10 : 5,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i >= 5 ? scheme.primary : scheme.onSurfaceVariant,
-                    ),
+                  child: AppDot(
+                    color: i >= 5 ? scheme.primary : scheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -264,16 +259,6 @@ class MonthDayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final c = cell;
-    final fill = c.met
-        ? AppPalette.success.withValues(alpha: 0.25)
-        : c.missed
-        ? AppPalette.danger.withValues(alpha: 0.2)
-        : null;
-    final border = selected
-        ? AppPalette.warning
-        : c.kind == MonthKind.today
-        ? scheme.primary
-        : scheme.outlineVariant;
     final muted = c.kind == MonthKind.future && c.simulated == 0;
     return SpokenLabel(
       semanticLabel: c.spoken,
@@ -281,62 +266,38 @@ class MonthDayCell extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(2),
-        // one-look: a calendar day; fill and line say met, missed, picked
-        child: InkWell(
+        child: AppDayCell(
+          '${c.day.day}',
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppSpacing.xs),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            decoration: BoxDecoration(
-              color: fill,
-              border: Border.all(color: border, width: selected ? 2 : 1),
-              borderRadius: BorderRadius.circular(AppSpacing.xs),
-            ),
-            child: Column(
-              children: [
-                FittedBox(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        '${c.day.day}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: c.kind == MonthKind.today
-                              ? FontWeight.w700
-                              : null,
-                        ),
-                      ),
-                      if (c.met)
-                        const Icon(
-                          Icons.check,
-                          size: 12,
-                          color: AppPalette.success,
-                        )
-                      else if (c.missed)
-                        const Icon(
-                          Icons.close,
-                          size: 12,
-                          color: AppPalette.danger,
-                        ),
-                    ],
+          selected: selected,
+          today: c.kind == MonthKind.today,
+          muted: muted && !selected,
+          tone: c.met
+              ? AppPillTone.success
+              : c.missed
+              ? AppPillTone.danger
+              : AppPillTone.neutral,
+          icon: c.met
+              ? Icons.check
+              : c.missed
+              ? Icons.close
+              : null,
+          below: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FittedBox(
+                child: Text(
+                  c.mark,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: muted && !selected ? scheme.onSurfaceVariant : null,
+                    fontWeight: c.simulated != 0 ? FontWeight.w700 : null,
                   ),
                 ),
-                FittedBox(
-                  child: Text(
-                    c.mark,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: muted ? scheme.onSurfaceVariant : null,
-                      fontWeight: c.simulated != 0 ? FontWeight.w700 : null,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

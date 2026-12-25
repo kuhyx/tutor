@@ -26,26 +26,13 @@ class StepDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme;
     return SpokenLabel(
       key: const ValueKey('step-dots'),
       semanticLabel: '${step + 1}/$total',
       child: Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < total; i++)
-              Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i == step ? color.primary : color.outlineVariant,
-                ),
-              ),
-          ],
+        child: Center(
+          child: AppPageDots(count: total, current: step),
         ),
       ),
     );

@@ -70,8 +70,11 @@ class _SiteBar extends StatelessWidget {
   final PickDeck pick;
 
   void _say(BuildContext context, IconData icon, String label) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Icon(icon, semanticLabel: label)));
+    showMark(
+      context,
+      Icon(icon, semanticLabel: label),
+      error: icon == Icons.error_outline,
+    );
   }
 
   Future<void> _addDeck(BuildContext context) async {

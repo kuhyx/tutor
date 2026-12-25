@@ -28,19 +28,11 @@ class CodeBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ContentScope(
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        // Wraps: a query clipped at the screen edge cannot be answered.
-        child: SelectableText(
-          code.trimRight(),
-          style: style ?? sqlMono,
-          textScaler: textScaler,
-        ),
+    child: AppWell(
+      child: SelectableText(
+        code.trimRight(),
+        style: style ?? sqlMono,
+        textScaler: textScaler,
       ),
     ),
   );

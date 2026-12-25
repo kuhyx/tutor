@@ -59,8 +59,9 @@ class StatTile extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
+  Widget build(BuildContext context) => AppCard(
+    padding: EdgeInsets.zero,
+
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: SpokenLabel(

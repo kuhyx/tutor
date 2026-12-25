@@ -168,9 +168,8 @@ class DueBadge extends StatelessWidget {
       semanticLabel: 'Review by module ($count due)',
       button: true,
       onTap: tap,
-      child: InkResponse(
+      child: AppTap(
         onTap: tap,
-        radius: AppSpacing.md,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xs),
           child: badge,

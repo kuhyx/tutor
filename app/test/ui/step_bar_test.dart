@@ -86,8 +86,10 @@ void main() {
     expect(find.text('3/12'), findsOneWidget);
     expect(find.bySemanticsLabel('3 of 12 in this step'), findsOneWidget);
     final fills = t
-        .widgetList<FractionallySizedBox>(find.byType(FractionallySizedBox))
-        .map((b) => b.widthFactor);
+        .widgetList<LinearProgressIndicator>(
+          find.byType(LinearProgressIndicator),
+        )
+        .map((b) => b.value);
     expect(fills, [1, 1, 1, 1, 0.25, ...List.filled(9, 0)]);
   });
 
