@@ -8,16 +8,15 @@ model could only name intents. Each text is capped; a missing one says so.
 
 from __future__ import annotations
 
-import importlib.util
 import logging
-from pathlib import Path
 from typing import Final
 
+from tutor import coach_program
 from tutor.curriculum import draft_prompt, planner
+from tutor.relay.errors import RequestError
 
 _logger = logging.getLogger(__name__)
 CAP: Final = 12000
-SKILL_PKG: Final = "leetcode_coach"
 
 
 def cap(text: str, most: int = CAP) -> str:
@@ -26,14 +25,10 @@ def cap(text: str, most: int = CAP) -> str:
 
 
 def skill() -> str:
-    """The /leetcode SKILL.md the tutor's coach reads (the installed package)."""
-    spec = importlib.util.find_spec(SKILL_PKG)
-    origin = spec.origin if spec else None
-    if not origin:
-        return f"({SKILL_PKG} is not installed)"
+    """The /leetcode SKILL.md the tutor's coach reads."""
     try:
-        return cap(Path(origin).with_name("SKILL.md").read_text(encoding="utf-8"))
-    except OSError as err:
+        return cap(str(coach_program.call("skill")))
+    except (OSError, RuntimeError, RequestError) as err:
         _logger.warning("post-mortem: no SKILL.md: %s", err)
         return f"(SKILL.md unreadable: {err})"
 

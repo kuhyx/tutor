@@ -53,7 +53,7 @@ def log(state: State, event: str, **fields: object) -> None:
     """Append to the coach's session log; a log failure never fails a request."""
     try:
         lc_backend.coach().log(state["slug"], event, **fields)
-    except OSError, ValueError, LookupError:
+    except OSError, ValueError, LookupError, RuntimeError, RequestError:
         _logger.exception("coach session log skipped (%s)", event)
 
 
@@ -111,7 +111,7 @@ async def ask_reply(state: State, message: str, rules: Rules) -> dict[str, Any]:
     ``model`` names who wrote it; three rejected tries (six on the local
     model) are ``model_error``.
     """
-    system = lc_prompt.system(lc_backend.coach().system_prompt(state["statement_md"]))
+    system = await lc_prompt.coached(state["statement_md"])
     retry, local, tries = "", None, 0
     while tries < (LOCAL_TRIES if local else TRIES):
         tries += 1
@@ -120,8 +120,9 @@ async def ask_reply(state: State, message: str, rules: Rules) -> dict[str, Any]:
             ask_or_local, system, prompt, lc_prompt.TURN_SCHEMA
         )
         reply, rung = str(raw.get("reply_md", "")).strip(), str(raw.get("rung", ""))
-        retry = _problem(state, reply, rung.strip(), rules)
-        if retry and local and (fixed := _rescued(state, reply, rung.strip(), rules)):
+        checked = (state, reply, rung.strip(), rules)
+        retry = await asyncio.to_thread(_problem, *checked)
+        if retry and local and (fixed := await asyncio.to_thread(_rescued, *checked)):
             _logger.warning("local reply rescued (%s)", retry)
             reply, retry = fixed, ""
         if not retry:

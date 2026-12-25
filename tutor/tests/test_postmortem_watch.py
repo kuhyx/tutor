@@ -17,6 +17,7 @@ from tutor.curriculum.context import Context
 from tutor.curriculum.errors import CLAUDE_UNAVAILABLE, RequestError
 from tutor.postmortem import apply, cli, files, lessons, report, signed, todo, watch
 from tutor.store import data_dir
+from tutor.tests import _fake_coach as fake_coach
 from tutor.tests import _pm
 
 if TYPE_CHECKING:
@@ -123,6 +124,7 @@ def test_a_finished_unit_is_analysed_once_and_its_cards_fixed(
 def test_a_failure_writes_nothing_files_one_task_and_stops(
     cur: Context, mcp: FakeTodo, caplog: pytest.LogCaptureFixture
 ) -> None:
+    fake_coach.install({"skill": [{"result": "# skill"}]})
     calls: list[str] = []
 
     def down(*_: Any) -> Any:

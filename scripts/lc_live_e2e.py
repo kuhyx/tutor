@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""Drive one problem-coach request through the REAL libraries and model.
+"""Drive one problem-coach request through the REAL coach program and model.
 
 Usage: ``lc_live_e2e.py <kind> '<json body>'`` with ``TUTOR_DATA``,
 ``TUTOR_KEY``, ``TUTOR_SOURCE_CACHE``, ``FOCUS_PROJECT_DATA`` and
 ``LEETCODE_COACH_SESSIONS_DIR`` pointing into a scratch dir (the wrapper
-``lc_live_e2e.sh`` sets them). Anki is pointed at a dead port and the .apkg
-goes into the scratch dir, so nothing of kuhy's is touched.
+``lc_live_e2e.sh`` sets them). It also sets ``LEETCODE_COACH_CARDS_DRY_RUN``:
+the coach then only checks its cards, so nothing of kuhy's is touched.
 """
 
 from __future__ import annotations
@@ -21,8 +21,6 @@ import time
 from types import SimpleNamespace
 from typing import Any, cast
 
-from leetcode_coach import anki_connect, make_cards
-
 from tutor.curriculum.context import Context
 from tutor.relay import protocol
 from tutor.relay.chat import CHAT_HANDLERS
@@ -32,6 +30,7 @@ from tutor.store import data_dir
 RID = "01J00000000000000000000000"
 DEV = "00000000-0000-4000-8000-000000000000"
 SCRATCH_ENV = "LEETCODE_COACH_SESSIONS_DIR"
+DRY_RUN_ENV = "LEETCODE_COACH_CARDS_DRY_RUN"
 
 
 def main(kind: str, raw_body: str) -> int:
@@ -40,8 +39,9 @@ def main(kind: str, raw_body: str) -> int:
     if not str(data_dir()).startswith(str(scratch)):
         print("refusing: TUTOR_DATA is outside the scratch dir")
         return 2
-    anki_connect.URL = "http://127.0.0.1:9"
-    make_cards.OUT_DIR = scratch / "learn"
+    if os.environ.get(DRY_RUN_ENV) != "1":
+        print(f"refusing: {DRY_RUN_ENV} is not 1")
+        return 2
     now = time.time()
     req = {
         "kind": kind,

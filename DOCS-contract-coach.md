@@ -5,8 +5,11 @@ The page sets only the wire.
 It takes the `chat` lane and the done map from `DOCS-contract.md` §4.
 `DOCS-contract-sql.md` has the same shape.
 
-- `leetcode_coach` runs the coach. The `kuhyx/utils` repo holds this Python code.
-  `pyproject.toml` pins its tag.
+- The program `leetcode-coach` holds the rules of the coach. The `leetcode-guard` repo builds it.
+  Its deploy puts it in `~/.local/bin`. The worker starts `leetcode-coach call <name>` (`tutor/coach_program.py`).
+  Deploy `leetcode-guard` first when a call changes.
+- The coach has its own toolbox. The worker keeps the entries that kuhy confirmed in `<data>/lc_toolbox.json`.
+  Each call uses both.
 - `sql_drills` runs `MySQL` and `PostgreSQL` code.
 - `packages/code_runner` runs `Python 3`, `JavaScript`, and `TypeScript` code.
 

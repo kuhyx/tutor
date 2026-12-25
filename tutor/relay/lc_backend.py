@@ -1,35 +1,33 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""The two seams of the problem coach: ``leetcode_coach`` and the code runner.
+"""The two seams of the problem coach: the coach program and the code runner.
 
 Handlers only call :func:`coach` and :func:`runner`; tests :func:`install`
-fakes. The real adapters below are the one place that knows the libraries'
-module names (``leetcode_coach``, ``sql_drills``, ``code_runner``).
+fakes. The real adapters below are the one place that knows the calls of the
+``leetcode-coach`` program (:mod:`tutor.coach_program`); ``lc_runner`` knows
+the runner's libraries.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 import datetime as dt
-import json
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
+from tutor.coach_program import call, command
 from tutor.relay import lc_runner
-from tutor.relay.lc_libs import lib as _lib
 from tutor.relay.lc_protocol import ALGO_LANGS, SQL_LANGS
 from tutor.store import data_dir
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from tutor.coach_program import Ask
+
 type Json = Any
-type Box = Any  # leetcode_coach.toolbox.Toolbox, loaded late
-type Ask = Callable[[str, str, dict[str, Any]], dict[str, Any]]
 type Runner = Callable[[str, str, str, str], dict[str, Any]]
 type Verdict = tuple[str, tuple[str, ...]]
 type Toolbox = tuple[list[dict[str, Any]], dict[str, str]]
-TOOLBOX_SLUG = "toolbox"
-APKG_ONLY = "Anki desktop not open"  # make_cards.deliver's offline line
+APKG_ONLY = "Anki desktop not open"  # the program's line without Anki
 
 
 @dataclass(frozen=True)
@@ -51,7 +49,7 @@ class Problem:
 
 @dataclass(frozen=True)
 class Coach:
-    """``leetcode_coach`` as blocking callables.
+    """The ``leetcode-coach`` program as blocking callables.
 
     ``fetch`` raises ``LookupError`` (premium or unknown) or ``OSError``;
     ``append_entry`` raises ``ValueError`` with the reason; ``check_req``
@@ -71,84 +69,38 @@ class Coach:
     due: Callable[[], list[dict[str, Any]]]
 
 
-def _problem(arg: str) -> Problem:
-    fp = _lib("leetcode_coach.fetch_problem")
-    slug = fp.slug_from(arg)
-    raw = fp.fetch(slug)
-    if raw is None or raw.get("isPaidOnly") or not raw.get("content"):
-        raise LookupError(slug)
-    body = fp.render(raw, "mysql").split("\n## ", 1)[0].strip()
-    starter = {s["langSlug"]: s["code"] for s in raw["codeSnippets"]}
-    tags = {t["name"] for t in raw["topicTags"]}
-    return Problem(
-        slug,
-        raw["title"],
-        str(raw["difficulty"]).lower(),
-        body,
-        starter,
-        "sql" if "Database" in tags else "algo",
-    )
+def _own_toolbox() -> str:
+    """The file of the entries kuhy confirmed in the tutor.
 
-
-def _toolbox_path() -> Path:
-    """The tutor's own toolbox, seeded from the library's on first use.
-
-    ``append_entry`` writes its target: the library's copy sits in the frozen
-    release's site-packages, which a deploy replaces, so confirmed entries
-    would vanish. The data dir keeps them.
+    The coach adds them to its own toolbox at each call. Its own file is in
+    git and a changed one stops its deploy, so the tutor's entries live here.
     """
-    path = data_dir() / "lc_toolbox.json"
-    if not path.exists():
-        seed = Path(str(_lib("leetcode_coach.toolbox").TOOLBOX_PATH))
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(seed.read_text(encoding="utf-8"), encoding="utf-8")
-    return path
-
-
-def _load_box() -> Box:
-    return _lib("leetcode_coach.toolbox").load_safe(_toolbox_path())
+    return str(data_dir() / "lc_toolbox.json")
 
 
 def _verdict(statement: str, text: str, ask: Ask) -> Verdict:
-    rc = _lib("leetcode_coach.req_check")
-    got = rc.check(statement, text, _load_box(), ask)
-    return str(got.verdict), tuple(got.missing)
+    args = {"statement": statement, "text": text, "own": _own_toolbox()}
+    got = call("check", args, ask)
+    return got["verdict"], tuple(got["missing"])
+
+
+def _leaked(reply: str, said: list[str]) -> list[str]:
+    args = {"reply": reply, "said": said, "own": _own_toolbox()}
+    return cast("list[str]", call("leaked", args))
 
 
 def _toolbox() -> Toolbox:
-    box = _load_box()
-    entries = [
-        {"name": e.name, "aliases": list(e.aliases), "properties": list(e.properties)}
-        for e in box.entries
-    ]
-    return entries, dict(box.properties)
+    box = call("toolbox", {"own": _own_toolbox()})
+    return box["entries"], box["properties"]
 
 
-def _deliver(cards: list[dict[str, str]]) -> str:
-    rules = _lib("leetcode_coach.card_rules")
-    if problems := rules.validate(TOOLBOX_SLUG, cards):
-        raise ValueError("; ".join(problems))
-    return str(_lib("leetcode_coach.make_cards").deliver(TOOLBOX_SLUG, cards))
+def _append(name: str, aliases: list[str], properties: list[str]) -> None:
+    entry = {"name": name, "aliases": aliases, "properties": properties}
+    call("add", {**entry, "own": _own_toolbox()})
 
 
 def _log(slug: str, event: str, **fields: object) -> None:
-    sl = _lib("leetcode_coach.session_log")
-    sl.append(sl.log_path(slug), event, **fields)
-
-
-def _system_prompt(statement: str) -> str:
-    pkg = Path(str(_lib("leetcode_coach").__file__)).parent
-    skill = (pkg / "SKILL.md").read_text(encoding="utf-8")
-    return str(_lib("leetcode_coach.local_prompt").system_prompt(skill, statement))
-
-
-def _clusters() -> list[dict[str, Any]]:
-    path = Path(str(_lib("leetcode_coach").__file__)).with_name("clusters.json")
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return [
-        {"name": name, "problems": [p["slug"] for p in rows]}
-        for name, rows in data["clusters"].items()
-    ]
+    call("log", {"slug": slug, "event": event, "fields": fields})
 
 
 def _due_ms(day: str) -> int:
@@ -159,26 +111,22 @@ def _due_ms(day: str) -> int:
 def _due() -> list[dict[str, Any]]:
     return [
         {"slug": r["slug"], "title": r["slug"], "due_ms": _due_ms(r["due"])}
-        for r in _lib("leetcode_coach.progress").due_retests()
+        for r in call("due")
     ]
 
 
 def make_coach() -> Coach:
-    """The real :class:`Coach` over ``leetcode_coach``."""
+    """The real :class:`Coach` over the ``leetcode-coach`` program."""
     return Coach(
-        fetch=_problem,
-        system_prompt=_system_prompt,
+        fetch=lambda problem: Problem(**call("fetch", {"problem": problem})),
+        system_prompt=lambda text: str(call("prompt", {"statement": text})),
         check_req=_verdict,
-        leaked=lambda reply, said: _lib("leetcode_coach.leak").leaked_names(
-            reply, said, _load_box()
-        ),
+        leaked=_leaked,
         toolbox=_toolbox,
-        append_entry=lambda n, a, p: _lib("leetcode_coach.toolbox_cards").append_entry(
-            n, a, p, path=_toolbox_path()
-        ),
-        deliver_anki=_deliver,
+        append_entry=_append,
+        deliver_anki=lambda cards: str(call("cards", {"cards": cards})),
         log=_log,
-        clusters=_clusters,
+        clusters=lambda: cast("list[dict[str, Any]]", call("clusters")),
         due=_due,
     )
 
@@ -196,9 +144,9 @@ def install(coach_impl: Coach | None, runner_impl: Runner | None) -> None:
 
 
 def coach() -> Coach:
-    """The coach library, or ``worker_error`` when it is missing."""
+    """The coach, or ``worker_error`` when its program is missing."""
     if "coach" not in _ACTIVE:
-        _lib("leetcode_coach")
+        command()
         _ACTIVE["coach"] = make_coach()
     return cast("Coach", _ACTIVE["coach"])
 

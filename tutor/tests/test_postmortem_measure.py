@@ -3,9 +3,8 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -13,6 +12,7 @@ from tutor import sources
 from tutor.curriculum.context import Context
 from tutor.postmortem import cli, evidence, show, texts
 from tutor.store import data_dir
+from tutor.tests import _fake_coach as fake
 from tutor.tests import _pm
 
 if TYPE_CHECKING:
@@ -110,21 +110,10 @@ def test_the_prompt_carries_the_current_texts_and_all_failing_codes(
     assert "no signed finish" in capsys.readouterr().out
 
 
-def test_skill_text_when_the_package_is_missing_or_unreadable(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_skill_text_when_the_coach_is_missing_or_unreadable() -> None:
     assert texts.cap("abc", 2) == "ab\n[... cut]"
-    monkeypatch.setattr(importlib.util, "find_spec", lambda _n: None)
     assert "not installed" in texts.skill()
-
-    class Spec:
-        origin = str(tmp_path / "missing" / "__init__.py")
-
-    def spec(_n: str) -> Any:
-        return Spec()
-
-    monkeypatch.setattr(importlib.util, "find_spec", spec)
-    assert "unreadable" in texts.skill()
-    (tmp_path / "missing").mkdir()
-    (tmp_path / "missing" / "SKILL.md").write_text("# skill", encoding="utf-8")
+    fake.install({"skill": [{"error": {"kind": "os", "message": "no file"}}]})
+    assert texts.skill() == "(SKILL.md unreadable: no file)"
+    fake.install({"skill": [{"result": "# skill"}]})
     assert texts.skill() == "# skill"

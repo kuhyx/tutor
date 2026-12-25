@@ -81,7 +81,7 @@ async def _anki(entries: list[dict[str, Any]]) -> dict[str, Any]:
     except ANKI_DOWN as err:
         _logger.warning("Anki delivery failed: %r", err)
         return {"delivered": False, "line": str(err)}
-    # No AnkiConnect: the library wrote an .apkg that still needs importing.
+    # No AnkiConnect: the coach wrote an .apkg that still needs importing.
     return {"delivered": lc_backend.APKG_ONLY not in line, "line": line}
 
 
@@ -103,7 +103,7 @@ async def _propose(
         f"kuhy's code:\n{state['last_code']}\n\n"
         f"Toolbox: {json.dumps(box[0])}\nProperty vocabulary: {json.dumps(box[1])}"
     )
-    system = lc_prompt.system(lc_backend.coach().system_prompt(state["statement_md"]))
+    system = await lc_prompt.coached(state["statement_md"])
     # Safe on the local model: entries are matched against the toolbox and a
     # proposal is only kept after kuhy confirms it (``_confirmed``).
     raw, _ = await asyncio.to_thread(
@@ -135,7 +135,7 @@ async def _confirmed(
             refused.append({"name": entry["name"], "reason": str(err)})
         else:
             names.append(entry["name"])
-    return _known(coach.toolbox(), names), refused
+    return _known(await asyncio.to_thread(coach.toolbox), names), refused
 
 
 async def lc_cards(ctx: RequestContext) -> dict[str, Any]:

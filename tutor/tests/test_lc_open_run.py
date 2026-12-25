@@ -115,9 +115,8 @@ def test_open_failures(monkeypatch: pytest.MonkeyPatch) -> None:
         s.call("lc_open", {})
 
 
-def test_missing_library_is_a_worker_error(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_missing_program_is_a_worker_error() -> None:
     lc_backend.install(None, None)
-    monkeypatch.setattr("importlib.util.find_spec", lambda name: None)
     with pytest.raises(RequestError, match="not installed") as caught:
         s.call("lc_list", {})
     assert caught.value.code == "worker_error"

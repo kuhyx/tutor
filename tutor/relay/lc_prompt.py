@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from typing import TYPE_CHECKING, Any, Final
 
 from tutor.curriculum.modelcall import STRING, array_of, strict_object
+from tutor.relay import lc_backend
 
 if TYPE_CHECKING:
     from tutor.relay.lc_state import State
@@ -69,9 +71,10 @@ BELIEF_ASK: Final = (
 )
 
 
-def system(coach_prompt: str) -> str:
-    """The coach library's prompt plus the relay's format rules."""
-    return coach_prompt + HARD_RULES
+async def coached(statement: str) -> str:
+    """The coach's prompt for this problem plus the relay's format rules."""
+    coach = lc_backend.coach()
+    return await asyncio.to_thread(coach.system_prompt, statement) + HARD_RULES
 
 
 def _context(state: State) -> dict[str, Any]:

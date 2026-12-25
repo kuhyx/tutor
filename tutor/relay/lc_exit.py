@@ -7,7 +7,7 @@ import asyncio
 from typing import TYPE_CHECKING, Any
 
 from tutor.curriculum.modelcall import ask_or_local
-from tutor.relay import lc_backend, lc_prompt, lc_reply, lc_state
+from tutor.relay import lc_prompt, lc_reply, lc_state
 from tutor.relay.lc_checks import MAX_TRIES, sentences
 
 if TYPE_CHECKING:
@@ -67,7 +67,7 @@ def _finish(state: lc_state.State) -> dict[str, Any]:
 
 async def _grade(state: lc_state.State, text: str) -> dict[str, Any]:
     ex = state["exit"]
-    system = lc_prompt.system(lc_backend.coach().system_prompt(state["statement_md"]))
+    system = await lc_prompt.coached(state["statement_md"])
     prompt = (
         f"{lc_prompt.EXIT_ASK}\n\nStep: {ex['step']}\n"
         f"Opening belief: {state['belief'] or 'none'}\n"
