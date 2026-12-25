@@ -133,7 +133,12 @@ class _NumericDatePickerState extends State<NumericDatePicker> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    contentPadding: const EdgeInsets.all(AppSpacing.md),
+    // Seven days of full size fit a phone only with little room around them.
+    insetPadding: const EdgeInsets.all(AppSpacing.md),
+    contentPadding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.sm,
+      vertical: AppSpacing.md,
+    ),
     content: FittedBox(
       fit: BoxFit.scaleDown,
       child: Column(

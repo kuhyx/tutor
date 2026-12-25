@@ -180,6 +180,12 @@ void main() {
     expect(rects.first.left, greaterThanOrEqualTo(12));
     expect(rects.last.right, lessThanOrEqualTo(360 - 12));
     expect(t.getSize(gradeButton(Grade.good)).width, 56);
+    // Drawn as high as every button; the tap area is 48.
+    final face = find.descendant(
+      of: gradeButton(Grade.good),
+      matching: find.byType(Material),
+    );
+    expect(t.getSize(face.first).height, 32);
     expect(rects.first.width, 48);
     // Undo: the earlier rating's small mark sits above its button.
     await t.tap(spoken('Back'));

@@ -204,10 +204,12 @@ class AnswerBar extends StatelessWidget {
               ),
               SizedBox(
                 height: _rowHeight,
-                child: GradeButton(
-                  grade: g,
-                  filled: g == lead,
-                  onPressed: () => run.rate(g),
+                child: Center(
+                  child: GradeButton(
+                    grade: g,
+                    filled: g == lead,
+                    onPressed: () => run.rate(g),
+                  ),
                 ),
               ),
             ],
@@ -258,8 +260,6 @@ class AnswerBar extends StatelessWidget {
   );
 }
 
-const _gradeSize = Size(_gradeWidth, _rowHeight);
-
 /// One rating: its digit key and glyph, tinted; [filled] = the lead one.
 class GradeButton extends StatelessWidget {
   /// Creates the button.
@@ -307,8 +307,8 @@ class GradeButton extends StatelessWidget {
       button: true,
       enabled: onPressed != null,
       onTap: onPressed,
-      child: SizedBox.fromSize(
-        size: _gradeSize,
+      child: SizedBox(
+        width: _gradeWidth,
         child: filled
             ? FilledButton(onPressed: onPressed, style: tone, child: face)
             : OutlinedButton(onPressed: onPressed, child: face),
