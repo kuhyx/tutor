@@ -130,13 +130,13 @@ void main() {
     await t.pumpAndSettle();
     expect(_bars('by card age'), findsOneWidget);
     // One subject: garden has no card and no entry.
-    await t.tap(find.byType(DropdownMenu<String>));
+    await t.tap(find.byType(DropdownButtonFormField<String>));
     await t.pumpAndSettle();
     await t.tap(find.text('Vegetable gardening').last);
     await t.pumpAndSettle();
     expect(spoken('Card counts, 0 cards'), findsOneWidget);
     expect(spokenHas('Nothing studied yet'), findsOneWidget);
-    await t.tap(find.byType(DropdownMenu<String>));
+    await t.tap(find.byType(DropdownButtonFormField<String>));
     await t.pumpAndSettle();
     await t.tap(find.byIcon(Icons.layers_outlined).last);
     await t.pumpAndSettle();

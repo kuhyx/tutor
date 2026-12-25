@@ -1,6 +1,6 @@
 // Phone session with the keyboard up reclaims the screen (todo 340c295b-10):
 // no top bar, no sidebar, only the last tutor message as feed, no pencil,
-// one row [hint][field][action], 13 sp / 20 dp / 40 dp density, the status bar
+// one row [hint][field][action], the shared control sizes, the status bar
 // hidden via SystemChrome; keyboard down brings the bar and sidebar back.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -142,35 +142,25 @@ void main() {
     expect(rich('Good. Now three quick ones'), findsOneWidget);
   });
 
-  testWidgets('density: 13 sp text, 20 dp icons, 40 dp targets', (t) async {
+  testWidgets('shared sizes: theme text, 24 dp icons, 48 dp targets', (
+    t,
+  ) async {
     await openComposer(t, phone: true);
     pixelView(t);
     await t.pumpAndSettle();
     await openField(t);
     final field = t.widget<TextField>(find.byType(TextField));
-    expect(field.style?.fontSize, 13);
+    expect(field.style?.fontSize, isNull);
     final q = t.widget<Text>(_asked('Which stroke makes the power?'));
     expect(q.style?.fontSize, 13);
-    // The in-box bulb: 16 dp, muted, a 28 dp target (rarely used).
-    final bulb = glyphsLabelled('Hint');
-    expect(
-      t
-          .widget<Icon>(find.descendant(of: bulb, matching: find.byType(Icon)))
-          .size,
-      16,
-    );
-    expect(
-      t.getSize(find.descendant(of: bulb, matching: find.byType(IconButton))),
-      const Size(28, 28),
-    );
-    for (final glyph in ["I don't know", 'Next']) {
-      final b = glyphsLabelled(glyph);
-      final icon = t.widget<Icon>(
-        find.descendant(of: b, matching: find.byType(Icon)).first,
+    for (final glyph in ['Hint', "I don't know", 'Next']) {
+      final button = find.descendant(
+        of: glyphsLabelled(glyph),
+        matching: find.byType(IconButton),
       );
-      expect(icon.size, 20, reason: glyph);
-      final button = find.descendant(of: b, matching: find.byType(IconButton));
-      expect(t.getSize(button), const Size(40, 40), reason: glyph);
+      expect(t.getSize(button), const Size(48, 48), reason: glyph);
+      final icon = find.descendant(of: button, matching: find.byType(Icon));
+      expect(t.getSize(icon.first), const Size(24, 24), reason: glyph);
     }
   });
 

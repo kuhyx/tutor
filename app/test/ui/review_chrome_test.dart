@@ -133,7 +133,7 @@ void main() {
     _centredAt(t, eye, 180);
     expect(t.getSize(eye).width, 96);
     final flag = t.getRect(spoken('Flag (F)'));
-    expect(flag.width, 40);
+    expect(flag.width, 48);
     expect(flag.left, 8);
     expect(t.getCenter(spoken('Flag (F)')).dy, closeTo(bar.center.dy, 0.5));
     // Tapping the flag asks for a reason; the eye reveals.
@@ -176,10 +176,10 @@ void main() {
       // One row: every control shares the row's centre line.
       expect(rects[i].center.dy, closeTo(rects[0].center.dy, 0.5));
     }
-    expect(rects.first.left, greaterThanOrEqualTo(16));
-    expect(rects.last.right, lessThanOrEqualTo(360 - 16));
+    expect(rects.first.left, greaterThanOrEqualTo(12));
+    expect(rects.last.right, lessThanOrEqualTo(360 - 12));
     expect(t.getSize(gradeButton(Grade.good)).width, 56);
-    expect(rects.first.width, 40);
+    expect(rects.first.width, 48);
     // Undo: the earlier rating's small mark sits above its button.
     await t.tap(spoken('Back'));
     await t.pumpAndSettle();

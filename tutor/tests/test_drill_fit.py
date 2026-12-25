@@ -18,8 +18,8 @@ def test_budgets_follow_the_phone() -> None:
 
 def test_option_heights() -> None:
     assert drill_fit.option_height("one line") == 8 + 48
-    assert drill_fit.option_height("a\nb") == 8 + 64
-    assert drill_fit.option_height("a\nb\nc") == 8 + 88
+    assert drill_fit.option_height("a\nb") == 8 + 56
+    assert drill_fit.option_height("a\nb\nc") == 8 + 76
     assert drill_fit.question_height("f", "a", []) == 31 + 24 + 56
 
 

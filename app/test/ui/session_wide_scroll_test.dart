@@ -81,18 +81,18 @@ void main() {
 
   testWidgets('wheel up over the margin shows older turns', (t) async {
     await openComposer(t, phone: false, size: _screen);
-    final older = rich('Right. The piston goes down');
     final reply = rich('Good. Now three quick ones');
     final before = t.getRect(reply).top;
     // The margin left of the 960 px column.
-    // The chat above the pinned panel is about 490 px tall.
+    // The chat above the pinned panel is about 400 px tall.
     await _wheel(t, const Offset(100, 300), -300);
     expect(t.getRect(reply).top, greaterThan(before + 250));
-    // At the top of the scroll the older turn shows under the bar.
+    // At the top of the scroll the oldest turn shows under the bar.
     await _wheel(t, const Offset(100, 300), -5000);
     final bar = t.getRect(find.byType(AppBar)).bottom;
-    expect(t.getRect(older.last).top, greaterThanOrEqualTo(bar));
-    expect(t.getRect(older.last).top, lessThan(bar + 480));
+    final oldest = t.getRect(rich('Before I explain'));
+    expect(oldest.top, greaterThanOrEqualTo(bar));
+    expect(oldest.top, lessThan(bar + 480));
     await _wheel(t, const Offset(100, 300), 9000);
     expect(t.getRect(reply).top, closeTo(before, 1));
   });

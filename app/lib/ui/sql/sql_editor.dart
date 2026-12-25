@@ -21,10 +21,13 @@ const double _fieldPad = AppSpacing.md - AppSpacing.xs;
 /// The editor over [controller].
 class SqlEditor extends StatelessWidget {
   /// Creates the editor.
-  const new({required this.controller, super.key});
+  const new({required this.controller, this.short = false, super.key});
 
   /// The SQL text.
   final TextEditingController controller;
+
+  /// 3 empty lines, not 6: the caller has little room above the keyboard.
+  final bool short;
 
   @override
   Widget build(BuildContext context) {
@@ -32,28 +35,16 @@ class SqlEditor extends StatelessWidget {
     // Phone, keyboard up: 3 empty lines, not 6, so the editor fits a page
     // between the task and its pinned keys.
     final minLines =
-        isCompact(context) && MediaQuery.viewInsetsOf(context).bottom > 0
+        short ||
+            isCompact(context) && MediaQuery.viewInsetsOf(context).bottom > 0
         ? 3
         : 6;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(color: scheme.outline),
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: LayoutBuilder(
-              builder: (context, box) => ListenableBuilder(
-                listenable: controller,
-                builder: (context, _) => _body(box.maxWidth, scheme, minLines),
-              ),
-            ),
-          ),
-        ),
-      ],
+    // The field draws its own box; the numbers stand beside it.
+    return LayoutBuilder(
+      builder: (context, box) => ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => _body(box.maxWidth, scheme, minLines),
+      ),
     );
   }
 

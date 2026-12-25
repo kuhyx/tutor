@@ -75,7 +75,7 @@ Widget mockTaskBody({
           DataGridView(columns: const [], rows: task.sample),
         ],
         _gap,
-        SqlEditor(controller: editor!),
+        SqlEditor(controller: editor!, short: pinned),
         _gap,
       ];
       final after = [runLine, if (out != null) MockRunView(out)];

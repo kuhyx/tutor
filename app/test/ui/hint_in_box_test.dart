@@ -47,7 +47,7 @@ void main() {
       final icon = t.getRect(
         find.descendant(of: bulbs.at(i), matching: find.byType(Icon)),
       );
-      expect(icon.width, 16);
+      expect(icon.width, 24);
     }
     expect(find.byType(ChoiceChip), findsNothing);
     expect(find.bySemanticsLabel(RegExp(r'^Hint$')), findsNWidgets(3));
@@ -69,8 +69,8 @@ void main() {
     final bulb = glyphsLabelled('Hint');
     expect(bulb, findsOneWidget);
     final box = _inside(t, bulb);
-    // The bulb does not grow the one-line field (44 dp without it).
-    expect(box.height, lessThanOrEqualTo(44), reason: '$box');
+    // The bulb does not grow the one-line field (48 dp without it).
+    expect(box.height, lessThanOrEqualTo(48), reason: '$box');
   });
 
   testWidgets('phone: a closed field keeps the bulb in the row', (t) async {

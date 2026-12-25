@@ -86,8 +86,7 @@ def test_drill_over_the_relay(tmp_path: Path) -> None:
         asked = await rig.send("drill_next", {"subject": None})
         data = asked["data"]
         assert data["card"]["id"] == first
-        # The fourth back no longer fits one phone page at the 16 dp button text.
-        assert len(data["options"]) == 3
+        assert len(data["options"]) == 4
         pending = chat._drill(rig.eng).pending
         assert pending is not None
         clock.advance(20)

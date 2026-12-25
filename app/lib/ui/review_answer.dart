@@ -125,7 +125,7 @@ const double _strip = 12;
 const double _gradeWidth = 56;
 const double _gradeGap = 4;
 const double _sideSlot = 48;
-const double _sidePad = AppSpacing.sm; // + the body's 8 = 16 from the edge
+const double _sidePad = AppSpacing.xs; // + the body's 8 = 12 from the edge
 
 /// The question side: a small Flag at the left, the eye pill centred; the
 /// answer side: Undo | 1 2 3 4 | Flag, the earlier rating marked above its
@@ -224,8 +224,9 @@ class AnswerBar extends StatelessWidget {
             const Spacer(),
             _side(flag),
           ];
+    // The last 4 keeps the side slots off the grades; 344 fits a 360 phone.
     const need =
-        4 * _gradeWidth + 3 * _gradeGap + 2 * _sidePad + 2 * _sideSlot + 8;
+        4 * _gradeWidth + 3 * _gradeGap + 2 * _sidePad + 2 * _sideSlot + 4;
     return SizedBox(
       height: kAnswerBarHeight,
       child: LayoutBuilder(

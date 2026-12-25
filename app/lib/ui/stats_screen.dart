@@ -66,27 +66,20 @@ class _StatsScreenState extends State<StatsScreen> {
       SizedBox(
         width: 240,
         // '' stands for all subjects: a menu shows no entry for null.
-        child: DropdownMenu<String>(
+        child: AppMenuField<String>(
           key: ValueKey(_subject),
-          initialSelection: _subject ?? '',
-          expandedInsets: EdgeInsets.zero,
-          requestFocusOnTap: false,
-          onSelected: (v) =>
+          initialValue: titles.containsKey(_subject) ? _subject : '',
+          onChanged: (v) =>
               setState(() => _subject = v == null || v.isEmpty ? null : v),
-          dropdownMenuEntries: [
-            const DropdownMenuEntry(
+          items: [
+            const DropdownMenuItem(
               value: '',
-              label: '',
-              leadingIcon: Icon(
-                Icons.layers_outlined,
-                semanticLabel: 'All subjects',
-              ),
+              child: Icon(Icons.layers_outlined, semanticLabel: 'All subjects'),
             ),
             for (final MapEntry(:key, value: title) in titles.entries)
-              DropdownMenuEntry(
+              DropdownMenuItem(
                 value: key,
-                label: title,
-                labelWidget: ContentText(
+                child: ContentText(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

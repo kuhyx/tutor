@@ -42,20 +42,17 @@ class CoachCodeTab extends StatelessWidget {
         ),
       );
       final top = [
-        DropdownMenu<String>(
+        AppMenuField<String>(
           key: const ValueKey('lang'),
-          initialSelection: langs.contains(s.lang) ? s.lang : null,
-          expandedInsets: EdgeInsets.zero,
-          requestFocusOnTap: false,
-          dropdownMenuEntries: [
+          initialValue: langs.contains(s.lang) ? s.lang : null,
+          items: [
             for (final l in langs)
-              DropdownMenuEntry(
+              DropdownMenuItem(
                 value: l,
-                label: coachLangs[l] ?? l,
-                labelWidget: ContentText(coachLangs[l] ?? l),
+                child: ContentText(coachLangs[l] ?? l),
               ),
           ],
-          onSelected: (l) => l == null ? null : s.setLang(l),
+          onChanged: (l) => l == null ? null : s.setLang(l),
         ),
         const SizedBox(height: AppSpacing.sm),
         SqlEditor(controller: s.code),

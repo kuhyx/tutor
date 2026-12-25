@@ -111,8 +111,8 @@ void main() {
     expect(h('Front one\nFront two'), closeTo(2 * 24 * 1.27, 1.5));
     expect(h('Back one\nBack two\nBack three'), closeTo(3 * 16 * 1.5, 1.5));
     expect(h('"Quote one\nQuote two\nQuote 3"'), closeTo(3 * 16 * 1.43, 1.5));
-    // The source link is a small text button: the label's line, 14 x 1.5.
-    expect(h('example.com'), closeTo(14 * 1.5, 1));
+    // The source link is a text button: the label's line, 16 x 1.5.
+    expect(h('example.com'), closeTo(16 * 1.5, 1));
     final code = find.byType(CardCode);
     expect(t.getSize(code).height, closeTo(10 * 16 + 16, 0.01));
     // The card: 344 wide (8 dp body padding), its content 320.

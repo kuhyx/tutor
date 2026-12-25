@@ -52,7 +52,14 @@ void main() {
 
     await t.tap(spoken('Flag').first);
     await t.pumpAndSettle();
-    await t.enterText(find.byType(TextField), 'answer is wrong');
+    // The dialog's field; the subject menu behind it holds one too.
+    await t.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'answer is wrong',
+    );
     await t.tap(spoken('Flag').last); // the dialog's
     await t.pumpAndSettle();
     final flags = (await s.events.all())
@@ -120,7 +127,7 @@ void main() {
     final stream = FakeStream();
     final s = await fixtureServices(db, stream);
     await pumpScreen(t, EditorScreen(services: s));
-    await t.tap(find.byType(DropdownMenu<String>));
+    await t.tap(find.byType(DropdownButtonFormField<String>));
     await t.pumpAndSettle();
     await t.tap(find.text('Vegetable gardening').last);
     await t.pumpAndSettle();
