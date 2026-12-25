@@ -85,7 +85,7 @@ def test_both_deploy_scripts_run_the_check() -> None:
     deploy = (SCRIPTS / "deploy.sh").read_text(encoding="utf-8")
     tutor_deploy = (SCRIPTS / "tutor_deploy.sh").read_text(encoding="utf-8")
     assert 'check_web_build_config.sh" --source-only' in deploy
-    assert deploy.index("check_web_build_config.sh") < deploy.index("flutter build")
+    assert deploy.index("check_web_build_config.sh") < deploy.index("\nbuild_web\n")
     release = tutor_deploy.split("copy_release() {", 1)[1].split("\n}\n", 1)[0]
     assert "check_web_build_config.sh" in release
     assert release.index("check_web_build_config.sh") < release.index("mkdir -p")

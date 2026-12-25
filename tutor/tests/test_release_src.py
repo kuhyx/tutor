@@ -87,7 +87,7 @@ def test_the_deploy_path_ships_a_clean_snapshot_of_head() -> None:
     deploy = (SCRIPTS / "deploy.sh").read_text(encoding="utf-8")
     tutor_deploy = (SCRIPTS / "tutor_deploy.sh").read_text(encoding="utf-8")
     assert "worktree add --quiet --detach" in deploy
-    assert deploy.index("make_snapshot\n") < deploy.index("flutter build")
+    assert deploy.index("make_snapshot\n") < deploy.index("\nbuild_web\n")
     assert '"$SNAP/scripts/tutor_deploy.sh"' in deploy
     release = tutor_deploy.split("copy_release() {", 1)[1].split("\n}\n", 1)[0]
     assert "check_release_src.sh" in release
