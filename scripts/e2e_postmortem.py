@@ -4,7 +4,7 @@
 
 The real ``watch.tick`` (the body of the worker's ``PostmortemWork``) runs
 in-process against a scratch tutor data dir; the guard's real harvester,
-``--status`` and first lock run (its own ``scripts.e2e_theory_roles``) run
+``--status`` and first lock run (its own ``app/tool/e2e_roles.dart``) run
 against a scratch guard dir under the same scratch ``$HOME`` and key. The
 draft tier is a queue holding one canned answer (``e2e_pm_reply``) or, for
 C5, the real ``ask_draft`` against a closed port; todo tasks go to a FAKE
@@ -32,7 +32,15 @@ import e2e_pm_reply as canned
 from e2e_pm_run import Run
 from e2e_pm_seed import copy_history, seed
 from e2e_pm_tamper import TAMPER
-from e2e_pm_world import BASE, LIVE_TUTOR, PAST, SYSTEMCTL, UNIT_PREFIX, Case
+from e2e_pm_world import (
+    BASE,
+    LIVE_TUTOR,
+    PAST,
+    SYSTEMCTL,
+    UNIT_PREFIX,
+    Case,
+    build_guard,
+)
 
 LC: Final = "leetcode-easy-algorithms-in-typescript"
 REDONE: Final = f"theory-redone:{LC}:prefix-sums:1"
@@ -48,6 +56,7 @@ def setup(run: Run, case: Case) -> None:
     fixture = case.tutor("fixture", str(LIVE_TUTOR), str(PAST))
     run.show("tutor fixture", {k: fixture[k] for k in ("taught", "c2")})
     run.check(fixture["c2"] and fixture["c2"][-1][0] is True, "C2 done:true at PAST")
+    build_guard()
     code, out = case.guard("pool")
     run.check(code == 0, "guard scratch pool written", out[-500:])
     seeded = seed(case)

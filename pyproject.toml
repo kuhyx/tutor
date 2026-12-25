@@ -15,7 +15,7 @@ license = "MIT"
 # runner) is in-repo at packages/code_runner: scripts/setup_dev.sh installs
 # it editable before tutor, so it is not listed here.
 dependencies = [
-    "claude-agent-sdk==0.2.204",
+    "claude-agent-sdk==0.2.205",
     "fsrs==6.3.4",
     "starlette==1.11.2",
     "uvicorn==0.58.0",
@@ -23,8 +23,8 @@ dependencies = [
     "earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.28.0#subdirectory=earned_time",
     "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.6#subdirectory=focus_project",
     "crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync",
-    "gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.18.2#subdirectory=gatelock",
-    "rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.2.5#subdirectory=rtdb_relay",
+    "gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.18.3#subdirectory=gatelock",
+    "rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.3.1#subdirectory=rtdb_relay",
     "sql-drills @ git+https://github.com/kuhyx/utils@sql-drills-v0.2.2#subdirectory=sql_drills",
     "leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.8#subdirectory=leetcode_coach",
     "httpx==0.29.0",
@@ -94,7 +94,6 @@ ignore = [
 # F32 (scripts/e2e_postmortem.py): the PASS/FAIL lines and the children's JSON
 # on stdout are the run's evidence.
 "scripts/e2e_pm_run.py" = ["T201"]
-"scripts/e2e_pm_guard.py" = ["T201"]
 "scripts/e2e_pm_tutor.py" = ["T201"]
 # ``publish-all`` prints its counts: the evidence the migration ran.
 "tutor/relay/cli.py" = ["T201"]

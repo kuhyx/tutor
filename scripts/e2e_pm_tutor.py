@@ -8,14 +8,15 @@ The driver starts this with every tutor path pointed into the case's scratch
 (``e2e_pm_todo.py``); :func:`_refuse_live` checks all of it before anything
 runs. Ops print one JSON object (the driver's evidence):
 
-- ``fixture SRC PAST``: copy the LeetCode subject from SRC (read-only), an
-  empty tutor ledger, and teach every live prefix-sums card at unix ``PAST``
-  (worker ``taught`` events), so ``module_state`` signs ``done: true`` then.
+- ``fixture SRC PAST``: copy the LeetCode subject from SRC (read-only), with an
+  empty tutor ledger; un-suspend the cards the canned answer names; teach and
+  once review every live prefix-sums card at unix ``PAST``, so
+  ``module_state`` signs ``done: true`` then.
 - ``queue``: the canned answer (``e2e_pm_reply``), checked against the schema.
 - ``tick queue|down``: one real ``watch.tick``; the draft tier is the queue
   (an empty queue raises) or the real ``ask_draft`` against a closed port.
   Every draft call is logged to ``draft_calls.jsonl``.
-- ``retake``: teach every untaught live card of the unit (the re-pass).
+- ``retake``: teach and review every untaught live card (the re-pass).
 - ``untaught CARD``: un-teach one card. ``facts``: the state F32 asserts on.
 - ``lessons``: the real draft prompt of a future module with the lessons.
 """
@@ -118,13 +119,27 @@ def _teach(ctx: Context, cids: list[str], kind: str = "taught") -> None:
     ctx.log.append([worker_event(kind, (LC, c), dev=ctx.device, at=at) for c in cids])
 
 
+def _pass(ctx: Context, cids: list[str]) -> None:
+    """Teach the cards and rate each Good once: the review gate wants both."""
+    _teach(ctx, cids)
+    at = ctx.clock() + 1
+    cards = _module_cards(ctx)
+    rows = [worker_event("review", (LC, c), dev=ctx.device, at=at) for c in cids]
+    ctx.log.append([row | {"r": 3, "rev": cards[row["c"]].rev} for row in rows])
+
+
 def fixture(src: Path, past: float) -> Json:
     """The case's tutor data: the subject copy, taught in full at ``past``."""
     shutil.copytree(src / "subjects" / LC, DATA / "subjects" / LC)
     (DATA / "ledger.json").write_text('{"version": 1, "entries": []}', "utf-8")
+    book = DATA / "subjects" / LC / "cards.json"
+    cards = json.loads(book.read_text("utf-8"))
+    for cid in (canned.KEPT, canned.EDITED, canned.SUSPENDED):
+        cards[cid]["suspended"] = False  # his real post-mortem may have by now
+    book.write_text(json.dumps(cards), "utf-8")
     ctx = Context(DATA, clock=lambda: int(past * 1000))
     live = [c for c, r in _module_cards(ctx).items() if not r.suspended]
-    _teach(ctx, live)
+    _pass(ctx, live)
     return {"taught": len(live), **facts()}
 
 
@@ -151,7 +166,7 @@ def retake() -> Json:
     taught = ctx.fold().taught_ids(LC)
     live = [c for c, r in _module_cards(ctx).items() if not r.suspended]
     todo = sorted(c for c in live if c not in taught)
-    _teach(ctx, todo)
+    _pass(ctx, todo)
     return {"retaught": todo, **facts()}
 
 

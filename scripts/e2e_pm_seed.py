@@ -4,49 +4,16 @@
 
 from __future__ import annotations
 
-import os
 import shutil
-import subprocess
 
 import e2e_pm_reply as canned
-from e2e_pm_world import GUARD, LIVE_HISTORY, ROOT, Case
+from e2e_pm_world import LIVE_HISTORY, Case
 
 
 def seed(case: Case) -> str:
     """The guard's first lock run (it creates the ledger, never arms)."""
-    read, write = os.pipe()
-    xvfb = subprocess.Popen(  # killed by PID below
-        [
-            shutil.which("Xvfb") or "/usr/bin/Xvfb",
-            "-displayfd",
-            str(write),
-            "-screen",
-            "0",
-            "1600x1200x24",
-            "-nolisten",
-            "tcp",
-        ],
-        pass_fds=(write,),
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    os.close(write)
-    display = ":" + os.read(read, 16).decode().strip()
-    os.close(read)
-    try:
-        done = subprocess.run(
-            ["/usr/bin/python3", str(ROOT / "scripts/e2e_pm_guard.py"), "lock"],
-            cwd=GUARD,
-            env=case.guard_env(display=display),
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=30,
-        )
-    finally:
-        xvfb.terminate()
-        xvfb.wait(timeout=5)
-    return f"exit {done.returncode} on {display}\n{(done.stdout + done.stderr)[-1500:]}"
+    code, out = case.guard("lock")
+    return f"exit {code}\n{out[-1500:]}"
 
 
 def copy_history(case: Case) -> list[str]:

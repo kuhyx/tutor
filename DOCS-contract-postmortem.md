@@ -142,8 +142,8 @@ still without duplicates).
 
 ## Dry run
 
-`python3 -m leetcode_guard --postmortem-dry-run <unit>` signs a
-`unit_preview` row and runs `python -m tutor postmortem <unit> --dry-run`.
-That starts `tutor-postmortem-dry-<unit>` as a `systemd-run --user` unit and
-answers 75 (pending) until the result for that request is on file; call
-again. It writes only `postmortems/dry/<unit>.json`.
+`leetcode-guard --postmortem-dry-run <unit>` signs a `unit_preview` row.
+The guard then runs `python -m tutor postmortem <unit> --dry-run`.
+`systemd-run --user` starts that as `tutor-postmortem-dry-<unit>`.
+The call gives back 75 while the work still runs. Then you call it again.
+It writes only `postmortems/dry/<unit>.json`.

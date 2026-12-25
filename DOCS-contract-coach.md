@@ -1,14 +1,18 @@
 # Problem coach over the relay (v1, 2026-11-02)
 
-Binding for the worker (`tutor/relay/lc*.py`) and the app (`app/lib/coach/`).
-Same envelope, `chat` lane and done-map as `DOCS-contract.md` §4; the pattern
-is `DOCS-contract-sql.md`. The coaching engine is `leetcode_coach`
-(`~/src/utils/leetcode_coach`), the runners are `sql_drills` (MySQL and
-PostgreSQL) and `code_runner` (Python 3, JavaScript, TypeScript; in-repo at
-`packages/code_runner`). This file is
-only the wire. Only the worker runs code, Docker or the model. Nothing here
-touches the leetcode-guard gate ledger (an AST test enforces it); a solve is
-still submitted on LeetCode itself.
+The worker (`tutor/relay/lc*.py`) and the app (`app/lib/coach/`) both keep these rules.
+The page sets only the wire.
+It takes the `chat` lane and the done map from `DOCS-contract.md` §4.
+`DOCS-contract-sql.md` has the same shape.
+
+- `leetcode_coach` runs the coach. The `kuhyx/utils` repo holds this Python code.
+  `pyproject.toml` pins its tag.
+- `sql_drills` runs `MySQL` and `PostgreSQL` code.
+- `packages/code_runner` runs `Python 3`, `JavaScript`, and `TypeScript` code.
+
+Only the worker runs code, `Docker`, or the model.
+This code does not touch the gate ledger of `leetcode-guard`. A test checks the code for that.
+You still send each solve on the `LeetCode` site.
 
 **The id field is `lc_id`, never `session`**: the relay mirrors a body's
 `session` into `sessions/<id>/meta` (busy flag, live trace). `lc_id` is 12

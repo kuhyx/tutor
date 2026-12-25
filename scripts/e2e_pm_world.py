@@ -7,8 +7,9 @@ sides (tutor data ``home/.local/share/tutor`` is the guard's ``TUTOR_DIR``;
 guard data ``home/.local/share/leetcode_guard`` is ``TUTOR_GUARD_DATA``),
 ``key`` the one scratch HMAC key both sign with, and a FAKE todo MCP server
 (``e2e_pm_todo.py``) per case, a ``systemd-run --user`` unit. Children:
-:meth:`Case.tutor` (this venv, ``e2e_pm_tutor.py``), :meth:`Case.guard` (the
-system python in ``$E2E_GUARD_ROOT``), ``e2e_pm_seed.seed`` (private Xvfb).
+:meth:`Case.tutor` (this venv, ``e2e_pm_tutor.py``) and :meth:`Case.guard`
+(the guard's real code: ``app/tool/e2e_roles.dart`` in ``$E2E_GUARD_ROOT``,
+built by :func:`build_guard`).
 Only :data:`LIVE_TUTOR` and :data:`LIVE_HISTORY` are read live, and copied.
 """
 
@@ -34,6 +35,7 @@ BASE: Final = Path(os.environ.get("E2E_PM_DIR") or ROOT / "build/e2e-postmortem"
 GUARD: Final = Path(
     os.environ.get("E2E_GUARD_ROOT") or Path.home() / "src/leetcode-guard"
 )
+ROLES: Final = GUARD / "app/build/e2e_roles/bundle/bin/e2e_roles"
 LIVE_TUTOR: Final = Path.home() / ".local/share/tutor"
 LIVE_HISTORY: Final = Path.home() / ".local/share/leetcode_guard/history"
 TAG: Final = hashlib.sha256(str(ROOT).encode()).hexdigest()[:8]  # per worktree
@@ -41,6 +43,23 @@ SYSTEMD_RUN: Final = shutil.which("systemd-run") or "/usr/bin/systemd-run"
 SYSTEMCTL: Final = shutil.which("systemctl") or "/usr/bin/systemctl"
 UNIT_PREFIX: Final = f"tutor-e2e-pm-todo-{TAG}-"
 PAST: Final = 1_795_370_367.0  # theory first done (2026-11-22): 3 solves before it
+
+
+def build_guard() -> None:
+    """Build the guard's roles program; the roles then run without the SDK."""
+    subprocess.run(
+        [
+            shutil.which("dart") or "/usr/bin/dart",
+            "build",
+            "cli",
+            "--target=tool/e2e_roles.dart",
+            f"--output={ROLES.parents[2]}",
+        ],
+        cwd=GUARD / "app",
+        check=True,
+        capture_output=True,
+        timeout=180,
+    )
 
 
 def _free_port() -> int:
@@ -204,29 +223,24 @@ class Case:
         tail = done.stderr.strip()[-300:]
         return f"exit {done.returncode}: {done.stdout.strip()} {tail}"
 
-    def guard_env(self, ac: str = "", display: str = "") -> dict[str, str]:
-        """The guard role's env, as its own ``World.env``, under this case."""
+    def guard_env(self, ac: str = "") -> dict[str, str]:
+        """The guard role's env, under this case and with no display."""
         env = {k: v for k, v in os.environ.items() if k != "DISPLAY"}
-        env |= {
+        return env | {
             "HOME": str(self.home),
             "XDG_RUNTIME_DIR": str(self.home / "run"),
-            "PYTHONUSERBASE": str(Path.home() / ".local"),
             "E2E_KEY": str(self.dir / "key"),
             "E2E_ROOT": str(GUARD),
-            "E2E_MODEL": str(self.dir / "model.json"),
             "E2E_AC": ac,
             "E2E_PM_CASE": str(self.dir),
             "E2E_PM_SLUGS": ",".join(canned.SLUGS),
         }
-        if display:
-            env["DISPLAY"] = display
-        return env
 
     def guard(self, *args: str, ac: str = "") -> tuple[int, str]:
         """Run one guard role to completion: exit code and output."""
         done = subprocess.run(
-            ["/usr/bin/python3", str(ROOT / "scripts/e2e_pm_guard.py"), *args],
-            cwd=GUARD,
+            [str(ROLES), *args],
+            cwd=self.dir,
             env=self.guard_env(ac),
             capture_output=True,
             text=True,

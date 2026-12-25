@@ -28,7 +28,9 @@ import time
 from typing import TYPE_CHECKING, Any
 
 import e2e_evening_driver as driver
-from leetcode_guard.tests._hold_desk import Desk
+
+sys.path.append(str(Path.home() / "src/leetcode-guard/scripts"))
+from hold_desk import Desk
 
 if TYPE_CHECKING:
     from collections.abc import Callable
