@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
+import 'package:tutor/ui/learn_rows.dart';
 import 'package:tutor/ui/progress_screen.dart';
 
 import '../support/fake_stream.dart';
@@ -34,6 +35,9 @@ void main() {
     expect(bySpoken('recall 85%'), findsWidgets);
     expect(bySpoken('reviewed', prefix: true), findsWidgets);
     expect(find.text('Brakes'), findsOneWidget);
+    for (final row in find.byType(ModuleRecallRow).evaluate()) {
+      expect(row.size!.height, greaterThanOrEqualTo(48));
+    }
   });
 
   testWidgets('Progress: no days yet', (t) async {

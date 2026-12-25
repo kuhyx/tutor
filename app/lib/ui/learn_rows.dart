@@ -31,7 +31,7 @@ class ModuleRecallRow extends StatelessWidget {
       subject == null ? module.title : '$subject: ${module.title}',
     ),
     subtitle: Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.sm),
       child: LinearProgressIndicator(value: module.recall),
     ),
     trailing: Explained(

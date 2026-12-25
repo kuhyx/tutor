@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tutor/coach/coach_models.dart';
 import 'package:tutor/coach/coach_requests.dart';
 import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/ui/coach/coach_parts.dart';
@@ -40,6 +42,12 @@ class CoachChat extends StatefulWidget {
 }
 
 class _CoachChatState extends State<CoachChat> {
+  // Least heights: the statement's title; its body (a line and the pager);
+  // the thread (its padding, a line and the pager).
+  static const double _title = 56;
+  static const double _thinBody = kFitPagerHeight + 24;
+  static const double _thinThread = kFitPagerHeight + 32;
+
   final _focus = FocusNode();
   final _scroll = ScrollController();
   final _pages = FitPageController();
@@ -121,18 +129,18 @@ class _CoachChatState extends State<CoachChat> {
               leading: const Icon(Icons.event_repeat, semanticLabel: 'Re-test'),
               title: Text(AppLocalizations.of(context).retestNoSubmit),
             ),
-          if (o != null && !widget.sidePane)
-            _flex(
-              FoldingStatement(
-                title: o.title,
-                md: o.statementMd,
-                open: _statementOpen,
-                onToggle: () =>
-                    setState(() => _statementOpen = !_statementOpen),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, room) => Column(
+                children: [
+                  if (o != null && !widget.sidePane)
+                    _statement(context, o, room.maxHeight),
+                  const Divider(height: 1),
+                  Expanded(child: _thread(context)),
+                ],
               ),
             ),
-          const Divider(height: 1),
-          Expanded(child: _thread(context)),
+          ),
           RequestStatusLine(_s.turns),
           if (_s.note != null) noteCue(_s.note!, key: const ValueKey('note')),
           if (_s.choices.isNotEmpty)
@@ -159,10 +167,31 @@ class _CoachChatState extends State<CoachChat> {
     },
   );
 
-  // Phone: capped blocks share what is left with the thread, never
-  // overflow it (the keyboard up, a large font).
-  Widget _flex(Widget child) =>
-      isCompact(context) ? Flexible(child: child) : child;
+  // Phone: the statement shares `room` with the thread. A part that would
+  // be left without a line of text above its pager does not show (keyboard
+  // up, snippet pinned): first the statement's body, then its title too.
+  Widget _statement(BuildContext context, Opened o, double room) {
+    final compact = isCompact(context);
+    if (compact && room < _title + 1 + _thinThread) {
+      return const SizedBox.shrink();
+    }
+    final body = !compact || room >= _title + _thinBody + 1 + _thinThread;
+    final statement = FoldingStatement(
+      title: o.title,
+      md: o.statementMd,
+      open: _statementOpen && body,
+      // A tap on a title with no room for its body asks to open it.
+      onToggle: () =>
+          setState(() => _statementOpen = !(_statementOpen && body)),
+    );
+    if (!compact) return statement;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: math.max(room / 2, _title + _thinBody),
+      ),
+      child: statement,
+    );
+  }
 
   Widget _thread(BuildContext context) {
     final items = [
