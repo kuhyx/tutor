@@ -86,8 +86,6 @@ class ReadCardView extends StatelessWidget {
                 icon: Icons.flip,
                 semanticLabel: 'Flip card',
                 tooltip: (l) => l.tooltip_reveal,
-                size: 40,
-                target: 64,
                 tint: Theme.of(context).colorScheme.onSurfaceVariant,
                 onPressed: onFlip,
               ),

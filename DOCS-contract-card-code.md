@@ -200,8 +200,8 @@ That check takes the same sums and the same margin.
   The drill gets a budget of `floor(532 x 0.85) = 452` `dp`.
 - A card holds the front, with 12 `dp` of pad.
   It takes 31 `dp` and 28 `chars` a line.
-- Each option takes `8 + max(48, lines x 20 + 2 x 8)` `dp`.
-  Its text fits 38 `chars` a line: 14 `dp` text, 20 `dp` lines, 288 `dp` wide.
+- Each option takes `8 + max(48, lines x 24 + 2 x 8)` `dp`.
+  Its text fits 33 `chars` a line: 16 `dp` text, 24 `dp` lines, 288 `dp` wide.
 - `distractors.options_for` adds the next close back while the drill still fits.
 - `Drill.next` asks the first due card (of the first 20) that fits.
   That card needs at least one wrong option.

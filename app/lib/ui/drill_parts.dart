@@ -18,9 +18,6 @@ const double kDrillOptionMin = 48;
 /// The front's card, inner padding (`FRONT_PAD`).
 const double kDrillFrontPad = 12;
 
-/// One line of an option's text (`OPTION_STYLE`).
-const double kDrillOptionLine = 20;
-
 /// Above and below an option's text (`OPTION_PAD`).
 const double kDrillOptionPad = AppSpacing.sm;
 
@@ -48,15 +45,7 @@ class DrillOption extends StatelessWidget {
     };
     final body = Row(
       children: [
-        Expanded(
-          child: MathText(
-            label,
-            style: const TextStyle(
-              fontSize: AppTextSize.label,
-              height: kDrillOptionLine / AppTextSize.label,
-            ),
-          ),
-        ),
+        Expanded(child: MathText(label)),
         if (mark != null)
           Icon(mark! ? Icons.check : Icons.close, color: AppPalette.onFill),
       ],

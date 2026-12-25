@@ -32,7 +32,7 @@ Future<void> _keyboardUp(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
-// Dense phone text: a line is ~18 dp, the box adds ~24 dp of padding.
+// Height bounds (dp): the field itself is 24 a line (body text) plus 24.
 const double _twoLines = 2 * 18 + 24.0;
 const double _fourLines = 4 * 18 + 24.0;
 const double _capLines = 7 * 18 + 24.0;

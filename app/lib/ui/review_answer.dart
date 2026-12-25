@@ -124,7 +124,7 @@ const double _rowHeight = 48;
 const double _strip = 12;
 const double _gradeWidth = 56;
 const double _gradeGap = 4;
-const double _sideSlot = 40;
+const double _sideSlot = 48;
 const double _sidePad = AppSpacing.sm; // + the body's 8 = 16 from the edge
 
 /// The question side: a small Flag at the left, the eye pill centred; the
@@ -148,8 +148,6 @@ class AnswerBar extends StatelessWidget {
     final flag? => GlyphButton(
       icon: Icons.flag_outlined,
       semanticLabel: 'Flag (F)',
-      size: 20,
-      target: _sideSlot,
       onPressed: flag,
     ),
     null => null,
@@ -220,7 +218,7 @@ class AnswerBar extends StatelessWidget {
     final row = flag == null
         ? grades
         : [
-            _side(ReviewBack(run, target: _sideSlot)),
+            _side(ReviewBack(run)),
             const Spacer(),
             ...grades,
             const Spacer(),
@@ -231,10 +229,9 @@ class AnswerBar extends StatelessWidget {
     return SizedBox(
       height: kAnswerBarHeight,
       child: LayoutBuilder(
-        // Narrower than the row (a large Display size): scaled, not wrapped.
-        builder: (context, box) => FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.bottomCenter,
+        // Narrower than the row (a large Display size): it scrolls.
+        builder: (context, box) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
           child: SizedBox(
             width: box.maxWidth < need ? need : box.maxWidth,
             height: kAnswerBarHeight,
@@ -259,7 +256,7 @@ class AnswerBar extends StatelessWidget {
   );
 }
 
-const _gradeSize = Size(_gradeWidth, 40);
+const _gradeSize = Size(_gradeWidth, _rowHeight);
 
 /// One rating: its digit key and glyph, tinted; [filled] = the lead one.
 class GradeButton extends StatelessWidget {
@@ -328,14 +325,11 @@ class GradeButton extends StatelessWidget {
 
 /// Back to the previously rated card (hidden while there is none).
 class ReviewBack extends StatelessWidget {
-  /// Creates the button; [target] as [GlyphButton.target].
-  const new(this.run, {this.target, super.key});
+  /// Creates the button.
+  const new(this.run, {super.key});
 
   /// The run.
   final ReviewSession run;
-
-  /// Square tap target (dp); null = the theme's.
-  final double? target;
 
   @override
   Widget build(BuildContext context) => !run.canBack
@@ -343,8 +337,6 @@ class ReviewBack extends StatelessWidget {
       : GlyphButton(
           icon: Icons.undo,
           semanticLabel: 'Back',
-          size: target == null ? null : 20,
-          target: target,
           onPressed: run.back,
         );
 }

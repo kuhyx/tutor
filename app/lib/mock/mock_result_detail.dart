@@ -43,7 +43,6 @@ class _Mcq extends StatelessWidget {
       children: [
         for (final (i, o) in strings(d, 'options').indexed)
           ListTile(
-            dense: true,
             key: ValueKey('option-$i'),
             leading: Icon(
               i == good

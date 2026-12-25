@@ -7,7 +7,6 @@ library;
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/session/answers.dart';
-import 'package:tutor/ui/session/answer_box.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
@@ -46,13 +45,10 @@ class AnswerChips extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               for (final c in choices)
-                ActionChip(
-                  visualDensity: VisualDensity.compact,
-                  backgroundColor: c == selected
-                      ? Theme.of(context).colorScheme.primaryContainer
-                      : null,
+                ChoiceChip(
+                  selected: c == selected,
                   label: ContentText(c),
-                  onPressed: () => onPick(c),
+                  onSelected: (_) => onPick(c),
                 ),
             ],
           ),
@@ -97,8 +93,6 @@ class QuestionLabel extends StatelessWidget {
             GlyphButton(
               icon: Icons.flag_outlined,
               semanticLabel: '⚑ Report this card',
-              size: kHintGlyph,
-              target: kHintTarget,
               tint: Theme.of(context).colorScheme.onSurfaceVariant,
               onPressed: report,
             ),

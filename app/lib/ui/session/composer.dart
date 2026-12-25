@@ -201,10 +201,11 @@ class _ComposerState extends State<Composer> {
     controller: _boxes[i],
     label: label,
     focusNode: widget.phone ? _focus : null,
+    // Phone: the lines that fit the room above the keyboard at body size.
     minLines: widget.phone
-        ? (widget.keyboard ? 3 : 1)
+        ? (widget.keyboard ? 2 : 1)
         : (_asked.isEmpty ? 3 : 1),
-    maxLines: widget.phone ? 6 : 12,
+    maxLines: widget.phone ? 5 : 12,
     dense: widget.phone,
     hint: _asked.isNotEmpty,
     onHint: widget.enabled ? _hint : null,

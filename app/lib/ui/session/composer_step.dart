@@ -91,7 +91,7 @@ class _PhoneStepState extends State<PhoneStep> {
     onPointerMove: (e) => _swipe += e.delta,
     onPointerUp: (_) {
       final d = _swipe;
-      if (d.dx > kPhoneTarget && d.dx > 2 * d.dy.abs() && widget.step > 0) {
+      if (d.dx > kPhoneSwipe && d.dx > 2 * d.dy.abs() && widget.step > 0) {
         widget.onGo(widget.step - 1);
       }
     },

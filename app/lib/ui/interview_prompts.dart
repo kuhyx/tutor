@@ -113,7 +113,6 @@ class MaterialPrompts implements InterviewPrompts {
                 for (final o in options)
                   IconButton.filledTonal(
                     key: ValueKey(o.key),
-                    iconSize: 32,
                     onPressed: () => Navigator.of(ctx).pop(o.value),
                     icon: Semantics(label: a11y(o.key), child: Icon(o.icon)),
                   ),

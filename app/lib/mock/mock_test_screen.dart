@@ -192,7 +192,6 @@ class _MockTestScreenState extends State<MockTestScreen> {
             if (!typing) MockNavBar(_s),
             if (_notes && !typing && _s.paper.notes.isNotEmpty)
               ListTile(
-                dense: true,
                 // The server's fixed paper notes: spoken only.
                 title: Align(
                   alignment: AlignmentDirectional.centerStart,

@@ -65,18 +65,28 @@ class _StatsScreenState extends State<StatsScreen> {
       // The picked subject's title (content) or the all-subjects glyph.
       SizedBox(
         width: 240,
-        child: DropdownButton<String?>(
-          isExpanded: true,
-          value: _subject,
-          onChanged: (v) => setState(() => _subject = v),
-          items: [
-            const DropdownMenuItem(
-              child: Icon(Icons.layers_outlined, semanticLabel: 'All subjects'),
+        // '' stands for all subjects: a menu shows no entry for null.
+        child: DropdownMenu<String>(
+          key: ValueKey(_subject),
+          initialSelection: _subject ?? '',
+          expandedInsets: EdgeInsets.zero,
+          requestFocusOnTap: false,
+          onSelected: (v) =>
+              setState(() => _subject = v == null || v.isEmpty ? null : v),
+          dropdownMenuEntries: [
+            const DropdownMenuEntry(
+              value: '',
+              label: '',
+              leadingIcon: Icon(
+                Icons.layers_outlined,
+                semanticLabel: 'All subjects',
+              ),
             ),
             for (final MapEntry(:key, value: title) in titles.entries)
-              DropdownMenuItem(
+              DropdownMenuEntry(
                 value: key,
-                child: ContentText(
+                label: title,
+                labelWidget: ContentText(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

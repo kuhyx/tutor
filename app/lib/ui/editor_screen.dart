@@ -189,17 +189,21 @@ class _EditorScreenState extends State<EditorScreen> {
       body: PageList(
         children: [
           if (_subjects.isNotEmpty)
-            DropdownButton<String>(
-              value: _subject,
-              isExpanded: true,
-              items: [
+            DropdownMenu<String>(
+              // A rebuild with another subject redraws the chosen one.
+              key: ValueKey(_subject),
+              initialSelection: _subject,
+              expandedInsets: EdgeInsets.zero,
+              requestFocusOnTap: false,
+              dropdownMenuEntries: [
                 for (final e in _subjects.entries)
-                  DropdownMenuItem(
+                  DropdownMenuEntry(
                     value: e.key,
-                    child: ContentText(e.value.meta.title),
+                    label: e.value.meta.title,
+                    labelWidget: ContentText(e.value.meta.title),
                   ),
               ],
-              onChanged: (v) => setState(() => _subject = v),
+              onSelected: (v) => setState(() => _subject = v),
             ),
           RequestStatusLine(_runner),
           if (progress != null && progress.total.cards > 0)

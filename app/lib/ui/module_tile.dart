@@ -135,13 +135,7 @@ class ModuleProgressTile extends StatelessWidget {
 /// A module's due-only review: the card glyph with its [due] count.
 class ModuleDueButton extends StatelessWidget {
   /// Creates the button for [module].
-  const new(
-    this.module,
-    this.due, {
-    required this.onPressed,
-    this.target,
-    super.key,
-  });
+  const new(this.module, this.due, {required this.onPressed, super.key});
 
   /// The module.
   final Module module;
@@ -152,16 +146,12 @@ class ModuleDueButton extends StatelessWidget {
   /// Runs them.
   final VoidCallback? onPressed;
 
-  /// A dense tap target (dp) for a phone tile; null = the theme's.
-  final double? target;
-
   @override
   Widget build(BuildContext context) => GlyphButton(
     icon: Icons.style,
     semanticLabel: 'Review ${module.title} ($due due)',
     count: due,
     tint: AppPalette.danger,
-    target: target,
     tooltip: (l) => l.tooltip_review,
     onPressed: onPressed,
   );

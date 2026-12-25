@@ -36,7 +36,7 @@ ROOM: Final = PHONE_HEIGHT - NAV_BAR - 2 * BODY_PAD_Y - HEADER - HEADER_GAP  # 5
 
 FRONT_PAD: Final = 12  # the front's card, inner padding on every side
 FRONT_STYLE: Final = (31, 28)  # titleLarge (24 dp x 1.27) in a 320 dp card
-OPTION_STYLE: Final = (20, 38)  # 14 dp text on a 20 dp line, 288 dp wide
+OPTION_STYLE: Final = (24, 33)  # the button's 16 dp text, 24 dp line, 288 dp wide
 OPTION_PAD: Final = 8  # above and below the option's text
 OPTION_MIN: Final = 48  # a thumb-sized button
 OPTION_GAP: Final = 8  # before each option

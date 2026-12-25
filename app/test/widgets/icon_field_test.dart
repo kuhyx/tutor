@@ -18,8 +18,6 @@ void main() {
               decoration: iconDecoration(
                 Icons.person,
                 suffixIcon: const Icon(Icons.clear),
-                dense: true,
-                border: InputBorder.none,
               ),
             ),
           ),

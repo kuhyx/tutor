@@ -5,17 +5,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 /// The decoration of a field named by [icon] (no hint, no label).
-InputDecoration iconDecoration(
-  IconData icon, {
-  Widget? suffixIcon,
-  bool dense = false,
-  InputBorder? border,
-}) => InputDecoration(
-  prefixIcon: Icon(icon),
-  suffixIcon: suffixIcon,
-  isDense: dense,
-  border: border,
-);
+InputDecoration iconDecoration(IconData icon, {Widget? suffixIcon}) =>
+    InputDecoration(prefixIcon: Icon(icon), suffixIcon: suffixIcon);
 
 /// Gives the text field [child] the spoken label [semanticLabel], merged
 /// into the field's own node (no dead duplicate textbox).

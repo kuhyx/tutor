@@ -51,7 +51,8 @@ class CardEnd extends StatelessWidget {
       child: GlyphButton(
         icon: Icons.skip_next,
         semanticLabel: 'Next card',
-        filled: true,
+        // A refused press shows in the glyph's colour, not as a fill.
+        filled: refused == 0,
         tint: refused > 0 ? cueColor(context, CueKind.blocked) : null,
         onPressed: onNext,
       ),

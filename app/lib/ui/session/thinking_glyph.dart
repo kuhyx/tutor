@@ -6,7 +6,6 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/trace.dart';
 import 'package:tutor/widgets/content_text.dart';
-import 'package:tutor/widgets/count_badge.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
 /// One tool call as a line: `Search: <query>`, `Fetch: <url>`, `Run: <cmd>`.
@@ -72,7 +71,6 @@ class ThinkingGlyph extends StatelessWidget {
       semanticLabel: traceHeader(steps),
       onTap: onToggle,
       child: TextButton(
-        style: AppButton.small,
         onPressed: onToggle,
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -84,7 +82,8 @@ class ThinkingGlyph extends StatelessWidget {
             Icon(Icons.psychology_outlined, size: 18, color: muted),
             if (research > 0) ...[
               const SizedBox(width: AppSpacing.xs),
-              CountBadge(research, icon: Icons.search),
+              const Icon(Icons.search, size: 18),
+              Text('$research'),
             ],
           ],
         ),

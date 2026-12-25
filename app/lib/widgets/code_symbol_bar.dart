@@ -41,7 +41,7 @@ class CodeSymbolBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeFocus(
     child: SizedBox(
-      height: 44,
+      height: 48,
       child: SingleChildScrollView(
         key: const ValueKey('symbol-bar'),
         scrollDirection: Axis.horizontal,
@@ -51,7 +51,13 @@ class CodeSymbolBar extends StatelessWidget {
               TextButton(
                 key: ValueKey('key-$s'),
                 onPressed: () => _insert(s),
-                child: Text(s.trim().isEmpty ? '⇥' : s, style: sqlMono),
+                child: Text(
+                  s.trim().isEmpty ? '⇥' : s,
+                  style: TextStyle(
+                    fontFamily: sqlMono.fontFamily,
+                    fontFamilyFallback: sqlMono.fontFamilyFallback,
+                  ),
+                ),
               ),
           ],
         ),

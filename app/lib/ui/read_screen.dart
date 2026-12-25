@@ -150,7 +150,6 @@ class _ReadScreenState extends State<ReadScreen> {
                   'Review due cards (${_run.retainedDue}): the finished '
                   'subjects come first',
               count: _run.retainedDue,
-              size: 96,
               filled: true,
               tooltip: (l) => l.tooltip_retained,
               onPressed: () => unawaited(openReview(context, widget.services)),

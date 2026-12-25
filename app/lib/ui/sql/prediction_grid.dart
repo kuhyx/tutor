@@ -109,11 +109,12 @@ class _PredictionGridState extends State<PredictionGrid> {
         enableSuggestions: false,
         style: sqlMono,
         decoration: InputDecoration(
-          isDense: true,
           // A cell marked wrong keeps its red line: it is the answer's grade.
+          // one-look: marks the wrong cell
           enabledBorder: widget.marked.contains((r, c))
               // one-look: marks the wrong cell
               ? const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(AppRadius.sm)),
                   borderSide: BorderSide(color: AppPalette.danger, width: 3),
                 )
               : null,

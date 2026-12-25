@@ -120,7 +120,7 @@ void main() {
     final stream = FakeStream();
     final s = await fixtureServices(db, stream);
     await pumpScreen(t, EditorScreen(services: s));
-    await t.tap(find.byType(DropdownButton<String>));
+    await t.tap(find.byType(DropdownMenu<String>));
     await t.pumpAndSettle();
     await t.tap(find.text('Vegetable gardening').last);
     await t.pumpAndSettle();

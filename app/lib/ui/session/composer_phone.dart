@@ -6,14 +6,11 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
-/// Phone session density (kuhy, 2026-11-10): question and field text (sp).
+/// Phone session density (kuhy, 2026-11-10): question text (sp).
 const double kPhoneText = 13;
 
-/// Phone session density: glyph size (dp).
-const double kPhoneIcon = 20;
-
-/// Phone session density: tap target (dp).
-const double kPhoneTarget = 40;
+/// A sideways drag longer than this is a swipe between steps (dp).
+const double kPhoneSwipe = 40;
 
 /// Phone: one dot per question, the current one filled (no "1/3" text;
 /// the position is spoken only).
@@ -102,7 +99,7 @@ class PhoneRow extends StatelessWidget {
   );
 }
 
-/// A dense phone glyph button ([kPhoneIcon] glyph, [kPhoneTarget] target).
+/// A phone glyph button with no tooltip.
 GlyphButton phoneGlyph(
   IconData icon,
   String semanticLabel,
@@ -113,6 +110,4 @@ GlyphButton phoneGlyph(
   semanticLabel: semanticLabel,
   onPressed: onPressed,
   filled: filled,
-  size: kPhoneIcon,
-  target: kPhoneTarget,
 );

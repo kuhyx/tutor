@@ -15,6 +15,9 @@ const _strut = StrutStyle(
   forceStrutHeight: true,
 );
 
+/// The theme's padding inside a field (dp).
+const double _fieldPad = AppSpacing.md - AppSpacing.xs;
+
 /// The editor over [controller].
 class SqlEditor extends StatelessWidget {
   /// Creates the editor.
@@ -58,7 +61,8 @@ class SqlEditor extends StatelessWidget {
     final lines = controller.text.split('\n');
     final digits = '${lines.length}'.length;
     final gutter = _measure('0' * digits, double.infinity).width;
-    final field = width - gutter - AppSpacing.sm;
+    // The theme's field pads its text on all four sides.
+    final field = width - gutter - AppSpacing.sm - 2 * _fieldPad;
     int wraps(String line) =>
         _measure(line.isEmpty ? ' ' : line, field).lines - 1;
     final numbers = [
@@ -67,8 +71,9 @@ class SqlEditor extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
+        Container(
           width: gutter,
+          margin: const EdgeInsets.only(top: _fieldPad),
           child: Text(
             numbers,
             key: const ValueKey('gutter'),
@@ -94,7 +99,6 @@ class SqlEditor extends StatelessWidget {
               smartQuotesType: SmartQuotesType.disabled,
               style: sqlMono,
               strutStyle: _strut,
-              decoration: const InputDecoration.collapsed(hintText: ''),
             ),
           ),
         ),

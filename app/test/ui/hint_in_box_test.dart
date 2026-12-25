@@ -49,7 +49,7 @@ void main() {
       );
       expect(icon.width, 16);
     }
-    expect(find.byType(ActionChip), findsNothing);
+    expect(find.byType(ChoiceChip), findsNothing);
     expect(find.bySemanticsLabel(RegExp(r'^Hint$')), findsNWidgets(3));
     expect(find.bySemanticsLabel(RegExp('^Your answer')), findsNWidgets(3));
 

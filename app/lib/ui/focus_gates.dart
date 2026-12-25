@@ -20,7 +20,6 @@ class FocusGates extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.xs,
@@ -30,7 +29,6 @@ class FocusGates extends StatelessWidget {
           Chip(
             avatar: const Icon(Icons.block, size: 16),
             label: ContentText(label),
-            side: BorderSide(color: scheme.outlineVariant),
           ),
         for (final label in gateLabels(status, off: false))
           Chip(
@@ -97,7 +95,6 @@ List<Widget> gateAndSubjectRows(
     Text(l.gatesOff, style: text.titleSmall),
     for (final g in status.gates)
       CheckboxListTile(
-        dense: true,
         value: off.contains(g.id),
         onChanged: g.replaceable
             ? (v) {

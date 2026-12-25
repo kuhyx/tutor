@@ -80,11 +80,13 @@ Future<List<String>> _pump(
 String _box(WidgetTester t, int i) =>
     t.widget<TextField>(find.byType(TextField).at(i)).controller!.text;
 
-VoidCallback? _chip(WidgetTester t, String label) => label == 'Hint'
-    ? pressOf(t, 'Hint')
-    : t
-          .widget<ActionChip>(find.widgetWithText(ActionChip, label).first)
-          .onPressed;
+VoidCallback? _chip(WidgetTester t, String label) {
+  if (label == 'Hint') return pressOf(t, 'Hint');
+  final select = t
+      .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label).first)
+      .onSelected;
+  return select == null ? null : () => select(true);
+}
 
 void main() {
   testWidgets('busy: boxes typeable; Send, Ctrl+Enter, Hint wait', (t) async {

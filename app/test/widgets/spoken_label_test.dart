@@ -52,7 +52,6 @@ void main() {
             filled: true,
             tint: Colors.red,
             selected: true,
-            size: 20,
           ),
         ],
       ),

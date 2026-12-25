@@ -146,12 +146,7 @@ class _PlanFitState extends State<PlanFit> {
           ? Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ModuleDueButton(
-                  m,
-                  due,
-                  target: AppSpacing.xl,
-                  onPressed: () => reviewDue(m),
-                ),
+                ModuleDueButton(m, due, onPressed: () => reviewDue(m)),
                 ModuleMarkIcon(mark),
               ],
             )

@@ -257,7 +257,7 @@ class _PracticeState extends State<PracticeScreen> {
                 child: TextField(
                   key: const ValueKey('attach'),
                   controller: _attach,
-                  decoration: iconDecoration(Icons.attach_file, dense: true),
+                  decoration: iconDecoration(Icons.attach_file),
                 ),
               ),
             ),

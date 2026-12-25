@@ -326,16 +326,16 @@
   }
  ],
  "drill": {
-  "about": "The largest drill question tutor/drill_fit.py allows (lines broken by hand): a 3-line front, three 3-line options and a 2-line one fill the question page (433 of 452; one more line of the front or of the short option does not fit). After a pick the page is the card's answer side (the card budget) with the right option, a 7-line excerpt and the source. app/test/ui/drill_layout_test.dart renders both at 360x640 dp and checks one page.",
+  "about": "The largest drill question tutor/drill_fit.py allows (lines broken by hand): a 3-line front, two 3-line options, a 2-line and a 1-line one fill the question page (437 of 452; one more line of the front or of the short option does not fit). After a pick the page is the card's answer side (the card budget) with the right option, a 7-line excerpt and the source. app/test/ui/drill_layout_test.dart renders both at 360x640 dp and checks one page.",
   "front": "Front one\nFront two\nFront three",
   "right": "Right one\nRight two\nRight three",
   "wrong": [
    "Wrong A one\nWrong A two\nWrong A three",
-   "Wrong B one\nWrong B two\nWrong B three",
-   "Wrong C one\nWrong C two"
+   "Wrong B one\nWrong B two",
+   "Wrong C one"
   ],
   "excerpt": "Quote one\nQuote two\nQuote 3\nQuote 4\nQuote 5\nQuote 6\nQuote 7",
   "source": "https://example.com/a",
-  "question_height": 433
+  "question_height": 437
  }
 }

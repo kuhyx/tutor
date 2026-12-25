@@ -69,7 +69,6 @@ class LinkText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextButton(
-    style: AppButton.small,
     onPressed: () => openLink(url),
     child: ContentText(
       label,

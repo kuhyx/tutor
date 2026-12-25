@@ -4,15 +4,11 @@ library;
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tutor/ui/session/composer_phone.dart';
 import 'package:tutor/widgets/icon_field.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
-/// The in-box hint bulb: glyph size (muted, rarely used).
-const double kHintGlyph = 16;
-
-/// The in-box hint bulb: tap target.
-const double kHintTarget = 28;
+/// The hint bulb's slot: one icon button (dp).
+const double kHintTarget = 48;
 
 // The pencil's inset from the box's left edge, and its size.
 const double _pencilInset = 12;
@@ -36,7 +32,7 @@ class AnswerBox extends StatelessWidget {
   /// Focus owner (the composer opens a closed field and focuses it).
   final FocusNode? focusNode;
 
-  /// The phone session: no pencil, [kPhoneText] text, no bottom gap (it
+  /// The phone session: no pencil, no bottom gap (it
   /// sits in a row).
   final bool dense;
 
@@ -83,16 +79,7 @@ class AnswerBox extends StatelessWidget {
         focusNode: focusNode,
         minLines: minLines,
         maxLines: maxLines,
-        style: dense ? const TextStyle(fontSize: kPhoneText) : null,
-        decoration: InputDecoration(
-          prefixIcon: _prefix(),
-          // Phone: the bulb's slot must not lift the one-line field to
-          // Material's 48 dp icon minimum (it stays 44 dp, as without it).
-          prefixIconConstraints: dense
-              ? const BoxConstraints(minWidth: kHintTarget)
-              : null,
-          isDense: dense,
-        ),
+        decoration: InputDecoration(prefixIcon: _prefix()),
       ),
     );
     return Padding(
@@ -115,8 +102,6 @@ class AnswerBox extends StatelessWidget {
                       icon: Icons.lightbulb_outline,
                       semanticLabel: 'Hint',
                       tooltip: (l) => l.tooltip_hint,
-                      size: kHintGlyph,
-                      target: kHintTarget,
                       tint: Theme.of(context).colorScheme.onSurfaceVariant,
                       onPressed: onHint,
                     ),

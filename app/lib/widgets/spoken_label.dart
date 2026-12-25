@@ -4,7 +4,6 @@
 /// (`tooltip_*` keys, kuhy 2026-11-22).
 library;
 
-import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/widgets/count_badge.dart';
@@ -64,7 +63,8 @@ class SpokenLabel extends StatelessWidget {
 }
 
 /// An icon button with a spoken label, an optional count badge and tint;
-/// [filled] for the screen's primary action; [tooltip] picks the one ledger
+/// [filled] (gold) for the screen's primary action or a toggle that is on;
+/// [tooltip] picks the one ledger
 /// word shown on hover and long-press.
 class GlyphButton extends StatelessWidget {
   /// Creates the button.
@@ -76,8 +76,6 @@ class GlyphButton extends StatelessWidget {
     this.tint,
     this.filled = false,
     this.selected = false,
-    this.size,
-    this.target,
     this.tooltip,
     super.key,
   });
@@ -94,7 +92,7 @@ class GlyphButton extends StatelessWidget {
   /// A number shown as a badge on the glyph (due cards, ...); null = none.
   final int? count;
 
-  /// Glyph colour; null = the theme's.
+  /// Glyph colour on the plain button; null = the theme's.
   final Color? tint;
 
   /// Filled (primary) instead of plain.
@@ -103,53 +101,22 @@ class GlyphButton extends StatelessWidget {
   /// Shown selected (a toggle that is on).
   final bool selected;
 
-  /// Glyph size; null = the theme's.
-  final double? size;
-
-  /// Square tap target (dp); null = the theme's (48).
-  final double? target;
-
   /// The `tooltip_*` ledger word naming the glyph; null = none shown.
   final String Function(AppLocalizations l)? tooltip;
 
   @override
   Widget build(BuildContext context) {
     final n = count;
-    Widget glyph = Icon(icon, color: filled ? null : tint, size: size);
+    final on = filled || selected;
+    Widget glyph = Icon(icon, color: on ? null : tint);
     if (n != null) glyph = CountBadge.on(glyph, count: n, color: tint);
-    final t = target;
-    // A dense target: exactly t x t, no padding up to the 48 dp default.
-    // The dense square is for rows the phone layout has no 48 dp for; the
-    // fill is a state colour (refused count). Corner and size else: theme.
-    final style = t == null && tint == null
-        ? null
-        // one-look: dense square, state fill
-        : IconButton.styleFrom(
-            backgroundColor: filled ? tint : null,
-            fixedSize: t == null ? null : Size.square(t),
-            minimumSize: t == null ? null : Size.square(t),
-            padding: t == null ? null : EdgeInsets.zero,
-            tapTargetSize: t == null ? null : MaterialTapTargetSize.shrinkWrap,
-          );
-    final button = filled
+    final button = on
         ? IconButton.filled(
             onPressed: onPressed,
-            isSelected: selected,
-            style: style,
+            isSelected: selected ? true : null,
             icon: glyph,
           )
-        : IconButton(
-            onPressed: onPressed,
-            isSelected: selected,
-            style: t == null ? null : style,
-            constraints: t == null
-                ? const BoxConstraints(
-                    minWidth: AppSpacing.xxl,
-                    minHeight: AppSpacing.xxl,
-                  )
-                : null,
-            icon: glyph,
-          );
+        : IconButton(onPressed: onPressed, icon: glyph);
     final labeled = SpokenLabel(
       semanticLabel: semanticLabel,
       button: true,

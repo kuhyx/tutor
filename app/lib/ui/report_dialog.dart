@@ -265,7 +265,6 @@ class _AttachmentTile extends StatelessWidget {
             child: GlyphButton(
               icon: Icons.cancel,
               semanticLabel: 'Remove attachment',
-              size: 20,
               onPressed: onRemove,
             ),
           ),

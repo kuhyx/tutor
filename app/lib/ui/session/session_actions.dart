@@ -63,7 +63,6 @@ PreferredSizeWidget sessionAppBar({
   String? spoken,
   Widget? row,
 }) => AppBar(
-  toolbarHeight: twoLines && stats != null ? kBarTwoLineHeight : null,
   title: BarTitle(
     title: title,
     lead: lead,

@@ -19,9 +19,6 @@ const kBarOneLine = 1400.0;
 /// The wide desktop card pane's width.
 const kCardPaneWidth = 300.0;
 
-/// The bar's height with the stats on a second line.
-const double kBarTwoLineHeight = kToolbarHeight + 32;
-
 /// The height of the line under the bar that holds a phone's LeetCode stats.
 const double kBarRowHeight = AppSpacing.xl + AppSpacing.sm;
 

@@ -192,7 +192,6 @@ class _SqlLessonScreenState extends State<SqlLessonScreen>
       children: [
         if (turn != null)
           ListTile(
-            dense: true,
             leading: Icon(
               turn.check ? Icons.quiz_outlined : Icons.school_outlined,
               semanticLabel: turn.check ? 'Check' : 'Lesson',

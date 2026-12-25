@@ -94,10 +94,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     // The Google "G" mark: one letter, not a word.
                     child: const Text(
                       'G',
-                      style: TextStyle(
-                        fontSize: AppTextSize.title,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                 )

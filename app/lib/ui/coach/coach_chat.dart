@@ -118,7 +118,6 @@ class _CoachChatState extends State<CoachChat> {
           StatusStrip(_s.state),
           if (o != null && o.retest)
             ListTile(
-              dense: true,
               leading: const Icon(Icons.event_repeat, semanticLabel: 'Re-test'),
               title: Text(AppLocalizations.of(context).retestNoSubmit),
             ),
@@ -138,7 +137,7 @@ class _CoachChatState extends State<CoachChat> {
           if (_s.note != null) noteCue(_s.note!, key: const ValueKey('note')),
           if (_s.choices.isNotEmpty)
             ChoiceButtons(choices: _s.choices, onPick: _pick),
-          if (pin != null) _flex(PinnedSnippet(md: pin, onClose: _s.unpin)),
+          if (pin != null) PinnedSnippet(md: pin, onClose: _s.unpin),
           if (_s.state.phase == 'done')
             Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),
