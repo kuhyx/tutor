@@ -18,6 +18,7 @@ void main() {
       '/edit/car/eng-crank',
     );
     expect(handedOffer('learn /edit/car/eng-crank'), isTrue);
+    expect(handedOffer('learn /plan/car'), isTrue);
   });
 
   Future<void> route(WidgetTester t, String path) async {

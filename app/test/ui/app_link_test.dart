@@ -34,7 +34,8 @@ void main() {
         return link();
       });
 
-  test('learn, review and rework links name their route', () {
+  test('learn, review, rework and plan links name their route', () {
+    expect(_route('kuhytutor://plan/car'), '/plan/car');
     expect(_route('kuhytutor://learn/car/fuel'), '/learn/car/fuel');
     expect(_route('kuhytutor://review/car/fuel'), '/review/car/fuel');
     expect(_route('kuhytutor://rework/car/fuel/c1'), '/rework/car/fuel/c1');
@@ -43,7 +44,7 @@ void main() {
 
   test('another scheme, host or an empty path is no route', () {
     expect(_route('https://learn/car/fuel'), isNull);
-    expect(_route('kuhytutor://plan/car'), isNull);
+    expect(_route('kuhytutor://settings/car'), isNull);
     expect(_route('kuhytutor://learn'), isNull);
     expect(_route('kuhytutor://learn/'), isNull);
     expect(_route('kuhytutor:learn/car'), isNull);

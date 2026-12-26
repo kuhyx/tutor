@@ -10,21 +10,22 @@ String? routeFromUri(Uri uri) {
   return fragment.startsWith('/') && fragment.length > 1 ? fragment : null;
 }
 
-/// The route a `kuhytutor://learn|review|rework|edit/...` link opens (Android,
+/// The route a `kuhytutor://learn|review|rework|edit|plan/...` link opens (Android,
 /// `deep_link_io`): `/` + host + path, e.g. `/learn/<subject>/<module>`;
 /// any other scheme, host or an empty path is null.
 String? routeFromAppLink(Uri uri) {
-  const hosts = {'learn', 'review', 'rework', 'edit'};
+  const hosts = {'learn', 'review', 'rework', 'edit', 'plan'};
   if (uri.scheme != 'kuhytutor' || !hosts.contains(uri.host)) return null;
   return uri.path.length > 1 ? '/${uri.host}${uri.path}' : null;
 }
 
 /// Whether a new window's `learn <route>` offer is one an open window takes:
-/// the lock's `/learn/...`, `/review/...`, `/rework/...` and `/edit/...`
-/// (`web/index.html` offers them).
+/// the lock's `/learn/...`, `/review/...`, `/rework/...`, `/edit/...` and
+/// `/plan/...` (`web/index.html` offers them).
 bool handedOffer(String offer) => const [
   'learn /learn/',
   'learn /review/',
   'learn /rework/',
   'learn /edit/',
+  'learn /plan/',
 ].any(offer.startsWith);
