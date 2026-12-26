@@ -12,3 +12,13 @@ exceptions:
       needs cli_util ^0.4.1, so pub cannot resolve 2.6.0 until
       flutter_launcher_icons allows cli_util 0.6.
     blocked_by: "transitive:flutter_launcher_icons@0.14.4"
+
+  - ecosystem: gittag
+    package: design_system
+    pinned: "0.7.6"
+    latest_known: "0.7.6"
+    reason: >-
+      app/pubspec.yaml overrides design_system to 0.7.6, the one component set:
+      kuhy_credit 0.4.3, the newest tag, names design_system 0.7.4 exactly.
+      The override goes when kuhy_credit is released on 0.7.6. 2026-12-26.
+    blocked_by: "transitive:kuhy_credit@0.4.3"
