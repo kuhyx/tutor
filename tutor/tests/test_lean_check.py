@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -184,7 +185,14 @@ def test_compile_timeout_fails_visibly_and_cleans_up(
     or not (shutil.which("lake") or lean_check.LAKE.exists()),
     reason="no Lean + Mathlib toolchain on this machine",
 )
-def test_real_lean_compiles_a_proof_and_refuses_a_wrong_one() -> None:
+def test_real_lean_compiles_a_proof_and_refuses_a_wrong_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The sandbox moves HOME, and elan looks for its toolchains there: without
+    # this it downloaded all 3.3 GB again each run (OOM-killed, 2026-12-25).
+    if "ELAN_HOME" not in os.environ:
+        monkeypatch.setenv("ELAN_HOME", str(lean_check.LAKE.parents[1]))
     why = lean_check.check({"good": GOOD, "bad": BAD})
+    assert not (Path.home() / ".elan").exists()
     assert list(why) == ["bad"]
     assert "unsolved goals" in why["bad"]

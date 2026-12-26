@@ -101,6 +101,16 @@ def no_review_gate(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def own_id_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``ulid`` never goes back in time within a process, and tests mint ids
+    at a future ``T0``: without a clock of its own, a later test in the same
+    worker got ids dated ``T0`` for "now" (``test_teach``, 2026-12-26)."""
+    from tutor.curriculum import ids
+
+    monkeypatch.setattr(ids, "_MONO", [0, 0])
+
+
+@pytest.fixture(autouse=True)
 def serial_fanout(monkeypatch: pytest.MonkeyPatch) -> None:
     """Per-card model calls run one at a time, in card order: a scripted
     reply list is popped deterministically (``test_fanout`` runs them wide)."""
