@@ -14,7 +14,9 @@
 # dart_test.yaml: a second call on the same tree ends at once.
 #
 # Usage (from anywhere): app/tool/test_all.sh [--fresh]
-#   Prints "All tests passed" and exits 0. Exit 75 = no build slot, call again.
+#   Prints "All tests passed" and exits 0. Exit 75 = call again: no build slot,
+#   or the first half took so long that the second (about 17 s) would run into
+#   the 60 s cap.
 # Needs: fvm, sha256sum, ~/.claude/scripts/capped.sh. Without capped.sh every
 # test file compiles by itself: right, but 1-5 min.
 # ============================================================================
@@ -25,6 +27,7 @@ readonly APP_DIR
 readonly CAPPED="$HOME/.claude/scripts/capped.sh"
 readonly STATE="build/test_all"
 readonly QUEUED=75
+readonly START_REST_S="${TEST_ALL_START_REST_S:-38}" # start no second half later than this
 
 cd "$APP_DIR"
 mkdir -p "$STATE"
@@ -67,6 +70,10 @@ for dir in test/*/; do
     [[ "$dir" == test/ui/ || -z "$(find "$dir" -name '*_test.dart' -print -quit)" ]] || rest+=("${dir%/}")
 done
 run_part ui test/ui
+if ((SECONDS > START_REST_S)); then
+    echo "pending: ui passed in ${SECONDS} s and is remembered; run again for the rest"
+    exit "$QUEUED"
+fi
 run_part rest "${rest[@]}"
 fvm dart run tool/check_coverage.dart coverage/ui.info coverage/rest.info
 echo "$key" >"$STATE/green"
