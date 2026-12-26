@@ -93,5 +93,9 @@ void main() {
   test('host of a link', () {
     expect(hostOf('https://en.wikipedia.org/wiki/X'), 'en.wikipedia.org');
     expect(hostOf('nonsense'), 'nonsense');
+    expect(
+      hostOf('https://notes.tutor.invalid/phd-roadmap/docs-design-0a1b2c3d4e'),
+      'phd-roadmap/docs-design',
+    );
   });
 }

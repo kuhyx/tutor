@@ -252,8 +252,21 @@ CardMeasure measureCard({
   return CardMeasure(heights, codeOk: codeOk);
 }
 
-/// Host of [url] for a compact source link, or the url itself.
+/// Host of [url] for a compact source link, or the url itself. A note that
+/// another app's agent handed over (`tutor/teach.py`) is named instead:
+/// `phd-roadmap/docs-design`.
 String hostOf(String url) {
-  final host = Uri.tryParse(url)?.host ?? '';
+  final uri = Uri.tryParse(url);
+  final host = uri?.host ?? '';
+  if (host == 'notes.tutor.invalid') {
+    return uri!.path.substring(1).replaceFirst(RegExp(r'-[0-9a-f]{10}$'), '');
+  }
   return host.isEmpty ? url : host;
+}
+
+/// Whether [url] is a page a browser can show: https, and not one of the
+/// `.invalid` addresses that stand for text kept on the PC.
+bool isWebPage(String url) {
+  final uri = Uri.tryParse(url);
+  return uri != null && uri.isScheme('https') && !uri.host.endsWith('.invalid');
 }

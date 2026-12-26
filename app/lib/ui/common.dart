@@ -4,6 +4,7 @@ library;
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tutor/editor/card_rules.dart' show isWebPage;
 import 'package:tutor/ui/fit_pages.dart';
 import 'package:tutor/ui/layout.dart';
 import 'package:tutor/widgets/content_text.dart';
@@ -51,12 +52,12 @@ class PageList extends StatelessWidget {
 
 /// Opens [url] in the browser; https only (DOCS-contract §10).
 Future<void> openLink(String url) async {
-  final uri = Uri.tryParse(url);
-  if (uri == null || uri.scheme != 'https') return;
-  await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!isWebPage(url)) return;
+  await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 }
 
 /// A text link that opens [url]; [label] is content (a host, a licence).
+/// Plain text when no browser can show [url] ([isWebPage]).
 class LinkText extends StatelessWidget {
   /// Creates the link.
   const new(this.label, this.url, {super.key});
@@ -68,11 +69,13 @@ class LinkText extends StatelessWidget {
   final String url;
 
   @override
-  Widget build(BuildContext context) => TextButton(
-    onPressed: () => openLink(url),
-    child: ContentText(
-      label,
-      style: const TextStyle(decoration: TextDecoration.underline),
-    ),
-  );
+  Widget build(BuildContext context) => isWebPage(url)
+      ? TextButton(
+          onPressed: () => openLink(url),
+          child: ContentText(
+            label,
+            style: const TextStyle(decoration: TextDecoration.underline),
+          ),
+        )
+      : ContentText(label);
 }

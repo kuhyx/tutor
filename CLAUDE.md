@@ -29,6 +29,14 @@ Read README.md first. These are the invariants that are easy to break.
 - **Every card is checked against its source by code.** `excerpt` is verbatim
   text from `source`. Never hand-edit an excerpt to "make it pass".
 - **Ids are stable.** Session transcripts and the done-set key on card ids.
+- **Other apps embed `app/` as a package** (`package:tutor/tutor.dart`,
+  `TutorView`; the PhD app first). A host has no `firebase_local.dart`, no
+  Kotlin channels and no `main()` of ours, so only `main.dart` may import
+  `config/firebase_compiled.dart`, and a screen must work without the channels.
+  A host depends on a tag: changed something it shows? Tag it (`vX.Y.Z`) and
+  raise the ref in that app. Its agent makes the subject itself with
+  `python -m tutor teach` (`DOCS-embed.md`); that sends
+  requests to the live server and never drafts on its own.
 - **Names are `tutor`** (renamed from `automation_tutor` 2026-10-12): env vars
   `TUTOR_*`, data `~/.local/share/tutor`, logs `~/.local/state/tutor`,
   releases `~/.local/lib/tutor-live`, caches `~/.cache/tutor/`. The old
@@ -64,6 +72,7 @@ Read README.md first. These are the invariants that are easy to break.
 - commit flow: `git add`, then `git commit`. The pytest hook runs the tests of the change for a few seconds (`scripts/fit.sh`); a failure in that time fails the commit, and the nightly run (`scripts/nightly.sh`) runs all tests at 100% branch coverage. To run all here first: `.venv/bin/python scripts/pytest_stamp.py run` until it prints `stamp written` or `no stamp needed` (each call < 60 s; `--full` for the whole suite); the hook then passes at once for that staged tree
 - test-changed: `scripts/test_changed.sh`
 - redraft (every module's cards drafted again by Opus; README "Redraft"): `.venv/bin/python -m tutor redraft start` (backs up `subjects/`, queues one unit per module; the live server drains the queue and waits while a reply is in flight), `status` (75 = pending, 1 = a unit failed), `report` (prints the report path); a dry run on a copy: `start --data DIR`, then `drain --data DIR` as a `systemd-run --user` unit (it refuses the live data dir)
+- a subject for another app's agent: `~/src/tutor/.venv/bin/python -m tutor teach --app <app> --title <title> --goal "..." --note <file> --approve` (prints one JSON line; 75 = still drafting: again, 1 = failed)
 - code_runner (bubblewrap example runner, was kuhyx/utils): in-repo at `packages/code_runner`, editable via `scripts/setup_dev.sh`; its tests run in the same suite and coverage gate; system python: `packages/code_runner/install.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)

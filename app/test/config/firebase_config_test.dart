@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tutor/config/firebase_compiled.dart';
 import 'package:tutor/config/firebase_config.dart';
 
 void main() {
@@ -21,6 +22,6 @@ void main() {
       serverClientId: '',
     );
     expect(c.isComplete, isTrue);
-    expect(FirebaseConfig.compiled, isA<FirebaseConfig>());
+    expect(compiledConfig, isA<FirebaseConfig>());
   });
 }

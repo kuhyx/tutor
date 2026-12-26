@@ -1,12 +1,11 @@
-/// The Firebase identifiers this build talks to.
+/// The Firebase identifiers the sync layer talks to.
 ///
-/// The literal values live in the gitignored `firebase_local.dart`, written
-/// by `tool/write_firebase_config.dart` (see app/README.md). This repo is
-/// public, so the uid / API key never appear in source (DOCS-contract §10).
+/// This app's own values are in `firebase_compiled.dart`; an app that embeds
+/// the tutor (`package:tutor/tutor.dart`) brings its own. So nothing but
+/// `main.dart` may import that file: a host has no `firebase_local.dart`.
 library;
 
 import 'package:rtdb_relay/rtdb_relay.dart' show RelayFirebaseConfig;
-import 'package:tutor/config/firebase_local.dart' as local;
 
 /// The four identifiers the sync layer needs.
 class FirebaseConfig extends RelayFirebaseConfig {
@@ -18,13 +17,14 @@ class FirebaseConfig extends RelayFirebaseConfig {
     required super.serverClientId,
   });
 
-  /// The values compiled into this build.
-  static const FirebaseConfig compiled = FirebaseConfig(
-    apiKey: local.kFirebaseApiKey,
-    databaseUrl: local.kFirebaseDatabaseUrl,
-    syncUid: local.kFirebaseSyncUid,
-    serverClientId: local.kGoogleServerClientId,
-  );
+  /// The same identifiers, as an embedding app holds them.
+  new of(RelayFirebaseConfig host)
+    : this(
+        apiKey: host.apiKey,
+        databaseUrl: host.databaseUrl,
+        syncUid: host.syncUid,
+        serverClientId: host.serverClientId,
+      );
 
   /// Names of the identifiers that are empty in this build.
   List<String> get missing => [

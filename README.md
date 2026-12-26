@@ -163,6 +163,12 @@ The tutor looks up Wikipedia for a module that no link deals with.
 A joined subject keeps the links of each module in a new place.
 It keeps them in `subjects/<id>/pinned.json` (PC only), not in its text.
 
+### Your other apps can add a subject and show it
+
+The agent of such an app makes a subject without your help.
+The app then shows that subject as a page of its own.
+`DOCS-embed.md` gives the command and the code for both.
+
 ### Two models write the cards and lead the chat
 
 `tutor/tiers.py` sets two tiers of model.

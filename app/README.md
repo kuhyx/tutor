@@ -40,7 +40,10 @@ sign-in button that can never work. A placeholder build compiles and shows
 
 ## Layout
 
-- `lib/config/` build-time Firebase identifiers.
+- `lib/tutor.dart` holds `TutorView` for your other apps.
+  It shows one subject as a page (`../DOCS-embed.md`).
+- `lib/config/` holds the `Firebase` keys of this build.
+  Just `main.dart` loads `firebase_compiled.dart`.
 - `lib/sync/` Google sign-in, REST RTDB client (ETag writes), SSE streaming.
 - `lib/model/` typed, immutable contract records (§3/§4/§6, curriculum §1-§4).
 - `lib/relay/` request relay (§4); `lib/presence/` PC presence (§5).

@@ -38,6 +38,7 @@ class TutorApp extends StatelessWidget {
     this.initialRoute,
     this.zoom,
     this.frame,
+    this.host,
     super.key,
   });
 
@@ -58,9 +59,17 @@ class TutorApp extends StatelessWidget {
   /// its bar there. Null = the app alone.
   final Widget Function(Widget app)? frame;
 
+  /// Set while another app shows this one (`ui/tutor_view.dart`).
+  final TutorHost? host;
+
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Tutor', // the proper noun: window / tab title
+    // The proper noun: window / tab title. A host's window keeps its own.
+    title: host == null ? 'Tutor' : host!.title,
+    navigatorKey: host?.navigator,
+    navigatorObservers: [?host?.observer],
+    // Whether "back" still has a page to close is the host's to say.
+    onNavigationNotification: host == null ? null : (_) => false,
     localizationsDelegates: localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: textFreeTheme(buildLightTheme()),
@@ -70,7 +79,12 @@ class TutorApp extends StatelessWidget {
       child: frame?.call(UiScale(child: child!)) ?? UiScale(child: child!),
     ),
     home: config.isComplete
-        ? _Gate(open: open, initialRoute: initialRoute)
+        ? _Gate(
+            open: open,
+            initialRoute: initialRoute,
+            // Links to this app reach its own window, never a host's.
+            routes: host == null ? null : const Stream.empty(),
+          )
         : _Message(
             'This build has no Firebase identifiers '
             '(${config.missing.join(', ')}). Run '
@@ -79,11 +93,27 @@ class TutorApp extends StatelessWidget {
   );
 }
 
+/// What the app that shows this one lends it.
+class TutorHost {
+  /// Creates the link between the two apps.
+  const new({required this.navigator, required this.observer, this.title});
+
+  /// The tutor's own pages, so the host's back button can close them.
+  final GlobalKey<NavigatorState> navigator;
+
+  /// Hears each closed page of the tutor.
+  final NavigatorObserver observer;
+
+  /// The host's window title; null leaves the window's title alone.
+  final String? title;
+}
+
 class _Gate extends StatefulWidget {
-  const new({required this.open, this.initialRoute});
+  const new({required this.open, this.initialRoute, this.routes});
 
   final Future<TutorServices> Function() open;
   final String? initialRoute;
+  final Stream<String>? routes;
 
   @override
   State<_Gate> createState() => _GateState();
@@ -133,6 +163,7 @@ class _GateState extends State<_Gate> {
                   track: _track,
                   child: RouteInbox(
                     services: services,
+                    routes: widget.routes,
                     child: StartScreen(
                       services: services,
                       track: _track,

@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/login_mirror_startup.dart';
 import 'package:tutor/app/services.dart';
-import 'package:tutor/config/firebase_config.dart';
+import 'package:tutor/config/firebase_compiled.dart';
 import 'package:tutor/focus/android_checkin_notifier.dart';
 import 'package:tutor/focus/web_checkin.dart';
 import 'package:tutor/storage/kv_open.dart';
@@ -33,10 +33,10 @@ Future<void> main() async {
   joinWindows();
   runApp(
     TutorApp(
-      config: FirebaseConfig.compiled,
+      config: compiledConfig,
       open: () =>
           TutorServices.open(
-            FirebaseConfig.compiled,
+            compiledConfig,
             // The desktop (web) build adopts the PC's session from its server.
             wrapperBase: kIsWeb ? Uri.base : null,
             checkinNotifier: kIsWeb
