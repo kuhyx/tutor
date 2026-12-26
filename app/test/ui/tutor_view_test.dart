@@ -8,6 +8,7 @@ import 'package:tutor/app/services.dart';
 import 'package:tutor/tutor.dart';
 import 'package:tutor/ui/home_screen.dart';
 import 'package:tutor/ui/plan_screen.dart';
+import 'package:tutor/ui/session/session_screen.dart';
 import 'package:tutor/ui/tutor_view.dart' show loadCodeFont;
 
 import '../support/fake_stream.dart';
@@ -21,7 +22,10 @@ const _config = RelayFirebaseConfig(
 );
 
 /// A host app with one button that opens the tutor.
-Future<TutorServices> _openInHost(WidgetTester t) async {
+Future<TutorServices> _openInHost(
+  WidgetTester t, {
+  String subject = 'garden',
+}) async {
   final s = await fixtureServices(fixtureDb(), FakeStream());
   await s.auth.signInWithGoogle(tokenFetcher: () async => 'g');
   t.view
@@ -37,7 +41,7 @@ Future<TutorServices> _openInHost(WidgetTester t) async {
             MaterialPageRoute(
               builder: (_) => TutorView(
                 config: _config,
-                subject: 'garden',
+                subject: subject,
                 open: () async => s,
               ),
             ),
@@ -75,6 +79,17 @@ void main() {
     await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     _atHost();
+  });
+
+  testWidgets('a lesson of its subject starts from the plan', (t) async {
+    await _openInHost(t, subject: 'car');
+    await t.tap(find.bySemanticsLabel('Continue learning'));
+    await t.pumpAndSettle();
+    final lesson = t.widget<SessionScreen>(find.byType(SessionScreen));
+    expect(lesson.subject, 'car');
+    expect(lesson.resume, isTrue);
+    await _back(t);
+    expect(find.byType(PlanScreen), findsOneWidget);
   });
 
   testWidgets('the phone back button closes one tutor page at a time', (

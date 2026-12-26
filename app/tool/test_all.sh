@@ -1,12 +1,14 @@
 #!/bin/bash
 # ============================================================================
-# test_all.sh -- the full app suite and its coverage gate, in one call (~45 s).
+# test_all.sh -- the full app suite and its coverage gate, in one call.
 #
-# One `flutter test --coverage` of everything. The build wrapper behind
-# capped.sh reads app/dart_test.yaml ("one-bundle-coverage") and compiles all
-# test files as a few bundles, not one by one: 41 s for 264 files on
-# 2026-12-25. The 48 chunks this script ran before took ten minutes or more,
-# because each chunk compiled the app again.
+# Two `flutter test --coverage` jobs, one after the other: the screens
+# (test/ui) and everything else. The build wrapper behind capped.sh reads
+# app/dart_test.yaml ("one-bundle-coverage") and compiles each job's test
+# files as a few bundles, not one by one. One job of everything took 48 s,
+# and the 60 s cap, which also counts the wait for a build slot, killed it
+# four times in a row on 2026-12-26. A half that passed is remembered, so
+# after a kill only the other one runs again.
 #
 # A green tree is remembered by a hash of lib/, test/, tool/, pubspec.lock and
 # dart_test.yaml: a second call on the same tree ends at once.
@@ -26,7 +28,7 @@ readonly QUEUED=75
 
 cd "$APP_DIR"
 mkdir -p "$STATE"
-[[ "${1:-}" == "--fresh" ]] && rm -f "$STATE/green"
+[[ "${1:-}" == "--fresh" ]] && rm -f "$STATE"/*green
 
 # Everything a test result depends on.
 key="$(find lib test tool pubspec.lock dart_test.yaml -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)"
@@ -37,20 +39,35 @@ fi
 
 runner=()
 [[ -x "$CAPPED" ]] && runner=(env CAP_CPU_PCT=20 CAP_MEM=4G "$CAPPED")
-log="$STATE/run.log"
-rm -f coverage/lcov.info # an old one must not pass the gate for this run
-rc=0
-"${runner[@]}" fvm flutter test --no-pub --coverage --reporter=compact >"$log" 2>&1 || rc=$?
-if ((rc == QUEUED)) && ! grep -q 'Some tests failed' "$log"; then
-    echo "pending: no build slot yet; run again"
-    exit "$QUEUED"
-fi
-# A run that was killed can exit 0: trust only the reporter's last verdict.
-if ((rc != 0)) || ! grep -q 'All tests passed!' "$log"; then
-    tr '\r' '\n' <"$log" | grep -E '^\s*(Expected|Actual|Which)|\[E\]|Error:|Some tests failed|^Failing|TIME CAP' | tail -30 || true
-    echo "test_all: failed (rc=$rc); full log: $APP_DIR/$log" >&2
-    exit 1
-fi
-fvm dart run tool/check_coverage.dart coverage/lcov.info
+# run_part <name> <test path...>: one job; its coverage goes to coverage/<name>.info.
+run_part() {
+    local name="$1" rc=0
+    shift
+    local log="$STATE/$name.log" info="coverage/$name.info"
+    if [[ -f "$info" && -f "$STATE/$name.green" && "$(<"$STATE/$name.green")" == "$key" ]]; then
+        return 0
+    fi
+    rm -f "$info" # an old one must not pass the gate for this run
+    "${runner[@]}" fvm flutter test --no-pub --coverage --coverage-path="$info" --reporter=compact "$@" >"$log" 2>&1 || rc=$?
+    if ((rc == QUEUED)) && ! grep -q 'Some tests failed' "$log"; then
+        echo "pending: no build slot yet; run again"
+        exit "$QUEUED"
+    fi
+    # A run that was killed can exit 0: trust only the reporter's last verdict.
+    if ((rc != 0)) || ! grep -q 'All tests passed!' "$log"; then
+        tr '\r' '\n' <"$log" | grep -E '^\s*(Expected|Actual|Which)|\[E\]|Error:|Some tests failed|^Failing|TIME CAP' | tail -30 || true
+        echo "test_all: $name failed (rc=$rc); full log: $APP_DIR/$log" >&2
+        exit 1
+    fi
+    echo "$key" >"$STATE/$name.green"
+}
+
+rest=()
+for dir in test/*/; do
+    [[ "$dir" == test/ui/ || -z "$(find "$dir" -name '*_test.dart' -print -quit)" ]] || rest+=("${dir%/}")
+done
+run_part ui test/ui
+run_part rest "${rest[@]}"
+fvm dart run tool/check_coverage.dart coverage/ui.info coverage/rest.info
 echo "$key" >"$STATE/green"
 echo "All tests passed (tree $key)"

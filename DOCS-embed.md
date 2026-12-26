@@ -25,7 +25,7 @@ It takes the `tutor` package from `app/` in this repo, at a tag:
   tutor:
     git:
       url: https://github.com/kuhyx/tutor
-      ref: v1.0.26
+      ref: v1.0.27
       path: app
 ```
 
@@ -41,4 +41,5 @@ Navigator.of(context).push<void>(
 
 `config` holds the `Firebase` keys that the other app has in its own build.
 The page has its own top bar, so the app adds no bar.
+The play button on the plan lets you learn the next part.
 The back button on the plan takes you to that app.

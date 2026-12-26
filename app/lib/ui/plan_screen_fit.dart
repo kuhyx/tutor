@@ -88,7 +88,28 @@ extension on _PlanScreenState {
       if (goalText(data.meta.goal) case final goal when goal.isNotEmpty)
         ContentText(goal),
       const SizedBox(height: AppSpacing.sm),
-      SubjectStatusIcon(data.meta.status),
+      // An active subject's play mark is the button that continues it: in a
+      // host app (TutorView) there is no Home to start a lesson from.
+      if (data.meta.status == SubjectStatus.active &&
+          data.plan != null &&
+          !_PlanScreenState._editing(data))
+        GlyphButton(
+          icon: SessionKind.resume.glyph,
+          semanticLabel: SessionKind.resume.semanticLabel,
+          tooltip: SessionKind.resume.word,
+          filled: true,
+          onPressed: () => openSession(
+            context,
+            widget.services,
+            entry: SessionEntry(
+              kind: SessionKind.resume,
+              subject: data.id,
+              resume: true,
+            ),
+          ),
+        )
+      else
+        SubjectStatusIcon(data.meta.status),
       RequestStatusLine(_runner),
     ];
   }
