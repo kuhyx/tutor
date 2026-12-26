@@ -85,7 +85,8 @@ extension on _PlanScreenState {
           semanticLabel: 'Could not refresh: ${_data.error}',
         ),
       ContentText(data.meta.title, style: text.headlineSmall),
-      if (data.meta.goal.isNotEmpty) ContentText(data.meta.goal),
+      if (goalText(data.meta.goal) case final goal when goal.isNotEmpty)
+        ContentText(goal),
       const SizedBox(height: AppSpacing.sm),
       SubjectStatusIcon(data.meta.status),
       RequestStatusLine(_runner),

@@ -270,3 +270,18 @@ bool isWebPage(String url) {
   final uri = Uri.tryParse(url);
   return uri != null && uri.isScheme('https') && !uri.host.endsWith('.invalid');
 }
+
+final RegExp _linkLine = RegExp(r'^\s*https?://\S+\s*$');
+
+/// A subject's goal as the plan shows it: its words, without the lines that
+/// only hold a link. The cards link their own source, and on a phone those
+/// lines pushed the modules off the screen (gpu-mvs, 2026-12-26). A goal of
+/// links alone keeps its web pages.
+String goalText(String goal) {
+  final lines = goal.split('\n');
+  final words = lines.where((line) => !_linkLine.hasMatch(line));
+  final text = words.join('\n').trim();
+  return text.isNotEmpty
+      ? text
+      : lines.where((line) => isWebPage(line.trim())).join('\n');
+}

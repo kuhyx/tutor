@@ -98,4 +98,16 @@ void main() {
       'phd-roadmap/docs-design',
     );
   });
+
+  test('the goal of a subject is shown without its link lines', () {
+    const note = 'https://notes.tutor.invalid/phd-roadmap/readme-0a1b2c3d4e';
+    const page = 'https://example.org/x';
+    expect(
+      goalText('gpu-mvs: teach me.\n\n$page\n\n$note'),
+      'gpu-mvs: teach me.',
+    );
+    expect(goalText('Taste: $page\nand why'), 'Taste: $page\nand why');
+    expect(goalText('$page\n$note'), page);
+    expect(goalText(''), '');
+  });
 }

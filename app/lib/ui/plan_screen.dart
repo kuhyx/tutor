@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
+import 'package:tutor/editor/card_rules.dart';
 import 'package:tutor/home/catalog.dart';
 import 'package:tutor/log/fsrs_fold.dart';
 import 'package:tutor/model/plan.dart';
