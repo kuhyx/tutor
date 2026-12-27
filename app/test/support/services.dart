@@ -13,6 +13,7 @@ import 'package:tutor/history/history.dart';
 import 'package:tutor/home/catalog.dart';
 import 'package:tutor/home/home_loader.dart';
 import 'package:tutor/log/event_log.dart';
+import 'package:tutor/phone/phone_mode.dart';
 import 'package:tutor/presence/client_beacon.dart';
 import 'package:tutor/presence/presence_watcher.dart';
 import 'package:tutor/relay/request_relay.dart';
@@ -44,6 +45,7 @@ TutorServices services(
   String uid = 'right',
   KvStore? kv,
   RtdbClient? client,
+  PhoneMode? phone,
 }) {
   final store = kv ?? MemoryKv();
   client ??= db.client();
@@ -95,5 +97,6 @@ TutorServices services(
     history: history,
     feedback: FeedbackSender(outbox: outbox, dev: testDev, ulid: ulid),
     outbox: outbox,
+    phone: phone,
   );
 }

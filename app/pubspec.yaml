@@ -69,6 +69,13 @@ dependencies:
   material_ui: 1.14.0
   # For requesting MANAGE_EXTERNAL_STORAGE (all-files access) on Android.
   permission_handler: 13.1.1
+  # The PC is unreachable: tutor's server runs on the phone, in claude-phone
+  # (lib/phone/, DOCS-contract-phone.md). Without that app nothing changes.
+  phone_claude:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: phone_claude-v0.1.1
+      path: phone_claude
   # The relay client (RTDB REST/SSE, e2e sealing, request hub, rev watcher,
   # passphrase gate, session): shared with other apps' PC relays.
   rtdb_relay:

@@ -142,7 +142,10 @@ RelayStatus statusOf(Object? node) {
     return RelayFailed(
       code: r.code,
       kind: kind,
-      text: blocked?.text() ?? kindText(kind, r.code),
+      text:
+          blocked?.text() ??
+          phoneRefusalText(r.code, result['reason']) ??
+          kindText(kind, r.code),
       blocked: blocked,
       retry: r.retry,
       unavailable: r.code == claudeUnavailable
@@ -267,24 +270,32 @@ class RequestRelay {
   }
 
   /// Follows `requests/{rid}` until a result; emits each distinct status.
-  Stream<RelayStatus> watch(String rid) async* {
+  /// Not `async*`: its cancel would wait for the next change of the node,
+  /// which never comes once the request is gone.
+  Stream<RelayStatus> watch(String rid) {
     String? last;
-    await for (final node in _hub.watch(rid)) {
-      RelayStatus status;
-      try {
-        status = statusOf(node);
-      } on FormatException {
-        // RTDB content is untrusted: a malformed claim/result ends the
-        // follow loudly instead of spinning on "queued" forever.
-        status = const RelayFailed(code: null, text: unreadableText);
-      }
-      final key = _describe(status);
-      if (key != last) {
-        last = key;
-        yield status;
-      }
-      if (status is RelayDone || status is RelayFailed) return;
-    }
+    return _hub
+        .watch(rid)
+        .transform(
+          StreamTransformer.fromHandlers(
+            handleData: (node, out) {
+              RelayStatus status;
+              try {
+                status = statusOf(node);
+              } on FormatException {
+                // RTDB content is untrusted: a malformed claim/result ends
+                // the follow loudly instead of spinning on "queued" forever.
+                status = const RelayFailed(code: null, text: unreadableText);
+              }
+              final key = _describe(status);
+              if (key != last) {
+                last = key;
+                out.add(status);
+              }
+              if (status is RelayDone || status is RelayFailed) out.close();
+            },
+          ),
+        );
   }
 
   static String _describe(RelayStatus s) => switch (s) {

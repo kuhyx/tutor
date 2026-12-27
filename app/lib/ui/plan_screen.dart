@@ -20,6 +20,7 @@ import 'package:tutor/progress/card_progress.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/session/session_entry.dart';
+import 'package:tutor/site_app.dart';
 import 'package:tutor/ui/code_glyphs.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/learn_bits.dart';
@@ -38,7 +39,6 @@ import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/icon_field.dart';
 import 'package:tutor/widgets/spoken_label.dart';
-import 'package:tutor/site_app.dart';
 
 part 'plan_screen_fit.dart';
 

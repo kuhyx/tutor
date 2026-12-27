@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/model/stats.dart';
+import 'package:tutor/phone/phone_line.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/session/answers.dart';
@@ -217,6 +218,7 @@ class _SessionChatState extends State<SessionChat> {
               compact: widget.keyboard,
             ),
           PcOfflineBanner(widget.services.presence.state),
+          if (widget.services.phone case final phone?) PhoneLine(phone),
           Expanded(
             child: typing
                 ? LastMessage(last.message)

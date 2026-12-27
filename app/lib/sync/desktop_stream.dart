@@ -27,6 +27,10 @@ class LocalMirrorClient extends RtdbClient {
         httpClient: remote.httpClient,
       );
 
+  /// The same on [base] through [httpClient] (the phone server's bearer).
+  new on(this.base, {required RtdbClient remote, required super.httpClient})
+    : super(databaseUrl: base.toString(), idToken: remote.idToken);
+
   /// The page's own server.
   final Uri base;
 

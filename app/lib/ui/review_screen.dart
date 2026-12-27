@@ -18,6 +18,7 @@ import 'package:tutor/drill/anki_sync.dart';
 import 'package:tutor/drill/drill_models.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/model/request_body.dart';
+import 'package:tutor/phone/phone_line.dart';
 import 'package:tutor/progress/card_progress.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
@@ -184,10 +185,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
   Widget build(BuildContext context) {
     final compact = isCompact(context);
     final body = widget.drill
-        ? DrillView(
-            services: widget.services,
-            unavailable: widget.unavailable,
-            anki: widget.anki,
+        ? underPhoneLine(
+            widget.services.phone,
+            DrillView(
+              services: widget.services,
+              unavailable: widget.unavailable,
+              anki: widget.anki,
+            ),
           )
         : _review();
     return StatusBarHidden(

@@ -41,7 +41,9 @@ if [[ -f "$STATE/green" && "$(<"$STATE/green")" == "$key" ]]; then
 fi
 
 runner=()
-[[ -x "$CAPPED" ]] && runner=(env CAP_CPU_PCT=20 CAP_MEM=4G "$CAPPED")
+# TODOIMPL_BUILD_CAP: the build queue's wait counts against the 60 s, and a slot taken after 40 s of it
+# left the run 20 s and a kill. Give up after 8 s instead (exit 75, the place is kept).
+[[ -x "$CAPPED" ]] && runner=(env CAP_CPU_PCT=20 CAP_MEM=4G "TODOIMPL_BUILD_CAP=${TEST_ALL_QUEUE_WAIT_S:-8}" "$CAPPED")
 # run_part <name> <test path...>: one job; its coverage goes to coverage/<name>.info.
 run_part() {
     local name="$1" rc=0

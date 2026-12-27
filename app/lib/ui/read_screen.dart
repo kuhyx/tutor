@@ -14,6 +14,7 @@ import 'package:tutor/app/services.dart';
 import 'package:tutor/drill/drill_models.dart';
 import 'package:tutor/drill/read_models.dart';
 import 'package:tutor/drill/read_session.dart';
+import 'package:tutor/phone/phone_line.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/ui/code_glyphs.dart';
 import 'package:tutor/ui/common.dart';
@@ -75,23 +76,26 @@ class _ReadScreenState extends State<ReadScreen> {
     listenable: _run,
     builder: (context, _) => Scaffold(
       appBar: AppBar(actions: [..._outage(), ..._freeChat()]),
-      body: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.space): _run.flip,
-          const SingleActivator(LogicalKeyboardKey.enter): _run.flip,
-          const SingleActivator(LogicalKeyboardKey.digit1): () =>
-              _rate(ReadRating.again),
-          const SingleActivator(LogicalKeyboardKey.digit2): () =>
-              _rate(ReadRating.gotIt),
-        },
-        child: Focus(
-          autofocus: true,
-          child: Column(
-            children: [
-              Expanded(child: PageList(children: _children())),
-              if (_run.prompt != null && _run.flipped && !_failed)
-                ReadRateBar(onRate: _busy ? null : _rate),
-            ],
+      body: underPhoneLine(
+        widget.services.phone,
+        CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.space): _run.flip,
+            const SingleActivator(LogicalKeyboardKey.enter): _run.flip,
+            const SingleActivator(LogicalKeyboardKey.digit1): () =>
+                _rate(ReadRating.again),
+            const SingleActivator(LogicalKeyboardKey.digit2): () =>
+                _rate(ReadRating.gotIt),
+          },
+          child: Focus(
+            autofocus: true,
+            child: Column(
+              children: [
+                Expanded(child: PageList(children: _children())),
+                if (_run.prompt != null && _run.flipped && !_failed)
+                  ReadRateBar(onRate: _busy ? null : _rate),
+              ],
+            ),
           ),
         ),
       ),

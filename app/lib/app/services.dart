@@ -1,8 +1,12 @@
 /// Wiring: one instance of each logic service per app run.
 library;
 
-import 'package:crdt_sync/crdt_sync.dart' show FirebaseCredentialStore;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:async';
+
+import 'package:crdt_sync/crdt_sync.dart'
+    show E2eReady, FirebaseCredentialStore, syncNamespace;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugPrint, defaultTargetPlatform, kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:tutor/config/firebase_config.dart';
 import 'package:tutor/feedback/feedback_sender.dart';
@@ -16,6 +20,11 @@ import 'package:tutor/history/history.dart';
 import 'package:tutor/home/catalog.dart';
 import 'package:tutor/home/home_loader.dart';
 import 'package:tutor/log/event_log.dart';
+import 'package:tutor/phone/phone_mode.dart';
+import 'package:tutor/phone/phone_relay.dart';
+import 'package:tutor/phone/phone_server.dart';
+import 'package:tutor/phone/phone_sessions.dart';
+import 'package:tutor/phone/phone_stream.dart';
 import 'package:tutor/presence/client_beacon.dart';
 import 'package:tutor/presence/presence_watcher.dart';
 import 'package:tutor/relay/request_relay.dart';
@@ -56,6 +65,7 @@ class TutorServices {
     required this.outbox,
     this.checkinNotifier = const NoopCheckinNotifier(),
     this.recoverPassphrase,
+    this.phone,
   });
 
   /// Opens the platform stores and builds every service. Tests inject
@@ -89,36 +99,72 @@ class TutorServices {
               expectedUid: config.syncUid,
             ),
     );
+    // Phone mode: the Android app only; web and desktop are as before.
+    final onAndroid =
+        wrapperBase == null &&
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android;
+    final sends = onAndroid ? SendWatch(web) : null;
     final client = RtdbClient(
       databaseUrl: config.databaseUrl,
       idToken: auth.idToken,
-      httpClient: web,
+      httpClient: sends ?? web,
       // Fail closed: nothing reaches RTDB until [e2e] holds the key.
       sealRequired: true,
       // The e2e header, kept so a cold start offline still unlocks.
       kv: kvStore,
     );
     // The desktop page listens to the PC's own copy of what it writes.
-    final stream = wrapperBase != null && RequestRelay.isLoopback(wrapperBase)
+    final remote = wrapperBase != null && RequestRelay.isLoopback(wrapperBase)
         ? DesktopStream(
             client,
             RtdbStream(LocalMirrorClient(wrapperBase, client)),
           )
         : RtdbStream(client);
     final ulid = UlidGenerator();
+    late final TutorServices services;
+    final sessions = PhoneSessions(kvStore);
+    final phone = onAndroid
+        ? PhoneMode(
+            kv: kvStore,
+            login: () => services._phoneLogin(),
+            serve: (backend) => PhoneServer(
+              port: backend.port,
+              token: backend.token,
+              remote: client,
+              web: web,
+              dev: dev,
+              ulid: ulid,
+            ),
+          )
+        : null;
+    final stream = phone == null
+        ? remote
+        : PhoneStream(remote, phone, sessions);
     final events = EventLog(client: client, kv: kvStore, dev: dev, ulid: ulid);
     final history = HistoryRepo(client, kvStore);
     final outbox = PutOutbox(client, kvStore);
-    final relay = RequestRelay(
-      client: client,
-      stream: stream,
-      dev: dev,
-      ulid: ulid,
-      // The desktop page sends through the PC's own server (no RTDB socket).
-      local: wrapperBase,
-      localClient: web,
-    );
-    return TutorServices(
+    final relay = phone == null
+        ? RequestRelay(
+            client: client,
+            stream: remote,
+            dev: dev,
+            ulid: ulid,
+            // The desktop page sends through the PC's server (no RTDB socket).
+            local: wrapperBase,
+            localClient: web,
+          )
+        : PhoneRelay(
+            client: client,
+            stream: remote,
+            dev: dev,
+            ulid: ulid,
+            mode: phone,
+            sessions: sessions,
+            sends: sends,
+          );
+    services = TutorServices(
+      phone: phone,
       config: config,
       dev: dev,
       kv: kvStore,
@@ -126,7 +172,8 @@ class TutorServices {
       client: client,
       stream: stream,
       relay: relay,
-      presence: PresenceWatcher(stream),
+      // Always the PC's own beat: "offline" stays true while the phone answers.
+      presence: PresenceWatcher(remote),
       beacon: ClientBeacon(
         client: client,
         dev: dev,
@@ -149,6 +196,35 @@ class TutorServices {
       recoverPassphrase: wrapperBase == null
           ? null
           : () => fetchWrapperPassphrase(base: wrapperBase, client: web),
+    );
+    // Work the phone did and the PC has not got goes out now.
+    if (phone != null) {
+      unawaited((relay as PhoneRelay).resume());
+    }
+    return services;
+  }
+
+  /// The phone's server, in the Android app.
+  final PhoneMode? phone;
+
+  // What the phone's server gets; kept nowhere.
+  Future<PhoneLogin> _phoneLogin() async {
+    var token = '';
+    try {
+      token = await auth.idToken();
+    } on Object catch (error) {
+      // `on Object`: offline with an old token; the server syncs later.
+      debugPrint('phone: no id token (${error.runtimeType})');
+    }
+    if (e2e.last is! E2eReady) await e2e.unlock();
+    final state = e2e.last;
+    return PhoneLogin(
+      databaseUrl: config.databaseUrl,
+      idToken: token,
+      key: state is E2eReady ? state.store.key.bytes : null,
+      // `sandbox/slotN` in a test build, as for every other path.
+      // ignore: avoid_redundant_argument_values
+      namespace: syncNamespace,
     );
   }
 

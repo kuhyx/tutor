@@ -82,7 +82,7 @@ void main() {
       await t.pumpAndSettle();
       final report =
           getAt(db.root, 'tutor/v1-e2e/feedback')! as Map<Object?, Object?>;
-      final sent = report.values.single as Map;
+      final sent = report.values.single! as Map;
       expect(sent['msg'], 'm0005');
       expect(sent['session'], isNotEmpty);
     });

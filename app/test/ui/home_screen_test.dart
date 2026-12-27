@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phone_claude/testing.dart';
+import 'package:tutor/phone/phone_line.dart';
+import 'package:tutor/phone/phone_mode.dart';
 import 'package:tutor/storage/kv_store.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/editor_screen.dart';
@@ -159,6 +162,18 @@ void main() {
     expect(find.byType(FocusScreen), findsOneWidget);
     s.focus.dispose();
     await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a phone that serves is named above the home', (t) async {
+    final mode = PhoneMode(
+      kv: MemoryKv(),
+      claude: FakePhoneClaude(),
+      login: () => throw UnimplementedError(),
+      serve: (_) => throw UnimplementedError(),
+    )..side.value = PhoneSide.phone;
+    final s = services(fixtureDb(), FakeStream(), phone: mode);
+    await pumpScreen(t, HomeScreen(services: s, onSignedOut: () {}));
+    expect(find.text(phoneServesText), findsOneWidget);
   });
 
   testWidgets('the plain focus route does not start the timer', (t) async {

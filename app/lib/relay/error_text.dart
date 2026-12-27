@@ -46,6 +46,20 @@ const pcOfflineText = 'PC offline: replies wait; reviews still work';
 String headlineFor(String? code) =>
     _headlines[code] ?? 'The request failed${code == null ? '' : ' ($code)'}.';
 
+// The phone's own refusals, by (code, reason): what to do about each.
+const Map<(String, String), String> _phoneSentences = {
+  (claudeUnavailable, 'not_logged_in'):
+      'Claude on the phone is signed out: sign in inside Claude Phone.',
+  ('bad_request', 'needs_pc'):
+      'Only the PC can do this: try again when it is back on.',
+  ('not_live', 'handover'):
+      'This session went on on the PC: open it again when the PC is on.',
+};
+
+/// The sentence of a phone refusal, else null.
+String? phoneRefusalText(String? code, Object? reason) =>
+    reason is String ? _phoneSentences[(code, reason)] : null;
+
 /// The spoken sentence of [kind] (else of [code]): fixed, from the app.
 String kindText(String? kind, String? code) =>
     _kindSentences[kind] ?? headlineFor(code);

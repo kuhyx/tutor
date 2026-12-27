@@ -7,6 +7,7 @@ library;
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phone_claude/phone_claude.dart';
 import 'package:tutor/model/message.dart';
 import 'package:tutor/session/answers.dart';
 import 'package:tutor/ui/code_glyphs.dart';
@@ -57,6 +58,19 @@ class MessageTile extends StatefulWidget {
 
 class _MessageTileState extends State<MessageTile> {
   bool _thinking = debugThinkingOpen; // the trace shows under the text
+
+  // Under the text: who answered, when it was the phone.
+  Widget _signed(Message m, Widget body) => switch (m.by) {
+    'phone_claude' => _labelled(body, AnsweredBy.phoneClaude),
+    'phone_model' => _labelled(body, AnsweredBy.phoneModel),
+    _ => body,
+  };
+
+  Widget _labelled(Widget body, AnsweredBy by) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [body, AnsweredByLabel(by)],
+  );
 
   // Top right of a tutor bubble: flag, thinking head, low-effort face.
   Widget _glyphs(Message m) => Row(
@@ -211,14 +225,14 @@ class _MessageTileState extends State<MessageTile> {
                         label: m.lowEffort
                             ? 'Tutor (last reply was low effort)'
                             : 'Tutor',
-                        child: body,
+                        child: _signed(m, body),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     _glyphs(m),
                   ],
                 )
-              : body,
+              : _signed(m, body),
         ),
       ),
     );

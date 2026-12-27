@@ -68,6 +68,7 @@ class Message {
     this.rid,
     this.dev,
     this.cardId,
+    this.by,
   });
 
   /// Parses a message.
@@ -90,6 +91,7 @@ class Message {
     rid: strOr(j, 'rid'),
     dev: strOr(j, 'dev'),
     cardId: strOr(j, 'card_id'),
+    by: strOr(j, 'by'),
   );
 
   /// `tutor`, `learner` or `card`.
@@ -159,6 +161,9 @@ class Message {
   /// Card messages: card id.
   final String? cardId;
 
+  /// `phone_claude` or `phone_model` when the phone wrote it.
+  final String? by;
+
   /// Wire form.
   Json toJson() => compact({
     'role': role,
@@ -181,6 +186,7 @@ class Message {
     'rid': rid,
     'dev': dev,
     'card_id': cardId,
+    'by': by,
   });
 }
 

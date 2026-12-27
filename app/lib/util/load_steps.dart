@@ -39,6 +39,12 @@ enum LoadStep {
   /// Which account the PC serves.
   meta('Asking what the PC serves'),
 
+  /// claude-phone starts tutor's server (15 minutes the first time).
+  phoneStart('Starting the tutor on this phone...'),
+
+  /// The sign-in handed to the phone's server.
+  phoneLogin('Handing the sign-in to this phone...'),
+
   /// Which version of the lists the server has.
   revision('Asking for the newest version'),
 

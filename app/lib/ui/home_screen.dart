@@ -12,6 +12,7 @@ import 'package:tutor/home/home_loader.dart';
 import 'package:tutor/home/remote_bits.dart';
 import 'package:tutor/mock/mock_entry.dart';
 import 'package:tutor/model/request_body.dart';
+import 'package:tutor/phone/phone_line.dart';
 import 'package:tutor/presence/presence_watcher.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
@@ -229,47 +230,51 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ],
     ),
-    body: ListenableBuilder(
-      listenable: Listenable.merge([
-        _snapshot,
-        _archiver.hidden,
-        _showCompleted,
-      ]),
-      builder: (context, _) {
-        // A failed load shows an error cue (the loader already falls back
-        // to the cache when offline, so what is left is worth reading).
-        if (_snapshot.waiting) return StepCenter(_snapshot.track);
-        final error = _snapshot.error;
-        if (error != null) {
-          return Center(
-            child: CueChip(
-              kind: CueKind.error,
-              semanticLabel: 'Could not load: $error',
-            ),
+    body: underPhoneLine(
+      _s.phone,
+      ListenableBuilder(
+        listenable: Listenable.merge([
+          _snapshot,
+          _archiver.hidden,
+          _showCompleted,
+        ]),
+        builder: (context, _) {
+          // A failed load shows an error cue (the loader already falls back
+          // to the cache when offline, so what is left is worth reading).
+          if (_snapshot.waiting) return StepCenter(_snapshot.track);
+          final error = _snapshot.error;
+          if (error != null) {
+            return Center(
+              child: CueChip(
+                kind: CueKind.error,
+                semanticLabel: 'Could not load: $error',
+              ),
+            );
+          }
+          return HomeBody(
+            data: _snapshot.data,
+            presence: _presence.state,
+            runner: _runner,
+            onReview: () => _go(() => openReview(context, _s)),
+            onReviewRetained: () =>
+                _go(() => openReview(context, _s, retained: true)),
+            onDrill: () => _go(() => openReview(context, _s, drill: true)),
+            onReviewModule: (m) =>
+                _go(() => openReview(context, _s, module: m)),
+            onReviewSubject: (id, title) =>
+                openDueSheet(context, _s, _snapshot.data, id, title, go: _go),
+            onSession: (e) => _go(() => _start(e)),
+            onFreeChat: () => _go(() => openFreeChat(context, _s)),
+            onPlan: (id) => _go(() => openPlan(context, _s, id)),
+            onEdit: (id) => _go(() => openEditor(context, _s, subject: id)),
+            onPick: _pick,
+            onNewSubject: _newSubject,
+            onFinish: _finish,
+            archiver: _archiver,
+            showCompleted: _showCompleted,
           );
-        }
-        return HomeBody(
-          data: _snapshot.data,
-          presence: _presence.state,
-          runner: _runner,
-          onReview: () => _go(() => openReview(context, _s)),
-          onReviewRetained: () =>
-              _go(() => openReview(context, _s, retained: true)),
-          onDrill: () => _go(() => openReview(context, _s, drill: true)),
-          onReviewModule: (m) => _go(() => openReview(context, _s, module: m)),
-          onReviewSubject: (id, title) =>
-              openDueSheet(context, _s, _snapshot.data, id, title, go: _go),
-          onSession: (e) => _go(() => _start(e)),
-          onFreeChat: () => _go(() => openFreeChat(context, _s)),
-          onPlan: (id) => _go(() => openPlan(context, _s, id)),
-          onEdit: (id) => _go(() => openEditor(context, _s, subject: id)),
-          onPick: _pick,
-          onNewSubject: _newSubject,
-          onFinish: _finish,
-          archiver: _archiver,
-          showCompleted: _showCompleted,
-        );
-      },
+        },
+      ),
     ),
   );
 }
