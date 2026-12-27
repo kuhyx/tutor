@@ -20,6 +20,7 @@ every transcript once (``tutor.relay.cli``).
 ``python -m tutor forecast [--days N] [--sim ±N[@DAY]]``: own minutes the gate
 will ask on each coming day (``tutor.forecast``).
 ``python -m tutor peer``: the tutor of the other PC, on this one (``tutor.peer``).
+``python -m tutor phone``: phone mode (``tutor.phone``).
 ``python -m tutor signed-state export|absorb FILE``: signed rows between PCs.
 ``python -m tutor teach``: another app's agent makes a subject (``tutor.teach``).
 """
@@ -48,6 +49,7 @@ from tutor.curriculum import (
 )
 from tutor.curriculum.redraft import cli as redraft_cli
 from tutor.engine import Engine
+from tutor.phone import cli as phone_cli
 from tutor.postmortem import cli as postmortem_cli
 from tutor.postmortem import future as postmortem_future
 from tutor.relay import cli, mock_prebuild
@@ -77,6 +79,7 @@ TOOLS: Final[dict[str, ModuleType]] = {
     "backfill-local": local_backfill,
     "forecast": forecast,
     "peer": peer,
+    "phone": phone_cli,
     "signed-state": signed_state_cli,
     "teach": teach,
 }

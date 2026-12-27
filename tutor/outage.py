@@ -50,6 +50,7 @@ if TYPE_CHECKING:
 RATE_LIMIT: Final = "rate_limit"
 OVERLOADED: Final = "overloaded"
 NETWORK: Final = "network"
+NOT_LOGGED_IN: Final = "not_logged_in"  # phone mode only (``phone.reach``)
 _TOO_MANY: Final = 429
 _SERVER_ERRORS: Final = 500
 BILLING_ERROR: Final = "billing_error"
@@ -155,8 +156,20 @@ async def retrying[T](turn: Callable[[], Awaitable[T]]) -> T:
         raise record(err) from err
 
 
+# Phone mode's quick look before a CLI is spawned (``phone.reach``); raises when
+# Claude cannot be reached. ``None``, as on the PC: no look.
+probe: Callable[[float], None] | None = None
+
+
 def ensure_available(now: float) -> None:
     """Fail fast while a recorded window covers ``now``: no CLI is spawned."""
     window = unavailable.current(now)
     if window is not None:
         raise ClaudeUnavailableError(window.reason, window.end)
+    ensure_reachable(now)
+
+
+def ensure_reachable(now: float) -> None:
+    """Fail fast when :data:`probe` finds Claude out of reach."""
+    if probe is not None:
+        probe(now)

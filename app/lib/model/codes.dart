@@ -92,6 +92,15 @@ enum FailReason {
   /// Claude is unreachable.
   network,
 
+  /// Phone mode: the phone's Claude has no login.
+  notLoggedIn('not_logged_in'),
+
+  /// Phone mode: only the PC can do this.
+  needsPc('needs_pc'),
+
+  /// Phone mode: the session went on on the PC.
+  handover,
+
   /// Not in the contract (or missing).
   other;
 

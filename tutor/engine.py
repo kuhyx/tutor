@@ -197,6 +197,11 @@ class Engine(CardFlow, EditFlow, FollowUpFlow, Upkeep):
             await self._session.close()
             self._session = None
 
+    async def leave(self) -> None:
+        """Forget the live session without ending it (the phone hands it over)."""
+        await self.close()
+        self._conv = self.card = None
+
     def _prompt(self, card: cards_mod.Card, brief: struggle.Brief | None = None) -> str:
         """The subject's system prompt for ``card`` (``brief``: struggle help)."""
         return for_source(self.source, card, brief)

@@ -182,6 +182,15 @@ class CurriculumSync:
             self._sent.pop((subject, part), None)
         return True
 
+    def forget(self, subject: str) -> None:
+        """Drop what is remembered as published: the files were replaced.
+
+        The phone writes the PC's copy over its own, at whatever rev that has.
+        """
+        self._revs.pop(subject, None)
+        for part in _PARTS:
+            self._sent.pop((subject, part), None)
+
     async def sync(self) -> None:
         """Pull, fold, publish moved subjects, push own events, queue generation.
 

@@ -96,13 +96,20 @@ class Store:
         data.setdefault("repairs", {})[name] = _now()
         self._save(data)
 
+    def stamp(self) -> dict[str, Any]:
+        """More fields for every line; the phone sets its own (``phone.stamp``)."""
+        return {}
+
     def log(self, session_id: str, event: dict[str, Any]) -> None:
         """Append one event to the session transcript."""
         path = self.root / "sessions" / f"{session_id}.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as handle:
             handle.write(
-                json.dumps({"logged_at": _now(), **event}, ensure_ascii=False) + "\n"
+                json.dumps(
+                    {"logged_at": _now(), **self.stamp(), **event}, ensure_ascii=False
+                )
+                + "\n"
             )
 
     def _save(self, data: dict[str, Any]) -> None:

@@ -15,7 +15,13 @@ from typing import Final
 
 from claude_agent_sdk import ClaudeSDKError
 
-from tutor.outage import NETWORK, OVERLOADED, RATE_LIMIT, ClaudeUnavailableError
+from tutor.outage import (
+    NETWORK,
+    NOT_LOGGED_IN,
+    OVERLOADED,
+    RATE_LIMIT,
+    ClaudeUnavailableError,
+)
 from tutor.session import SessionError
 
 OTHER: Final = "other"
@@ -45,9 +51,15 @@ RELAY_CODE: Final = frozenset(
 UNAVAILABLE_REASON: Final = frozenset({RATE_LIMIT, OVERLOADED, NETWORK})
 # The coach could not fetch the problem: kuhy pastes its statement.
 PASTE_STATEMENT: Final = "paste_statement"
-# A failed result's ``reason``: ``paste_statement`` (``bad_request``) or the
-# outage's (``claude_unavailable``).
-FAIL_REASON: Final = frozenset({PASTE_STATEMENT, OTHER} | UNAVAILABLE_REASON)
+# Phone mode only (``tutor.phone``): what only the PC can do (``bad_request``),
+# and a session that went on on the PC (``not_live``).
+NEEDS_PC: Final = "needs_pc"
+HANDOVER: Final = "handover"
+# A failed result's ``reason``: ``paste_statement`` (``bad_request``), the
+# outage's (``claude_unavailable``) or phone mode's.
+FAIL_REASON: Final = frozenset(
+    {PASTE_STATEMENT, OTHER, NEEDS_PC, HANDOVER, NOT_LOGGED_IN} | UNAVAILABLE_REASON
+)
 # ``notice_kinds[i]`` names what ``notices[i]`` (a card edit) did.
 REMOVED: Final = "removed"
 ADDED: Final = "added"
@@ -81,6 +93,7 @@ _OUTAGE_KIND: Final = {
     RATE_LIMIT: CLAUDE_LIMIT,
     OVERLOADED: "claude_overloaded",
     NETWORK: "claude_network",
+    NOT_LOGGED_IN: "claude_network",  # drafted again once Claude is there
 }
 # The ``error_kind`` values of a Claude outage (``outage_retry`` drafts again).
 OUTAGE_KINDS: Final = frozenset(_OUTAGE_KIND.values())

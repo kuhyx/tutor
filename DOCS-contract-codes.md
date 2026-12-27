@@ -18,3 +18,11 @@ adding a value is a contract change. All additive: every sentence field stays.
 | session `clock` | `paused_reason` | `pause_reason`: the two fixed sentences (`clock.LOW_EFFORT`, `clock.STALLED`) |
 | claim | `phase` | `relay_phase`, the 5 phases in order; an unknown phase gets a neutral glyph |
 | `unavailable` / `claude_unavailable` | `reason` | `unavailable_reason` (`unavailable.REASONS`; a window with another reason is never read back) |
+
+## The phone adds three codes
+
+The phone server sends them in `fail_reason`:
+
+- `not_logged_in` (code `claude_unavailable`): the phone needs a sign in to Claude.
+- `needs_pc` (code `bad_request`): only the PC can do this.
+- `handover` (code `not_live`): the PC has this session now.

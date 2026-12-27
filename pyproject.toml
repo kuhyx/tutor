@@ -23,8 +23,8 @@ dependencies = [
     "earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.28.0#subdirectory=earned_time",
     "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.6#subdirectory=focus_project",
     "crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync",
-    "gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.18.3#subdirectory=gatelock",
-    "rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.3.1#subdirectory=rtdb_relay",
+    "gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.18.5#subdirectory=gatelock",
+    "rtdb-relay @ git+https://github.com/kuhyx/utils@rtdb-relay-v0.3.2#subdirectory=rtdb_relay",
     "sql-drills @ git+https://github.com/kuhyx/utils@sql-drills-v0.2.2#subdirectory=sql_drills",
     "httpx==0.29.0",
 ]

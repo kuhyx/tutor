@@ -82,7 +82,7 @@ class FallbackSession(TutorSession):
         text, by_claude = as_text(prompt), True
         try:
             outage.ensure_available(time.time())
-            reply = await super().ask_raw(self._caught_up(prompt), on_trace)
+            reply = await self._claude(self._caught_up(prompt), on_trace)
         except outage.ClaudeUnavailableError as err:
             _logger.warning("Claude unavailable (%s); the local model answers", err)
             reply, by_claude = await self._local(text, err), False
@@ -95,6 +95,10 @@ class FallbackSession(TutorSession):
         if by_claude:
             self._seen = len(self._history)
         return reply
+
+    async def _claude(self, prompt: Prompt, on_trace: Observer | None) -> Reply:
+        """Claude's own turn (the phone's session looks at its errors)."""
+        return await super().ask_raw(prompt, on_trace)
 
     def _caught_up(self, prompt: Prompt) -> Prompt:
         """``prompt`` led by the local turns Claude missed (the limit reset)."""

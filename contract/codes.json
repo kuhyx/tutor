@@ -19,7 +19,10 @@
     "worker_error"
   ],
   "fail_reason": [
+    "handover",
+    "needs_pc",
     "network",
+    "not_logged_in",
     "other",
     "overloaded",
     "paste_statement",

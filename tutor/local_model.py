@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING, Any, Final
 
 import httpx
 
+from tutor.phone import llama
+
 __all__ = ["ask", "chat", "httpx", "ready"]
 
 if TYPE_CHECKING:
@@ -52,6 +54,8 @@ def _post(payload: dict[str, Any]) -> dict[str, Any]:
 
 def ready() -> bool:
     """Whether Ollama answers and has :data:`MODEL` (a quick probe, no load)."""
+    if llama.address():  # phone mode
+        return llama.ready()
     try:
         response = httpx.get(url("/api/tags"), timeout=PROBE_S)
         response.raise_for_status()
@@ -69,6 +73,8 @@ def chat(
     post: Post = _post,
 ) -> dict[str, Any] | None:
     """The local model's structured answer to a conversation, or ``None``."""
+    if llama.address():  # phone mode
+        return llama.chat(system, messages, schema)
     payload = {
         "model": MODEL,
         "stream": False,

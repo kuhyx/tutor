@@ -266,6 +266,8 @@ class CardFlow:
             local = backend == weak_model.LOCAL  # never Claude's check
             finish(self.source, card.id, self.session_id, logged, local=local)
             message["card_done"] = True
+        if by := getattr(session, "by", ""):  # phone mode: Claude there, or its model
+            message["by"] = by
         conv.messages.append(message)
         event = {"type": "tutor", "turn": logged, "ui": message, "t": t}
         event["backend"] = backend  # claude, free or local (weak_model)

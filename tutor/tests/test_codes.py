@@ -40,9 +40,11 @@ def test_each_vocabulary_is_what_the_server_emits() -> None:
         "low_effort": clock.LOW_EFFORT,
         "stalled": clock.STALLED,
     }
-    # A failed result's ``reason``: the coach's paste prompt, or the outage's.
+    # A failed result's ``reason``: the coach's paste prompt, the outage's, or
+    # phone mode's three.
+    phone = {codes.NEEDS_PC, codes.HANDOVER, outage.NOT_LOGGED_IN}
     assert (
-        {codes.PASTE_STATEMENT, codes.OTHER} | unavailable.REASONS
+        {codes.PASTE_STATEMENT, codes.OTHER} | unavailable.REASONS | phone
     ) == codes.FAIL_REASON
     for vocab in (codes.FAIL_REASON, codes.NOTICE_KIND, codes.ERROR_KIND):
         assert codes.OTHER in vocab
@@ -54,6 +56,7 @@ def test_each_vocabulary_is_what_the_server_emits() -> None:
         (outage.ClaudeUnavailableError("rate_limit", 5), "claude_limit"),
         (outage.ClaudeUnavailableError("overloaded"), "claude_overloaded"),
         (outage.ClaudeUnavailableError("network"), "claude_network"),
+        (outage.ClaudeUnavailableError("not_logged_in"), "claude_network"),
         (SessionError("crashed"), "model_failed"),
         (ClaudeSDKError("cli died"), "model_failed"),
         (TimeoutError(), "model_failed"),

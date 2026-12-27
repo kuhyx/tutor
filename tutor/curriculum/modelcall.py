@@ -76,6 +76,7 @@ def _decode(text: str) -> object:
 async def _ask(
     system: str, prompt: str, schema: dict[str, Any], tier: Tier | None
 ) -> dict[str, Any]:
+    await asyncio.to_thread(outage.ensure_reachable, time.time())  # phone mode only
     made = options(system, schema, tier)
     session = TutorSession(made, tier.timeout if tier else TURN_TIMEOUT)
     try:

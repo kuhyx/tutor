@@ -43,6 +43,7 @@ _TUTOR_FLAGS: Final = (
     "notices",
     "notice_kinds",
     "trace",
+    "by",  # phone mode only (``phone.session``)
 )
 _logger = logging.getLogger(__name__)
 
