@@ -56,7 +56,7 @@ def test_each_vocabulary_is_what_the_server_emits() -> None:
         (outage.ClaudeUnavailableError("rate_limit", 5), "claude_limit"),
         (outage.ClaudeUnavailableError("overloaded"), "claude_overloaded"),
         (outage.ClaudeUnavailableError("network"), "claude_network"),
-        (outage.ClaudeUnavailableError("not_logged_in"), "claude_network"),
+        (outage.ClaudeUnavailableError("not_logged_in"), "claude_login"),
         (SessionError("crashed"), "model_failed"),
         (ClaudeSDKError("cli died"), "model_failed"),
         (TimeoutError(), "model_failed"),

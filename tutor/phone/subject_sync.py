@@ -27,6 +27,15 @@ if TYPE_CHECKING:
 STATE: Final = "phone_sync.json"
 _LATER: Final = "the subject is in use, its new copy waits for the next round"
 _FAILURES: Final = (*hooks.BASE_ERRORS, E2eLockedError, E2eWrongPassphraseError)
+
+
+def _code(err: BaseException) -> str:
+    """What ``/api/phone/status`` says of ``err``: never its text."""
+    if isinstance(err, E2eWrongPassphraseError):
+        return "wrong_passphrase"
+    return "locked" if isinstance(err, E2eLockedError) else "sync_failed"
+
+
 _logger = logging.getLogger(__name__)
 
 
@@ -41,6 +50,8 @@ class SubjectSync:
     def __init__(self, relay: PhoneRelay) -> None:
         """Read what was sent from ``relay``'s data dir."""
         self.relay = relay
+        self.failure: str | None = None  # of the round that runs
+        self.error: str | None = None  # of the last round that ended
         stored = read_json(self._root / STATE, {})
         self.state: dict[str, Any] = {
             "lines": {},
@@ -69,6 +80,7 @@ class SubjectSync:
             await step
         except _FAILURES as err:
             _logger.warning("phone sync, %s: %s: %s", name, type(err).__name__, err)
+            self.failure = _code(err)
             return False
         return True
 

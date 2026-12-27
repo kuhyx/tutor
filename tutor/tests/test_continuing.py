@@ -106,3 +106,16 @@ def test_engine_reports_nothing_to_continue(tmp_path: Path) -> None:
     asyncio.run(engine.start(subject="automation"))
     assert not asyncio.run(engine.continue_subject("car"))
     assert engine.source.subject == "automation"
+
+
+def test_the_phone_leaves_a_handed_over_session_to_the_pc(tmp_path: Path) -> None:
+    sid = "20261012-110000-bbbb"
+    _write(tmp_path, sid, "car", "c1")
+    path = tmp_path / "sessions" / f"{sid}.jsonl"
+    own = path.read_text(encoding="utf-8")
+    path.write_text(own + json.dumps({"type": "handover"}) + "\n", encoding="utf-8")
+    assert _pick(tmp_path, "car") == ""  # on the phone: no line says "phone"
+    events = [*(json.loads(x) for x in own.splitlines()), {"type": "handover"}]
+    taken = [{**e, "phone": "ph", "phone_n": n} for n, e in enumerate(events, 1)]
+    path.write_text("".join(json.dumps(e) + "\n" for e in taken), encoding="utf-8")
+    assert _pick(tmp_path, "car") == sid  # on the PC: it was given to it

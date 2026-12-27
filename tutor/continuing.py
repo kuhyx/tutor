@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 from tutor import history, resume
 from tutor.curriculum.deck_source import DEFAULT_SUBJECT
 from tutor.curriculum.source import transcript_subject
+from tutor.phone_credit import HANDOVER
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -42,7 +43,14 @@ def open_session(
             continue
         if state.phone and state.phone.teaching:
             return None  # the phone's to finish: its lines would be refused
+        if not state.phone and _handed_to_pc(path):
+            return None  # this is the phone, and the PC has the session now
         taught = done.get(state.conversation.card_id)
         is_open = taught is None or taught.get("session") == path.stem
         return None if state.conversation.stopped or not is_open else path
     return None
+
+
+def _handed_to_pc(path: Path) -> bool:
+    """Whether the transcript holds a ``handover`` line."""
+    return any(e.get("type") == HANDOVER for e in resume.read_events(path))

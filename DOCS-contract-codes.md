@@ -26,3 +26,5 @@ The phone server sends them in `fail_reason`:
 - `not_logged_in` (code `claude_unavailable`): the phone needs a sign in to Claude.
 - `needs_pc` (code `bad_request`): only the PC can do this.
 - `handover` (code `not_live`): the PC has this session now.
+
+The code `claude_login` tells you to sign in to Claude.

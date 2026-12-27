@@ -46,6 +46,8 @@ RULES: Final = """You are a patient tutor on a phone. Teach ONLY the card below.
 - First explain one step, then ask one short question about it.
 - When the learner understands, ask a final question that needs the card's
   answer in the learner's own words and set "is_check" to true.
+- Set "low_effort" to true when the learner's last message is filler or
+  nonsense that does not try to answer. An honest "I don't know" is not.
 - Never give away the answer to a question you ask."""
 GRADE: Final = """The learner's last message answers this check question:
 {question}
@@ -58,8 +60,9 @@ FORM: Final[dict[str, Any]] = {
         "message": _TEXT,
         "question": _TEXT,
         "is_check": {"type": "boolean"},
+        "low_effort": {"type": "boolean"},
     },
-    "required": ["message", "question", "is_check"],
+    "required": ["message", "question", "is_check", "low_effort"],
     "additionalProperties": False,
 }
 GRADING_FORM: Final[dict[str, Any]] = {
@@ -132,7 +135,7 @@ def full_turn(small: dict[str, Any], concept: str, *, graded: bool) -> dict[str,
     return {
         "message": str(small.get("message") or question),
         "questions": [question] if asks else [],
-        "low_effort": False,
+        "low_effort": small.get("low_effort") is True,
         "check": check if asks and small.get("is_check") is True else None,
         "check_result": verdict if graded else None,
         "images": [],

@@ -27,6 +27,7 @@ IconData errorKindIcon(ErrorKind kind) => switch (kind) {
   ErrorKind.claudeLimit => unavailableIcon(UnavailableReason.rateLimit),
   ErrorKind.claudeOverloaded => unavailableIcon(UnavailableReason.overloaded),
   ErrorKind.claudeNetwork => unavailableIcon(UnavailableReason.network),
+  ErrorKind.claudeLogin => Icons.login,
   ErrorKind.modelFailed => Icons.psychology_alt,
   ErrorKind.sourcesMissing => Icons.travel_explore,
   ErrorKind.tooFewCards => Icons.filter_alt_off_outlined,

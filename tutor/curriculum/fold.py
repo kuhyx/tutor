@@ -26,7 +26,9 @@
 10. ``subject_archive``/``subject_unarchive`` change no card here (the app
    skips them too): the PC masks archived subjects afterwards (:func:`without`);
 11. ``unchecked`` on a taught card marks it taught without Claude; ``checked``,
-   ``taught`` (re-teaching) and ``untaught`` clear the mark. An ``unchecked``
+   ``taught`` (re-teaching) and ``untaught`` clear the mark. A ``taught`` with
+  ``phone`` (by the phone alone) sets it, and no guard counts that card until
+  an event without ``phone`` checks or re-teaches it. An ``unchecked``
    on an untaught card does nothing.
 
 ``contract/fsrs_vectors.json`` (``fsrs_vectors.py``) pins the results.
@@ -89,6 +91,7 @@ class CardFold:
     new_at: list[int] = field(default_factory=list)  # taught while untaught
     app_good: bool = False  # a non-drill review >= Good since taught
     unchecked: bool = False  # taught without Claude, not checked yet (step 11)
+    phone: bool = False  # taught by the phone alone, not checked on the PC
 
     @property
     def taught(self) -> bool:
@@ -142,6 +145,10 @@ class Fold:
         """Ids of the subject's taught cards."""
         return {c for (s, c), f in self.cards.items() if s == subject and f.taught}
 
+    def pc_taught_ids(self, subject: str) -> set[str]:
+        """Taught cards a guard may count: not taught by the phone alone."""
+        return {c for c in self.taught_ids(subject) if not self.cards[subject, c].phone}
+
 
 def _review(
     state: CardFold, at: int, rating: int, *, drill: bool = False, rev: int = 1
@@ -166,13 +173,16 @@ def is_drill(event: dict[str, Any], worker_devs: set[str]) -> bool:
 
 def _teach(state: CardFold, event: dict[str, Any]) -> None:
     at = int(event["at"])
+    # A phone re-teaching what the PC taught takes nothing back.
+    phone = bool(event.get("phone")) and (state.taught_at is None or state.phone)
     if state.taught_at is None:
         state.new_at.append(at)
     state.taught_at, state.session = at, str(event.get("session", ""))
     state.memory, state.reviews = None, []
     _review(state, at, int(fsrs.Rating.Good))
     state.reviews, state.revs = [], []  # Good-at-taught is no recall
-    state.app_good = state.unchecked = False
+    state.app_good = False
+    state.phone = state.unchecked = phone  # the PC still has to check it
 
 
 def _duplicate(recent: list[dict[str, Any]], event: dict[str, Any]) -> bool:
@@ -223,8 +233,11 @@ def fold(events: Iterable[dict[str, Any]]) -> Fold:
         elif kind == "untaught":
             state.taught_at, state.memory, state.reviews = None, None, []
             state.revs, state.app_good, state.unchecked = [], False, False
+            state.phone = False
         elif kind in (UNCHECKED, CHECKED):
-            state.unchecked = kind == UNCHECKED and state.taught
+            if not event.get("phone"):  # the phone's check verifies nothing
+                state.unchecked = kind == UNCHECKED and state.taught
+                state.phone = state.phone and state.unchecked
         else:
             state.flag_revs.add(int(event["rev"]))
         out.kept.append(event)

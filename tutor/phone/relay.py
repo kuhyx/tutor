@@ -31,7 +31,8 @@ if TYPE_CHECKING:
     from tutor.relay.context import RequestContext
     from tutor.relay.phases import PhaseSink
 
-_PC_ONLY: Final = ("anki_", "focus_", "sql_", "lc_", "practice_", "rework_")
+# Drill picks would become paid minutes on the PC from the phone alone.
+_PC_ONLY: Final = ("anki_", "drill_", "focus_", "sql_", "lc_", "practice_", "rework_")
 PC_KINDS: Final = frozenset(
     k for k in protocol.KINDS if k.startswith(_PC_ONLY) or k == "mock"
 )
@@ -66,7 +67,7 @@ class PhoneServer(Server):
         if ctx.body.get("free"):
             msg = "Free-model chats need the PC: the phone does not offer them."
             raise RequestError(msg, code="bad_request", extra={"reason": NEEDS_PC})
-        if ctx.request.kind == "session_resume":
+        if ctx.request.kind in ("session_resume", "follow_up_open"):
             sid = str(ctx.body.get("session") or "")
             if handed_over(self.w.publisher.sessions_dir / f"{sid}.jsonl"):
                 msg = "This session goes on on the PC. Start a new one here."

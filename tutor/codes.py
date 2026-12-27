@@ -93,7 +93,7 @@ _OUTAGE_KIND: Final = {
     RATE_LIMIT: CLAUDE_LIMIT,
     OVERLOADED: "claude_overloaded",
     NETWORK: "claude_network",
-    NOT_LOGGED_IN: "claude_network",  # drafted again once Claude is there
+    NOT_LOGGED_IN: "claude_login",  # drafted again once Claude is there
 }
 # The ``error_kind`` values of a Claude outage (``outage_retry`` drafts again).
 OUTAGE_KINDS: Final = frozenset(_OUTAGE_KIND.values())

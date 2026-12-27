@@ -49,6 +49,7 @@
   "error_kind": [
     "bad_request",
     "claude_limit",
+    "claude_login",
     "claude_network",
     "claude_overloaded",
     "model_failed",

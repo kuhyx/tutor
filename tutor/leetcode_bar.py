@@ -84,7 +84,7 @@ def _counts(
     live = [
         cid for cid, rec in cards.items() if rec.module == module and not rec.suspended
     ]
-    done = ctx.fold().taught_ids(subject)
+    done = ctx.fold().pc_taught_ids(subject)
     return sum(cid in done for cid in live), len(live)
 
 

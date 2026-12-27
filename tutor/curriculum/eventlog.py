@@ -99,6 +99,8 @@ def _card_event(raw: dict[str, Any], head: dict[str, Any]) -> dict[str, Any]:
         event["src"] = src if src in UNCHECKED_SOURCES else READ
     elif kind == "taught" and isinstance(raw.get("session"), str):
         event["session"] = raw["session"]
+    if kind in ("taught", CHECKED) and raw.get("phone") is True:
+        event["phone"] = True  # the phone's own word: no guard counts it
     return event
 
 

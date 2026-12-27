@@ -59,6 +59,14 @@ def _lines(path: Path, start: int) -> list[tuple[object, int]]:
     return out
 
 
+def _upload(event: dict[str, Any]) -> dict[str, Any]:
+    """``event`` as sent: what says "learned" is marked as the phone's word."""
+    node = {k: v for k, v in event.items() if k not in {"dev", "eid"}}
+    if node["k"] in {"taught", "checked"}:
+        node["phone"] = True
+    return node
+
+
 class PhoneSync(SubjectSync):
     """The phone's side of ``phone/``; idle until a login arrives."""
 
@@ -101,8 +109,10 @@ class PhoneSync(SubjectSync):
                 old = self._stale.pop()
                 if self.client is None:  # else it is the caller's
                     await old.aclose()
+            self.failure = None
             db = await self._connect()
             if db is None:
+                self.error = self.failure
                 return False
             done = True
             for step in (
@@ -113,6 +123,7 @@ class PhoneSync(SubjectSync):
                 self._profile,
             ):
                 done = await self._guarded(step.__name__, step(db)) and done
+            self.error = self.failure
             if done:
                 self.state["synced_at"] = int(self.relay.w.now() * 1000)
                 self._save()
@@ -138,6 +149,8 @@ class PhoneSync(SubjectSync):
         events = sum(e["eid"] not in pushed for e in self._own_events())
         return {
             "synced_at": self.state["synced_at"],
+            "error": self.error,
+            "refused": sum(e.get("refused", 0) for e in sent.values()),
             "pending": {
                 "sessions": sessions,
                 "subjects": subjects,
@@ -159,7 +172,10 @@ class PhoneSync(SubjectSync):
 
     async def _connect(self) -> uplink.Uplink | None:
         login = self.login
-        if login is None or not login.usable(int(self.relay.w.now() * 1000)):
+        if login is None:
+            return None
+        if not login.usable(int(self.relay.w.now() * 1000)):
+            self.failure = "login_expired"
             return None
         if self._db is None:
 
@@ -180,10 +196,7 @@ class PhoneSync(SubjectSync):
         pushed = set(self.state["pushed"])
         waiting = [e for e in self._own_events() if e["eid"] not in pushed]
         for i in range(0, len(waiting), _CHUNK):
-            nodes = {
-                e["eid"]: {k: v for k, v in e.items() if k not in {"dev", "eid"}}
-                for e in waiting[i : i + _CHUNK]
-            }
+            nodes = {e["eid"]: _upload(e) for e in waiting[i : i + _CHUNK]}
             await db.patch(f"log/{own}", nodes)
             self.state["pushed"].extend(nodes)
             self._save()
@@ -228,7 +241,8 @@ class PhoneSync(SubjectSync):
                 continue
             taken = node_of(await db.get(f"phone/{dev}/taken/{sid}"))
             if taken.get("n", 0) >= entry["sent"]:
-                if taken.get("refused"):  # the PC did not take them: keep them
+                entry["refused"] = taken.get("refused", 0)
+                if entry["refused"]:  # the PC did not take them: keep them
                     _logger.warning("%s: the PC refused lines; they stay", sid)
                 else:
                     await db.delete(node)

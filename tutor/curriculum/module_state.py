@@ -171,7 +171,7 @@ def statuses(root: Path, subject: str) -> dict[str, Status]:
             continue
         found, card = out[rec.module], folded.card(subject, cid)
         found.live.append(cid)
-        if not card.taught:
+        if not card.taught or card.phone:  # the phone alone unlocks nothing
             found.untaught.append(cid)
         elif not card.reviews and card.flagged(rec.rev):
             found.flagged.append(cid)

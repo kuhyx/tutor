@@ -175,6 +175,9 @@ enum ErrorKind {
   /// Claude is unreachable.
   claudeNetwork('claude_network'),
 
+  /// Claude is not logged in.
+  claudeLogin('claude_login'),
+
   /// The model failed (bad answer, crash, timeout).
   modelFailed('model_failed'),
 
