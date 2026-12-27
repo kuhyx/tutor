@@ -5,3 +5,6 @@
 # Read by todoImplementer's build wrapper: a --coverage run compiles one file per part instead of one per test file
 # (277 s -> under 60 s).
 # buildlock: one-bundle-coverage
+# A test that hangs fails after 10 s. The default is 30 s: four hung tests held a build slot for 124 s
+# (2026-12-27). No test of the suite takes 2 s. `testWidgets` has a limit of its own.
+timeout: 10s

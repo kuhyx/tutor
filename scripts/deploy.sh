@@ -18,7 +18,6 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 readonly REPO
 readonly SNAP_ROOT="${XDG_CACHE_HOME:-$HOME/.cache}/tutor-deploy"
 readonly FIREBASE_LOCAL="app/lib/config/firebase_local.dart"
-readonly QUEUED=75  # what a build ends with while it still stands in the board's queue
 SNAP=""
 
 cleanup() {
@@ -48,24 +47,12 @@ make_snapshot() {
     echo "Deploying $(git -C "$SNAP" log --oneline -1 HEAD)"
 }
 
-# In a board session one call waits 40 s for a build slot, then ends with 75; the
-# same command from the same folder keeps its place. A rerun of this script makes
-# a new snapshot, so it went to the back of the queue each time (2026-12-24).
 build_web() {
-    local rc
-    while :; do
-        rc=0
-        (cd "$SNAP/app" && fvm flutter build web --release --no-pub -O1 --no-wasm-dry-run --no-source-maps --no-tree-shake-icons --base-href /app/) || rc=$?
-        ((rc == QUEUED)) || return "$rc"
-    done
+    "$SNAP/scripts/build_web.sh" "$SNAP/app"
 }
 
 warn_unshipped
 make_snapshot
-# Same JS as a plain `build web --release --base-href /app/`, minus work that
-# only costs time: pub get runs once as its own step (--no-pub), and the wasm
-# dry run (compiles wasm to a scratch dir, prints warnings, writes no output)
-# is off. Under machine load the plain build overran 60 s.
 "$SNAP/scripts/check_web_build_config.sh" --source-only "$SNAP/app"
 (cd "$SNAP/app" && fvm flutter pub get)
 build_web
