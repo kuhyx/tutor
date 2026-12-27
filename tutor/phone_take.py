@@ -157,9 +157,23 @@ def _append(path: Path, events: Iterable[dict[str, Any]]) -> None:
         os.fsync(handle.fileno())
 
 
+def _unpaid_note(line: object) -> bool:
+    """Whether ``line`` is the phone's own word that it could not pay a minute.
+
+    Every honest session of a minute has one (the phone has no ledger key). It
+    is kept aside for its number, but nothing of the lesson is lost with it.
+    """
+    return (
+        isinstance(line, dict)
+        and line.get("type") == "credit"
+        and line.get("recorded") is False
+    )
+
+
 def refused_count(sessions_dir: Path, sid: str, dev: str) -> int:
-    """How many of ``dev``'s lines of ``sid`` were kept aside."""
-    return len(_read(_refused_path(sessions_dir, sid, dev)))
+    """How many of ``dev``'s lines of ``sid`` were refused."""
+    rows = _read(_refused_path(sessions_dir, sid, dev))
+    return sum(not _unpaid_note(row.get("line")) for row in rows)
 
 
 def judged(
@@ -205,8 +219,14 @@ def judged(
     }
 
 
-def _report(sid: str, dev: str, aside: Path, refused: list[dict[str, Any]]) -> None:
-    """Say once per session that turns of it were not taken in."""
+def _set_aside(sid: str, dev: str, aside: Path, refused: list[dict[str, Any]]) -> None:
+    """Keep ``refused`` in ``aside``; say once per session that turns are missing."""
+    if lost := [r for r in refused if not _unpaid_note(r["line"])]:
+        _logger.warning(
+            "phone session %s: %d lines kept aside in %s (%s)",
+            *(sid, len(lost), aside, lost[0]["why"]),
+        )
+    _append(aside, refused)
     why = next(
         (
             r["why"]
@@ -262,12 +282,7 @@ def take(
                 cleaner.seen(fresh[-1])
         n += 1
     if refused:
-        _logger.warning(
-            "phone session %s: %d lines kept aside in %s (%s)",
-            *(sid, len(refused), aside, refused[0]["why"]),
-        )
-        _append(aside, refused)
-        _report(sid, dev, aside, refused)
+        _set_aside(sid, dev, aside, refused)
     if fresh:
         busy = judged(sessions_dir, sid, [*old, *fresh], now)
         _append(path, [*([busy] if busy else []), *fresh])

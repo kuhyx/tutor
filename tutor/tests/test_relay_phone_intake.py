@@ -261,6 +261,29 @@ def test_the_phone_is_told_how_many_lines_were_refused(tmp_path: Path) -> None:
     assert fake.get(taken) == {"n": len(lines) + 1, "refused": 2}
 
 
+def test_the_phones_note_of_an_unpaid_minute_is_no_refusal(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Counted, it would keep every honest lesson in the database for good."""
+    t0 = at(24, 10)
+    fake, eng = FakeRtdb(), make(tmp_path, FakeSession())
+    intake = PhoneIntake(wiring(fake, eng, lambda: t0 + 4000))
+    sid, lines = sid_at(t0, "bbbb"), talk(t0, 90, 90, end="stop")
+    note = {"type": "credit", "recorded": False, "error": "signing key unreadable"}
+    lines.insert(4, note)
+    upload(fake, sid, lines)
+    for _ in range(2):
+        asyncio.run(intake.sync())
+    taken = f"{ROOT}/phone/{DEV}/taken/{sid}"
+    assert fake.get(taken) == {"n": len(lines), "refused": 0}
+    assert paid() == 3  # by the PC, once
+    assert "kept aside" not in caplog.text
+    upload(fake, sid, [*lines, note | {"recorded": True}])  # no phone writes this
+    asyncio.run(intake.sync())
+    assert fake.get(taken) == {"n": len(lines) + 1, "refused": 1}
+    assert "1 lines kept aside" in caplog.text
+
+
 def test_a_done_card_the_phone_still_teaches_takes_no_follow_up(
     tmp_path: Path,
 ) -> None:
