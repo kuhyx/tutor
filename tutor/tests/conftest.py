@@ -124,7 +124,9 @@ def fault(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FaultRig:
     """Model faults land in ``tmp_path``; no real spool, no real notify-send."""
     notices: list[str] = []
     spool = tmp_path / "app-errors-spool"
-    monitor = model_fault.Monitor(spool=spool, notify=lambda: notices.append("toast"))
+    monitor = model_fault.Monitor(
+        spool=spool, notify=lambda: notices.append("toast"), stopping=lambda: False
+    )
     monkeypatch.setattr(model_fault, "MONITOR", monitor)
     return FaultRig(monitor, spool, notices)
 

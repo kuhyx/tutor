@@ -16,6 +16,8 @@ fix task) as app ``tutor``, repo ``kuhyx/tutor``:
 * **Any other model failure** (CLI died, error result, timeout, no start) is
   filed as :data:`ERROR_KIND`, with no toast. An API outage is not a fault
   (``ClaudeUnavailableError``: the app already shows it) and is never filed.
+  Nor is a CLI that ends while the PC shuts down or restarts
+  (:func:`pc_stopping`): systemd's SIGTERM killed it, not a bug.
 
 A scratch run — ``TUTOR_DATA`` (a data copy: tests, the E2E and slot
 harnesses) or ``ANTHROPIC_BASE_URL`` (the CLI talks to a stub or gateway, not
@@ -60,6 +62,7 @@ _TOAST_ICON: Final = "system-reboot"
 _TOAST_GLYPH: Final = "⟳"  # a pictogram summary: notify-send needs one
 _TOAST_TIMEOUT: Final = 10
 _DETAIL: Final = 120
+_STATE_TIMEOUT: Final = 2  # seconds; the answer takes about 2 ms
 _logger = logging.getLogger(__name__)
 
 
@@ -73,6 +76,28 @@ def live_process() -> bool:
     ``tutor/free_options.py``, not in the tutor's own ``os.environ``.
     """
     return not (os.environ.get("TUTOR_DATA") or os.environ.get("ANTHROPIC_BASE_URL"))
+
+
+def pc_stopping(
+    run: Callable[..., Any] = subprocess.run,
+    which: Callable[[str], str | None] = shutil.which,
+) -> bool:
+    """True while the PC shuts down or restarts; False when systemd cannot tell."""
+    binary = which("systemctl")
+    if binary is None:  # the phone, a container
+        return False
+    try:
+        done = run(
+            [binary, "is-system-running"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=_STATE_TIMEOUT,
+        )
+    except OSError, subprocess.SubprocessError:
+        _logger.warning("cannot tell whether the PC is stopping", exc_info=True)
+        return False
+    return bool(done.stdout.strip() == "stopping")
 
 
 class SandboxStartError(RuntimeError):
@@ -108,14 +133,15 @@ def _line(err: BaseException) -> str:
 class Monitor:
     """Files model faults; one toast and one sandbox entry per failure streak.
 
-    ``spool`` (None: the user's ``app-errors-spool``), ``notify`` and ``live``
-    are test seams: tests point them at a temp dir and recorders. With no
-    explicit ``spool``, a scratch run (``live()`` false) only logs.
+    ``spool`` (None: the user's ``app-errors-spool``), ``notify``, ``live`` and
+    ``stopping`` are test seams: tests point them at a temp dir and recorders.
+    With no explicit ``spool``, a scratch run (``live()`` false) only logs.
     """
 
     spool: Path | None = None
     notify: Callable[[], None] = send_toast
     live: Callable[[], bool] = live_process
+    stopping: Callable[[], bool] = pc_stopping
     _sandbox_down: bool = field(default=False, init=False)
     _reporter: Any = field(default=None, init=False, repr=False)
 
@@ -159,6 +185,9 @@ class Monitor:
         if backend_mode.free() and any(m in str(err) for m in SCHEMA_MARKS):
             # The free model's output, not a tutor fault (``free_schema``).
             _logger.warning("free schema failure not filed: %s", err)
+            return
+        if self.stopping():
+            _logger.warning("model fault not filed (the PC is stopping): %s", err)
             return
         self._report(ERROR_KIND, _line(err))
 
