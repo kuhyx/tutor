@@ -59,6 +59,30 @@ void main() {
     expect(rig.phoneRids.toSet(), {pending.rid});
   });
 
+  test('left during a withdraw that fails: the PC keeps it, no retry', () async {
+    final rig = Rig()
+      ..holdDelete = Completer<void>()
+      ..pcFails = ((method) => method == 'DELETE' ? _offline : null);
+    final pending = rig.relay.prepare(start());
+    final sub = rig.relay.resend(pending).listen((_) {});
+    await pause();
+    await rig.pcGone();
+    await pause();
+    await sub.cancel();
+    expect(rig.relay.inFlight.value, 1);
+    rig.holdDelete!.complete();
+    await pause(50);
+    expect(rig.relay.inFlight.value, 0);
+    final deletes = rig.pcCalls.where((c) => c.startsWith('DELETE')).length;
+    await pause(100);
+    expect(
+      rig.pcCalls.where((c) => c.startsWith('DELETE')),
+      hasLength(deletes),
+    );
+    expect(rig.phoneRequests, isEmpty);
+    expect(rig.queue, contains(pending.rid));
+  });
+
   test('unsure PUT without claude-phone: the request stays queued', () async {
     final rig = Rig()
       ..claude.error = const PhoneClaudeException(

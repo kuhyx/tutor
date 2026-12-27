@@ -54,6 +54,7 @@ def _serve(handler: type[BaseHTTPRequestHandler]) -> Iterator[int]:
         yield server.server_port
     finally:
         server.shutdown()
+        server.server_close()
 
 
 def _stub(mode: str, upstream: int) -> type[BaseHTTPRequestHandler]:
