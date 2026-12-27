@@ -91,6 +91,9 @@ class FollowUpFlow:
             if conv is None or not conv.card_done:
                 msg = "its card was not finished in that session; use Repeat"
                 raise ValueError(msg)
+            if state and state.phone and state.phone.teaching:
+                msg = "the phone still teaches that session; end it there first"
+                raise ValueError(msg)
             src = self._resume_source(path)
             if not any(c.id == conv.card_id for c in src.cards()):
                 msg = f"its card {conv.card_id} is gone from the deck"

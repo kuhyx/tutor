@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any, Final
 from tutor import history, phone_index, phone_subjects, phone_take
 from tutor.curriculum.ids import valid_id
 from tutor.phone.units import base_hash
-from tutor.relay import hooks
+from tutor.relay import e2e, hooks
 from tutor.relay.protocol import DEV
 
 if TYPE_CHECKING:
@@ -44,6 +44,25 @@ def _node(value: object) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+def _opened(sealer: e2e.Sealer, parts: list[str], node: object) -> object:
+    """``node`` with its sealed units opened; anything not sealed is dropped.
+
+    The plain client also returns unsealed nodes, which anyone who can write
+    the database (no passphrase) could have made.
+    """
+    kind = sealer.classify(parts).kind
+    if kind == "struct" and isinstance(node, dict):
+        out = {k: _opened(sealer, [*parts, k], v) for k, v in node.items()}
+        return {k: v for k, v in out.items() if v is not None}
+    path = "/".join(parts)
+    if kind == "unit" and isinstance(node, dict):
+        if isinstance(node.get(e2e.SEALED), str):
+            # Only the sealed part: fields beside it would override what it holds.
+            return sealer.open(path, {e2e.SEALED: node[e2e.SEALED]})
+    _logger.warning("phone node %s is not sealed, dropped", path)
+    return None
+
+
 class PhoneIntake:
     """The PC's side of ``phone/``; does nothing while that is empty."""
 
@@ -55,12 +74,19 @@ class PhoneIntake:
     async def sync(self) -> None:
         """One round: each phone's subjects, then its sessions, then what is due."""
         async with self._one:
-            tree = _node(await self.w.rtdb.get(ROOT))
+            tree = await self._read()
             for dev in sorted(d for d in tree if DEV.fullmatch(d)):
                 await self._subjects(dev, _node(tree[dev]))
                 await self._sessions(dev, _node(tree[dev]))
             self._due()
             await self._profile(_node(tree.get("profile")))
+
+    async def _read(self) -> dict[str, Any]:
+        sealer = self.w.rtdb.sealer
+        if sealer is None:  # locked: nothing can be trusted yet
+            return {}
+        raw = await self.w.rtdb.at(e2e.ROOT).get(ROOT)
+        return _node(_opened(sealer, [ROOT], raw)) if raw else {}
 
     async def before_resume(self, sid: str) -> None:
         """Take in first: the phone may just have handed ``sid`` over.
@@ -128,7 +154,10 @@ class PhoneIntake:
             have = phone_take.take(self._folder, sid, dev, lines, self.w.now())
             if have > int(_node(taken.get(sid)).get("n", 0)):
                 self._settle(sid, dev)
-                await self.w.rtdb.put(f"{ROOT}/{dev}/taken/{sid}", {"n": have})
+                out = phone_take.refused_count(self._folder, sid, dev)
+                await self.w.rtdb.put(
+                    f"{ROOT}/{dev}/taken/{sid}", {"n": have, "refused": out}
+                )
 
     def _due(self) -> None:
         for sid, entry in sorted(phone_index.read(self._folder).items()):

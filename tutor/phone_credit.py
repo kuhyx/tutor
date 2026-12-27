@@ -8,6 +8,9 @@ is paid twice, it adds a ``phone_busy`` event of its own::
 
     {"type": "phone_busy", "spans": [[from, to], ..], "settled": <t> | null}
 
+A line of the phone may carry ``void``: the part of the gap before it that the
+phone's monotonic clock does not show. It counts as busy too.
+
 * ``spans``: times that another session already counted. The replay takes the
   union over all such events off the clock (:class:`tutor.clock.EngagementClock`
   ``busy``), so units, part minutes and a handover to the PC all follow.
@@ -49,6 +52,11 @@ class PhoneMark:
     settled: float | None = None
 
     @property
+    def teaching(self) -> bool:
+        """Whether the phone may still send lines: the PC must not go on with it."""
+        return not (self.handed or self.over or self.own)
+
+    @property
     def blocked(self) -> list[tuple[float, float]]:
         """The times the replay must not count now: ``busy`` and what is held."""
         if self.settled is None:
@@ -66,6 +74,8 @@ def phone_mark(events: Iterable[dict[str, Any]]) -> PhoneMark | None:
             mark.lines = max(mark.lines, int(event["phone_n"]))
             mark.last_t = max(mark.last_t, float(event.get("t", 0.0)))
             mark.handed |= kind == HANDOVER
+            if void := event.get("void"):  # the wall clock jumped: not counted
+                mark.busy.append((float(void[0]), float(void[1])))
         elif kind == BUSY:
             mark = mark or PhoneMark(str(event.get("phone", "")))
             mark.busy += [(float(a), float(b)) for a, b in event.get("spans", [])]

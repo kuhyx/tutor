@@ -160,6 +160,18 @@ def _concepts(
     return out if len(out) > len(mine) else None
 
 
+def _status(meta: Meta, theirs: Meta) -> None:
+    """Take the phone's status where it cannot undo a choice made on the PC.
+
+    The phone sends no base for its meta, and the PC can change a status
+    alone: so it goes only forward (``review_only`` is never left).
+    """
+    forward = meta.status in {"drafting", "draft", "failed"}
+    if forward or (meta.status, theirs.status) == ("active", "completed"):
+        meta.status, meta.error = theirs.status, theirs.error
+        meta.error_kind = theirs.error_kind
+
+
 def _apply(
     store: SubjectStore, subject: str, sent: dict[str, Any], merge: _Merge
 ) -> int:
@@ -180,9 +192,9 @@ def _apply(
                 plan_json(change.plan)  # over the size limit: refuse it here
             if whole and not created:
                 theirs = Meta.from_json(_dict(sent.get("meta")))
+                # A PC change of either comes with a new plan, so none is lost.
                 meta.title, meta.goal = theirs.title, theirs.goal
-                meta.status, meta.error = theirs.status, theirs.error
-                meta.error_kind = theirs.error_kind
+                _status(meta, theirs)
         except _BAD as err:
             _logger.warning("phone plan of %s is not usable: %s", subject, err)
             change.plan = None

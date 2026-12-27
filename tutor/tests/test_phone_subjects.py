@@ -8,9 +8,11 @@ import copy
 import json
 from typing import TYPE_CHECKING, Any
 
+import pytest
+
 from tutor import feedback, phone_subjects
 from tutor.curriculum.records import CardRec, Plan
-from tutor.curriculum.subject_store import SubjectStore, plan_json
+from tutor.curriculum.subject_store import Change, SubjectStore, plan_json
 from tutor.phone.units import base_hash, card_core, plan_core
 from tutor.relay.e2e import ROOT
 from tutor.relay.phone_intake import PhoneIntake
@@ -219,3 +221,27 @@ def test_a_change_taken_again_changes_nothing(tmp_path: Path) -> None:
     before = (fronts(store), store.plan("coils"))
     assert not send(store, "u1", sent)["conflict"]
     assert (fronts(store), store.plan("coils")) == before
+
+
+@pytest.mark.parametrize(
+    ("here", "there", "kept"),
+    [
+        ("review_only", "completed", "review_only"),
+        ("completed", "active", "completed"),
+        ("active", "completed", "completed"),
+        ("draft", "active", "active"),
+    ],
+)
+def test_the_phones_meta_never_undoes_the_pcs(
+    tmp_path: Path, here: str, there: str, kept: str
+) -> None:
+    store = seeded(tmp_path)
+    meta = store.need_meta("coils")
+    meta.status = here
+    store.commit("coils", meta, Change())
+    old = plan(module("m1", status="ready"))
+    new = plan(module("m1", status="ready"), notes="more")
+    sent = change(meta=META | {"status": there}, plan=replan(old, new))
+    send(store, "u1", sent)
+    meta = store.need_meta("coils")
+    assert meta.status == kept

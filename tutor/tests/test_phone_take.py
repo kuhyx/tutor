@@ -41,7 +41,10 @@ def sid_at(t: float, tag: str) -> str:
 
 
 def talk(t0: float, *gaps: float, end: str = "", carry_in: float = 0.0) -> Lines:
-    """A session from ``t0``: each reply comes ``gap`` s after the tutor's message."""
+    """A session from ``t0``: each reply comes ``gap`` s after the tutor's message.
+
+    Its monotonic clock runs with the wall clock, as an untouched phone's does.
+    """
     out: Lines = [
         {"type": "start", "card": "c1", "t": t0, "carry_in": carry_in},
         {"type": "tutor", "t": t0, "turn": TURN},
@@ -53,7 +56,7 @@ def talk(t0: float, *gaps: float, end: str = "", carry_in: float = 0.0) -> Lines
         out.append({"type": "tutor", "t": t, "turn": TURN})
     if end:
         out.append({"type": end, "t": t})
-    return out
+    return [e | {"mono": e["t"], "boot": "b1"} for e in out]
 
 
 class World:

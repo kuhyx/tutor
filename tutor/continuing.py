@@ -40,6 +40,8 @@ def open_session(
         state = resume.replay(path)
         if state is None:
             continue
+        if state.phone and state.phone.teaching:
+            return None  # the phone's to finish: its lines would be refused
         taught = done.get(state.conversation.card_id)
         is_open = taught is None or taught.get("session") == path.stem
         return None if state.conversation.stopped or not is_open else path

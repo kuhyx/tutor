@@ -148,6 +148,8 @@ class Engine(CardFlow, EditFlow, FollowUpFlow, Upkeep):
         card = next((c for c in src.cards() if conv and c.id == conv.card_id), None)
         if state is None or conv is None or card is None or conv.stopped:
             return False
+        if state.phone and state.phone.teaching:
+            return False
         if phase_gate.refuses(src, card.id):  # C3: never taught now
             return False
         self.source, self.card, self._conv = src, card, conv

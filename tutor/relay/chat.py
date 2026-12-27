@@ -147,6 +147,9 @@ async def session_resume(ctx: RequestContext) -> dict[str, Any]:
     if conv.stopped:
         msg = "that session was stopped; use Repeat instead"
         raise RequestError(msg, code="not_live")
+    if replayed.phone and replayed.phone.teaching:
+        msg = "the phone still teaches that session; end it there first"
+        raise RequestError(msg, code="not_live")
     await engine.resume_session(path)
     return {"session": engine.session_id}
 

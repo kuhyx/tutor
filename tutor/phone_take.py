@@ -19,7 +19,7 @@ import os
 import time
 from typing import TYPE_CHECKING, Any, Final
 
-from tutor import history, phone_index, resume
+from tutor import feedback, history, phone_index, resume
 from tutor.clock import OUTAGE_CAP, SEND_GRACE, joined
 from tutor.phone_credit import BUSY, HANDOVER, phone_mark
 
@@ -35,11 +35,13 @@ MAX_LINE: Final = 200_000  # characters of one line's JSON
 _TIMED: Final = frozenset({"start", "learner", "tutor", "follow_up_open"})
 _NOTES: Final = frozenset(
     {"resume", "next_card", "stop", "card_done_manual", HANDOVER, "error"}
-    | {"image_check", "picture_guard", "preset", "prompt", "rate"}
+    | {"image_check", "picture_guard", "preset", "prompt", "rate", "card_done_rewrite"}
 )
 _PC_ONLY: Final = frozenset({"credit", BUSY})
 # A session last written longer ago than this has no answer window open now.
 _REACH: Final = OUTAGE_CAP + SEND_GRACE
+# A line is written a moment after its ``t``: this much over ``mono`` is no jump.
+SLACK: Final = 5.0
 _logger = logging.getLogger(__name__)
 
 
@@ -52,6 +54,7 @@ class _Cleaner:
     handed: bool = False
     at: float = 0.0  # the last timed event
     pending: float | None = None  # an unanswered learner message
+    mono: tuple[str, float] | None = None  # boot and monotonic s of ``at``
     foreign: str = ""  # why no line of this session may go in
     out: list[dict[str, Any]] = field(default_factory=list)
 
@@ -61,6 +64,7 @@ class _Cleaner:
         self.started |= kind == "start"
         self.handed |= kind == HANDOVER
         if kind in _TIMED:
+            self.mono = _mono(event)
             self.at = max(self.at, resume.event_time(event))
         if kind == "learner":
             self.pending = resume.event_time(event)
@@ -86,14 +90,40 @@ class _Cleaner:
             return "too long"
         return "" if line_time(line) is not None else "no time"
 
+    def _void(self, event: dict[str, Any]) -> list[float] | None:
+        """The end of the gap before ``event`` that the monotonic time lacks.
+
+        The whole gap, when either line has none or the phone started again.
+        """
+        if not self.at:
+            return None
+        now, before = _mono(event), self.mono
+        passed = 0.0
+        if now and before and now[0] == before[0]:
+            passed = max(now[1] - before[1], 0.0)
+        if event["t"] - self.at <= passed + SLACK:
+            return None
+        return [self.at + passed, event["t"]]
+
     def clean(self, line: dict[str, Any], n: int) -> dict[str, Any]:
         """``line`` as it goes in: marked, and with nothing the PC must decide."""
         event = {**line, "t": max(self.at, line_time(line) or 0.0)}
+        event.pop("void", None)
+        if line["type"] in _TIMED and (void := self._void(event)):
+            event["void"] = void
         if line["type"] == "start":
             event["carry_in"] = 0.0  # the PC pays part minutes (leftover)
         elif line["type"] == "resume":
             event["pending_at"] = self.pending
         return {**event, "phone": self.dev, "phone_n": n}
+
+
+def _mono(event: dict[str, Any]) -> tuple[str, float] | None:
+    """``event``'s boot id and monotonic seconds; ``None``: it lacks one."""
+    boot, mono = event.get("boot"), event.get("mono")
+    if not isinstance(boot, str) or not boot or not isinstance(mono, int | float):
+        return None
+    return (boot, float(mono)) if math.isfinite(mono) else None
 
 
 def line_time(line: object) -> float | None:
@@ -125,6 +155,11 @@ def _append(path: Path, events: Iterable[dict[str, Any]]) -> None:
             text = "\n" + text  # a line cut short by a crash
         handle.write(text.encode())
         os.fsync(handle.fileno())
+
+
+def refused_count(sessions_dir: Path, sid: str, dev: str) -> int:
+    """How many of ``dev``'s lines of ``sid`` were kept aside."""
+    return len(_read(_refused_path(sessions_dir, sid, dev)))
 
 
 def judged(
@@ -170,6 +205,31 @@ def judged(
     }
 
 
+def _report(sid: str, dev: str, aside: Path, refused: list[dict[str, Any]]) -> None:
+    """Say once per session that turns of it were not taken in."""
+    why = next(
+        (
+            r["why"]
+            for r in refused
+            if isinstance(r["line"], dict) and r["line"].get("type") in _TIMED
+        ),
+        None,
+    )
+    key = f"{sid}.{dev}"
+    if why is None or any(e.get("phone_session") == key for e in feedback.load()):
+        return
+    feedback.record(
+        {
+            "category": "other",
+            "text": (
+                f"Turns of the phone session {sid} were not taken in ({why}), "
+                f"so they are not paid. They are in {aside}."
+            ),
+            "phone_session": key,
+        }
+    )
+
+
 def take(
     sessions_dir: Path, sid: str, dev: str, lines: Mapping[int, Any], now: float
 ) -> int:
@@ -207,6 +267,7 @@ def take(
             *(sid, len(refused), aside, refused[0]["why"]),
         )
         _append(aside, refused)
+        _report(sid, dev, aside, refused)
     if fresh:
         busy = judged(sessions_dir, sid, [*old, *fresh], now)
         _append(path, [*([busy] if busy else []), *fresh])
