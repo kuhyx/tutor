@@ -64,7 +64,7 @@ class _TutorViewState extends State<TutorView> {
     },
     child: TutorApp(
       config: _config,
-      open: widget.open ?? () => _hostServices(_config),
+      open: widget.open ?? () => hostServices(_config),
       initialRoute: '/plan/${widget.subject}',
       host: TutorHost(
         navigator: _pages,
@@ -108,9 +108,10 @@ Future<void> loadCodeFont([AssetBundle? bundle]) async {
 // coverage:ignore-start
 Future<TutorServices>? _kept;
 
-// One bundle for the whole app run, as in main.dart: a second one would open
-// its own connections and send the queued writes twice.
-Future<TutorServices> _hostServices(FirebaseConfig config) async {
+/// The services of this host app: one bundle for the whole app run, as in
+/// main.dart. A second one would open its own connections and send the queued
+/// writes twice.
+Future<TutorServices> hostServices(FirebaseConfig config) async {
   try {
     return await (_kept ??= _openServices(config));
   } on Object {

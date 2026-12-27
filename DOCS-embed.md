@@ -25,7 +25,7 @@ It takes the `tutor` package from `app/` in this repo, at a tag:
   tutor:
     git:
       url: https://github.com/kuhyx/tutor
-      ref: v1.0.27
+      ref: v1.0.28
       path: app
 ```
 
@@ -43,3 +43,18 @@ Navigator.of(context).push<void>(
 The page has its own top bar, so the app adds no bar.
 The play button on the plan lets you learn the next part.
 The back button on the plan takes you to that app.
+
+The app can also show how much of the subject you know:
+
+```dart
+watchSubject(config: firebaseConfig, subject: 'gpu-mvs').listen((now) {
+  print('${now.learned} of ${now.modules}, all of it: ${now.done}');
+});
+```
+
+It gives the count at once and again after each change.
+Only the tutor sets this count.
+The tutor counts a part when you knew each of its cards.
+The app gets no count before you sign in.
+The tutor page asks you to sign in.
+The app must call `watchSubject` again when you leave that page.
