@@ -16,6 +16,12 @@ minutes only, so every card used to drop its part minute (kuhy, 2026-10-24:
   newest card can still accrue (its part minute seeds the next card), so it
   is left out; once a day is past, all its cards count.
 
+**Phone sessions** (:mod:`tutor.phone_credit`) were never seeded, and their
+lines come in parts, maybe days later. One that can still grow stays out of
+the sum and of the seeds (:func:`_open`); today's live PC card then hands back
+the part minute it was seeded with, since the closed cards may complete that
+minute without it. A day without phone sessions is summed as before.
+
 LeetCode minutes are never tutor time (kuhy, 2026-11-27): from
 :data:`LC_SPLIT_FROM` on, a card on a GATED subject seeds only from the day's
 other GATED cards, and the top-up counts only the other cards, so no
@@ -32,6 +38,7 @@ is banked for later days (:mod:`tutor.carry`). Only the live worker pays.
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
 import logging
 import re
 import threading
@@ -40,7 +47,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 import earned_time
 
-from tutor import history, resume
+from tutor import history, phone_index, resume
 from tutor.clock import MAX_UNITS, UNIT_SECONDS
 from tutor.credit import append_locked, local_day
 from tutor.curriculum.source import transcript_subject
@@ -54,6 +61,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from tutor.ledger_io import Paths
+    from tutor.phone_credit import PhoneMark
 
 # The first local day (``YYYYMMDD``) whose LeetCode cards stay out of tutor time.
 LC_SPLIT_FROM: Final = "20261123"
@@ -63,10 +71,19 @@ _PASS: Final = threading.Lock()
 _logger = logging.getLogger(__name__)
 
 
-def _cards(
-    sessions_dir: Path, day_prefix: str, *, gated: bool = False
-) -> list[tuple[float, int]]:
-    """``(active seconds, units)`` of the day's cards, oldest first.
+@dataclass(frozen=True, slots=True)
+class _Card:
+    """One session of the day: its clock's figures and where it was taught."""
+
+    sid: str
+    active: float
+    units: int
+    carry_in: float
+    phone: PhoneMark | None
+
+
+def _cards(sessions_dir: Path, day_prefix: str, *, gated: bool = False) -> list[_Card]:
+    """The day's cards, oldest first.
 
     ``gated``: the cards on a GATED (LeetCode) subject, else all the others.
     """
@@ -82,8 +99,29 @@ def _cards(
             continue
         clock = state.conversation.clock
         units = int(str(clock.snapshot()["blocks_earned"]))
-        out.append((clock.active_seconds, units))
+        out.append(
+            _Card(path.stem, clock.active_seconds, units, clock.carry_in, state.phone)
+        )
     return out
+
+
+def _open(card: _Card, sessions_dir: Path, *, live: bool) -> bool:
+    """Whether a phone session can still grow (``live``: its day is today).
+
+    Closed by a stop or a chosen next card, by a newer session of the same
+    phone (it sends them one after the other), or, once the PC has it
+    (handover), by the end of the day like every card of the PC.
+    """
+    mark = card.phone
+    if mark is None:
+        return False
+    if mark.settled is not None:
+        return True  # its held minutes may turn out to be counted elsewhere
+    if mark.over:
+        return False
+    if mark.handed:
+        return live
+    return card.sid >= phone_index.newest(sessions_dir, mark.dev)
 
 
 def seed(sessions_dir: Path, day_prefix: str, subject: str | None = None) -> float:
@@ -93,7 +131,7 @@ def seed(sessions_dir: Path, day_prefix: str, subject: str | None = None) -> flo
     never crosses between LeetCode time and tutor time.
     """
     cards = _cards(sessions_dir, day_prefix, gated=subject in GATED)
-    total = sum(active for active, _ in cards)
+    total = sum(c.active for c in cards if not _open(c, sessions_dir, live=True))
     return round(total % UNIT_SECONDS, 3)
 
 
@@ -103,9 +141,20 @@ def owed(sessions_dir: Path, day_prefix: str, *, live: bool) -> int:
     ``live``: the day is today, so its newest card (still accruing) is left out.
     """
     cards = _cards(sessions_dir, day_prefix)
-    closed = cards[:-1] if live else cards
-    whole = int(sum(active for active, _ in closed) // UNIT_SECONDS)
-    paid = sum(min(units, MAX_UNITS) for _, units in closed)
+    handed_back = 0.0
+    if any(c.phone for c in cards):
+        own = [c for c in cards if c.phone is None]
+        newest = own[-1:] if live else []
+        handed_back = sum(c.carry_in for c in newest)
+        closed = [
+            c
+            for c in cards
+            if c not in newest and not _open(c, sessions_dir, live=live)
+        ]
+    else:
+        closed = cards[:-1] if live else cards
+    whole = int((sum(c.active for c in closed) - handed_back) // UNIT_SECONDS)
+    paid = sum(min(c.units, MAX_UNITS) for c in closed)
     return max(0, whole - paid)
 
 

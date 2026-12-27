@@ -25,6 +25,7 @@ from tutor.clock import BlockReady, EngagementClock
 from tutor.conversation import Conversation
 from tutor.delivery import PHONE, learner_message
 from tutor.models import asked
+from tutor.phone_credit import PhoneMark, phone_mark
 from tutor.prompt import wrap_learner
 
 if TYPE_CHECKING:
@@ -44,15 +45,27 @@ class Replayed:
     # When the trailing learner message with no tutor reply after it was sent
     # (``None``: nothing in flight); a restart excuses only such a reply.
     pending_at: float | None = None
+    # Taught on the phone (``tutor.phone_credit``); ``None``: on this PC.
+    phone: PhoneMark | None = None
 
 
 def latest_today(sessions_dir: Path, day_prefix: str) -> Path | None:
-    """The newest transcript of a session started today (``YYYYMMDD`` prefix)."""
-    found = sorted(sessions_dir.glob(f"{day_prefix}-*.jsonl"))
-    return found[-1] if found else None
+    """The newest transcript of a session started today (``YYYYMMDD`` prefix).
+
+    One that the phone still teaches (no ``handover``) is not this PC's to go
+    on with, so it never hides the PC's own open card.
+    """
+    found = sorted(sessions_dir.glob(f"{day_prefix}-*.jsonl"), reverse=True)
+    return next((p for p in found if not on_phone(p)), None)
 
 
-def _events(path: Path) -> list[dict[str, Any]]:
+def on_phone(path: Path) -> bool:
+    """Whether ``path`` was taught on the phone and never handed to this PC."""
+    mark = phone_mark(read_events(path))
+    return mark is not None and not mark.handed
+
+
+def read_events(path: Path) -> list[dict[str, Any]]:
     events = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         try:
@@ -66,7 +79,7 @@ def _events(path: Path) -> list[dict[str, Any]]:
     return events
 
 
-def _time(event: dict[str, Any]) -> float:
+def event_time(event: dict[str, Any]) -> float:
     """The exact engine time if logged, else the (whole-second) log stamp."""
     if "t" in event:
         return float(event["t"])
@@ -94,11 +107,11 @@ def _replay_tutor(
 ) -> None:
     """One logged tutor turn, with the learner message it answered (if any)."""
     turn = event.get("turn") or {}
-    t = _time(event)
+    t = event_time(event)
     if pending is not None:
         text = str(pending.get("text", ""))
         low = bool(turn.get("low_effort"))
-        conv.clock.user_reply(_time(pending), text, low_effort=low)
+        conv.clock.user_reply(event_time(pending), text, low_effort=low)
         conv.messages.append(learner_message(text, pending.get("device")))
         conv.resumed.answered_id = str(pending.get("msg_id", ""))
     conv.clock.tutor_message(t)
@@ -127,9 +140,9 @@ def _replay_note(conv: Conversation, event: dict[str, Any]) -> None:
     if kind == "card_done_manual":
         conv.set_done(str(event.get("card", "")), done=bool(event.get("done")))
     elif kind == "resume" and "pending_at" in event:
-        conv.clock.server_restarted(_time(event), pending_at=event["pending_at"])
+        conv.clock.server_restarted(event_time(event), pending_at=event["pending_at"])
     elif kind == "resume":  # logged before 2026-10-20: every restart excused
-        conv.clock.excuse_restart(_time(event))
+        conv.clock.excuse_restart(event_time(event))
     elif kind == "credit":
         row = {k: v for k, v in event.items() if k not in {"type", "logged_at"}}
         conv.receipts.append(row)
@@ -141,14 +154,19 @@ def replay(path: Path) -> Replayed | None:
     Mirrors ``Engine._turn``/``_apply``. A learner message with no tutor reply
     after it is dropped: its request failed, and the page still holds the text.
     """
-    events = _events(path)
+    events = read_events(path)
     start = next((e for e in events if e.get("type") == "start"), None)
     if start is None:
         return None
+    phone = phone_mark(events)
     conv = Conversation(
         session_id=path.stem,
         card_id=str(start.get("card", "")),
-        clock=EngagementClock(_time(start), carry_in=float(start.get("carry_in", 0.0))),
+        clock=EngagementClock(
+            event_time(start),
+            carry_in=float(start.get("carry_in", 0.0)),
+            busy=phone.blocked if phone else (),
+        ),
     )
     pending: dict[str, Any] | None = None
     for event in events:
@@ -166,13 +184,13 @@ def replay(path: Path) -> Replayed | None:
             conv.stopped, pending = True, None
         elif kind == "follow_up_open":
             pending = None
-            conv.reopen(_time(event))
+            conv.reopen(event_time(event))
         else:
             _replay_note(conv, event)
     if not conv.messages:
         return None
-    pending_at = _time(pending) if pending is not None else None
-    return Replayed(conv, conv.clock.ready_blocks(), pending_at)
+    pending_at = event_time(pending) if pending is not None else None
+    return Replayed(conv, conv.clock.ready_blocks(), pending_at, phone)
 
 
 RESTARTED: Final = (

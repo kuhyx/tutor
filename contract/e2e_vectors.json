@@ -164,6 +164,30 @@
    "kind": "unit"
   },
   {
+   "path": "phone/profile",
+   "kind": "unit"
+  },
+  {
+   "path": "phone/0b6f2c1e-8f2a-4c1d-9e3b-7a5d4c3b2a10/sessions/20261227-101500-ab12/l00001",
+   "kind": "unit"
+  },
+  {
+   "path": "phone/0b6f2c1e-8f2a-4c1d-9e3b-7a5d4c3b2a10/subjects/plc/01J0000000000000000000000E",
+   "kind": "unit"
+  },
+  {
+   "path": "phone/0b6f2c1e-8f2a-4c1d-9e3b-7a5d4c3b2a10/taken/20261227-101500-ab12",
+   "kind": "unit"
+  },
+  {
+   "path": "phone/0b6f2c1e-8f2a-4c1d-9e3b-7a5d4c3b2a10/sessions",
+   "kind": "struct"
+  },
+  {
+   "path": "phone/0b6f2c1e-8f2a-4c1d-9e3b-7a5d4c3b2a10/other",
+   "kind": "unknown"
+  },
+  {
    "path": "migration/v1_copied_at",
    "kind": "clear"
   },

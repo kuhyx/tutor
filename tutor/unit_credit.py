@@ -26,6 +26,7 @@ what is actually paid, and so what still needs a row, is asked of the ledger
 from __future__ import annotations
 
 import logging
+import threading
 from typing import TYPE_CHECKING, Any, Final
 
 from tutor import clock, credit, focus_hook, ledger_pay
@@ -38,6 +39,9 @@ if TYPE_CHECKING:
     from tutor.clock import BlockReady
 
 LEGACY_BLOCK_MINUTES: Final = ledger_pay.LEGACY_MINUTES
+# "What is paid already" and the write are one step: the engine and the phone's
+# take-in may pay the same session, and overlapping rows have different ids.
+_PAYING: Final = threading.RLock()
 _logger = logging.getLogger(__name__)
 
 
@@ -96,18 +100,19 @@ def credit_units(
     """
     rows: list[dict[str, Any]] = []
     beat_at: float | None = None  # when the last recorded unit was earned
-    paid = credit.session_minutes(session_id)
-    for group in spans(u for u in units if u.block not in paid):
-        last = group[-1]
-        tag = taught(last) if callable(taught) else taught
-        receipt = credit.credit_span(
-            last, len(group), session_id, now=now, **(tag or {})
-        )
-        rows.append(credit_row(last, len(group), receipt))
-        if receipt.recorded:
-            beat_at = last.ended_at
-        if receipt.error == credit.DAILY_CAP_ERROR:
-            break
+    with _PAYING:
+        paid = credit.session_minutes(session_id)
+        for group in spans(u for u in units if u.block not in paid):
+            last = group[-1]
+            tag = taught(last) if callable(taught) else taught
+            receipt = credit.credit_span(
+                last, len(group), session_id, now=now, **(tag or {})
+            )
+            rows.append(credit_row(last, len(group), receipt))
+            if receipt.recorded:
+                beat_at = last.ended_at
+            if receipt.error == credit.DAILY_CAP_ERROR:
+                break
     if subject and any(r["recorded"] for r in rows):
         focus_hook.heartbeat(subject, now, clock.activity_time(now, beat_at))
     return rows

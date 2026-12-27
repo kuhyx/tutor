@@ -28,13 +28,15 @@ nothing else gates it (kuhy, 2026-10-10: 21 active minutes credited nothing
 because no check had passed). Checks are still tallied and reported on each
 unit (cumulative over the session) so adjudication can see a minute credited
 with none. The daily cap across sessions is the ledger's, not the clock's.
-``carry_in`` (:mod:`tutor.leftover`) counts toward units, not active. Pure.
+``carry_in`` (:mod:`tutor.leftover`) counts toward units, not active. Time in
+``busy`` (another session already counted it, :mod:`tutor.phone_credit`) earns
+nothing here. Pure.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from tutor.clock_events import (
     ACTIVITY_MAX_AGE,
@@ -44,6 +46,9 @@ from tutor.clock_events import (
     reply_time,
 )
 from tutor.filler import is_filler
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 # Re-exported from :mod:`tutor.clock_events`: callers import them from here.
 __all__ = [
@@ -76,6 +81,17 @@ LOW_EFFORT: Final = "low-effort reply"
 TUTOR_OVERDUE: Final = "tutor not responding"
 
 
+def joined(spans: Iterable[tuple[float, float]]) -> list[tuple[float, float]]:
+    """``spans`` as a sorted list in which no two overlap; empty ones dropped."""
+    out: list[tuple[float, float]] = []
+    for start, end in sorted(s for s in spans if s[1] > s[0]):
+        if out and start <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], end))
+        else:
+            out.append((start, end))
+    return out
+
+
 @dataclass(slots=True)
 class _Turn:
     """Where the conversation stands: what is awaiting an answer."""
@@ -97,9 +113,20 @@ class _Tally:
 class EngagementClock:
     """Accrues active seconds from chat events and releases a unit per minute."""
 
-    def __init__(self, now: float, *, carry_in: float = 0.0) -> None:
-        """Start at unix time ``now`` (earns nothing), ``carry_in`` s toward unit 1."""
+    def __init__(
+        self,
+        now: float,
+        *,
+        carry_in: float = 0.0,
+        busy: Iterable[tuple[float, float]] = (),
+    ) -> None:
+        """Start at unix time ``now`` (earns nothing), ``carry_in`` s toward unit 1.
+
+        ``busy``: ``(from, to)`` times that another session already counted.
+        """
         del now
+        self._busy = joined(busy)
+        self._counted: list[tuple[float, float]] = []
         self._carry_in = carry_in
         self._active = 0.0
         self._turn = _Turn()
@@ -113,10 +140,32 @@ class EngagementClock:
         """Seconds of engagement credited so far."""
         return self._active
 
+    @property
+    def carry_in(self) -> float:
+        """Seconds of earlier cards that count toward the first unit."""
+        return self._carry_in
+
+    @property
+    def counted(self) -> list[tuple[float, float]]:
+        """The ``(from, to)`` times that earned (without ``busy``), joined."""
+        return joined(self._counted)
+
+    def open_window(self, *, pending: bool) -> tuple[float, float] | None:
+        """``(from, until)``: time a reply still to come may earn; ``None``: none.
+
+        ``pending``: a learner message is waiting on the tutor (the clock
+        hears of it only with the answer), which a restart may excuse.
+        """
+        opened = self._turn.tutor_at
+        if opened is None:
+            return None
+        excused = pending or self._turn.restarted_at is not None
+        return opened, opened + (OUTAGE_CAP if excused else REPLY_TIMEOUT)
+
     def tutor_message(self, t: float) -> None:
         """The tutor finished a message at ``t`` (call once it is fully shown)."""
-        if self._turn.reply_at is not None:
-            self._accrue(min(t - self._turn.reply_at, GENERATION_CAP), t)
+        if (since := self._turn.reply_at) is not None:
+            self._accrue(min(t - since, GENERATION_CAP), since, t)
             self._turn.reply_at = None
         self._turn.tutor_at, self._turn.restarted_at = t, None
 
@@ -151,7 +200,7 @@ class EngagementClock:
         """The learner replied at ``t``; ``low_effort`` is the tutor's verdict."""
         if self._turn.tutor_at is None:
             return
-        gap, late = t - self._turn.tutor_at, self._late(t)
+        since, late = self._turn.tutor_at, self._late(t)
         self._turn.tutor_at = None
         if low_effort or is_filler(text, check_open=self._turn.check_open):
             self._paused_reason = LOW_EFFORT
@@ -162,7 +211,7 @@ class EngagementClock:
             self._paused_reason = STALLED
             return
         self._paused_reason = None
-        self._accrue(gap, t)
+        self._accrue(t - since, since, t)
 
     def check_posed(self, t: float) -> None:
         """The tutor posed a comprehension check at ``t``; bare yes/no now counts."""
@@ -213,10 +262,25 @@ class EngagementClock:
         since = self._turn.restarted_at or opened
         return t - since > REPLY_TIMEOUT or t - opened > OUTAGE_CAP
 
-    def _accrue(self, seconds: float, t: float) -> None:
-        """Add a non-negative gap, then see whether it completed a unit."""
-        self._active += max(0.0, seconds)
+    def _accrue(self, seconds: float, start: float, t: float) -> None:
+        """Count ``seconds`` from ``start`` (none if negative), then release units."""
+        if seconds > 0.0:
+            end = start + seconds
+            taken = sum(
+                max(0.0, min(end, to) - max(start, frm)) for frm, to in self._busy
+            )
+            self._active += max(0.0, seconds - taken)
+            self._counted += self._free(start, end)
         self._release(t)
+
+    def _free(self, start: float, end: float) -> list[tuple[float, float]]:
+        """The parts of ``start`` to ``end`` outside ``busy``."""
+        out, at = [], start
+        for frm, to in self._busy:
+            if to > at and frm < end:
+                out.append((at, frm))
+                at = to
+        return [*out, (at, end)]
 
     def _release(self, t: float) -> None:
         """Earn every unit whose time is in (a loop: a big accrual strands none)."""

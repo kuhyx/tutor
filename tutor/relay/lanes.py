@@ -23,7 +23,7 @@ from tutor.relay.protocol import CHAT, validate
 from tutor.relay.rtdb import SERVER_TIME, RtdbError
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Awaitable, Callable
 
     from tutor.relay.context import Wiring
     from tutor.relay.curriculum_sync import CurriculumSync
@@ -51,6 +51,8 @@ class Server:
         self.stale_busy: set[str] = set()
         # Requests the desktop page handed over directly (``local_send``).
         self.local: set[str] = set()
+        # Run before a ``session_resume`` (the worker's phone take-in).
+        self.before_resume: Callable[[str], Awaitable[None]] | None = None
 
     async def serve(self, rid: str, req: object, lane: str) -> dict[str, Any] | None:
         """Serve ``rid``; returns the result written (``None``: not ours to serve)."""
@@ -173,6 +175,8 @@ class Server:
     async def _call(self, ctx: RequestContext) -> dict[str, Any]:
         """Sync the curriculum, then run the handler (build: under its lock)."""
         await self.sync()
+        if ctx.request.kind == "session_resume" and self.before_resume:
+            await self.before_resume(str(ctx.body["session"]))
         handler = CHAT_HANDLERS.get(ctx.request.kind)
         if handler is not None:
             return await handler(ctx)

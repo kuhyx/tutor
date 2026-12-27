@@ -51,6 +51,10 @@ final RelayLayout kTutorLayout = RelayLayout(
     'subjects/*/concepts': {},
     'log/*/*': {},
     'feedback/*': {},
+    'phone/profile': {},
+    'phone/*/sessions/*/*': {},
+    'phone/*/subjects/*/*': {},
+    'phone/*/taken/*': {},
   },
 );
 

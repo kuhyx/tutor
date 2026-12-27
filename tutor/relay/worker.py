@@ -29,6 +29,7 @@ from tutor.relay.log_wake import LogWake
 from tutor.relay.phone_check import PhoneCheck
 from tutor.relay.postmortem_task import PostmortemWork
 from tutor.relay.pregen_task import PregenWork
+from tutor.relay.phone_intake import PhoneIntake
 from tutor.relay.presence import Presence
 from tutor.relay.projection import Publisher
 from tutor.relay.protocol import BUILD, CHAT
@@ -74,7 +75,9 @@ class Relay:
         self.w = Wiring(rtdb, engine, publisher, done, sink, device_id(root), now)
         self.curriculum = CurriculumSync(self.w)
         self.phone = PhoneCheck(self.w)
+        self.intake = PhoneIntake(self.w)
         self.server = Server(self.w, self.curriculum, self.phone.poke)
+        self.server.before_resume = self.intake.before_resume
         self.inbox = Inbox(self.w, self.server)
         self.presence = Presence(self.w, self.server.current)
         self.ready = asyncio.Event()
@@ -124,6 +127,9 @@ class Relay:
         # Another device's review syncs at once (the 60 s tick is the fallback).
         wake = LogWake(self.w.worker, self.curriculum.sync)
         self._spawn(wake.run(sse.listen(self.w.rtdb, "log")), "logwake")
+        self._spawn(self.intake.run(), "intake")
+        taught = LogWake(self.w.worker, self.intake.sync)
+        self._spawn(taught.run(sse.listen(self.w.rtdb, "phone")), "phonewake")
         self._spawn(self.inbox.tick(), "tick")
         self._spawn(self.inbox.lane(CHAT), "chat")
         self._spawn(self.inbox.lane(BUILD), "build")

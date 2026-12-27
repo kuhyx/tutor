@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 from tutor import backfill, leftover, repair, resume, unit_credit
 from tutor.clock import EngagementClock
 from tutor.conversation import Conversation
+from tutor.credit import DAILY_CAP_ERROR
 from tutor.curriculum import module_state, review_due
 from tutor.curriculum.deck_source import DEFAULT_SUBJECT
 from tutor.curriculum.source import transcript_start, transcript_subject
@@ -105,6 +106,20 @@ class Upkeep:
             self.store.log,
         )
         self._set_today(max(self.minutes_today, paid))
+
+    def pay_phone(self, sid: str) -> bool:
+        """Pay the unpaid minutes of ``sid``, taught on the phone, on any day.
+
+        ``False``: a write failed, so call it again; a full day is no failure.
+        """
+        state = resume.replay(self.store.root / "sessions" / f"{sid}.jsonl")
+        rows = self._credit(state.unrecorded, sid) if state else []
+        for row in rows:
+            self.store.log(sid, {"type": "credit", **row})
+        if sid[:8] == time.strftime("%Y%m%d"):
+            paid = [r["minutes_today"] for r in rows if r["recorded"]]
+            self._set_today(max([self.minutes_today, *paid]))
+        return all(r["recorded"] or r["error"] == DAILY_CAP_ERROR for r in rows)
 
     def record_module_states(self) -> None:
         """Sign the done state (C2) and the due reviews (C4) of every module."""

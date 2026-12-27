@@ -86,6 +86,11 @@ RULES: Final = Layout(
         "subjects/*/concepts": frozenset(),
         "log/*/*": frozenset(),
         "feedback/*": frozenset(),
+        # Phone mode (DOCS-contract-phone.md): the PC writes profile and taken.
+        "phone/profile": frozenset(),
+        "phone/*/sessions/*/*": frozenset(),
+        "phone/*/subjects/*/*": frozenset(),
+        "phone/*/taken/*": frozenset(),
     },
 )
 
