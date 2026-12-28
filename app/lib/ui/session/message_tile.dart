@@ -1,8 +1,8 @@
 /// One chat message, as `static/app.js` renderMessage draws it: tutor
-/// (markdown, pictures, diagrams, check result, read-only questions, card
-/// edit notices, Card done; at the top right ⚑ Report on live messages, the
-/// thinking head that opens the trace under the text, and the low-effort
-/// face), learner, or a card divider.
+/// (markdown, pictures, diagrams, a shader, check result, read-only
+/// questions, card edit notices, Card done; at the top right ⚑ Report on live
+/// messages, the thinking head that opens the trace under the text, and the
+/// low-effort face), learner, or a card divider.
 library;
 
 import 'package:design_system/design_system.dart';
@@ -14,6 +14,7 @@ import 'package:tutor/ui/code_glyphs.dart';
 import 'package:tutor/ui/session/md_text.dart';
 import 'package:tutor/ui/session/media.dart';
 import 'package:tutor/ui/session/message_parts.dart';
+import 'package:tutor/ui/session/shader_view.dart';
 import 'package:tutor/ui/session/thinking_panel.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -169,6 +170,8 @@ class _MessageTileState extends State<MessageTile> {
           CommonsFigure(img, maxHeight: mediaHeight ?? 360),
         for (final d in m.diagrams)
           DiagramView(d, maxHeight: mediaHeight ?? 320),
+        if (m.shader case final s?)
+          ShaderView(s, maxHeight: mediaHeight ?? ShaderView.side),
         if (m.checkResult case final r?) CheckResultBanner(r),
         if (!widget.questionsAsBoxes)
           for (final a in askedOf(m)) AskedQuestion(a),

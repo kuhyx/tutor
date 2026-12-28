@@ -46,6 +46,7 @@ const Map<String, Object> tutorMessage = {
   'diagrams': [
     {'title': 'd', 'svg': '<svg/>'},
   ],
+  'shader': {'title': 'a step', 'source': 'void main() {}'},
   'mastered_new': ['normally closed contact'],
   'notices': ['Card removed: What is a coil?'],
   'card_done': true,

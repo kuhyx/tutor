@@ -17,7 +17,7 @@ import logging
 import time
 from typing import TYPE_CHECKING, Any, Final
 
-from tutor import history, resume, unit_credit
+from tutor import history, resume, shader, unit_credit
 from tutor.clock import REPLY_TIMEOUT
 from tutor.relay import media_out
 from tutor.relay.claims import ms
@@ -119,6 +119,7 @@ def _tutor_msg(raw: dict[str, Any], at: int | None, src: Sources) -> dict[str, A
         media_out.image(i, src.resolve_url) for i in raw.get("images") or []
     ]
     msg["diagrams"] = media_out.diagrams_of(raw, src.diagram_cache)
+    msg.update(shader.on_page(raw.get("shader")))
     msg.update({k: raw[k] for k in _TUTOR_FLAGS if raw.get(k)})
     msg["at"] = at
     return msg

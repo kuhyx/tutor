@@ -8,7 +8,7 @@ import 'package:tutor/model/json.dart';
 import 'package:tutor/model/media.dart';
 import 'package:tutor/model/trace.dart';
 
-export 'package:tutor/model/media.dart' show Dgm, Img, ImgCrop;
+export 'package:tutor/model/media.dart' show Dgm, Img, ImgCrop, Shd;
 
 // `choices` is optional and forgiving. RTDB drops empty lists, so the field
 // can be missing, hold null entries, or come back as an object keyed by the
@@ -60,6 +60,7 @@ class Message {
     this.checkResult,
     this.images = const [],
     this.diagrams = const [],
+    this.shader,
     this.masteredNew = const [],
     this.notices = const [],
     this.noticeKinds = const [],
@@ -83,6 +84,7 @@ class Message {
     checkResult: objOr(j, 'check_result'),
     images: listOf(j, 'images', Img.fromJson),
     diagrams: listOf(j, 'diagrams', Dgm.fromJson),
+    shader: Shd.parse(j['shader']),
     masteredNew: strings(j, 'mastered_new'),
     notices: strings(j, 'notices'),
     noticeKinds: _kindsOf(j['notice_kinds']),
@@ -132,6 +134,9 @@ class Message {
   /// Diagrams.
   final List<Dgm> diagrams;
 
+  /// A shader the app draws.
+  final Shd? shader;
+
   /// Concepts newly mastered in this turn.
   final List<String> masteredNew;
 
@@ -177,6 +182,7 @@ class Message {
     'diagrams': diagrams.isEmpty
         ? null
         : [for (final d in diagrams) d.toJson()],
+    'shader': shader?.toJson(),
     'mastered_new': masteredNew.isEmpty ? null : masteredNew,
     'notices': notices.isEmpty ? null : notices,
     'notice_kinds': noticeKinds.isEmpty ? null : noticeKinds,

@@ -11,7 +11,7 @@ Split out of `DOCS-contract.md` §6, §7 and §8 (the contract wins on any confl
   "busy":{"rid":"...","phase":"thinking","since":ms,"text":"pending learner text"}}
 "msgs/m0007": {"role":"tutor","text":"markdown","questions":["...","..."],"choices":[[],["a","b","c"]],"low_effort":false,
   "check":{"question":"...","concept":"...","choices":["a","b","c"]},"check_result":{"passed":true,"feedback":"..."},
-  "images":[IMG],"diagrams":[DGM],"mastered_new":["..."],"notices":["Card removed: <front>"],"notice_kinds":["removed"],"card_done":false,"at":ms,"trace":[STEP]}
+  "images":[IMG],"diagrams":[DGM],"shader":SHD,"mastered_new":["..."],"notices":["Card removed: <front>"],"notice_kinds":["removed"],"card_done":false,"at":ms,"trace":[STEP]}
 "msgs/m0008": {"role":"learner","text":"...","at":ms,"rid":"...","dev":"..."}
 "msgs/m0009": {"role":"card","text":"<front>","card_id":"ld-y"}
 "receipts/r0003": {"entry_id":"<sid>-m6","recorded":true,"minutes":1,"minutes_today":23,"error":null,"at":ms}
@@ -80,6 +80,17 @@ The worker puts each file in `feedback_files/<fid>/` and lists it in `attachment
   schemdraw output from the closed element set only, never model markup.
   Worker asserts no `<script>`, `<foreignObject>`, external `href`. Client
   renders with flutter_svg.
+- `SHD` = `{"title","source"}`: a message has one or none.
+  The model writes `source` in `GLSL ES 1.00`, in 4000 signs or less.
+  It may use `u_resolution`, and `u_time` if it moves.
+  The app does not trust this text.
+  `tutor/shader.py` checks its form and its size.
+  The app gives it to `shaderSource` of `WebGL` and to no other code.
+  The app draws a square of 256 by 256 dots.
+  The app frees `WebGL` when it has drawn a still one.
+  It keeps `WebGL` for one with `u_time` until it leaves the chat.
+  If the code is wrong, the app shows the error and the code.
+  The phone has no `WebGL`, so it shows just the code.
 
 `progress/draft` holds the tutor's text while the model writes it.
 Only a turn that asks for no image fills it.

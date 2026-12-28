@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from claude_agent_sdk import ClaudeSDKError
 
-from tutor import choices, crop, diagrams, images
+from tutor import choices, crop, diagrams, images, shader
 from tutor.picture_guard import unseen_picture_guard
 from tutor.prompt import image_check
 
@@ -64,6 +64,7 @@ def page_message(turn: TutorTurn) -> dict[str, Any]:
         "check_result": turn.check_result,
         "images": [],
         "diagrams": [],
+        **shader.on_page(turn.shader),
     }
 
 

@@ -1,4 +1,4 @@
-/// Pictures and diagrams a tutor message carries (DOCS-contract §8).
+/// Pictures, diagrams and shaders a tutor message carries (DOCS-contract §8).
 library;
 
 import 'package:tutor/model/json.dart';
@@ -135,4 +135,33 @@ class Dgm {
 
   /// Wire form.
   Json toJson() => {'title': title, 'svg': svg};
+}
+
+/// A GLSL fragment shader the app draws (`SHD`). The source is the model's
+/// text: nothing but the graphics driver's shader compiler ever runs it.
+class Shd {
+  /// Creates the record.
+  const new({required this.title, required this.source});
+
+  /// The longest source taken, as the server's own cap (`tutor/shader.py`).
+  static const maxSource = 4000;
+
+  /// Parses a `SHD`; null when it is not a sound one (the message is then
+  /// shown without it rather than failing).
+  static Shd? parse(Object? v) {
+    if (v is! Map) return null;
+    final (title, source) = (v['title'], v['source']);
+    if (source is! String || source.trim().isEmpty) return null;
+    if (source.length > maxSource) return null;
+    return Shd(title: title is String ? title : '', source: source);
+  }
+
+  /// What it draws, in a few words.
+  final String title;
+
+  /// GLSL ES 1.00 source.
+  final String source;
+
+  /// Wire form.
+  Json toJson() => {'title': title, 'source': source};
 }
