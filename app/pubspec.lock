@@ -831,8 +831,8 @@ packages:
     dependency: "direct main"
     description:
       path: "rtdb_relay/dart"
-      ref: "rtdb-relay-v0.3.1"
-      resolved-ref: "73ed0e2475bd953c63a2a223adc37ae62ceaad19"
+      ref: "rtdb-relay-v0.3.2"
+      resolved-ref: "04c8f18178c424dcc4d35cc678458ce0c0490c14"
       url: "https://github.com/kuhyx/utils"
     source: git
     version: "0.2.6"

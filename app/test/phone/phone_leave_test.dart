@@ -59,7 +59,7 @@ void main() {
     expect(rig.phoneRids.toSet(), {pending.rid});
   });
 
-  test('left during a withdraw that fails: the PC keeps it, no retry', () async {
+  test('left as a withdraw fails: the PC keeps it, no retry', () async {
     final rig = Rig()
       ..holdDelete = Completer<void>()
       ..pcFails = ((method) => method == 'DELETE' ? _offline : null);
