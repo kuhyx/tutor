@@ -1,4 +1,5 @@
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/message.dart';
@@ -213,6 +214,24 @@ void main() {
       ]),
     );
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('a font that arrives late repaints the drawing', (t) async {
+    // The web app fetches the font of a label's "∫" after the first paint.
+    await show(t, _bend);
+    final paint = t.renderObject(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is FigurePainter,
+      ),
+    );
+    expect(paint.debugNeedsPaint, isFalse);
+    await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'flutter/system',
+      const JSONMessageCodec().encodeMessage(const {'type': 'fontsChange'}),
+      (_) {},
+    );
+    expect(paint.debugNeedsPaint, isTrue);
+    await t.pump();
   });
 
   testWidgets('a message shows its figure, capped, with no words of the app', (

@@ -41,8 +41,9 @@ typedef _Label = ({
 
 /// The painter.
 class FigurePainter extends CustomPainter {
-  /// Creates the painter.
-  const new({
+  /// Creates the painter. It paints again when a font arrives: on the web the
+  /// one that has "∫" or "→" is fetched after the first paint.
+  new({
     required this.figure,
     required this.env,
     required this.ink,
@@ -50,7 +51,7 @@ class FigurePainter extends CustomPainter {
     required this.dark,
     required this.font,
     required this.scaler,
-  });
+  }) : super(repaint: PaintingBinding.instance.systemFonts);
 
   /// The figure.
   final Fig figure;
