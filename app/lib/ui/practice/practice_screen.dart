@@ -12,6 +12,7 @@ import 'package:tutor/app/services.dart';
 import 'package:tutor/practice/practice_requests.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/sql/lesson_models.dart';
+import 'package:tutor/storage/kept_text.dart';
 import 'package:tutor/ui/practice/practice_parts.dart';
 import 'package:tutor/ui/request_status.dart';
 import 'package:tutor/ui/sql/done_listener.dart';
@@ -68,6 +69,8 @@ class _PracticeState extends State<PracticeScreen> {
   final _answer = TextEditingController();
   final _attach = TextEditingController();
   final _code = TextEditingController();
+  late final _keptAnswer = KeptText(widget.services.kv, _answer);
+  late final _keptCode = KeptText(widget.services.kv, _code);
   final _focus = FocusNode();
   final List<Bubble> _thread = [];
   PracticeKind _kind = PracticeKind.scenario;
@@ -75,6 +78,7 @@ class _PracticeState extends State<PracticeScreen> {
   List<PracticeRepo> _repos = const [];
   String? _unfit;
   PracticeRun? _run;
+  String _ranCode = '';
   bool _passed = false;
   int _passedCount = 0;
   String? _problem;
@@ -95,6 +99,8 @@ class _PracticeState extends State<PracticeScreen> {
     for (final stop in _stops) {
       stop();
     }
+    _keptAnswer.close();
+    _keptCode.close();
     _answer.dispose();
     _attach.dispose();
     _code.dispose();
@@ -106,6 +112,8 @@ class _PracticeState extends State<PracticeScreen> {
   }
 
   void _openKind(PracticeKind kind, {String? repo, bool fresh = false}) {
+    _keptAnswer.leave();
+    _keptCode.leave();
     setState(() {
       _kind = kind;
       _task = null;
@@ -144,7 +152,13 @@ class _PracticeState extends State<PracticeScreen> {
     _thread
       ..clear()
       ..addAll(t.thread);
-    _code.text = t.code;
+    unawaited(
+      _keptAnswer.open(
+        'practice.answer.${t.practiceId}',
+        isSent: (kept) => sentIn(t.thread, kept),
+      ),
+    );
+    unawaited(_keptCode.open('practice.code.${t.practiceId}', base: t.code));
     _run = t.lastRun;
     _passed = t.passed;
     _passedCount = t.passedCount;
@@ -157,10 +171,18 @@ class _PracticeState extends State<PracticeScreen> {
     }
     _passed = t.passed;
     _passedCount = t.passedCount;
+    _keptAnswer.settle();
   });
 
-  void _onRun(Map<String, dynamic> data) =>
-      _guard(() => _run = parsePracticeRun(data));
+  void _onRun(Map<String, dynamic> data) => _guard(() {
+    _run = parsePracticeRun(data);
+    _keptCode.settle(_ranCode);
+  });
+
+  void _runCode() {
+    _ranCode = _code.text;
+    unawaited(_runs.run(practiceRun(_task!.practiceId, _ranCode)));
+  }
 
   // The box sends only once a task is open, and only a non-blank answer.
   void _send() {
@@ -176,7 +198,7 @@ class _PracticeState extends State<PracticeScreen> {
           : null,
     );
     setState(() => _thread.add((mine: true, md: text, grid: null)));
-    _answer.clear();
+    _keptAnswer.send();
     _attach.clear();
     unawaited(_turns.run(body));
   }
@@ -237,9 +259,7 @@ class _PracticeState extends State<PracticeScreen> {
                       runs: _runs,
                       code: _code,
                       run: _run,
-                      onRun: () => unawaited(
-                        _runs.run(practiceRun(t.practiceId, _code.text)),
-                      ),
+                      onRun: _runCode,
                     ),
                 ],
                 for (final b in _thread) BubbleView(b),

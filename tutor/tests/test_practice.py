@@ -28,7 +28,7 @@ TASK = {
     "fits": True,
     "why": "",
     "title": "Review the queue",
-    "brief_md": "A teammate adds Kafka for 10 jobs a day. What do you say?",
+    "brief_md": "A teammate adds Kafka for 10 jobs a day.\n\n1. (10 min) Say why.",
     "criteria": ["Names the simplest thing", ""],
     "starter": "print(1)",
     "files": ["app.py", ".env", "missing.py"],
@@ -101,6 +101,33 @@ def test_every_kind_asks_for_steps_within_the_limit(kind: str) -> None:
     limit = f"at most {mock_blocks.BLOCK_MINUTES} minutes in the worst case"
     assert mock_blocks.BLOCK_MINUTES == 15
     assert limit in task.system(kind)
+
+
+@pytest.mark.parametrize(
+    ("brief", "wrong"),
+    [
+        ("Do it.\n1. (15 min) Read.\n 2) (1 min) Write.\n\n1. The notes", ""),
+        ("Do it.\n1. Read for (10 min)", "no numbered step"),
+        ("1. (10 min) Read.\n2. (20 min) Write.", "says 20 minutes"),
+        ("1. (0 min) Read.", "1 to 15"),
+    ],
+)
+def test_the_step_rule(brief: str, wrong: str) -> None:
+    found = task.steps_wrong(brief)
+    assert wrong in found
+    assert bool(found) == bool(wrong)
+
+
+def test_a_task_with_a_long_step_is_written_again(cur: Context, model: Model) -> None:
+    long = {**TASK, "brief_md": "1. (40 min) Do it all."}
+    model.replies = [long, TASK]
+    assert _open(cur)["task"]["brief_md"] == TASK["brief_md"]
+    assert "A step says 40 minutes" in model.prompts[1]
+    model.replies = [long, long]
+    with pytest.raises(RequestError, match="refused twice") as err:
+        _open(cur, new=True)
+    assert err.value.retry
+    assert _open(cur)["task"]["brief_md"] == TASK["brief_md"]  # the old one stays
 
 
 def test_open_writes_a_task_from_the_module_and_resumes_it(

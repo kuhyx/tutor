@@ -50,12 +50,13 @@ Resumes the newest `open` task of (subject, module, kind), else writes one.
 ```
 
 - `Task` = `{"title"<=80,"brief_md"<=2500,"criteria":[<=4 strings],"starter"}`;
-  `brief_md` lists the work as steps with their minutes.
+  `brief_md` lists the work as steps.
+  Each step names its minutes first, as in `1. (10 min) ...`.
   Each step has a cap of `15` minutes (`mock_blocks.BLOCK_MINUTES`).
   Each step leaves a note that you can build on next day.
   The full task may take more than that.
-  The model gets this rule, but no code checks it.
-  The change leaves old tasks as they are.
+  `task.steps_wrong` checks this rule, and the model writes a bad draft again once.
+  If the second draft is bad too, the app gets `worker_error`.
   A `lab` gets a `Python` `starter`, and other kinds get `""`.
   `code` holds your last run code, or the `starter`.
 - `files`: the paths the task writer attached (`own_code`, <= 3).

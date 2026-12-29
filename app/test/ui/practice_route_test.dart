@@ -1,5 +1,7 @@
 // `/practice/<subject>/<module>`, a module's practice: the route opens a
 // scenario, kind chips switch, own code picks a repo and attaches, a lab runs.
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/plan.dart';
@@ -156,6 +158,50 @@ void main() {
     expect(lastRequest(db).$2['body'], containsPair('new', true));
     await answer(t, db, stream, data: {'reply_md': ''});
     expect(find.byType(CueChip), findsOneWidget);
+  });
+
+  testWidgets('a half-written answer and lab code outlive the page', (t) async {
+    final (db, stream) = await route(t, '/practice/design/boring');
+    final s = t.widget<PracticeScreen>(find.byType(PracticeScreen)).services;
+    Future<void> reopen(Map<String, Object?> data) async {
+      final nav = t.state<NavigatorState>(find.byType(Navigator).first)..pop();
+      await t.pumpAndSettle();
+      expect(find.byType(PracticeScreen), findsNothing);
+      unawaited(openPractice(nav.context, s, 'design', 'boring'));
+      await sent(t);
+      await answer(t, db, stream, data: data);
+      await t.pump();
+    }
+
+    String box(Finder f) => t.widget<TextField>(f).controller!.text;
+    final answerBox = find.byKey(const ValueKey('answer'));
+    await answer(t, db, stream, data: _opened());
+    await t.enterText(answerBox, 'Step 1: ten jobs fit in cron.');
+    await reopen(_opened());
+    expect(box(answerBox), 'Step 1: ten jobs fit in cron.');
+    // Sent, but he leaves before the reply: kept until the thread has it.
+    await t.tap(find.byKey(const ValueKey('send')));
+    await sent(t);
+    expect(box(answerBox), '');
+    await reopen(_opened());
+    expect(box(answerBox), 'Step 1: ten jobs fit in cron.');
+    final mine = {'mine': true, 'md': 'Step 1: ten jobs fit in cron.'};
+    await reopen(_opened(thread: [mine]));
+    expect(box(answerBox), '');
+    // The lab's code, before it ever ran.
+    await t.tap(find.byKey(const ValueKey('kind-lab')));
+    await sent(t);
+    await answer(t, db, stream, data: _opened(kind: 'lab'));
+    final code = find.byType(TextField).first;
+    expect(box(code), 'print(1)');
+    await t.enterText(code, 'print(2)');
+    await t.tap(find.byKey(const ValueKey('kind-scenario')));
+    await sent(t);
+    await answer(t, db, stream, data: _opened());
+    await t.tap(find.byKey(const ValueKey('kind-lab')));
+    await sent(t);
+    await answer(t, db, stream, data: _opened(kind: 'lab'));
+    expect(box(code), 'print(2)');
   });
 
   testWidgets('own code: pick a repo, then attach a file', (t) async {

@@ -11,6 +11,7 @@ import 'package:tutor/app/services.dart';
 import 'package:tutor/coach/rework_requests.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/sql/lesson_models.dart';
+import 'package:tutor/storage/kept_text.dart';
 import 'package:tutor/ui/request_status.dart';
 import 'package:tutor/ui/sql/done_listener.dart';
 import 'package:tutor/ui/sql/lesson_parts.dart';
@@ -66,6 +67,7 @@ class _ReworkState extends State<ReworkScreen> {
   );
   late final List<VoidCallback> _stops;
   final _answer = TextEditingController();
+  late final _kept = KeptText(widget.services.kv, _answer);
   final _focus = FocusNode();
   final List<Bubble> _thread = [];
   final List<ReworkCard> _cards = [];
@@ -86,6 +88,7 @@ class _ReworkState extends State<ReworkScreen> {
     for (final stop in _stops) {
       stop();
     }
+    _kept.close();
     _answer.dispose();
     _focus.dispose();
     unawaited(_open.dispose());
@@ -112,6 +115,12 @@ class _ReworkState extends State<ReworkScreen> {
     _cards
       ..clear()
       ..addAll(o.cards);
+    unawaited(
+      _kept.open(
+        'rework.answer.${o.reworkId}',
+        isSent: (kept) => sentIn(o.thread, kept),
+      ),
+    );
   });
 
   void _onTurn(Map<String, dynamic> data) => _guard(() {
@@ -120,6 +129,7 @@ class _ReworkState extends State<ReworkScreen> {
       _thread.add((mine: false, md: t.replyMd, grid: null));
     }
     _cards.addAll(t.cards);
+    _kept.settle();
   });
 
   // The box sends only once opened, and only a non-blank answer.
@@ -127,7 +137,7 @@ class _ReworkState extends State<ReworkScreen> {
     final id = _opened!.reworkId;
     final text = _answer.text.trim();
     setState(() => _thread.add((mine: true, md: text, grid: null)));
-    _answer.clear();
+    _kept.send();
     unawaited(_turns.run(reworkTurn(id, text)));
   }
 

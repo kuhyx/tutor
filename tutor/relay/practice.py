@@ -2,7 +2,7 @@
 """``practice_open`` / ``_turn`` / ``_run`` (``DOCS-contract-practice.md``).
 
 A practice task on one module: a scenario, a task on one of kuhy's repos or
-a runnable lab. Open writes the task (one model call) unless one is open;
+a runnable lab. Open writes the task (one or two model calls) unless one is open;
 a turn is one model call that judges kuhy's answer; a run is the lab's
 script in the ``code_runner`` sandbox, no model. Nothing here writes the
 event log, a card or a credit row.
@@ -87,7 +87,10 @@ def _files(repo: str, wanted: list[str]) -> dict[str, str]:
 
 
 def _write(cur: Context, body: dict[str, Any], module: Module) -> task.Task | str:
-    """One model call: a new task, or the writer's reason it does not fit."""
+    """A new task, or the writer's reason it does not fit.
+
+    One model call; a second one when a step is missing or too long.
+    """
     kind, repo = body["kind"], body.get("repo") or ""
     try:
         snap = repos.snapshot(repo) if repo else ""
@@ -95,8 +98,17 @@ def _write(cur: Context, body: dict[str, Any], module: Module) -> task.Task | st
         raise _bad(str(err)) from err
     about = f"Subject: {body['subject']}\nModule: {module.title}. {module.summary}"
     found = material.gather(cur, body["subject"], module.id).text()
-    raw = ask_repeat(task.system(kind), task.prompt(about, found, snap), task.SCHEMA)
-    return task.parse(raw, kind)
+    ask = task.prompt(about, found, snap)
+    wrong = ""
+    for _ in range(2):
+        written = task.parse(ask_repeat(task.system(kind), ask, task.SCHEMA), kind)
+        wrong = "" if isinstance(written, str) else task.steps_wrong(written.brief_md)
+        if not wrong:
+            return written
+        _logger.warning("practice task written again: %s", wrong)
+        ask += f"\n\nYour last draft was refused. {wrong}"
+    msg = f"the written task was refused twice: {wrong}"
+    raise RequestError(msg, code="worker_error", retry=True)
 
 
 def _open(cur: Context, body: dict[str, Any], now_ms: int) -> dict[str, Any]:
