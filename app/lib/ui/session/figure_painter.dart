@@ -141,6 +141,7 @@ class FigurePainter extends CustomPainter {
       ..save()
       ..clipRect(space.plot);
     final labels = <_Label>[];
+    final filled = <Path>[];
     var next = 0;
     for (final item in figure.items) {
       final color = item.color.isNotEmpty
@@ -150,10 +151,10 @@ class FigurePainter extends CustomPainter {
           : item.kind == 'bar'
           ? _named('blue')
           : ink;
-      _item(canvas, space, item, color, labels, slot ?? 0);
+      _item(canvas, space, item, color, labels, filled, slot ?? 0);
     }
     canvas.restore();
-    _place(canvas, Offset.zero & size, labels);
+    _place(canvas, Offset.zero & size, labels, filled);
   }
 
   // The room of one bar; null without bars.
@@ -228,6 +229,7 @@ class FigurePainter extends CustomPainter {
     FigItem item,
     Color color,
     List<_Label> labels,
+    List<Path> filled,
     double slot,
   ) {
     final fill = Paint()..color = color.withValues(alpha: 0.22);
@@ -292,7 +294,10 @@ class FigurePainter extends CustomPainter {
         label(at[1], away: at[0]);
       case 'polygon':
         final path = Path()..addPolygon(at, true);
-        if (item.fill) canvas.drawPath(path, fill);
+        if (item.fill) {
+          canvas.drawPath(path, fill);
+          filled.add(path);
+        }
         stroke(path);
         label(at.reduce((a, b) => a + b) / at.length.toDouble(), centred: true);
       case 'circle':
@@ -306,7 +311,10 @@ class FigurePainter extends CustomPainter {
               height: 2 * r * s.perY,
             ),
           );
-        if (item.fill) canvas.drawPath(path, fill);
+        if (item.fill) {
+          canvas.drawPath(path, fill);
+          filled.add(path);
+        }
         stroke(path);
         label(at.first - Offset(0, r * s.perY));
       case 'angle':
@@ -411,8 +419,9 @@ class FigurePainter extends CustomPainter {
     return out;
   }
 
-  // Each label takes the first free spot around its anchor.
-  void _place(Canvas canvas, Rect all, List<_Label> labels) {
+  // Each label takes the first free spot around its anchor, on a plate of the
+  // ground's colour; one written in the middle of a filled box needs none.
+  void _place(Canvas canvas, Rect all, List<_Label> labels, List<Path> filled) {
     final taken = <Rect>[];
     for (final l in labels) {
       final tp = _text(l.text, l.color, math.min(l.width, all.width));
@@ -447,10 +456,17 @@ class FigurePainter extends CustomPainter {
         orElse: () => boxes.first,
       );
       taken.add(box);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(box.inflate(2), const Radius.circular(3)),
-        Paint()..color = ground.withValues(alpha: 0.78),
-      );
+      final boxed =
+          l.centred &&
+          filled.any(
+            (f) => f.contains(box.topLeft) && f.contains(box.bottomRight),
+          );
+      if (!boxed) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(box.inflate(2), const Radius.circular(3)),
+          Paint()..color = ground.withValues(alpha: 0.78),
+        );
+      }
       tp.paint(canvas, box.topLeft);
     }
   }

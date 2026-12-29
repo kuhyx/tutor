@@ -135,6 +135,47 @@ void main() {
     });
   }
 
+  testWidgets('a text inside a filled shape has no plate behind it', (t) async {
+    const text = {
+      'kind': 'text',
+      'at': [
+        [0, 0],
+      ],
+      'label': 'box',
+    };
+    const box = {
+      'kind': 'polygon',
+      'at': [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ],
+    };
+    const disc = {
+      'kind': 'circle',
+      'at': [
+        [0, 0],
+      ],
+      'r': 1,
+    };
+    final drawing = find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is FigurePainter,
+    );
+    for (final shape in [box, disc]) {
+      await show(t, _with([shape, text]));
+      expect(drawing, paints..rrect());
+      await show(
+        t,
+        _with([
+          {...shape, 'fill': true},
+          text,
+        ]),
+      );
+      expect(drawing, isNot(paints..rrect()));
+    }
+  });
+
   testWidgets('what has no value at a slider value is left out', (t) async {
     await show(
       t,
