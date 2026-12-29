@@ -29,7 +29,7 @@ MAX_NOTES: Final = 600
 MAX_GOAL: Final = 2000
 MAX_CARD_BYTES: Final = 2_000
 # Card keys left out of the JSON while empty: older cards keep their shape.
-_CARD_OPTIONAL: Final = frozenset({"tutor", "mnemonic", "split_of", "code"})
+_CARD_OPTIONAL: Final = frozenset({"tutor", "mnemonic", "split_of", "code", "visual"})
 MIN_MODULES: Final = 3
 MAX_MODULES: Final = 12
 
@@ -241,6 +241,7 @@ class CardRec:  # pylint: disable=too-many-instance-attributes  # the contract's
     mnemonic: str = ""  # a memory aid (``DOCS-contract-struggle.md`` §1)
     split_of: str = ""  # the card a split made this one from; never edited
     code: str = ""  # a code skeleton, layout kept (``DOCS-contract-curriculum.md``)
+    visual: dict[str, Any] = field(default_factory=dict)  # ``tutor.card_visual``
 
     @classmethod
     def from_json(cls, raw: dict[str, Any]) -> CardRec:
@@ -263,11 +264,13 @@ class CardRec:  # pylint: disable=too-many-instance-attributes  # the contract's
     def to_json(self) -> dict[str, Any]:
         """The contract shape; refuses a card over the 2 KB budget.
 
+        The drawing has a budget of its own (``card_visual.MAX_BYTES``).
         Not the phone-page rule: a stored card may predate it, and every
         commit writes every card (``card_rules`` checks the changed ones).
         """
         out = {k: v for k, v in asdict(self).items() if v or k not in _CARD_OPTIONAL}
-        if len(json.dumps(out, ensure_ascii=False).encode()) > MAX_CARD_BYTES:
+        words = {k: v for k, v in out.items() if k != "visual"}
+        if len(json.dumps(words, ensure_ascii=False).encode()) > MAX_CARD_BYTES:
             msg = f"card is over {MAX_CARD_BYTES} bytes"
             raise bad(msg)
         return out

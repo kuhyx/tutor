@@ -57,6 +57,39 @@ then code.
 - The tutor in a session reads the `card_style` and each `module_style`.
   The tutor reads them when it edits a card.
 
+## A card can hold a `visual`
+
+- `visual` (optional) holds one `figure` or one `shader`.
+  `DOCS-contract-session.md` tells what each of the two holds.
+
+```json
+{"side": "back", "figure": {"title": "...", "x": [0, 4], "y": [0, 4], "items": []}}
+{"side": "front", "shader": {"title": "...", "source": "..."}}
+```
+
+- `side` tells where the app draws it: `front` or `back`.
+  - `front` shows it below `front`, and it stays there with the answer.
+  - `back` shows it just with the answer, below `back` and `code`.
+  - The `tutor` picks `front` just when the `visual` does not tell the answer.
+- `tutor/card_visual.py` checks each `visual` before the `tutor` keeps it.
+  It turns down a `visual` that has a bad part.
+- `card_visual.MAX_BYTES` caps the `visual` at `3000`.
+  `records.MAX_CARD_BYTES` does not count the `visual`.
+- The phone page rule (§2) does not count the `visual`.
+  The app gives it the room that the text leaves.
+  The app draws it `140` to `320` dp high.
+  You scroll the card when the text leaves less than that.
+- A `card_edit` with no `visual` keeps the old one.
+  An empty `visual` (`""`) clears it.
+  The parts of a `split` get no `visual`.
+- The tutor puts a `visual` on a card with the `visual` op of `card_edits`.
+  The op takes the `figure` or `shader` of the same turn.
+  Its `text` holds `back`, `front`, or `none` to clear it.
+- The tutor sees the `visual` in the card as `drawing:`.
+- `python -m tutor draw-cards` makes a `visual` for each card with no `visual`.
+  It takes the cards that you did not end first.
+  It keeps each `rev`. So it keeps your flags and your dates.
+
 ## A card can hold math
 
 - `$...$` marks math in a line, and `$$...$$` marks math on its own line.

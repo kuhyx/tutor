@@ -3,7 +3,7 @@
 
 The tutor edits on the learner's criticism or on its own initiative (prompt
 rule 15). Each edit goes to the data-dir subject (``curriculum.card_ops``,
-``card_split``: edit / add / remove / mnemonic / split; ``card_prereq``,
+``card_split``: edit / add / remove / mnemonic / visual / split; ``card_prereq``,
 ``card_moves``: the structure ops prereq / requires / move / next of
 ``DOCS-contract-deck-edits.md``; an unmigrated subject on the repo deck is
 refused) in a worker thread, guarded by the subject
@@ -129,6 +129,21 @@ def _mnemonic(ctx: Context, subject: str, cid: str, text: str) -> Notice:
     return Notice(f"Mnemonic cleared: {rec.front}", codes.MNEMONIC_CLEARED)
 
 
+def _drawn(turn: TutorTurn, edit: CardEdit) -> CardEdit:
+    """A ``visual`` edit with the turn's drawing in it; any other as it is."""
+    if edit.op != card_requests.VISUAL or edit.text == "none":
+        return edit
+    made = {"figure": turn.figure, "shader": turn.shader}
+    return replace(edit, drawing={"side": edit.text or "back", **made})
+
+
+def _visual(ctx: Context, subject: str, cid: str, edit: CardEdit) -> Notice:
+    rec = card_ops.draw(ctx, subject, {cid: edit.drawing})[cid]
+    if rec.visual:
+        return Notice(f"Drawing set: {rec.front}", codes.VISUAL_SET)
+    return Notice(f"Drawing cleared: {rec.front}", codes.VISUAL_CLEARED)
+
+
 def _one(
     ctx: Context,
     subject: str,
@@ -157,6 +172,8 @@ def _one(
         return Notice(f"Card added: {rec.front}", codes.ADDED), None
     if edit.op == "mnemonic":
         return _mnemonic(ctx, subject, cid, edit.text), None
+    if edit.op == card_requests.VISUAL:
+        return _visual(ctx, subject, cid, edit), None
     if edit.op == "split":  # the original is suspended: like a remove
         parts = [card_split.Part(p.front, p.back, p.source, p.quote) for p in edit.into]
         rec, ids = card_split.split(ctx, subject, cid, parts)
@@ -237,7 +254,7 @@ class EditFlow:
         """
         notices, gone = list(carried), None
         asks = [e for e in turn.card_edits if e.op == app_change.OP]
-        deck = tuple(e for e in turn.card_edits if e.op != app_change.OP)
+        deck = tuple(_drawn(turn, e) for e in turn.card_edits if e.op != app_change.OP)
         refused = [r for e in asks if (r := await self._app(conv, e, notices))]
         if refused:
             conv.notes.append(_REFUSED + "; ".join(refused))

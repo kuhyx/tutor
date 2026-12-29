@@ -1,6 +1,7 @@
 /// `subjects/{subj}/cards/{cid}` and `concepts` (curriculum §3).
 library;
 
+import 'package:tutor/model/card_visual.dart';
 import 'package:tutor/model/json.dart';
 
 /// A study card (worker-written; ids never renamed, cards never deleted).
@@ -22,6 +23,7 @@ class StudyCard {
     this.mnemonic,
     this.splitOf,
     this.code,
+    this.visual,
   });
 
   /// Parses a card.
@@ -43,6 +45,7 @@ class StudyCard {
       mnemonic: strOr(j, 'mnemonic'),
       splitOf: strOr(j, 'split_of'),
       code: strOr(j, 'code'),
+      visual: CardVisual.parse(j['visual']),
     );
   }
 
@@ -93,6 +96,9 @@ class StudyCard {
   /// A code skeleton shown as monospace under [back], layout kept
   /// (curriculum §3; not excerpt-checked).
   final String? code;
+
+  /// A drawing on one side of the card (not excerpt-checked).
+  final CardVisual? visual;
 
   /// Suspended by the tutor: the Editor offers Restore.
   bool get removedByTutor => suspended && tutor?['removed'] != null;
@@ -152,6 +158,7 @@ class StudyCard {
     'mnemonic': mnemonic,
     'split_of': splitOf,
     'code': code,
+    'visual': visual?.toJson(),
   });
 }
 

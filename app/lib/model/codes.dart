@@ -129,6 +129,12 @@ enum NoticeKind {
   /// Mnemonic cleared.
   mnemonicCleared('mnemonic_cleared'),
 
+  /// Drawing put on the card.
+  visualSet('visual_set'),
+
+  /// Drawing taken off the card.
+  visualCleared('visual_cleared'),
+
   /// Card split.
   split,
 

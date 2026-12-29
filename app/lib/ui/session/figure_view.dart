@@ -28,6 +28,15 @@ class FigureView extends StatefulWidget {
   /// The widest a drawing gets (dp).
   static const widest = 460.0;
 
+  /// The height (dp) of the drawing of [f] in [width], at most [cap].
+  static double pictureHeight(Fig f, double width, double cap) {
+    final ((left, right), (bottom, top)) = (f.x, f.y);
+    final ratio = f.equal
+        ? ((top - bottom) / (right - left)).clamp(0.4, 1.0)
+        : 0.62;
+    return math.min(math.min(width, widest) * ratio, cap);
+  }
+
   @override
   State<FigureView> createState() => _FigureViewState();
 }
@@ -38,18 +47,6 @@ class _FigureViewState extends State<FigureView> {
 
   double _value(FigParam p) =>
       (_dragged[p.name] ?? p.value).clamp(p.min, p.max);
-
-  double _height(double width) {
-    final (f, (left, right), (bottom, top)) = (
-      widget.figure,
-      widget.figure.x,
-      widget.figure.y,
-    );
-    final ratio = f.equal
-        ? ((top - bottom) / (right - left)).clamp(0.4, 1.0)
-        : 0.62;
-    return math.min(width * ratio, widget.maxHeight);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +67,11 @@ class _FigureViewState extends State<FigureView> {
                 child: AppWell(
                   child: SizedBox(
                     width: box.maxWidth,
-                    height: _height(box.maxWidth),
+                    height: FigureView.pictureHeight(
+                      figure,
+                      box.maxWidth,
+                      widget.maxHeight,
+                    ),
                     child: RepaintBoundary(
                       child: CustomPaint(
                         painter: FigurePainter(

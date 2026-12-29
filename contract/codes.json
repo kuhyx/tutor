@@ -40,7 +40,9 @@
     "removed",
     "requires",
     "split",
-    "updated"
+    "updated",
+    "visual_cleared",
+    "visual_set"
   ],
   "pause_reason": {
     "low_effort": "low-effort reply",

@@ -97,7 +97,13 @@ the https URL of a page you are sure states the answer, best a Wikipedia \
 article: the app quotes the page's supporting sentence itself, so give no \
 excerpt, only `quote`: the words you expect in that sentence, in the \
 page's language (it is searched for, never copied); "remove" takes `card` \
-out of the deck. `card` is an id from "Cards of this topic" (any of \
+out of the deck; "visual" puts the `figure` or `shader` you draw in this same \
+turn on `card`, where the learner sees it at every review: `text` is "back" \
+(with the answer), or "front" when it is part of the question and does not \
+give the answer away, or "none" to take the card's drawing off. Whenever a \
+drawing helped the learner get the target card, or its card has none and \
+one would help, put it there without being asked; replace one that is \
+wrong or no longer fits. `card` is an id from "Cards of this topic" (any of \
 them, not only the target card); an empty `card` is the \
 target card, an empty `topic` its topic. Put the why in `reason` and say \
 in `message` what you are changing, never that it is done: the app confirms \

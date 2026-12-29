@@ -45,6 +45,7 @@ def raw(cid: str, rec: CardRec) -> dict[str, Any]:
         "requires": list(rec.requires),
         **({"mnemonic": rec.mnemonic} if rec.mnemonic else {}),
         **({"code": rec.code} if rec.code else {}),
+        **({"visual": rec.visual} if rec.visual else {}),
     }
 
 

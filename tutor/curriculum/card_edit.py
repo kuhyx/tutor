@@ -8,7 +8,8 @@ Any refusal is ``edit_refused`` with the reason; nothing is written. Success bum
 card's ``rev`` (clearing its flags) and sets ``origin`` to ``edited``. Ids are
 never renamed and a card never moves to another module. ``mnemonic``: absent
 keeps the card's, "" clears it (an Editor that does not know the field never
-wipes one); ``code`` (a skeleton) likewise, its layout kept; a card over
+wipes one); ``code`` (a skeleton) likewise, its layout kept, and ``visual``
+(``tutor.card_visual``: a drawing with anything wrong is refused); a card over
 the 2 KB budget is ``bad_request``; ``split_of`` is never taken from a request.
 A card too tall for one phone page (``tutor.card_fit``) is ``edit_refused``
 with exactly ``too tall for a phone: <field>``, before any model call; an
@@ -20,6 +21,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
+from tutor import card_visual
 from tutor.cards import CardError
 from tutor.curriculum import card_rules, quality, quality_judge
 from tutor.curriculum.errors import EDIT_REFUSED, RequestError
@@ -53,6 +55,16 @@ def _mnemonic(body: dict[str, Any], rec: CardRec) -> None:
         raise bad(msg)
     if value is not None:
         rec.mnemonic = " ".join(value.split())
+
+
+def _visual(body: dict[str, Any], rec: CardRec) -> None:
+    """Set the requested drawing (none in the body: keep it; "": clear it)."""
+    if body.get("visual") is None:
+        return
+    rec.visual, wrong = card_visual.check(body["visual"])
+    if wrong:
+        msg = f"the drawing was refused: {'; '.join(wrong)}"
+        raise _refuse(msg)
 
 
 def new_id(module: Module, front: str, found: dict[str, CardRec]) -> str:
@@ -182,6 +194,7 @@ def card_edit(
         _mnemonic(body, rec)
         if "code" in body:
             rec.code = code(body["code"])
+        _visual(body, rec)
         rec.to_json()  # over the budget: refused before anything is written
         ctx.subjects.commit(
             str(subject),

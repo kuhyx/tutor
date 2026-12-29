@@ -10,7 +10,14 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any, Final, NamedTuple, TypedDict, Unpack
 
-from tutor import check_flagged, path_prompt, picked, rework_context, struggle_rules
+from tutor import (
+    card_visual,
+    check_flagged,
+    path_prompt,
+    picked,
+    rework_context,
+    struggle_rules,
+)
 from tutor.conversation import MAX_CHECK_ATTEMPTS
 from tutor.curriculum import profiles
 from tutor.curriculum.theory_phase import GATED
@@ -88,6 +95,7 @@ def system_prompt(
     help_ = section(struggle) if struggle else ""
     aid = f"mnemonic: {card.mnemonic}\n" if card.mnemonic else ""
     aid += f"skeleton:\n{card.code}\n" if card.code else ""  # teach from it
+    aid += card_visual.section(card.visual)
     return (
         f"{rules}\n# Target card\n"
         f"topic: {card.topic.title}\nid: {card.id}\n"

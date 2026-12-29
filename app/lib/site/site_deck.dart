@@ -3,6 +3,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:tutor/model/card_visual.dart';
 import 'package:tutor/model/json.dart';
 
 /// A deck: a subject id and its node under `subjects/`.
@@ -59,6 +60,7 @@ SiteDeck parseDeck(String text, {required String name, required int now}) {
       'excerpt': field('excerpt'),
       'mnemonic': ?(c['mnemonic'] is String ? c['mnemonic'] : null),
       'code': ?(c['code'] is String ? c['code'] : null),
+      'visual': ?CardVisual.parse(c['visual'])?.toJson(),
       'rev': 1,
       'origin': 'seed',
     };

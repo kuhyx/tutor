@@ -12,6 +12,7 @@ import 'package:tutor/model/card.dart';
 import 'package:tutor/model/log_event.dart';
 import 'package:tutor/review/review_session.dart';
 import 'package:tutor/ui/card_code.dart';
+import 'package:tutor/ui/card_drawing.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/math_text.dart';
@@ -59,7 +60,8 @@ const backKeys = [
 const double kCardPad = 12;
 
 /// The card: front; once [revealed], mnemonic (at the very top, the first
-/// thing seen: kuhy, 2026-12-23), front, back, code, excerpt, source.
+/// thing seen: kuhy, 2026-12-23), front, back, code, excerpt, source. Its
+/// drawing stands under the front on both sides, or under the answer.
 /// The spacing is the server's phone budget (`tutor/cards.py`).
 class CardFace extends StatelessWidget {
   /// Creates the face.
@@ -88,6 +90,8 @@ class CardFace extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
               ],
             MathText(card.front, style: text.titleLarge),
+            if (card.visual case final v? when v.onFront)
+              CardDrawing(v, key: ValueKey(card)),
             if (revealed) ...[
               const Divider(height: AppSpacing.md),
               MathText(card.back, style: text.bodyLarge),
@@ -95,6 +99,8 @@ class CardFace extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 CardCode(c),
               ],
+              if (card.visual case final v? when !v.onFront)
+                CardDrawing(v, key: ValueKey(card)),
               const SizedBox(height: kCardPad),
               ContentText(
                 '"${card.excerpt}"',

@@ -138,7 +138,10 @@ Map<String, Object?> fixtureTree(int now) {
             ..._card('engine', 1, 'What are the four strokes?'),
             'code': fixtureSkeleton,
           },
-          'eng-crank': _card('engine', 2, 'What does the crankshaft do?'),
+          'eng-crank': {
+            ..._card('engine', 2, 'What does the crankshaft do?'),
+            'visual': fixtureVisual,
+          },
           'eng-valves': _card('engine', 3, 'What opens the valves?'),
           'fuel-spark': _card('fuel', 1, 'What ignites the mixture?'),
         },
@@ -189,6 +192,37 @@ const fixtureSkeleton =
     '  }\n'
     '  return cycle;\n'
     '}';
+
+/// A card's drawing: a crank that turns, the piston following it.
+const Map<String, Object?> fixtureVisual = {
+  'side': 'back',
+  'figure': {
+    'title': 'The crank turns, the piston slides',
+    'x': [-1.5, 5],
+    'y': [-1.5, 1.5],
+    'equal': true,
+    'params': [
+      {'name': 'a', 'label': 'angle', 'min': 0, 'max': 6.28, 'value': 1},
+    ],
+    'items': [
+      {
+        'kind': 'circle',
+        'at': [
+          [0, 0],
+        ],
+        'r': 1,
+      },
+      {
+        'kind': 'line',
+        'at': [
+          [0, 0],
+          ['cos(a)', 'sin(a)'],
+          ['cos(a)+sqrt(9-sin(a)*sin(a))', 0],
+        ],
+      },
+    ],
+  },
+};
 
 /// Cards taught a month ago (so they are due for review now).
 const fixtureTaught = ['eng-strokes', 'eng-crank', 'eng-valves'];

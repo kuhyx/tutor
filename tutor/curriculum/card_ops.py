@@ -12,6 +12,9 @@
   ``requires``; refused when the module would keep fewer than 3 live cards.
 - :func:`mnemonic`: set or clear (``""``) the card's memory aid, through
   ``card_edit`` (rev + 1). Splits: ``card_split``.
+- :func:`draw`: set or clear (``{}``) drawings, straight into the store: they
+  state no fact, so no rule but ``card_visual`` and no judge applies, and
+  ``rev`` stays (a flag on the card is about its text).
 
 Every refusal is ``edit_refused`` with the reason, and nothing is written.
 
@@ -28,6 +31,7 @@ import logging
 from typing import TYPE_CHECKING, Any, Final
 from urllib.parse import urlsplit
 
+from tutor import card_visual
 from tutor.curriculum import quote, wiki
 from tutor.curriculum.card_edit import card_edit
 from tutor.curriculum.errors import EDIT_REFUSED, RequestError
@@ -124,6 +128,30 @@ def mnemonic(ctx: Context, subject: str, cid: str, text: str) -> CardRec:
     }
     card_edit(body, ctx)
     return _card(ctx, subject, cid)
+
+
+def draw(
+    ctx: Context, subject: str, drawings: dict[str, dict[str, Any]]
+) -> dict[str, CardRec]:
+    """Each card of ``drawings`` with its drawing set ({}: cleared), in one commit.
+
+    Refused whole when a drawing is not drawable or a card is gone.
+    """
+    checked = {}
+    for cid, raw in drawings.items():
+        checked[cid], wrong = card_visual.check(raw)
+        if wrong:
+            msg = f"the drawing of {cid} was refused: {'; '.join(wrong)}"
+            raise _refuse(msg)
+    with LOCK:
+        meta, cards = ctx.subjects.need_meta(subject), ctx.subjects.cards(subject)
+        for cid, visual in checked.items():
+            if cid not in cards:
+                msg = f"unknown card {cid!r} in {subject}"
+                raise _refuse(msg)
+            cards[cid].visual = visual
+        ctx.subjects.commit(subject, meta, Change(cards=cards))
+    return {cid: cards[cid] for cid in checked}
 
 
 def find_module(plan: Plan, ref: str) -> Module:

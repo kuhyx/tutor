@@ -11,11 +11,11 @@ proves the excerpt is really there.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 from urllib.parse import urlsplit
 
 from tutor import card_fit
@@ -60,6 +60,9 @@ _MAX_MNEMONIC_WORDS: Final = 40
 # kept. Like the mnemonic it is never excerpt-checked; the phone page
 # (``card_fit``: at most 10 lines of 40 characters) bounds it.
 _CODE: Final = "code"
+# Optional: a drawing of the app's own (``tutor.card_visual``), checked when it
+# is written, so a stored one is taken as it is.
+_VISUAL: Final = "visual"
 _MAX_FRONT_WORDS: Final = 25
 _MAX_BACK_WORDS: Final = 30
 _EXCERPT_WORDS: Final = (6, 40)
@@ -82,6 +85,7 @@ class Card:
     requires: tuple[str, ...] = ()
     mnemonic: str = ""  # a memory aid; never excerpt-checked
     code: str = ""  # a code skeleton, layout kept; never excerpt-checked
+    visual: dict[str, Any] | None = field(default=None, hash=False)
 
     @property
     def source_host(self) -> str:
@@ -105,11 +109,11 @@ def _validate(raw: object, topic: Topic, where: str, *, fit: bool = True) -> Car
     ``fit``: also refuse a card too tall for one phone page (``card_fit``);
     off only to read a stored card that was written before that rule.
     """
-    optional = {_REQUIRES, _MNEMONIC, _CODE}
+    optional = {_REQUIRES, _MNEMONIC, _CODE, _VISUAL}
     if not isinstance(raw, dict) or not _KEYS <= set(raw) <= _KEYS | optional:
         msg = (
             f"{where}: a card must be an object with exactly {sorted(_KEYS)}"
-            f" and optionally {_REQUIRES!r}, {_MNEMONIC!r}, {_CODE!r}"
+            f" and optionally {_REQUIRES!r}, {_MNEMONIC!r}, {_CODE!r}, {_VISUAL!r}"
         )
         raise CardError(msg)
     if not all(isinstance(raw[key], str) and raw[key].strip() for key in _KEYS):
@@ -121,6 +125,7 @@ def _validate(raw: object, topic: Topic, where: str, *, fit: bool = True) -> Car
         requires=requires,
         mnemonic=_mnemonic(raw, where),
         code=_code(raw, where),
+        visual=_visual(raw, where),
         **{key: raw[key].strip() for key in _KEYS},
     )
     problems = []
@@ -175,6 +180,15 @@ def _code(raw: dict[str, object], where: str) -> str:
         msg = f"{where}: code must be a non-empty string"
         raise CardError(msg)
     return str(value).rstrip()
+
+
+def _visual(raw: dict[str, Any], where: str) -> dict[str, Any] | None:
+    """The optional drawing (``None`` when absent)."""
+    value = raw.get(_VISUAL)
+    if value is not None and not isinstance(value, dict):
+        msg = f"{where}: visual must be an object"
+        raise CardError(msg)
+    return value
 
 
 def _requires(raw: object, where: str) -> tuple[str, ...]:

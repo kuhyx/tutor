@@ -50,7 +50,8 @@ class RequestBody {
       });
 
   /// `card_edit`: a null [card] adds a new card; an empty [mnemonic]
-  /// (struggle §1) or [code] (curriculum §3) clears it.
+  /// (struggle §1) or [code] (curriculum §3) clears it. The card keeps its
+  /// drawing unless [clearVisual].
   factory cardEdit({
     required String subject,
     required String module,
@@ -62,6 +63,7 @@ class RequestBody {
     List<String> requires = const [],
     String mnemonic = '',
     String code = '',
+    bool clearVisual = false,
   }) => RequestBody._(RequestKind.cardEdit, {
     'subject': subject,
     'card': card,
@@ -73,6 +75,7 @@ class RequestBody {
     'requires': requires,
     'mnemonic': mnemonic,
     'code': code,
+    'visual': ?(clearVisual ? '' : null),
   });
 
   /// `card_restore`: undo the tutor's removal of [card].

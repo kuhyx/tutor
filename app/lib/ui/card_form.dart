@@ -10,6 +10,7 @@ import 'package:tutor/model/card.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/relay/request_relay.dart';
 import 'package:tutor/relay/request_runner.dart';
+import 'package:tutor/ui/card_drawing.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_layouts.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
@@ -62,6 +63,7 @@ class _CardFormState extends State<CardForm> {
   );
   late final _mnemonic = TextEditingController(text: widget.card?.mnemonic);
   late final _code = TextEditingController(text: widget.card?.code);
+  bool _undrawn = false; // the drawing goes with the next Save
 
   @override
   void dispose() {
@@ -98,6 +100,7 @@ class _CardFormState extends State<CardForm> {
         mnemonic: _mnemonic.text.trim(),
         // Leading indentation is the skeleton's layout: only the end trims.
         code: _code.text.trimRight(),
+        clearVisual: _undrawn,
       ),
     );
     if (status is RelayDone && mounted) {
@@ -202,6 +205,18 @@ class _CardFormState extends State<CardForm> {
         lines: 12,
         style: sqlMono,
       ),
+      if (widget.card?.visual case final v? when !_undrawn)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: CardDrawing(v)),
+            GlyphButton(
+              icon: Icons.hide_image_outlined,
+              semanticLabel: 'Take the drawing off',
+              onPressed: () => setState(() => _undrawn = true),
+            ),
+          ],
+        ),
       if (problems.isNotEmpty)
         Wrap(
           spacing: AppSpacing.sm,

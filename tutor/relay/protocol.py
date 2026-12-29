@@ -89,6 +89,13 @@ def _ulid(value: object) -> str:
     raise ValueError
 
 
+def _visual(value: object) -> dict[str, Any] | str | None:
+    """A card's drawing: absent keeps it, "" clears it (``card_edit`` checks it)."""
+    if value is None or value == "" or isinstance(value, dict):
+        return value
+    raise ValueError
+
+
 def _choice(value: object) -> str:
     if value in {"go_deeper", "review_only"}:
         return str(value)
@@ -145,6 +152,7 @@ KINDS: Final[dict[str, tuple[str, dict[str, Callable[[object], object]]]]] = {
             # newlines are kept (the skeleton's layout, ``card_edit``).
             "mnemonic": _text(MAX_CARD_FIELD, empty=True, absent=True),
             "code": _text(MAX_CARD_FIELD, empty=True, absent=True),
+            "visual": _visual,
         },
     ),
     "card_restore": (BUILD, {"subject": _slug, "card": _slug}),  # Editor's undo

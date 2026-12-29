@@ -5,7 +5,8 @@ Each entry is one op: ``edit`` (new front/back of ``card``, optionally a new
 ``source`` page with ``quote``), ``add`` (a new
 card in ``topic`` from front, back and a ``source`` URL), ``remove``
 (suspend ``card``), ``mnemonic`` (``text``: the card's memory aid, "" clears
-it) or ``split`` (``card`` into the 2-4 drafts of ``into``;
+it), ``visual`` (this turn's ``figure`` or ``shader`` goes on ``card``; ``text``:
+its side, ``none`` clears it) or ``split`` (``card`` into the 2-4 drafts of ``into``;
 ``DOCS-contract-struggle.md``); the structure ops (``DOCS-contract-deck-edits.md``):
 ``prereq`` (1-4 new cards of ``into`` before ``card``), ``requires`` (``card``
 needs exactly ``ids``), ``move`` (``card`` to ``topic``, ``before`` / ``after``
@@ -18,11 +19,12 @@ is empty, so the edit is refused whole rather than quietly made smaller).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Final
+from dataclasses import dataclass, field
+from typing import Any, Final
 
 STRUCTURE: Final = ("prereq", "requires", "move", "next")  # deck-edits §1
-OPS: Final = ("edit", "add", "remove", "mnemonic", "split", *STRUCTURE, "app")
+VISUAL: Final = "visual"
+OPS: Final = ("edit", "add", "remove", "mnemonic", VISUAL, "split", *STRUCTURE, "app")
 _STR: Final = {"type": "string"}
 _FIELDS: Final = (
     "card",
@@ -59,7 +61,9 @@ DOC: Final = (
     "Usually []. One entry per change to the deck: op edit (card, front, "
     "back; optionally a new source URL and quote), add (topic, front, back, "
     "source URL, quote), remove (card), mnemonic (card, text: a memory aid of "
-    "at most 40 words on one line, empty text clears it), split (card, "
+    "at most 40 words on one line, empty text clears it), visual (card, text: "
+    "back, front or none: puts THIS turn's `figure` or `shader` on that side "
+    "of the card, none takes the card's drawing off), split (card, "
     "into: 2-4 smaller cards, each front, back, quote and a source URL, empty "
     "= the card's own source); "
     "prereq (card, into: 1-4 NEW cards the learner needs first, each like a "
@@ -106,6 +110,8 @@ class CardEdit:
     after: str = ""
     into: tuple[SplitPart, ...] = ()
     ids: tuple[str, ...] = ()
+    # ``visual``: the turn's own drawing, set by ``edit_flow``.
+    drawing: dict[str, Any] = field(default_factory=dict, hash=False)
 
 
 def _words(raw: dict[object, object], keys: tuple[str, ...]) -> dict[str, str]:
