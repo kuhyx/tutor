@@ -16,7 +16,11 @@ typedef Expr = double Function(Env env);
 const kExprMaxChars = 200;
 
 const _maxDepth = 40;
-const _constants = {'pi': math.pi, 'tau': 2 * math.pi, 'e': math.e};
+const Map<String, double> _constants = {
+  'pi': math.pi,
+  'tau': 2 * math.pi,
+  'e': math.e,
+};
 final RegExp _token = RegExp(
   r'\s*(?:(\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)'
   r'|([A-Za-z_]\w*)|(\*\*|[-+*/^(),]))',

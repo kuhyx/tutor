@@ -1,5 +1,5 @@
 /// One chat message, as `static/app.js` renderMessage draws it: tutor
-/// (markdown, pictures, diagrams, a shader, check result, read-only
+/// (markdown, pictures, diagrams, a shader, a figure, check result, read-only
 /// questions, card edit notices, Card done; at the top right ⚑ Report on live
 /// messages, the thinking head that opens the trace under the text, and the
 /// low-effort face), learner, or a card divider.
@@ -11,6 +11,7 @@ import 'package:phone_claude/phone_claude.dart';
 import 'package:tutor/model/message.dart';
 import 'package:tutor/session/answers.dart';
 import 'package:tutor/ui/code_glyphs.dart';
+import 'package:tutor/ui/session/figure_view.dart';
 import 'package:tutor/ui/session/md_text.dart';
 import 'package:tutor/ui/session/media.dart';
 import 'package:tutor/ui/session/message_parts.dart';
@@ -172,6 +173,8 @@ class _MessageTileState extends State<MessageTile> {
           DiagramView(d, maxHeight: mediaHeight ?? 320),
         if (m.shader case final s?)
           ShaderView(s, maxHeight: mediaHeight ?? ShaderView.side),
+        if (m.figure case final f?)
+          FigureView(f, maxHeight: mediaHeight ?? FigureView.tallest),
         if (m.checkResult case final r?) CheckResultBanner(r),
         if (!widget.questionsAsBoxes)
           for (final a in askedOf(m)) AskedQuestion(a),
