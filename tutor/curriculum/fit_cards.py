@@ -87,14 +87,14 @@ def idle(ctx: Context) -> None:
         time.sleep(POLL_S)
 
 
-def backup(ctx: Context, subjects: list[str]) -> Path:
-    """Copy each subject's ``cards.json`` to ``backups/fit-cards-<time>/``."""
+def backup(ctx: Context, subjects: list[str], tool: str = "fit-cards") -> Path:
+    """Copy each subject's ``cards.json`` to ``backups/<tool>-<time>/``."""
     stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(ctx.clock() / 1000))
-    target = ctx.data_dir / "backups" / f"fit-cards-{stamp}"
+    target = ctx.data_dir / "backups" / f"{tool}-{stamp}"
     n = 1
     while target.exists():
         n += 1
-        target = target.with_name(f"fit-cards-{stamp}-{n}")
+        target = target.with_name(f"{tool}-{stamp}-{n}")
     for subject in subjects:
         found = ctx.subjects.dir(subject) / "cards.json"
         if found.is_file():

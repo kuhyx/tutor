@@ -66,6 +66,8 @@ ignore = [
 "tutor/curriculum/regen.py" = ["T201"]
 # ``fit-cards`` prints one line per subject: what it rewrote, split and left.
 "tutor/curriculum/fit_cards.py" = ["T201"]
+# ``draw-cards`` prints one line per call: what it drew and what was refused.
+"tutor/curriculum/draw_cards.py" = ["T201"]
 # ``redraft`` prints the queue, each unit's state and the report's path.
 "tutor/curriculum/redraft/cli.py" = ["T201"]
 # ``postmortem`` prints the dry run's report and the CLI's outcome lines.

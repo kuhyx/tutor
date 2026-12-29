@@ -13,6 +13,8 @@
 ``python -m tutor module-state SUBJECT``: each module's done flag and why held.
 ``python -m tutor coverage SUBJECT [MODULE] [--prune]``: a gated module's problem
 coverage; ``--prune`` suspends earlier untaught cards no family names.
+``python -m tutor draw-cards [--subject S] [--ids A,B] [--limit N] [--dry-run]``:
+a drawing for every card that has none (``curriculum.draw_cards``).
 ``python -m tutor fit-cards [--subject S] [--dry-run] [--data DIR]``: rewrite
 every card too tall for a phone page (``curriculum.fit_cards``).
 ``python -m tutor worker`` runs the RTDB relay alone, ``publish-all`` publishes
@@ -39,6 +41,7 @@ from tutor import forecast, local_backfill, peer, signed_state_cli, teach
 from tutor.curriculum import (
     archive,
     coverage,
+    draw_cards,
     fit_cards,
     merge_cli,
     migrate,
@@ -75,6 +78,7 @@ TOOLS: Final[dict[str, ModuleType]] = {
     "apply-postmortem": postmortem_future,
     "module-state": module_state_cli,
     "coverage": coverage,
+    "draw-cards": draw_cards,
     "fit-cards": fit_cards,
     "backfill-local": local_backfill,
     "forecast": forecast,
