@@ -53,6 +53,60 @@ So the phone finds the PC up and on line after a boot.
 - `~/.cache/tutor/sandbox` holds the model's sandbox (`TUTOR_MODEL_SANDBOX`).
 - If you set `TUTOR_DATA`, the tutor puts it in that folder.
 
+## You can learn one subject with no `Firebase`
+
+`scripts/local_tutor.sh` runs the same app and server on just your PC.
+A local `RTDB` emulator takes the place of the `Firebase` store.
+Your disk keeps all that you have learned.
+Claude gets your cards, your chat and the files that it reads.
+
+```bash
+firebase setup:emulators:database            # once: it gets the emulator
+scripts/local_tutor.sh ~/my-kit ~/my-source  # it starts the server and shows the app
+```
+
+The emulator needs `Java`, and you stop it all with `Ctrl+C`.
+The first run builds the web app with the `Flutter` of `app/.fvmrc`.
+The first folder is the kit: it holds your one subject.
+The next folder holds the files that Claude may read in a chat.
+The kit has these files:
+
+- `subject.json` has the `id`, `title` and `goal` of the subject.
+- `deck/` has the cards and a `manifest.json` that lists the themes.
+- `profile.json` has the words for the tutor's rules (copy the one in `subjects/automation/`).
+- `extra_rules.md` adds your own rules for the tutor, if you want some.
+- `exam.json` adds a test at the end, if you want one.
+
+The script reads the deck just once.
+From then on, the kit keeps your cards in `data/`.
+
+A card with the ID `exam-<id>` asks you the text of that `id`.
+You write those texts in `questions`, and `about` tells what you must know.
+
+```json
+{
+  "about": "The learner must explain the cache.",
+  "result_file": "~/cache-exam.json",
+  "questions": [
+    {
+      "id": "once",
+      "question": "Why does a page load only once?",
+      "cards": ["cache-once"],
+      "points": {
+        "keep": "The first call keeps the page.",
+        "check": "The next call finds the page, so it does not load it."
+      }
+    }
+  ]
+}
+```
+
+You type each answer in your own words.
+Claude counts the `points` that you made, and it hides the rest.
+The code lets you pass when you made each point and said nothing false.
+It writes each `id` that you passed to `result_file`.
+Your other tools can read that file.
+
 ## The model does its work in a sandbox
 
 The chat model may search the web, load a page, and run code.
