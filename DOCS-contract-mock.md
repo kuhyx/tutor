@@ -7,15 +7,48 @@ picks the action. Keys, hidden tests and reference SQL stay on the server
 
 | op | body | result |
 |---|---|---|
-| `start` | `minutes?` 5..180, default 60 | `mock_id, started_ms, deadline_ms, minutes, notes[], tasks[]` |
+| `start` | `minutes?` 5..180, default 60; `blocks?` bool | `mock_id, started_ms, deadline_ms, minutes, notes[], tasks[]`, `blocks[]` when asked |
+| `next` | `mock_id, block` 0..11 | the paper as `get` gives it |
 | `answer` | `mock_id, task, answer, ts` | `{ok, late}`; replaces the task's answer; `ts` (client ms) > deadline + 90 s = late, ignored |
 | `run` | `mock_id, task, answer` | SQL `{ok, error, columns, rows}` (no verdict); code `{ok, examples[]}` (visible examples) |
 | `finish` | `mock_id` | `{score, total, percent, finished_ms, tasks[Item]}`, idempotent |
-| `get` | `mock_id` | paper + `answers{task: text}` + `result?` (resume) |
+| `get` | `mock_id` | paper (`blocks[]` too) + `answers{task: text}` + `result?` (resume) |
 
 Task: `{id, section: py_mcq|py_code|sql, title, topic, prompt_md, code?, options?[4], starter?, tables?, sample?}`.
 MCQ answer = option index as text. Item: `{id, section, title, topic, correct, answer?, detail, link?}`;
 `link` is `{kind: lesson, topic}` (SQL) or `{kind: coach, slug}` (code), only when missed.
+
+## Each part has its own clock
+
+No part of the test takes more than 15 minutes.
+`mock_blocks.BLOCK_MINUTES` and `mockBlockMinutes` hold that cap.
+The app shows each part, and the wire calls it a block.
+We send `blocks`, since a task has its own `section`.
+
+- `start` with `blocks: true` cuts the set of tasks into blocks.
+  It cuts a saved set too.
+  It makes `ceil(minutes / 15)` blocks and gives each a fair share of minutes.
+  It spreads the long tasks first.
+- A block holds `{tasks[id], minutes, started_ms?, deadline_ms?}`.
+  A block gets the two times when its clock runs.
+  `start` runs the clock of block 0.
+- `next` starts the clock of block `block`.
+  You must take the blocks in turn.
+  You can take any rest between two blocks.
+  You can not pause a block.
+- A block keeps its first `deadline_ms` when you call `next` twice.
+  So a new call can not buy you more time.
+  A lost `next` costs you time till the app asks once more.
+- `next` gives `bad_request` for a block that skips one.
+  It gives the same code for a test with no `blocks`.
+  It leaves a done test as it is.
+- The server marks an `answer` late `90 s` past its block's `deadline_ms`.
+  It marks an `answer` late when its block has no clock yet.
+  The test's `deadline_ms` shows the end of the last block you ran.
+- Old apps send no `blocks` and get one clock of `minutes`.
+  An old test keeps its one clock too.
+
+## We check each answer
 
 - MCQ key = the snippet's real stdout from `code_runner` (bubblewrap); a snippet
   that errors, hangs or prints nothing is dropped. Fewer than 10 fresh ones are

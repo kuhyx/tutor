@@ -37,6 +37,7 @@ Future<MockSession?> loadMockSession(
       answers: mapOf(j, 'answers', (v) => '$v'),
       submitted: mapOf(j, 'submitted', (v) => '$v'),
       index: intOr(j, 'index') ?? 0,
+      ended: intOr(j, 'ended') ?? -1,
       result: result == null ? null : parseResult(result),
       rawResult: result,
     );
@@ -74,6 +75,7 @@ class MockSession extends ChangeNotifier {
     Map<String, String>? answers,
     Map<String, String>? submitted,
     this.index = 0,
+    this.ended = -1,
     this.result,
     this._rawResult,
   }) : answers = {...?answers},
@@ -83,12 +85,12 @@ class MockSession extends ChangeNotifier {
   final MockAnswerQueue _queue;
   final AnswerSender _send;
   final int Function() _now;
-  final Json _rawPaper;
+  Json _rawPaper;
   final Map<String, String> _submitted;
   Json? _rawResult;
 
   /// Tasks and clock.
-  final MockPaper paper;
+  MockPaper paper;
 
   /// Typed or picked text per task id.
   final Map<String, String> answers;
@@ -96,12 +98,35 @@ class MockSession extends ChangeNotifier {
   /// Task on screen.
   int index;
 
+  /// Last section left before its clock ran out.
+  int ended;
+
   /// Graded test, once finished.
   MockResult? result;
 
-  /// Time left; zero once over.
+  /// The section whose clock started last (0 for a paper without sections).
+  int get block {
+    final i = paper.blocks.lastIndexWhere((b) => b.deadlineMs != null);
+    return i < 0 ? 0 : i;
+  }
+
+  /// Between two sections: no clock runs.
+  bool get resting =>
+      block < paper.blocks.length - 1 &&
+      (ended == block || remaining == Duration.zero);
+
+  /// Places in `paper.tasks` of the current section (all without sections).
+  List<int> get current => [
+    for (final (i, t) in paper.tasks.indexed)
+      if (paper.blocks.isEmpty || paper.blocks[block].tasks.contains(t.id)) i,
+  ];
+
+  /// Time left in the current section; zero once over.
   Duration get remaining {
-    final ms = paper.deadlineMs - _now();
+    final end = paper.blocks.isEmpty
+        ? paper.deadlineMs
+        : paper.blocks[block].deadlineMs ?? 0;
+    final ms = end - _now();
     return Duration(milliseconds: ms < 0 ? 0 : ms);
   }
 
@@ -126,9 +151,25 @@ class MockSession extends ChangeNotifier {
     unawaited(_queue.flush(_send));
   }
 
-  /// Submits every typed answer, sends the queue; true when none waits.
+  /// Leaves the current section before its time is up.
+  void endBlock() {
+    ended = block;
+    _changed();
+  }
+
+  /// Takes the paper `next` returned and shows its section's first task.
+  void advance(Json rawPaper) {
+    paper = parsePaper(rawPaper);
+    _rawPaper = rawPaper;
+    index = current.firstOrNull ?? 0;
+    final graded = objOr(rawPaper, 'result');
+    if (graded != null) return finished(graded);
+    _changed();
+  }
+
+  /// Submits the section's typed answers; true when no answer waits to be sent.
   Future<bool> settle() async {
-    for (final t in paper.tasks) {
+    for (final t in [for (final i in current) paper.tasks[i]]) {
       if (!isSubmitted(t.id)) await submit(t.id);
     }
     final left = await _queue.flush(_send);
@@ -152,6 +193,7 @@ class MockSession extends ChangeNotifier {
           'answers': answers,
           'submitted': _submitted,
           'index': index,
+          'ended': ended,
           'result': ?_rawResult,
         }),
       ),

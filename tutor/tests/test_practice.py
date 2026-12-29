@@ -11,8 +11,8 @@ import pytest
 from tutor import sources
 from tutor.curriculum import modelcall
 from tutor.curriculum.context import Context
-from tutor.practice import store
-from tutor.relay import practice
+from tutor.practice import store, task
+from tutor.relay import mock_blocks, practice
 from tutor.relay.errors import RequestError
 from tutor.store import data_dir
 from tutor.tests import _lc_support as s
@@ -94,6 +94,13 @@ def _turn(
     cur: Context, pid: str, text: str = "Keep it simple", **body: Any
 ) -> dict[str, Any]:
     return s.call("practice_turn", {"practice_id": pid, "text": text, **body}, cur)
+
+
+@pytest.mark.parametrize("kind", sorted(task.KIND_RULES))
+def test_every_kind_asks_for_steps_within_the_limit(kind: str) -> None:
+    limit = f"at most {mock_blocks.BLOCK_MINUTES} minutes in the worst case"
+    assert mock_blocks.BLOCK_MINUTES == 15
+    assert limit in task.system(kind)
 
 
 def test_open_writes_a_task_from_the_module_and_resumes_it(

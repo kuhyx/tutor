@@ -119,7 +119,11 @@ void main() {
     await t.pump();
     await t.tap(key('start'));
     await t.pump(const Duration(milliseconds: 100));
-    expect(mockBodies(rig.db).single, {'op': 'start', 'minutes': 45});
+    expect(mockBodies(rig.db).single, {
+      'op': 'start',
+      'minutes': 45,
+      'blocks': true,
+    });
     await answer(t, rig.db, rig.stream, data: paperData, settle: false);
     await t.pump(const Duration(milliseconds: 500));
     expect(key('clock'), findsOneWidget);

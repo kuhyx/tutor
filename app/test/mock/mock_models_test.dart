@@ -92,7 +92,7 @@ void main() {
   });
 
   test('request bodies name their op', () {
-    expect(mockStart(45).body, {'op': 'start', 'minutes': 45});
+    expect(mockStart(45).body, {'op': 'start', 'minutes': 45, 'blocks': true});
     expect(mockAnswer('m', 't', 'a', 9).body, {
       'op': 'answer',
       'mock_id': 'm',

@@ -1,6 +1,7 @@
 /// Wire models of the `mock` request kind (server `tutor/relay/mock.py`).
 library;
 
+import 'package:tutor/mock/mock_requests.dart';
 import 'package:tutor/model/json.dart';
 import 'package:tutor/sql/sql_models.dart';
 
@@ -41,7 +42,10 @@ typedef MockTask = ({
   Grid sample,
 });
 
-/// A started test: the clock and the tasks.
+/// One timed section; `deadlineMs` is null until its clock starts.
+typedef MockBlock = ({List<String> tasks, int minutes, int? deadlineMs});
+
+/// A started test: the clock and the tasks. No `blocks`: one clock for all.
 typedef MockPaper = ({
   String mockId,
   int startedMs,
@@ -49,6 +53,7 @@ typedef MockPaper = ({
   int minutes,
   List<MockTask> tasks,
   List<String> notes,
+  List<MockBlock> blocks,
 });
 
 /// A "go study this" target of a missed item.
@@ -95,7 +100,22 @@ MockTask _task(Object? v) {
   );
 }
 
-/// Parses a `start` (or `get`) result.
+/// No section runs longer than [mockBlockMinutes], whatever the wire says.
+MockBlock _block(Object? v) {
+  final j = asJson(v, 'blocks');
+  final given = integer(j, 'minutes');
+  final minutes = given > mockBlockMinutes ? mockBlockMinutes : given;
+  final started = intOr(j, 'started_ms');
+  final wire = intOr(j, 'deadline_ms');
+  final latest = started == null ? null : started + minutes * 60000;
+  return (
+    tasks: strings(j, 'tasks'),
+    minutes: minutes,
+    deadlineMs: latest != null && wire != null && wire < latest ? wire : latest,
+  );
+}
+
+/// Parses a `start` (or `get`, `next`) result.
 MockPaper parsePaper(Json j) {
   final minutes = intOr(j, 'minutes') ?? 60;
   final started = integer(j, 'started_ms');
@@ -106,6 +126,7 @@ MockPaper parsePaper(Json j) {
     minutes: minutes,
     tasks: listOf(j, 'tasks', _task),
     notes: strings(j, 'notes'),
+    blocks: listOf(j, 'blocks', _block),
   );
 }
 

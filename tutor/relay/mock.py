@@ -6,6 +6,10 @@ phone only ever sees public task fields. ``answer`` records one task's
 submission (queued offline on the phone, replayed with the tap time),
 ``run`` shows output with no verdict, ``finish`` grades everything, ``get``
 resumes. Every answer or run counts as focus work.
+
+A ``start`` with ``blocks`` cuts the paper into sections of at most 15 minutes
+(``mock_blocks``), each started with ``next``; one without it (an older app)
+keeps the single clock.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ import secrets
 from typing import TYPE_CHECKING, Any, Final, NamedTuple
 
 from tutor.relay import (
+    mock_blocks,
     mock_grade,
     mock_mcq,
     mock_palin,
@@ -114,22 +119,45 @@ async def start(ctx: RequestContext) -> Json:
     ready = await asyncio.to_thread(mock_pool.take)
     if ready is not None:
         mock = _activate(ready, now, minutes)
-        mock_store.save(mock)
-        return _public(mock)
-    rnd = secrets.SystemRandom()
-    (questions, notes), sql = await asyncio.gather(
-        mock_mcq.assemble(rnd, now),
-        mock_sql.pick(rnd, mock_store.seen_drills()),
-    )
-    parts = Parts(questions, sql, mock_palin.pick(rnd), notes)
-    mock = compose(rnd, now, minutes, parts)
+    else:
+        rnd = secrets.SystemRandom()
+        (questions, notes), sql = await asyncio.gather(
+            mock_mcq.assemble(rnd, now),
+            mock_sql.pick(rnd, mock_store.seen_drills()),
+        )
+        parts = Parts(questions, sql, mock_palin.pick(rnd), notes)
+        mock = compose(rnd, now, minutes, parts)
+    if ctx.body["blocks"]:
+        mock["blocks"] = mock_blocks.split(mock["tasks"], minutes)
+        mock_blocks.begin(mock, 0, now)
     mock_store.save(mock)
+    return _public(mock)
+
+
+async def next_block(ctx: RequestContext) -> Json:
+    """Start the clock of the next section; the paper as ``get`` gives it."""
+    body = ctx.body
+    _need(body, "mock_id")
+    mock = mock_store.load(body["mock_id"])
+    if "blocks" not in mock or body["block"] is None:
+        msg = "mock: 'next' needs a paper in sections and its 'block'"
+        raise _bad(msg)
+    if not mock.get("result"):
+        try:
+            changed = mock_blocks.advance(mock, body["block"], ctx.now())
+        except ValueError:
+            msg = "mock: that section cannot start yet"
+            raise _bad(msg) from None
+        if changed:
+            mock_store.save(mock)
     return _public(mock)
 
 
 def _public(mock: dict[str, Json]) -> Json:
     keys = ("started_ms", "deadline_ms", "minutes", "tasks", "notes")
     out = {"mock_id": mock["id"], **{k: mock[k] for k in keys}}
+    if "blocks" in mock:
+        out["blocks"] = mock["blocks"]
     out["answers"] = {t: a["text"] for t, a in mock["answers"].items()}
     if mock.get("result"):
         out["result"] = mock["result"]
@@ -154,7 +182,8 @@ async def answer(ctx: RequestContext) -> Json:
     mock = mock_store.load(body["mock_id"])
     _task(mock, body["task"])
     ts = body["ts"] or int(ctx.now() * 1000)
-    late = bool(mock.get("result")) or ts > mock["deadline_ms"] + GRACE_MS
+    deadline = mock_blocks.deadline(mock, body["task"])
+    late = bool(mock.get("result")) or ts > deadline + GRACE_MS
     if not late:
         mock["answers"][body["task"]] = {"text": body["answer"], "ts": ts}
         mock_store.save(mock)
@@ -219,6 +248,7 @@ async def get(ctx: RequestContext) -> Json:
 
 OPS: Final = {
     "start": start,
+    "next": next_block,
     "answer": answer,
     "run": run,
     "finish": finish,

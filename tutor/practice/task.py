@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any, Final
 
 from tutor.curriculum.modelcall import STRING, array_of, strict_object
+from tutor.relay.mock_blocks import BLOCK_MINUTES
 
 MAX_TITLE: Final = 80
 MAX_BRIEF: Final = 2500
@@ -71,8 +72,11 @@ Return:
 says so in one sentence and the other fields are empty.
 - `why`: "" when it fits.
 - `title`: at most 10 words.
-- `brief_md`: the task in markdown, at most 250 words, ending with exactly \
-what kuhy should hand in.
+- `brief_md`: the task in markdown, at most 300 words: the work as a \
+numbered list of steps, each with its minutes, then exactly what kuhy should \
+hand in. Each step takes at most {minutes} minutes in the worst case and \
+leaves something written that he can go on from another day; the whole task \
+may take longer.
 - `criteria`: 2-4 checks a good answer meets, each one sentence, grounded \
 in the sources (these grade the answer; kuhy sees them only after a pass).
 Write in the language of the module. Never invent claims the sources do not \
@@ -101,7 +105,7 @@ class Task:
 
 def system(kind: str) -> str:
     """The writer's system prompt for ``kind``."""
-    return SYSTEM.format(rule=KIND_RULES[kind])
+    return SYSTEM.format(rule=KIND_RULES[kind], minutes=BLOCK_MINUTES)
 
 
 def prompt(about: str, material: str, repo: str = "") -> str:

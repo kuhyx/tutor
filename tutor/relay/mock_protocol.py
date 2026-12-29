@@ -13,12 +13,14 @@ from typing import TYPE_CHECKING, Final
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-OPS: Final = ("start", "answer", "run", "finish", "get")
+OPS: Final = ("start", "next", "answer", "run", "finish", "get")
 DEFAULT_MINUTES: Final = 60
 MIN_MINUTES: Final = 5
 MAX_MINUTES: Final = 180
 MAX_ANSWER: Final = 8000
 _MOCK: Final = re.compile(r"[0-9a-f]{12}", re.ASCII)
+# At most MAX_MINUTES / 15 sections.
+MAX_BLOCK: Final = 11
 _TASK: Final = re.compile(r"[a-z0-9_]{1,24}", re.ASCII)
 
 
@@ -52,6 +54,22 @@ def _minutes(value: object) -> int:
     raise ValueError
 
 
+def _blocks(value: object) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value
+    raise ValueError
+
+
+def _block(value: object) -> int | None:
+    if value is None:
+        return None
+    if type(value) is int and 0 <= value <= MAX_BLOCK:
+        return value
+    raise ValueError
+
+
 def _answer(value: object) -> str:
     if value is None:
         return ""
@@ -73,6 +91,8 @@ FIELDS: Final[dict[str, dict[str, Callable[[object], object]]]] = {
         "op": _op,
         "mock_id": _mock_id,
         "minutes": _minutes,
+        "blocks": _blocks,
+        "block": _block,
         "task": _task,
         "answer": _answer,
         "ts": _ts,

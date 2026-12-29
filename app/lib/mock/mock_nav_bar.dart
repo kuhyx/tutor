@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/mock/mock_models.dart';
 import 'package:tutor/mock/mock_session.dart';
 
-/// Chips to jump between tasks; a check marks a submitted one.
+/// Chips to jump between the section's tasks; a check marks a submitted one.
 class MockNavBar extends StatelessWidget {
   /// Creates the bar.
   const new(this.s, {super.key});
@@ -43,7 +43,7 @@ class MockNavBar extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       children: [
-        for (final (i, t) in s.paper.tasks.indexed)
+        for (final (i, t) in [for (final i in s.current) (i, s.paper.tasks[i])])
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
             child: ChoiceChip(
