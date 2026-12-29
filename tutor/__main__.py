@@ -14,7 +14,8 @@
 ``python -m tutor coverage SUBJECT [MODULE] [--prune]``: a gated module's problem
 coverage; ``--prune`` suspends earlier untaught cards no family names.
 ``python -m tutor draw-cards [--subject S] [--ids A,B] [--limit N] [--dry-run]``:
-a drawing for every card that has none (``curriculum.draw_cards``).
+a drawing for every card that has none (``curriculum.draw_cards``); ``--new``:
+only the cards never asked before (``tutor-draw.timer``).
 ``python -m tutor fit-cards [--subject S] [--dry-run] [--data DIR]``: rewrite
 every card too tall for a phone page (``curriculum.fit_cards``).
 ``python -m tutor worker`` runs the RTDB relay alone, ``publish-all`` publishes

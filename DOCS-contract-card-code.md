@@ -89,6 +89,10 @@ then code.
 - `python -m tutor draw-cards` makes a `visual` for each card with no `visual`.
   It takes the cards that you did not end first.
   It keeps each `rev`. So it keeps your flags and your dates.
+- `tutor-draw.timer` makes a `visual` for each new card.
+  It asks for each card one time only.
+  It does not bring back a `visual` that you clear.
+  We keep the list of these cards in `draw-cards-asked.json`.
 
 ## A card can hold math
 

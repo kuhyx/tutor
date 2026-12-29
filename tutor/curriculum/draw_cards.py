@@ -17,6 +17,7 @@ worker publishes it; the card's ``rev`` stays, so its flags do). Like
 per data dir, and a write waits while a learner's reply is in flight. A card
 that changed or got a drawing meanwhile is left alone. Claude unavailable: the
 run stops; the next one takes only the cards still without a drawing.
+``--new`` (``tutor-draw.timer``): only cards never asked before (``draw_ledger``).
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ import sys
 from typing import TYPE_CHECKING, Any, Final
 
 from tutor import card_visual, figure, shader
-from tutor.curriculum import card_ops
+from tutor.curriculum import card_ops, draw_ledger
 from tutor.curriculum.context import Context
 from tutor.curriculum.deck_source import DEFAULT_SUBJECT
 from tutor.curriculum.errors import BAD_REQUEST, CLAUDE_UNAVAILABLE, RequestError
@@ -54,6 +55,7 @@ if TYPE_CHECKING:
 LOCK_FILE: Final = "draw-cards.lock"
 BATCH: Final = 6
 JOBS: Final = 3
+CHANGED: Final = "the card changed meanwhile"
 GLSLANG: Final = "glslangValidator"
 # As the app runs a shader (``app/lib/session/shader_run.dart`` ``runnable``).
 _UNIFORMS: Final = {"u_resolution": "vec2", "u_time": "float"}
@@ -248,10 +250,12 @@ def draw_batch(
         for cid in list(good):
             rec = now.get(cid)
             if rec is None or rec.rev != asked[cid].rev or (rec.visual and not redo):
-                bad[cid] = "the card changed meanwhile"
+                bad[cid] = CHANGED
                 del good[cid]
         if good:
             card_ops.draw(ctx, batch.subject, good)
+    refused = [cid for cid, why in bad.items() if why != CHANGED]
+    draw_ledger.note(ctx, batch.subject, [*good, *refused])
     return list(good), bad
 
 
@@ -274,11 +278,12 @@ def _run_all(
             yield f"{batch.subject}: {len(drawn)} drawn, {len(bad)} not{why}"
 
 
-def _picked(todo: list[Batch], ids: str, limit: int) -> list[Batch]:
-    """``todo`` cut down to the ``ids`` (comma separated) and to ``limit`` cards."""
+def _picked(todo: list[Batch], ids: str, limit: int, asked: set[str]) -> list[Batch]:
+    """``todo`` cut to the ``ids`` (a,b,c), not ``asked``, at most ``limit`` cards."""
     want, out, left = {i for i in ids.split(",") if i}, [], limit
     for batch in todo:
         kept = [cid for cid in batch.ids if not want or cid in want]
+        kept = [cid for cid in kept if f"{batch.subject}/{cid}" not in asked]
         if limit:
             kept = kept[:left]
             left -= len(kept)
@@ -301,13 +306,15 @@ def main(
     parser.add_argument("--limit", type=int, default=0, help="at most N cards")
     parser.add_argument("--jobs", type=int, default=JOBS, help="calls at once")
     parser.add_argument("--redo", action="store_true", help="also the drawn ones")
+    parser.add_argument("--new", action="store_true", help="only never asked ones")
     parser.add_argument("--dry-run", action="store_true", help="only report")
     parser.add_argument("--data", type=Path, default=None, help="data dir")
     args = parser.parse_args(argv)
     ctx = make(args.data or data_dir())
     try:
         every = batches(ctx, args.subject, redo=args.redo)
-        todo = _picked(every, args.ids, args.limit)
+        before = draw_ledger.asked(ctx) if args.new else set()
+        todo = _picked(every, args.ids, args.limit, before)
         asked = sum(len(b.ids) for b in todo)
         if args.dry_run:
             for batch in todo:
@@ -320,6 +327,10 @@ def main(
             except OSError:
                 msg = f"another draw-cards run holds {ctx.data_dir / LOCK_FILE}"
                 raise RequestError(BAD_REQUEST, msg) from None
+            draw_ledger.note_drawn(ctx)
+            if not todo:
+                print("no card to draw")
+                return 0
             saved = backup(ctx, sorted({b.subject for b in todo}), "draw-cards")
             print(f"backed up cards.json to {saved}", flush=True)
             for line in _run_all(ctx, todo, args.jobs, wait, redo=args.redo):
@@ -330,4 +341,4 @@ def main(
         return 2
     left = sum(len(waiting(ctx, s)) for s in {b.subject for b in todo})
     print(f"{asked} asked; {left} without a drawing in these subjects")
-    return 1 if left else 0
+    return 1 if left and not args.new else 0

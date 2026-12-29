@@ -1,0 +1,9 @@
+[Unit]
+Description=Every 15 minutes: draw the new tutor cards (no new card, no model call)
+
+[Timer]
+OnCalendar=*:07/15
+Unit=tutor-draw.service
+
+[Install]
+WantedBy=timers.target

@@ -10,7 +10,7 @@ import shutil
 from typing import TYPE_CHECKING, Any
 
 from tutor import __main__ as tutor_main
-from tutor.curriculum import archive, draw_cards
+from tutor.curriculum import archive, card_ops, draw_cards, draw_ledger
 from tutor.curriculum.errors import CLAUDE_UNAVAILABLE, MODEL_ERROR, RequestError
 from tutor.curriculum.subject_store import Change
 from tutor.tests._cur import T0, card, make_ctx, module, subject, taught
@@ -220,6 +220,52 @@ def test_redo_draws_the_named_cards_again(tmp_path: Path) -> None:
     assert _run(ctx, "--redo", "--ids", "car-2") == 0
     titles = [v["figure"]["title"] for v in _visuals(ctx).values()]
     assert titles == ["a line", "better", "a line"]
+
+
+def test_the_timer_asks_for_a_card_once(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ctx, fakes = _cars(tmp_path)
+    fakes.replies = [
+        {"cards": [_drawn("car-1")]},
+        {"cards": []},  # car-2 and car-3 are refused twice
+    ]
+    assert _run(ctx, "--new") == 0
+    assert draw_ledger.asked(ctx) == {"car/car-1", "car/car-2", "car/car-3"}
+
+    # A drawing the learner took off stays off; no call, no backup.
+    card_ops.draw(ctx, "car", {"car-1": {}})
+    backups = len(list((tmp_path / "backups").iterdir()))
+    assert _run(ctx, "--new") == 0
+    assert "no card to draw" in capsys.readouterr().out
+    assert len(fakes.prompts) == 2
+    assert len(list((tmp_path / "backups").iterdir())) == backups
+
+    # A new card is drawn; a run by hand takes the old ones too.
+    cards = ctx.subjects.cards("car") | {"car-4": card("a", 4)}
+    ctx.subjects.commit("car", ctx.subjects.need_meta("car"), Change(cards=cards))
+    fakes.replies = [{"cards": [_drawn("car-4")]}]
+    assert _run(ctx, "--new") == 0
+    assert _asked(fakes)[-1] == ["car-4"]
+    fakes.replies = [{"cards": [_drawn(f"car-{i}") for i in (1, 2, 3)]}]
+    assert _run(ctx) == 0
+    assert all(_visuals(ctx).values())
+
+
+def test_the_ledger_holds_the_drawings_of_the_chat_not_a_changed_card(
+    tmp_path: Path,
+) -> None:
+    ctx, fakes = _cars(tmp_path, n=2)
+    card_ops.draw(ctx, "car", {"car-1": draw_cards.judged(_drawn("car-1"))[0]})
+    fakes.replies = [{"cards": [_drawn("car-2")]}]
+
+    def meanwhile(ctx: Context) -> None:
+        cards = ctx.subjects.cards("car")
+        cards["car-2"].rev += 1
+        ctx.subjects.commit("car", ctx.subjects.need_meta("car"), Change(cards=cards))
+
+    assert draw_cards.main(["--new"], lambda _dir: ctx, meanwhile) == 0
+    assert draw_ledger.asked(ctx) == {"car/car-1"}  # car-2 is asked again next time
 
 
 def test_a_dry_run_and_a_limit(

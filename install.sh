@@ -77,6 +77,11 @@ install_unit() {
     systemctl --user daemon-reload
     systemctl --user enable --quiet tutor-gate.timer
     log "tutor-gate.timer $(systemctl --user is-enabled tutor-gate.timer)"
+    # New cards get their drawing (kuhy, 2026-12-29: graphics on "ALL questions").
+    install -m 644 "$REPO/systemd/tutor-draw.service" "$REPO/systemd/tutor-draw.timer" "$UNIT_DIR/"
+    systemctl --user daemon-reload
+    systemctl --user enable --now --quiet tutor-draw.timer
+    log "tutor-draw.timer $(systemctl --user is-enabled tutor-draw.timer)"
 }
 
 # `tutor` in any terminal opens the app: a wrapper (not a symlink: run.sh finds
