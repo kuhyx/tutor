@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import time
 from typing import Any, Final
 import urllib.parse
 import urllib.request
@@ -21,6 +22,8 @@ USER_AGENT: Final = "tutor/0.1 (https://github.com/kuhyx/tutor; local study tool
 MIMES: Final = ("image/jpeg", "image/png", "image/svg+xml", "image/webp")
 _TAG: Final = re.compile(r"<[^>]+>")
 TIMEOUT: Final = 20
+# Seconds before each new try of a search Commons was too busy for.
+BUSY_WAITS: tuple[float, ...] = (0.5, 1.0, 2.0)
 # The API host and both thumbnail hosts; a thumburl from the JSON is untrusted.
 _HOSTS: Final = frozenset(f"{h}.wikimedia.org" for h in ("commons", "upload", "thumb"))
 # Words that say nothing about which picture is meant; every other word counts,
@@ -100,14 +103,23 @@ def _rank(term: str, page: dict[str, Any]) -> tuple[int, int, int] | None:
     return (int(hits < len(query)), -hits, page.get("index", 99))
 
 
-def _query(term: str) -> list[dict[str, Any]]:
-    """Image pages Commons returns for ``term`` (all words must match)."""
+class SearchError(OSError):
+    """Commons did not answer the search: nothing is known about the term."""
+
+
+def _ask(search: str) -> list[dict[str, Any]]:
+    """Image pages for one Commons ``search``; :class:`SearchError` if refused.
+
+    Commons refuses with HTTP 200 and an ``error`` object, most often
+    ``cirrussearch-too-busy-error``, which hits at random: a later try is
+    answered. Read as "no pages" it hid most pictures (2026-12-14 to 12-29).
+    """
     query = urllib.parse.urlencode(
         {
             "action": "query",
             "format": "json",
             "generator": "search",
-            "gsrsearch": f"{term} filetype:bitmap|drawing",
+            "gsrsearch": f"{search} filetype:bitmap|drawing",
             "gsrnamespace": "6",
             "gsrlimit": "8",
             "prop": "imageinfo",
@@ -115,8 +127,28 @@ def _query(term: str) -> list[dict[str, Any]]:
             "iiurlwidth": "800",
         }
     )
-    data = json.loads(get(f"{API}?{query}"))
-    return list(data.get("query", {}).get("pages", {}).values())
+    code = ""
+    for wait in (*BUSY_WAITS, None):
+        data = json.loads(get(f"{API}?{query}"))
+        if "error" not in data:
+            return list(data.get("query", {}).get("pages", {}).values())
+        code = str(data["error"].get("code", "unknown error"))
+        if wait is None or "busy" not in code:
+            break
+        time.sleep(wait)
+    msg = f"Commons search refused: {code}"
+    raise SearchError(msg)
+
+
+def _query(term: str) -> list[dict[str, Any]]:
+    """Image pages Commons returns for ``term`` (all words must match).
+
+    Asked by title first: Commons answers that even when its full-text search
+    is too busy, and a title match is the one :func:`search` wants.
+    """
+    words = [w for w in term.replace('"', " ").split() if w.lower() not in _STOP]
+    titled = _ask(" ".join(f"intitle:{w}" for w in words)) if words else []
+    return titled or _ask(term)
 
 
 def _usable(page: dict[str, Any]) -> dict[str, Any] | None:
@@ -143,9 +175,15 @@ def search(term: str) -> dict[str, Any] | None:
     fallback: dict[str, Any] | None = None
     for count in range(len(words), max(1, min(2, len(words))) - 1, -1):
         short = " ".join(words[:count])
+        try:
+            pages = _query(short)
+        except SearchError:
+            if fallback is None:
+                raise
+            break
         ranked = sorted(
             (key, index, page)
-            for index, page in enumerate(_query(short))
+            for index, page in enumerate(pages)
             if (key := _rank(short, page)) is not None
         )
         for key, _index, page in ranked:

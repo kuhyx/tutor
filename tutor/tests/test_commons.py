@@ -6,6 +6,7 @@ from __future__ import annotations
 import io
 import json
 from typing import Any
+import urllib.parse
 import urllib.request
 
 import pytest
@@ -87,7 +88,7 @@ def test_query_parses_pages(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(commons, "get", fake_get)
     assert commons._query("relay coil") == [{"title": "a"}, {"title": "b"}]
     assert urls[0].startswith(commons.API)
-    assert "relay+coil+filetype" in urls[0]
+    assert "intitle%3Arelay+intitle%3Acoil+filetype" in urls[0]
 
 
 def test_query_without_pages(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -229,3 +230,72 @@ def test_search_falls_back_to_the_description_match(
 def test_search_ignores_a_term_with_no_words(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(commons, "_query", lambda _t: [page("Anything.png")])
     assert commons.search("the") is None
+
+
+BUSY = json.dumps({"error": {"code": "cirrussearch-too-busy-error"}}).encode()
+FOUND = json.dumps(
+    {"query": {"pages": {"1": {"title": "File:Hard disk.jpg"}}}}
+).encode()
+
+
+def _answers(monkeypatch: pytest.MonkeyPatch, *replies: bytes) -> list[str]:
+    """Commons gives ``replies`` in order; returns the searches it was asked."""
+    left, asked = list(replies), []
+
+    def fake_get(url: str) -> bytes:
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        asked.append(query["gsrsearch"][0].removesuffix(" filetype:bitmap|drawing"))
+        return left.pop(0)
+
+    monkeypatch.setattr(commons, "get", fake_get)
+    monkeypatch.setattr(commons, "BUSY_WAITS", (0.0,))
+    return asked
+
+
+def test_query_asks_by_title_then_by_full_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked = _answers(monkeypatch, b"{}", FOUND)
+    assert commons._query('parts of a "hard disk"') == [{"title": "File:Hard disk.jpg"}]
+    assert asked == [
+        "intitle:parts intitle:hard intitle:disk",
+        'parts of a "hard disk"',
+    ]
+
+
+def test_query_of_stop_words_only_is_full_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _answers(monkeypatch, b"{}") == []
+    asked = _answers(monkeypatch, b"{}")
+    assert commons._query("the") == []
+    assert asked == ["the"]
+
+
+def test_a_busy_search_is_asked_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked = _answers(monkeypatch, BUSY, FOUND)
+    assert commons._query("hard disk") == [{"title": "File:Hard disk.jpg"}]
+    assert asked == ["intitle:hard intitle:disk"] * 2
+
+
+def test_a_search_that_stays_busy_is_no_miss(monkeypatch: pytest.MonkeyPatch) -> None:
+    _answers(monkeypatch, BUSY, BUSY)
+    with pytest.raises(commons.SearchError, match="too-busy"):
+        commons.search("hard disk")
+
+
+def test_another_refusal_is_not_asked_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked = _answers(monkeypatch, b'{"error": {}}')
+    with pytest.raises(commons.SearchError, match="unknown error"):
+        commons.search("hard disk")
+    assert len(asked) == 1
+
+
+def test_a_refused_shorter_search_keeps_the_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fake(term: str) -> list[dict[str, Any]]:
+        if term == "hard disk":
+            raise commons.SearchError(term)
+        return [page("Drive.png", about="hard disk platter")]
+
+    monkeypatch.setattr(commons, "_query", fake)
+    found = commons.search("hard disk platter")
+    assert found is not None
+    assert found["title"].endswith("Drive.png")
