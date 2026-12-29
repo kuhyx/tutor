@@ -11,10 +11,6 @@ import 'package:web/web.dart' as web;
 // coverage:ignore-start
 typedef _GL = web.WebGLRenderingContext;
 
-// One triangle over the whole canvas.
-const _vertex =
-    'attribute vec2 p; void main() { gl_Position = vec4(p, 0, 1); }';
-
 /// Compiles [source]; null when this browser has no WebGL. Throws a
 /// [ShaderError] when it does not compile.
 ShaderRun? openShader(String source) {
@@ -47,7 +43,7 @@ class _WebRun implements ShaderRun {
   @override
   bool get animated => _time != null;
 
-  web.WebGLShader _compile(int kind, String source) {
+  web.WebGLShader _compile(int kind, String source, {int added = 0}) {
     final shader = _gl.createShader(kind);
     if (shader == null) throw const ShaderError('No graphics context.');
     _gl
@@ -55,18 +51,21 @@ class _WebRun implements ShaderRun {
       ..compileShader(shader);
     final ok = _gl.getShaderParameter(shader, _GL.COMPILE_STATUS);
     if (!ok.isA<JSBoolean>() || !(ok! as JSBoolean).toDart) {
-      throw ShaderError(readableLog(_gl.getShaderInfoLog(shader)));
+      throw ShaderError(
+        readableLog(_gl.getShaderInfoLog(shader), added: added),
+      );
     }
     return shader;
   }
 
   void _build(String source) {
     _gl.getExtension('OES_standard_derivatives'); // fwidth, for smooth edges
+    final (:code, :added) = runnable(source);
     final program = _gl.createProgram();
     if (program == null) throw const ShaderError('No graphics context.');
     _gl
-      ..attachShader(program, _compile(_GL.VERTEX_SHADER, _vertex))
-      ..attachShader(program, _compile(_GL.FRAGMENT_SHADER, runnable(source)))
+      ..attachShader(program, _compile(_GL.VERTEX_SHADER, kVertexShader))
+      ..attachShader(program, _compile(_GL.FRAGMENT_SHADER, code, added: added))
       ..bindAttribLocation(program, 0, 'p')
       ..linkProgram(program);
     final ok = _gl.getProgramParameter(program, _GL.LINK_STATUS);
@@ -80,7 +79,7 @@ class _WebRun implements ShaderRun {
       ..bindBuffer(_GL.ARRAY_BUFFER, _gl.createBuffer())
       ..bufferData(
         _GL.ARRAY_BUFFER,
-        Float32List.fromList([-1, -1, 3, -1, -1, 3]).toJS,
+        Float32List.fromList(kTriangle).toJS,
         _GL.STATIC_DRAW,
       )
       ..enableVertexAttribArray(0)
@@ -99,7 +98,7 @@ class _WebRun implements ShaderRun {
       ..readPixels(0, 0, side, side, _GL.RGBA, _GL.UNSIGNED_BYTE, pixels);
     // A shader too heavy for the graphics card costs it the context.
     if (_gl.isContextLost()) {
-      throw const ShaderError('The graphics card stopped this shader.');
+      throw const ShaderError(kStopped);
     }
     return topRowFirst(pixels.toDart, side);
   }

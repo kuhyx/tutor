@@ -142,8 +142,7 @@ with `void main()` that sets `gl_FragColor`, at most 4000 characters; it may use
 `u_resolution` (`vec2 st = gl_FragCoord.xy / u_resolution;`) and, only if it \
 moves, `u_time` (seconds). `title` says in a few words what it draws. The app shows \
 it as a small square under your `message`: call it "the shader below" there, \
-never a picture, an image or a diagram. A phone shows its code instead, so say \
-there what it draws too. Never let it give away the answer to a \
+never a picture, an image or a diagram. Never let it give away the answer to a \
 question you ask in the same turn.
 
 # Engine notes

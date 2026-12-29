@@ -1,4 +1,4 @@
-/// Running a tutor's fragment shader: what the web and the other half of
+/// Running a tutor's fragment shader: what the web half and the phone half of
 /// `shader_gl.dart` share, and the text put before the source.
 library;
 
@@ -6,6 +6,16 @@ import 'dart:typed_data';
 
 /// Pixels per side of the canvas. Fixed here: a message cannot ask for more.
 const kShaderPixels = 256;
+
+/// The vertex shader: [kTriangle] as it is.
+const kVertexShader =
+    'attribute vec2 p; void main() { gl_Position = vec4(p, 0, 1); }';
+
+/// One triangle over the whole canvas.
+const kTriangle = <double>[-1, -1, 3, -1, -1, 3];
+
+/// What a shader too heavy for the graphics card says.
+const kStopped = 'The graphics card stopped this shader.';
 
 /// A compiled shader on its own small canvas.
 abstract interface class ShaderRun {
@@ -33,31 +43,72 @@ class ShaderError implements Exception {
 }
 
 final RegExp _comment = RegExp(r'//[^\n]*|/\*[\s\S]*?\*/');
+final RegExp _notNewline = RegExp(r'[^\n]');
 final RegExp _version = RegExp(r'^\s*#version\s+100\b[^\n]*');
-final RegExp _place = RegExp(r'\b(ERROR|WARNING): \d+:(\d+):');
+final RegExp _extension = RegExp(
+  r'^[ \t]*#[ \t]*extension\b[^\n]*',
+  multiLine: true,
+);
+final RegExp _lowPrecision = RegExp(r'\b(mediump|lowp)\b');
+final RegExp _openLoop = RegExp(r'\b(while|do)\b|\bfor\s*\([^;)]*;\s*;');
+
+// Each driver names a place its own way: ANGLE `ERROR: 0:4:`, the phone's Mali
+// `0:4: L0002:`, Mesa `0:4(12): error:`.
+final RegExp _place = RegExp(
+  r'^(?:(?:ERROR|WARNING): )?\d+:(\d+)(?:\(\d+\))?:(?: [A-Z]\d{4}:)?',
+  multiLine: true,
+);
+
+// Blanks, not nothing: what is left keeps its line.
+String _uncommented(String source) => source.replaceAllMapped(
+  _comment,
+  (m) => m[0]!.replaceAll(_notNewline, ' '),
+);
 
 bool _declares(String code, String name) =>
     RegExp('\\buniform\\b[^;]*\\b$name\\b').hasMatch(code);
 
-/// [source] as the compiler gets it. One line goes before it: the precision,
-/// and the uniforms it does not declare itself.
-String runnable(String source) {
-  final code = source.replaceAll(_comment, ' ');
-  final uniforms = [
+/// [source] as the compiler gets it, and how many lines were `added` before
+/// it: its `#extension` lines, which a phone's driver takes at the very top
+/// only, then the precision and the uniforms it does not declare itself.
+///
+/// All floats are `highp`: a PC computes `mediump` with 32 bits anyway, but a
+/// phone with 16, which turns the usual `fract(sin(x) * 43758.5)` noise black.
+({String code, int added}) runnable(String source) {
+  final code = _uncommented(source);
+  final extensions = [for (final m in _extension.allMatches(code)) m[0]!];
+  final header = [
+    'precision highp float;',
     if (!_declares(code, 'u_resolution')) 'uniform vec2 u_resolution;',
     if (!_declares(code, 'u_time')) 'uniform float u_time;',
-  ];
-  // GLSL wants #version first; 100 is what WebGL 1 takes anyway.
-  final body = source.replaceFirst(_version, '');
-  return '${['precision mediump float;', ...uniforms].join(' ')}\n$body';
+  ].join(' ');
+  final body = source
+      // GLSL wants #version first; 100 is what WebGL 1 takes anyway.
+      .replaceFirst(_version, '')
+      .replaceAll(_extension, '')
+      .replaceAll(_lowPrecision, 'highp');
+  return (
+    code: [...extensions, header, body].join('\n'),
+    added: extensions.length + 1,
+  );
 }
 
-/// The compiler's [log] for people: `ERROR: 0:4:` counts the line [runnable]
-/// added, `Line 3:` does not.
-String readableLog(String? log) {
+/// The complaint about a loop in [source] that may never end, null without
+/// one. WebGL refuses `while` itself; a phone's driver takes it and hangs.
+String? openLoop(String source) {
+  final code = _uncommented(source);
+  final m = _openLoop.firstMatch(code);
+  if (m == null) return null;
+  final line = '\n'.allMatches(code.substring(0, m.start)).length + 1;
+  return "Line $line: '${m[1] ?? 'for'}' : This type of loop is not allowed";
+}
+
+/// The compiler's [log] for people: `ERROR: 0:4:` counts the lines [runnable]
+/// [added], `Line 3:` does not.
+String readableLog(String? log, {int added = 1}) {
   final text = (log ?? '')
       .replaceAll('\u0000', '')
-      .replaceAllMapped(_place, (m) => 'Line ${int.parse(m[2]!) - 1}:')
+      .replaceAllMapped(_place, (m) => 'Line ${int.parse(m[1]!) - added}:')
       .trim();
   return text.isEmpty ? 'The shader does not compile.' : text;
 }

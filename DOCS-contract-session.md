@@ -85,12 +85,13 @@ The worker puts each file in `feedback_files/<fid>/` and lists it in `attachment
   It may use `u_resolution`, and `u_time` if it moves.
   The app does not trust this text.
   `tutor/shader.py` checks its form and its size.
-  The app gives it to `shaderSource` of `WebGL` and to no other code.
+  The web app gives it to `shaderSource` of `WebGL` and to no other code.
+  The phone app gives it to `glShaderSource` of `OpenGL ES` and to no other code.
   The app draws a square of 256 by 256 dots.
-  The app frees `WebGL` when it has drawn a still one.
-  It keeps `WebGL` for one with `u_time` until it leaves the chat.
+  The app frees `WebGL` or `OpenGL ES` when it has drawn a still one.
+  It keeps them for one with `u_time` until it leaves the chat.
   If the code is wrong, the app shows the error and the code.
-  The phone has no `WebGL`, so it shows just the code.
+  If a device has none of the two, the app shows just the code.
 
 `progress/draft` holds the tutor's text while the model writes it.
 Only a turn that asks for no image fills it.

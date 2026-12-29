@@ -3,11 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/message.dart';
+import 'package:tutor/session/shader_gles.dart';
 import 'package:tutor/session/shader_run.dart';
 import 'package:tutor/ui/session/message_tile.dart';
 import 'package:tutor/ui/session/shader_view.dart';
 
 import '../support/no_words.dart';
+import '../support/soft_gl.dart';
 import '../support/ui.dart';
 
 /// A run that counts its frames; from frame [failAt] on it fails.
@@ -34,6 +36,8 @@ class _FakeRun implements ShaderRun {
 const _step = Shd(title: 'Smooth step', source: 'void main() {}');
 
 void main() {
+  softGl();
+
   Future<void> show(
     WidgetTester t,
     ShaderRun? Function(String) open, {
@@ -152,7 +156,25 @@ void main() {
     expect(runs.last.disposed, 1);
   });
 
-  testWidgets('a message without WebGL shows the code of its shader', (
+  testWidgets('the phone draws the picture, with no code under it', (t) async {
+    // The phone's renderer itself, on this PC's OpenGL ES.
+    ShaderRun? phone(String source) =>
+        openGles(source, egl: 'libEGL.so.1', gles: 'libGLESv2.so.2');
+    const red = Shd(
+      title: 'Red',
+      source: 'void main() { gl_FragColor = vec4(1.0, 0.0, 0.0, 1.0); }',
+    );
+    await show(t, phone, shader: red);
+    await decode(t);
+    expect(find.text(red.source), findsNothing);
+    final picture = find.byType(RawImage);
+    expect(t.getSize(picture), const Size.square(ShaderView.side));
+    final image = t.widget<RawImage>(picture).image!;
+    final rgba = await t.runAsync(image.toByteData);
+    expect(rgba!.buffer.asUint8List().take(4), [255, 0, 0, 255]);
+  });
+
+  testWidgets('a message without OpenGL shows the code of its shader', (
     t,
   ) async {
     await pumpScreen(

@@ -1,6 +1,6 @@
 /// A tutor's GLSL shader, drawn in the chat (DOCS-contract §8): one still
 /// picture, or a moving one when it uses `u_time`. What does not compile
-/// shows the compiler's words and the code; without WebGL, the code alone.
+/// shows the compiler's words and the code; without OpenGL, the code alone.
 library;
 
 import 'dart:math' show max, min;
