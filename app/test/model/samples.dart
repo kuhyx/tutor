@@ -47,6 +47,14 @@ const Map<String, Object> tutorMessage = {
     {'title': 'd', 'svg': '<svg/>'},
   ],
   'shader': {'title': 'a step', 'source': 'void main() {}'},
+  'figure': {
+    'title': 'a line',
+    'x': [0, 1],
+    'y': [0, 1],
+    'items': [
+      {'kind': 'plot', 'expr': 'x', 'from': 0, 'to': 1},
+    ],
+  },
   'mastered_new': ['normally closed contact'],
   'notices': ['Card removed: What is a coil?'],
   'card_done': true,
