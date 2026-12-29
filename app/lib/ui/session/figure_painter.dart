@@ -9,6 +9,7 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/figure/figure_expr.dart';
 import 'package:tutor/model/figure.dart';
+import 'package:tutor/ui/session/figure_space.dart';
 
 /// Digits after the point that tell values [step] apart.
 int figureDigits(double step) =>
@@ -37,41 +38,6 @@ typedef _Label = ({
   double width,
   Offset? away, // the side the label turns its back to
 });
-
-// The window on the canvas; with equal axes it shows more on one side.
-class _Space {
-  factory(Fig f, Rect plot) {
-    var ((left, right), (bottom, top)) = (f.x, f.y);
-    if (f.equal) {
-      final (w, h) = (right - left, top - bottom);
-      final scale = math.min(plot.width / w, plot.height / h);
-      final dx = (plot.width / scale - w) / 2;
-      final dy = (plot.height / scale - h) / 2;
-      (left, right) = (left - dx, right + dx);
-      (bottom, top) = (bottom - dy, top + dy);
-    }
-    return _Space._(plot, left, right, bottom, top);
-  }
-
-  const new _(this.plot, this.left, this.right, this.bottom, this.top);
-
-  final Rect plot;
-  final double left;
-  final double right;
-  final double bottom;
-  final double top;
-
-  double get perX => plot.width / (right - left);
-  double get perY => plot.height / (top - bottom);
-
-  // Null where a coordinate has no value; far away stays far, not endless.
-  Offset? at((double, double) p) {
-    final x = plot.left + (p.$1 - left) * perX;
-    final y = plot.bottom - (p.$2 - bottom) * perY;
-    if (x.isNaN || y.isNaN) return null;
-    return Offset(x.clamp(-1e5, 1e5), y.clamp(-1e5, 1e5));
-  }
-}
 
 /// The painter.
 class FigurePainter extends CustomPainter {
@@ -133,7 +99,7 @@ class FigurePainter extends CustomPainter {
     final margin = figure.axes
         ? EdgeInsets.fromLTRB(scaler.scale(32), 10, 10, scaler.scale(20))
         : const EdgeInsets.all(6);
-    final space = _Space(figure, margin.deflateRect(Offset.zero & size));
+    final space = FigureSpace(figure, margin.deflateRect(Offset.zero & size));
     if (space.plot.width < 1 || space.plot.height < 1) return;
     final slot = _barSlot(space);
     if (figure.axes) _axes(canvas, space, numberX: slot == null);
@@ -158,7 +124,7 @@ class FigurePainter extends CustomPainter {
   }
 
   // The room of one bar; null without bars.
-  double? _barSlot(_Space s) {
+  double? _barSlot(FigureSpace s) {
     final xs = [
       for (final i in figure.items)
         if (i.kind == 'bar')
@@ -173,7 +139,7 @@ class FigurePainter extends CustomPainter {
     return gap * s.perX;
   }
 
-  void _axes(Canvas canvas, _Space s, {required bool numberX}) {
+  void _axes(Canvas canvas, FigureSpace s, {required bool numberX}) {
     final plot = s.plot;
     final thin = Paint()..color = ink.withValues(alpha: 0.12);
     final axis = Paint()
@@ -225,7 +191,7 @@ class FigurePainter extends CustomPainter {
 
   void _item(
     Canvas canvas,
-    _Space s,
+    FigureSpace s,
     FigItem item,
     Color color,
     List<_Label> labels,
@@ -344,7 +310,7 @@ class FigurePainter extends CustomPainter {
   // The curve, the area under it (to y = 0; a path closes on itself) and its
   // last point in the window. It breaks where it has no value or leaps from
   // one side of the window to the other (tan, 1/x).
-  (Path, Path, Offset?) _curve(_Space s, FigItem item) {
+  (Path, Path, Offset?) _curve(FigureSpace s, FigItem item) {
     final (from, to) = (item.from(env), item.to(env));
     final (path, area) = (Path(), Path());
     Offset? before;
