@@ -19,13 +19,8 @@ const List<int> _config = [
   0x3024, 8, 0x3023, 8, 0x3022, 8, // EGL_RED_SIZE, GREEN, BLUE
   _eglNone,
 ];
-const List<int> _surface = [
-  0x3057,
-  kShaderPixels,
-  0x3056,
-  kShaderPixels,
-  _eglNone,
-];
+// A context needs a surface; the picture goes to a texture, see `_canvas`.
+const List<int> _surface = [0x3057, 1, 0x3056, 1, _eglNone];
 const List<int> _context = [0x3098, 2, _eglNone]; // EGL_CONTEXT_CLIENT_VERSION
 const _eglDraw = 0x3059;
 const _eglRead = 0x305A;
@@ -36,6 +31,9 @@ const _compileStatus = 0x8B81;
 const _linkStatus = 0x8B82;
 const _float = 0x1406;
 const _triangles = 0x0004;
+const _texture2d = 0x0DE1;
+const _framebuffer = 0x8D40;
+const _color = 0x8CE0; // GL_COLOR_ATTACHMENT0
 const _rgba = 0x1908;
 const _unsignedByte = 0x1401;
 const _logBytes = 4096;
@@ -167,8 +165,36 @@ class _GlesRun implements ShaderRun {
     return shader;
   }
 
+  // The texture the picture is drawn into, 8 bits a colour. A surface may have
+  // 10 (the Pixel 6a's Mali): copying 256 x 256 of those out took it 40-60 ms,
+  // from a texture 4-6 ms. The context takes both with it when it goes.
+  void _canvas(Arena a) {
+    const side = kShaderPixels;
+    final texture = a<Int32>();
+    final frame = a<Int32>();
+    _gl
+      ..newTextures(1, texture)
+      ..bindTexture(_texture2d, texture.value)
+      ..sizeTexture(
+        _texture2d,
+        0,
+        _rgba,
+        side,
+        side,
+        0,
+        _rgba,
+        _unsignedByte,
+        nullptr,
+      )
+      ..newFramebuffers(1, frame)
+      ..bindFramebuffer(_framebuffer, frame.value)
+      ..drawInto(_framebuffer, _color, _texture2d, texture.value, 0)
+      ..viewport(0, 0, side, side);
+  }
+
   void _build(String source) => _current(
     () => using((a) {
+      _canvas(a);
       final (:code, :added) = runnable(source);
       final program = _gl.createProgram();
       final ok = a<Int32>()..value = 0;

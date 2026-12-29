@@ -85,10 +85,14 @@ typedef _GetC = Void Function(Uint32, Uint32, Ints);
 typedef _Get = void Function(int, int, Ints);
 typedef _OneC = Void Function(Uint32);
 typedef _One = void Function(int);
+typedef _TwoC = Void Function(Uint32, Uint32);
+typedef _Two = void Function(int, int);
+typedef _NewC = Void Function(Int32, Ints);
+typedef _New = void Function(int, Ints);
 typedef _NameC = Int32 Function(Uint32, Pointer<Utf8>);
 typedef _Name = int Function(int, Pointer<Utf8>);
 
-/// OpenGL ES 2: one program that draws one triangle.
+/// OpenGL ES 2: one program that draws one triangle into one texture.
 class Gles {
   /// Looks the calls up in [lib].
   new(DynamicLibrary lib)
@@ -107,14 +111,39 @@ class Gles {
       createProgram = lib.lookupFunction<Uint32 Function(), int Function()>(
         'glCreateProgram',
       ),
-      attachShader = lib
-          .lookupFunction<
-            Void Function(Uint32, Uint32),
-            void Function(int, int)
-          >('glAttachShader'),
+      attachShader = lib.lookupFunction<_TwoC, _Two>('glAttachShader'),
       linkProgram = lib.lookupFunction<_OneC, _One>('glLinkProgram'),
       getProgram = lib.lookupFunction<_GetC, _Get>('glGetProgramiv'),
       programLog = lib.lookupFunction<_LogC, _Log>('glGetProgramInfoLog'),
+      newTextures = lib.lookupFunction<_NewC, _New>('glGenTextures'),
+      bindTexture = lib.lookupFunction<_TwoC, _Two>('glBindTexture'),
+      sizeTexture = lib
+          .lookupFunction<
+            Void Function(
+              Uint32,
+              Int32,
+              Int32,
+              Int32,
+              Int32,
+              Int32,
+              Uint32,
+              Uint32,
+              Ptr,
+            ),
+            void Function(int, int, int, int, int, int, int, int, Ptr)
+          >('glTexImage2D'),
+      newFramebuffers = lib.lookupFunction<_NewC, _New>('glGenFramebuffers'),
+      bindFramebuffer = lib.lookupFunction<_TwoC, _Two>('glBindFramebuffer'),
+      drawInto = lib
+          .lookupFunction<
+            Void Function(Uint32, Uint32, Uint32, Uint32, Int32),
+            void Function(int, int, int, int, int)
+          >('glFramebufferTexture2D'),
+      viewport = lib
+          .lookupFunction<
+            Void Function(Int32, Int32, Int32, Int32),
+            void Function(int, int, int, int)
+          >('glViewport'),
       useProgram = lib.lookupFunction<_OneC, _One>('glUseProgram'),
       attribute = lib.lookupFunction<_NameC, _Name>('glGetAttribLocation'),
       uniform = lib.lookupFunction<_NameC, _Name>('glGetUniformLocation'),
@@ -168,6 +197,13 @@ class Gles {
   final void Function(int) linkProgram;
   final void Function(int, int, Ints) getProgram;
   final void Function(int, int, Ints, Pointer<Utf8>) programLog;
+  final void Function(int, Ints) newTextures;
+  final void Function(int, int) bindTexture;
+  final void Function(int, int, int, int, int, int, int, int, Ptr) sizeTexture;
+  final void Function(int, Ints) newFramebuffers;
+  final void Function(int, int) bindFramebuffer;
+  final void Function(int, int, int, int, int) drawInto;
+  final void Function(int, int, int, int) viewport;
   final void Function(int) useProgram;
   final int Function(int, Pointer<Utf8>) attribute;
   final int Function(int, Pointer<Utf8>) uniform;
