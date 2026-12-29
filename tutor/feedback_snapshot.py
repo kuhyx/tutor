@@ -36,7 +36,15 @@ def snapshot(messages: list[dict[str, Any]], index: int) -> dict[str, Any]:
     }
     if msg.get("diagram_title"):
         shot["diagram_title"] = msg["diagram_title"]
-    for key in ("questions", "choices", "check", "check_result", "low_effort"):
+    for key in (
+        "questions",
+        "choices",
+        "check",
+        "check_result",
+        "low_effort",
+        "shader",
+        "figure",
+    ):
         if msg.get(key):
             shot[key] = msg[key]
     start = max(0, index - _CONTEXT_MESSAGES)

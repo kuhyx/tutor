@@ -167,6 +167,11 @@ def to_markdown(entry: dict[str, Any]) -> str:
             for img in msg.get("images", [])
         )
         lines.extend(f"  - diagram: {d}" for d in msg.get("diagrams", []))
+        lines.extend(
+            f"  - {kind}: {json.dumps(msg[kind], ensure_ascii=False)}"
+            for kind in ("shader", "figure")
+            if msg.get(kind)
+        )
     lines += [
         f"- Page: {entry.get('page_url') or '-'}",
         f"- Browser: {entry.get('user_agent') or '-'}",

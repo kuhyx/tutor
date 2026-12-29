@@ -122,6 +122,7 @@ def test_schema_requires_questions_as_strings() -> None:
         *REQUIRED_FIELDS,
         "choices",
         "shader",
+        "figure",
         "card_edits",
     ]
     properties = TURN_SCHEMA["properties"]

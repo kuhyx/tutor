@@ -11,7 +11,7 @@ Split out of `DOCS-contract.md` §6, §7 and §8 (the contract wins on any confl
   "busy":{"rid":"...","phase":"thinking","since":ms,"text":"pending learner text"}}
 "msgs/m0007": {"role":"tutor","text":"markdown","questions":["...","..."],"choices":[[],["a","b","c"]],"low_effort":false,
   "check":{"question":"...","concept":"...","choices":["a","b","c"]},"check_result":{"passed":true,"feedback":"..."},
-  "images":[IMG],"diagrams":[DGM],"shader":SHD,"mastered_new":["..."],"notices":["Card removed: <front>"],"notice_kinds":["removed"],"card_done":false,"at":ms,"trace":[STEP]}
+  "images":[IMG],"diagrams":[DGM],"shader":SHD,"figure":FIG,"mastered_new":["..."],"notices":["Card removed: <front>"],"notice_kinds":["removed"],"card_done":false,"at":ms,"trace":[STEP]}
 "msgs/m0008": {"role":"learner","text":"...","at":ms,"rid":"...","dev":"..."}
 "msgs/m0009": {"role":"card","text":"<front>","card_id":"ld-y"}
 "receipts/r0003": {"entry_id":"<sid>-m6","recorded":true,"minutes":1,"minutes_today":23,"error":null,"at":ms}
@@ -92,6 +92,20 @@ The worker puts each file in `feedback_files/<fid>/` and lists it in `attachment
   It keeps them for one with `u_time` until it leaves the chat.
   If the code is wrong, the app shows the error and the code.
   If a device has none of the two, the app shows just the code.
+- `FIG` = `{"title","x","y","axes","equal","params","items"}`: a message has one or none.
+  `tutor/figure.py` checks it and drops each bad part.
+  Then it tells the tutor why.
+  The app draws it with its own code in `app/lib/figure/`.
+  `contract/figure_expr_vectors.json` holds both sides to the same values.
+
+```
+x, y    [min, max]: the window
+params  <= 4 sliders {"name","label","min","max","value"}; a name works in every coordinate
+items   <= 40, each with only the fields its kind uses:
+        {"kind","at":[[x,y]],"expr","expr_y","from","to","r","label","color","dashed","fill"}
+kinds   plot (expr of x), path (expr, expr_y of t), point, line, arrow, polygon,
+        circle (at, r), angle (vertex second), text, bar ([position, height])
+```
 
 `progress/draft` holds the tutor's text while the model writes it.
 Only a turn that asks for no image fills it.

@@ -15,21 +15,37 @@ _PICTURE: Final = re.compile(
     re.IGNORECASE,
 )
 _DIAGRAM: Final = re.compile(r"\bdiagrams?\b", re.IGNORECASE)
+# The prompt's words for a ``figure`` ("figure out" is none).
+_FIGURE: Final = re.compile(
+    r"\b(figure (below|above|here)|(this|the) figure|sliders?)\b", re.IGNORECASE
+)
 _SENTENCE_END: Final = re.compile(r"(?<=[.!?])\s+")
 
 
-def unseen_picture_guard(text: str, *, diagram_shown: bool) -> str:
-    """``text`` made safe to send with no picture attached.
+def unseen_picture_guard(
+    text: str,
+    *,
+    diagram_shown: bool,
+    picture_shown: bool = False,
+    figure_missing: bool = False,
+) -> str:
+    """``text`` made safe to send without what is not attached.
 
-    Sentences that mention a picture/image/photo (or a diagram, unless a
-    code-drawn one is attached) are removed. If that would leave nothing or
-    drop the closing question, the text is kept and :data:`NO_PICTURE_NOTICE`
-    is appended instead, so the learner is told no picture is there.
+    Sentences that mention a picture/image/photo, a diagram, or a figure the
+    app could not draw (``figure_missing``) are removed. If that would leave
+    nothing or drop the closing question, the text is kept and
+    :data:`NO_PICTURE_NOTICE` is appended instead, so the learner is told no
+    picture is there.
     """
 
     def mentions(part: str) -> bool:
-        return bool(_PICTURE.search(part)) or (
-            not diagram_shown and bool(_DIAGRAM.search(part))
+        return any(
+            absent and words.search(part)
+            for absent, words in (
+                (not picture_shown, _PICTURE),
+                (not diagram_shown, _DIAGRAM),
+                (figure_missing, _FIGURE),
+            )
         )
 
     if not mentions(text):

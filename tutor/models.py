@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Final
 
-from tutor import asks, card_requests, crop, newlines, shader, wording
+from tutor import asks, card_requests, crop, figure, newlines, shader, wording
 from tutor import choices as choices_mod
 
 ELEMENT_KINDS: Final = (
@@ -151,12 +151,14 @@ TURN_SCHEMA: Final = {
         ),
         # Drawn by the app (``tutor.shader``); like ``choices``, optional to parse.
         "shader": _nullable(shader.SCHEMA),
+        # Drawn by the app too (``tutor.figure``), checked in ``media.attach``.
+        "figure": _nullable(figure.SCHEMA),
         "concepts_mastered": {"type": "array", "items": _STR},
         "card_done": {"type": "boolean"},
         # Deck changes (``tutor.edit_flow``); like ``choices``, optional to parse.
         "card_edits": card_requests.SCHEMA,
     },
-    "required": [*REQUIRED_FIELDS, "choices", "shader", "card_edits"],
+    "required": [*REQUIRED_FIELDS, "choices", "shader", "figure", "card_edits"],
     "additionalProperties": False,
 }
 
@@ -214,6 +216,7 @@ class TutorTurn:
     crops: dict[str, crop.Box] = field(default_factory=dict)
     diagram: dict[str, Any] | None = None
     shader: dict[str, str] | None = None
+    figure: object = None  # as the model wrote it: ``figure.check`` reads it
     concepts_mastered: tuple[str, ...] = ()
     card_done: bool = False
     card_edits: tuple[card_requests.CardEdit, ...] = ()
@@ -257,6 +260,7 @@ class TutorTurn:
             crops=crop.requested(raw["images"]),
             diagram=raw["diagram"],
             shader=shader.clean(raw.get("shader")),
+            figure=raw.get("figure"),
             concepts_mastered=tuple(str(x) for x in raw["concepts_mastered"]),
             card_done=bool(raw["card_done"]),
             card_edits=card_requests.parse(raw.get("card_edits")),

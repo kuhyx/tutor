@@ -86,6 +86,11 @@ def _page_notes(message: dict[str, Any]) -> str:
         notes.append(
             f"[circuit diagram on the page: {message.get('diagram_title', '')}]"
         )
+    notes += [
+        f"[{kind} on the page: {message[kind]['title']}]"
+        for kind in ("shader", "figure")
+        if message.get(kind)
+    ]
     return "\n".join(notes)
 
 

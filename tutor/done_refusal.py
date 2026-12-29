@@ -119,6 +119,8 @@ def _fallback(draft: TutorTurn, blocking: list[str]) -> TutorTurn:
         check=None,
         images=(),
         diagram=None,
+        shader=None,
+        figure=None,
         card_edits=(),
         card_done=False,
     )

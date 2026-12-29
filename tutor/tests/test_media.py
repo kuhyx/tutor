@@ -52,6 +52,33 @@ def test_diagram_rendered_or_rejected(
     assert where.conv.notes == ["diagram rejected: bad kind"]
 
 
+FIGURE = {
+    "title": "Line",
+    "x": [0, 1],
+    "y": [0, 1],
+    "items": [{"kind": "plot", "expr": "x", "from": 0, "to": 1}],
+}
+
+
+def test_figure_is_drawn_with_what_was_wrong_noted(tmp_path: Path) -> None:
+    where = live(tmp_path)
+    spec = {**FIGURE, "items": [*FIGURE["items"], {"kind": "blob"}]}
+    message = run(where, turn("The figure below rises.", figure=spec))
+    assert message["figure"] == FIGURE
+    assert message["text"] == "The figure below rises."
+    assert where.conv.notes == ["figure: item 2 left out: unknown kind 'blob'"]
+
+
+def test_rejected_figure_takes_its_sentences_with_it(tmp_path: Path) -> None:
+    where = live(tmp_path)
+    draft = "A line rises. The figure below shows it."
+    message = run(where, turn(draft, figure={**FIGURE, "x": None}))
+    assert "figure" not in message
+    assert message["text"] == "A line rises."
+    assert where.conv.notes[0] == "figure: rejected: x must be [min, max]"
+    assert "removed those sentences" in where.conv.notes[1]
+
+
 def test_checked_pictures_ship_with_the_rewritten_text(
     tmp_path: Path, commons: dict[str, Any]
 ) -> None:

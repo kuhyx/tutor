@@ -11,13 +11,14 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
+from functools import partial
 import logging
 import time
 from typing import TYPE_CHECKING, Any, Final
 
 from claude_agent_sdk import ClaudeSDKError
 
-from tutor import choices, crop, diagrams, images, shader
+from tutor import choices, crop, diagrams, figure, images, shader
 from tutor.picture_guard import unseen_picture_guard
 from tutor.prompt import image_check
 
@@ -69,7 +70,7 @@ def page_message(turn: TutorTurn) -> dict[str, Any]:
 
 
 async def attach(live: Turn, turn: TutorTurn, message: dict[str, Any]) -> None:
-    """Render the turn's diagram, find and vet its pictures, guard the text."""
+    """Draw the turn's diagram and figure, vet its pictures, guard the text."""
     if turn.diagram is not None:
         try:
             names = await asyncio.to_thread(diagrams.render, turn.diagram)
@@ -78,22 +79,32 @@ async def attach(live: Turn, turn: TutorTurn, message: dict[str, Any]) -> None:
         except diagrams.DiagramError as err:
             _logger.warning("diagram rejected: %s", err)
             live.conv.notes.append(f"diagram rejected: {err}")
+    drawing, wrong = figure.check(turn.figure)
+    if drawing is not None:
+        message["figure"] = drawing
+    live.conv.notes += [f"figure: {why}" for why in wrong]
     found = await _find(live, turn)
     if found:
         await check_images(live, turn, found, message)
-    if turn.images and not message["images"]:
-        _guard(live, message)
+    lost = bool(turn.figure) and drawing is None
+    if lost or (turn.images and not message["images"]):
+        _guard(live, message, figure_missing=lost)
 
 
-def _guard(live: Turn, message: dict[str, Any]) -> None:
-    """No picture ships with this message: strip any claim that one does.
+def _guard(live: Turn, message: dict[str, Any], *, figure_missing: bool) -> None:
+    """Strip any claim that something is shown which does not ship.
 
     The questions are guarded too: "look at the picture and say what the lever
     is for" is as dangling as a sentence of the prose.
     """
-    draft, drawn = message["text"], bool(message["diagrams"])
-    sent = unseen_picture_guard(draft, diagram_shown=drawn)
-    asked = [unseen_picture_guard(q, diagram_shown=drawn) for q in message["questions"]]
+    draft = message["text"]
+    guard = partial(
+        unseen_picture_guard,
+        diagram_shown=bool(message["diagrams"]) or "figure" in message,
+        picture_shown=bool(message["images"]),
+        figure_missing=figure_missing,
+    )
+    sent, asked = guard(draft), [guard(q) for q in message["questions"]]
     if sent == draft and asked == message["questions"]:
         return
     _logger.warning("message mentioned a picture none was shown with; edited")

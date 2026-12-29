@@ -20,7 +20,7 @@ import json
 import logging
 from typing import TYPE_CHECKING, Any, Final
 
-from tutor import choices, shader
+from tutor import choices, figure, shader
 from tutor.clock import BlockReady, EngagementClock
 from tutor.conversation import Conversation
 from tutor.delivery import PHONE, learner_message
@@ -100,6 +100,7 @@ def _ui(turn: dict[str, Any]) -> dict[str, Any]:
         "images": [],
         "diagrams": [],
         **shader.on_page(turn.get("shader")),
+        **figure.on_page(turn.get("figure")),
     }
 
 

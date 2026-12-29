@@ -44,6 +44,7 @@ _TUTOR_FLAGS: Final = (
     "notice_kinds",
     "trace",
     "by",  # phone mode only (``phone.session``)
+    "figure",  # checked when the turn was made (``media.attach``)
 )
 _logger = logging.getLogger(__name__)
 

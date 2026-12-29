@@ -187,6 +187,9 @@ def test_page_notes_images_and_diagrams() -> None:
     assert scripted._page_notes({"diagrams": [{}]}) == (
         "[circuit diagram on the page: ]"
     )
+    assert scripted._page_notes({"figure": {"title": "A normal"}}) == (
+        "[figure on the page: A normal]"
+    )
 
 
 class FakeResponse:

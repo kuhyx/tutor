@@ -79,8 +79,8 @@ _VISUALS: Final = (
     "core idea]"
 )
 _NO_DIAGRAM: Final = (
-    "This subject has no diagrams: `diagram` is always null, and you never "
-    "draw ASCII art or SVG."
+    "This subject has no circuit diagrams: `diagram` is always null, and you "
+    "never draw ASCII art or SVG; what is worth drawing goes in `figure`."
 )
 _DIAGRAM: Final = (
     "A DIAGRAM IS REQUIRED on the turn that first explains how the parts of a "

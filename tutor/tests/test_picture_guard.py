@@ -38,3 +38,18 @@ def test_guard_appends_a_notice_when_stripping_would_lose_the_question() -> None
     assert unseen_picture_guard(only, diagram_shown=False) == (
         f"{only}\n\n{NO_PICTURE_NOTICE}"
     )
+
+
+def test_guard_drops_talk_of_a_figure_that_could_not_be_drawn() -> None:
+    text = "Drag the slider. The figure below bends. Figure out why. What moves it?"
+    assert unseen_picture_guard(text, diagram_shown=True, figure_missing=True) == (
+        "Figure out why. What moves it?"
+    )
+    assert unseen_picture_guard(text, diagram_shown=True) == text
+
+
+def test_guard_keeps_a_picture_that_is_shown_beside_a_lost_figure() -> None:
+    text = "The picture shows a coil. The figure below plots it."
+    assert unseen_picture_guard(
+        text, diagram_shown=False, picture_shown=True, figure_missing=True
+    ) == ("The picture shows a coil.")
