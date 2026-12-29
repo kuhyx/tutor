@@ -51,10 +51,10 @@ def test_a_drawing_with_a_bad_item_or_too_many_bytes_is_refused() -> None:
     found, wrong = card_visual.check({"side": "back", "figure": bad})
     assert found == {}
     assert wrong == ["item 2 left out: unknown kind 'blob'"]
-    long = {**SHADER, "source": "void main() {}" + "/" * card_visual.MAX_BYTES}
+    long = {**SHADER, "source": "void main() {}" + "é" * 3_000}
     found, wrong = card_visual.check({"side": "back", "shader": long})
     assert found == {}
-    assert "at most 3000" in wrong[0]
+    assert "at most 5000" in wrong[0]
 
 
 def test_the_drawing_has_a_budget_beside_the_cards(tmp_path: Path) -> None:

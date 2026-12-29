@@ -15,7 +15,9 @@ from typing import Any, Final
 from tutor import figure, shader
 
 SIDES: Final = ("front", "back")
-MAX_BYTES: Final = 3_000  # beside the card's own budget (``records``)
+# Beside the card's own budget (``records``). A shader may be as long as in a chat
+# (``shader.MAX_SOURCE``): a small path tracer takes 2,000 characters.
+MAX_BYTES: Final = {"figure": 3_000, "shader": 5_000}
 
 
 def size(visual: dict[str, Any]) -> int:
@@ -40,8 +42,9 @@ def check(raw: object) -> tuple[dict[str, Any], list[str]]:
         found["figure"] = drawn
     else:
         found["shader"] = coded
-    if (many := size(found)) > MAX_BYTES:
-        return {}, [f"the drawing takes {many} bytes, at most {MAX_BYTES}: simpler"]
+    most = MAX_BYTES["shader" if drawn is None else "figure"]
+    if (many := size(found)) > most:
+        return {}, [f"the drawing takes {many} bytes, at most {most}: simpler"]
     return found, []
 
 

@@ -34,9 +34,9 @@ the normal of a curve: {"title": "The normal stands straight on the curve", "x":
 "expr": "2 - x^2/4"}, {"kind": "arrow", "at": [["a", "2 - a^2/4"], ["1.5*a", \
 "3 - a^2/4"]], "color": "red", "label": "normal"}]}."""
 SHADER_SPEC: Final = """\
-`shader` is for what is computed per pixel: shaders and GLSL, colour, light on a \
-3D surface, noise, patterns; else null. `source` is one whole GLSL ES 1.00 fragment \
-shader \
+`shader` is for what is computed per pixel: shaders and GLSL, colour, light, shadow, \
+a 3D scene really ray traced or path traced, noise, patterns; else null. `source` is \
+one whole GLSL ES 1.00 fragment shader \
 with `void main()` that sets `gl_FragColor`, at most 4000 characters; it may use \
 `u_resolution` (`vec2 st = gl_FragCoord.xy / u_resolution;`) and, only if it \
 moves, `u_time` (seconds). `u_mouse` (pixels like `gl_FragCoord`, the middle at \

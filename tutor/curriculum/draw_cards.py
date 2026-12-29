@@ -39,10 +39,10 @@ from tutor import card_visual, figure, shader
 from tutor.curriculum import card_ops, draw_ledger
 from tutor.curriculum.context import Context
 from tutor.curriculum.deck_source import DEFAULT_SUBJECT
+from tutor.curriculum.draw_prompt import SYSTEM
 from tutor.curriculum.errors import BAD_REQUEST, CLAUDE_UNAVAILABLE, RequestError
 from tutor.curriculum.fit_cards import backup, idle
 from tutor.curriculum.subject_store import LOCK
-from tutor.prompt_rules_tail import FIGURE_SPEC, SHADER_SPEC
 from tutor.store import Store, data_dir
 
 if TYPE_CHECKING:
@@ -84,40 +84,6 @@ SCHEMA: Final = {
     "required": ["cards"],
     "additionalProperties": False,
 }
-SYSTEM: Final = f"""\
-You draw for the study cards of one learner. Every card you are given gets one \
-drawing that makes its answer click at a glance and stay in memory: `figure`, or \
-`shader` when the card is about something computed per pixel (exactly one of the two, \
-the other null). There is always something to draw: the shape itself, the curve, the \
-data before and after, the memory layout, the steps as boxes joined by arrows, two \
-quantities side by side, a timeline.
-
-What makes a drawing good:
-- It shows THIS card's idea with concrete values, not a decoration or a logo.
-- One idea, 3 to 14 items, much empty space. It is read on a phone, about 320 px \
-wide and 200 px high: labels of 1-3 words, at most 8 of them, none on top of another \
-or of a line, and none cut off at the edge: keep every label at least 15% of the \
-width away from the left and right edge of the window. A `text` is centred on its \
-point; a box is a "polygon" with `fill` and a "text" in its middle, wide enough for \
-its words (a letter takes 2.5% of the window's width, and leave a letter free on \
-each side).
-- Colour means something: one colour for the thing the card is about, grey for the rest.
-- A slider or `u_mouse` only when dragging teaches the answer; the first picture \
-already shows it.
-- Boxes and steps: `axes` false. Graphs and charts: `axes` true, a window that just \
-holds the data.
-- It is true: check each number and each direction against the card.
-
-`side`: "back" (shown with the answer) nearly always. "front" only when the drawing \
-poses the question and neither it, its labels nor its title give the answer away.
-`title`: one short sentence saying what to see, plain text.
-One drawing takes at most {card_visual.MAX_BYTES} bytes of JSON.
-
-{FIGURE_SPEC}
-
-{SHADER_SPEC} On a card keep it under 1500 characters.
-
-Return one entry in `cards` for every card, with its `id`."""
 
 
 @dataclass(frozen=True)

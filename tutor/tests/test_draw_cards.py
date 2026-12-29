@@ -9,8 +9,8 @@ import re
 import shutil
 from typing import TYPE_CHECKING, Any
 
-from tutor import __main__ as tutor_main
-from tutor.curriculum import archive, card_ops, draw_cards, draw_ledger
+from tutor import __main__ as tutor_main, card_visual
+from tutor.curriculum import archive, card_ops, draw_cards, draw_ledger, draw_prompt
 from tutor.curriculum.errors import CLAUDE_UNAVAILABLE, MODEL_ERROR, RequestError
 from tutor.curriculum.subject_store import Change
 from tutor.tests._cur import T0, card, make_ctx, module, subject, taught
@@ -168,6 +168,14 @@ def test_glsl_is_compiled_where_there_is_a_compiler(
         assert "nope" in draw_cards.compile_error("void main() { nope = 1.0; }")
     monkeypatch.setattr(draw_cards, "GLSLANG", "no-such-compiler")
     assert draw_cards.compile_error("void main() { nope = 1.0; }") == ""
+
+
+def test_the_scene_in_the_prompt_is_itself_a_good_drawing() -> None:
+    assert draw_prompt.SCENE in draw_prompt.SYSTEM
+    coded = {"title": "Left: ray traced.", "source": draw_prompt.SCENE.strip()}
+    raw = {"side": "back", "figure": None, "shader": coded}
+    assert draw_cards.judged(raw) == ({"side": "back", "shader": coded}, [])
+    assert card_visual.size(raw) < card_visual.MAX_BYTES["shader"] / 2
 
 
 def test_the_compilers_words_reach_the_model(

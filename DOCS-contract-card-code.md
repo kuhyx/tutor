@@ -73,7 +73,7 @@ then code.
   - The `tutor` picks `front` just when the `visual` does not tell the answer.
 - `tutor/card_visual.py` checks each `visual` before the `tutor` keeps it.
   It turns down a `visual` that has a bad part.
-- `card_visual.MAX_BYTES` caps the `visual` at `3000`.
+- `card_visual.MAX_BYTES` caps a `figure` at `3000` and a `shader` at `5000`.
   `records.MAX_CARD_BYTES` does not count the `visual`.
 - The phone page rule (§2) does not count the `visual`.
   The app gives it the room that the text leaves.
@@ -87,6 +87,9 @@ then code.
   Its `text` holds `back`, `front`, or `none` to clear it.
 - The tutor sees the `visual` in the card as `drawing:`.
 - `python -m tutor draw-cards` makes a `visual` for each card with no `visual`.
+  `tutor/curriculum/draw_prompt.py` tells the model what to draw.
+  A card on light or `3D` gets a `shader` that draws the real thing.
+  Each other card gets a `figure`.
   It takes the cards that you did not end first.
   It keeps each `rev`. So it keeps your flags and your dates.
 - `tutor-draw.timer` makes a `visual` for each new card.
