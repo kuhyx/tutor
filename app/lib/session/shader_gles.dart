@@ -93,10 +93,14 @@ class _GlesRun implements ShaderRun {
   Ptr _target = nullptr;
   Ptr _glContext = nullptr;
   int _time = -1;
+  int _mouse = -1;
   bool _gone = false;
 
   @override
   bool get animated => _time >= 0;
+
+  @override
+  bool get draggable => _mouse >= 0;
 
   Ints _ints(Arena a, List<int> values) =>
       a<Int32>(values.length)..asTypedList(values.length).setAll(0, values);
@@ -193,32 +197,35 @@ class _GlesRun implements ShaderRun {
         ..attributePointer(p, 2, _float, 0, 0, corners)
         ..uniform2f(named('u_resolution'), side, side);
       _time = named('u_time');
+      _mouse = named('u_mouse');
     }),
   );
 
   @override
-  Uint8List frame(double seconds) => _current(() {
-    _gl
-      ..uniform1f(_time, seconds)
-      ..drawArrays(_triangles, 0, 3)
-      ..readPixels(
-        0,
-        0,
-        kShaderPixels,
-        kShaderPixels,
-        _rgba,
-        _unsignedByte,
-        _pixels,
-      );
-    // A shader too heavy for the graphics card costs it the context.
-    if (_gl.getError() != 0) throw const ShaderError(kStopped);
-    final rgba = _pixels.asTypedList(_bytes);
-    // No alpha: a shader that leaves it at 0 would show nothing.
-    for (var i = 3; i < _bytes; i += 4) {
-      rgba[i] = 255;
-    }
-    return topRowFirst(rgba, kShaderPixels);
-  });
+  Uint8List frame(double seconds, {double x = kMiddle, double y = kMiddle}) =>
+      _current(() {
+        _gl
+          ..uniform1f(_time, seconds)
+          ..uniform2f(_mouse, x, y)
+          ..drawArrays(_triangles, 0, 3)
+          ..readPixels(
+            0,
+            0,
+            kShaderPixels,
+            kShaderPixels,
+            _rgba,
+            _unsignedByte,
+            _pixels,
+          );
+        // A shader too heavy for the graphics card costs it the context.
+        if (_gl.getError() != 0) throw const ShaderError(kStopped);
+        final rgba = _pixels.asTypedList(_bytes);
+        // No alpha: a shader that leaves it at 0 would show nothing.
+        for (var i = 3; i < _bytes; i += 4) {
+          rgba[i] = 255;
+        }
+        return topRowFirst(rgba, kShaderPixels);
+      });
 
   @override
   void dispose() {

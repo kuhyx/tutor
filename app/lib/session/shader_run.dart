@@ -7,6 +7,9 @@ import 'dart:typed_data';
 /// Pixels per side of the canvas. Fixed here: a message cannot ask for more.
 const kShaderPixels = 256;
 
+/// The middle of the canvas on either axis: where `u_mouse` starts.
+const double kMiddle = kShaderPixels / 2;
+
 /// The vertex shader: [kTriangle] as it is.
 const kVertexShader =
     'attribute vec2 p; void main() { gl_Position = vec4(p, 0, 1); }';
@@ -22,9 +25,13 @@ abstract interface class ShaderRun {
   /// Whether the shader uses `u_time`, so that a later frame differs.
   bool get animated;
 
-  /// The picture at [seconds]: RGBA rows, the top one first. Throws a
-  /// [ShaderError] when the graphics driver gave up on the shader.
-  Uint8List frame(double seconds);
+  /// Whether the shader uses `u_mouse`, so that a drag on it changes it.
+  bool get draggable;
+
+  /// The picture at [seconds] with the pointer at ([x], [y]), in pixels from
+  /// the bottom left like `gl_FragCoord`: RGBA rows, the top one first. Throws
+  /// a [ShaderError] when the graphics driver gave up on the shader.
+  Uint8List frame(double seconds, {double x = kMiddle, double y = kMiddle});
 
   /// Frees the canvas and its GL context.
   void dispose();
@@ -81,6 +88,7 @@ bool _declares(String code, String name) =>
     'precision highp float;',
     if (!_declares(code, 'u_resolution')) 'uniform vec2 u_resolution;',
     if (!_declares(code, 'u_time')) 'uniform float u_time;',
+    if (!_declares(code, 'u_mouse')) 'uniform vec2 u_mouse;',
   ].join(' ');
   final body = source
       // GLSL wants #version first; 100 is what WebGL 1 takes anyway.

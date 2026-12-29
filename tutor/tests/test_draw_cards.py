@@ -164,6 +164,7 @@ def test_glsl_is_compiled_where_there_is_a_compiler(
         assert draw_cards.compile_error(own) == ""
         st = "void main() { gl_FragColor = vec4(gl_FragCoord.xy / u_resolution, "
         assert draw_cards.compile_error(st + "fract(u_time), 1.0); }") == ""
+        assert draw_cards.compile_error(st + "u_mouse.x / 256.0, 1.0); }") == ""
         assert "nope" in draw_cards.compile_error("void main() { nope = 1.0; }")
     monkeypatch.setattr(draw_cards, "GLSLANG", "no-such-compiler")
     assert draw_cards.compile_error("void main() { nope = 1.0; }") == ""

@@ -40,13 +40,34 @@ void shaderCases(ShaderRun? Function(String source) openShader) {
     }
   });
 
+  test('u_mouse follows the pointer, and starts in the middle', () {
+    for (final own in ['', 'uniform vec2 u_mouse;\n']) {
+      final run = openShader(
+        '${own}void main() {'
+        ' gl_FragColor = vec4(u_mouse / u_resolution, 0, 1); }',
+      )!;
+      expect([run.draggable, run.animated], [true, false]);
+      expect(at(run.frame(0), 0, 0), [128, 128, 0, 255]);
+      expect(at(run.frame(0, x: 0, y: kShaderPixels * 1.0), 0, 0), [
+        0,
+        255,
+        0,
+        255,
+      ]);
+      run.dispose();
+    }
+  });
+
   test('the usual header, #version 100 and fwidth compile', () {
-    openShader(
+    final run = openShader(
       '#version 100\n#extension GL_OES_standard_derivatives : enable\n'
       '#ifdef GL_ES\nprecision mediump float;\n#endif\n'
       'uniform vec2 u_resolution;\nuniform vec2 u_mouse;\n'
       'void main() { $_st gl_FragColor = vec4(fwidth(st.x)); }',
-    )!.dispose();
+    )!;
+    // Declared, but not used: a drag would change nothing.
+    expect(run.draggable, isFalse);
+    run.dispose();
   });
 
   test('noise is the same with the 16 bit floats a phone has', () {

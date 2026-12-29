@@ -10,10 +10,12 @@ void main() {
     expect(runnable(main), (
       code:
           'precision highp float; uniform vec2 u_resolution; '
-          'uniform float u_time;\n$main',
+          'uniform float u_time; uniform vec2 u_mouse;\n$main',
       added: 1,
     ));
-    const own = 'uniform vec2 u_resolution;\nuniform highp float u_time;\n';
+    const own =
+        'uniform vec2 u_resolution;\nuniform highp float u_time;\n'
+        'uniform vec2 u_mouse;\n';
     expect(runnable('$own$main').code, 'precision highp float;\n$own$main');
   });
 
@@ -21,7 +23,7 @@ void main() {
     const note = '// uniform float u_time;\n/* uniform vec2 u_resolution; */';
     expect(
       runnable('$note\n$main').code,
-      contains('uniform float u_time;\n//'),
+      contains('uniform float u_time; uniform vec2 u_mouse;\n//'),
     );
     expect(
       runnable(note).code,
@@ -30,7 +32,7 @@ void main() {
   });
 
   test('#version 100 goes, as it may not follow the added line', () {
-    expect(runnable('#version 100\n$main').code, endsWith('u_time;\n\n$main'));
+    expect(runnable('#version 100\n$main').code, endsWith('u_mouse;\n\n$main'));
     expect(runnable('#version 300 es\n$main').code, contains('300 es'));
   });
 
@@ -50,7 +52,7 @@ void main() {
     const on = '#extension GL_OES_standard_derivatives : enable';
     final (:code, :added) = runnable('#version 100\n$on\n// $on\n$main');
     expect(code, startsWith('$on\nprecision highp float;'));
-    expect(code, endsWith('u_time;\n\n\n// $on\n$main'));
+    expect(code, endsWith('u_mouse;\n\n\n// $on\n$main'));
     expect(added, 2);
     // The mistake on line 4 of the tutor is on line 6 of the code.
     expect(readableLog('ERROR: 0:6: x', added: added), 'Line 4: x');

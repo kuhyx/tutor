@@ -39,7 +39,10 @@ SHADER_SPEC: Final = """\
 shader \
 with `void main()` that sets `gl_FragColor`, at most 4000 characters; it may use \
 `u_resolution` (`vec2 st = gl_FragCoord.xy / u_resolution;`) and, only if it \
-moves, `u_time` (seconds). `title` says in a few words what it draws."""
+moves, `u_time` (seconds). `u_mouse` (pixels like `gl_FragCoord`, the middle at \
+first) follows the learner's finger or mouse: use it when dragging an edge, a \
+centre or a light teaches the answer. `title` says in a few words what it draws \
+and, with `u_mouse`, what to drag."""
 TAIL: Final = (
     """\
 10. STYLE. Under 150 words per turn, plain language, light markdown, defined \

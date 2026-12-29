@@ -39,9 +39,13 @@ class _WebRun implements ShaderRun {
   final web.HTMLCanvasElement _canvas;
   final _GL _gl;
   web.WebGLUniformLocation? _time;
+  web.WebGLUniformLocation? _mouse;
 
   @override
   bool get animated => _time != null;
+
+  @override
+  bool get draggable => _mouse != null;
 
   web.WebGLShader _compile(int kind, String source, {int added = 0}) {
     final shader = _gl.createShader(kind);
@@ -86,14 +90,16 @@ class _WebRun implements ShaderRun {
       ..vertexAttribPointer(0, 2, _GL.FLOAT, false, 0, 0)
       ..uniform2f(_gl.getUniformLocation(program, 'u_resolution'), side, side);
     _time = _gl.getUniformLocation(program, 'u_time');
+    _mouse = _gl.getUniformLocation(program, 'u_mouse');
   }
 
   @override
-  Uint8List frame(double seconds) {
+  Uint8List frame(double seconds, {double x = kMiddle, double y = kMiddle}) {
     const side = kShaderPixels;
     final pixels = Uint8List(side * side * 4).toJS;
     _gl
       ..uniform1f(_time, seconds)
+      ..uniform2f(_mouse, x, y)
       ..drawArrays(_GL.TRIANGLES, 0, 3)
       ..readPixels(0, 0, side, side, _GL.RGBA, _GL.UNSIGNED_BYTE, pixels);
     // A shader too heavy for the graphics card costs it the context.

@@ -1,6 +1,7 @@
 /// A tutor's GLSL shader, drawn in the chat (DOCS-contract §8): one still
-/// picture, or a moving one when it uses `u_time`. What does not compile
-/// shows the compiler's words and the code; without OpenGL, the code alone.
+/// picture, a moving one when it uses `u_time`, one to drag on when it uses
+/// `u_mouse`. What does not compile shows the compiler's words and the code;
+/// without OpenGL, the code alone.
 library;
 
 import 'dart:math' show max, min;
@@ -8,6 +9,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:design_system/design_system.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/message.dart';
@@ -17,8 +19,8 @@ import 'package:tutor/ui/sql/data_grid.dart' show kMonoFamily;
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
-/// One shader. A still one gives its GL context back after the frame, a
-/// moving one when it scrolls away or the chat closes.
+/// One shader. A still one gives its GL context back after the frame, one
+/// that moves or can be dragged when it scrolls away or the chat closes.
 class ShaderView extends StatefulWidget {
   /// Creates the view; [maxHeight] caps the picture (dp).
   const new(
@@ -56,6 +58,11 @@ class _ShaderViewState extends State<ShaderView>
   bool _codeOnly = false;
   bool _decoding = false;
   int _nextUs = 0;
+  bool _moving = false;
+  // Where the pointer is, and whether the picture still has to follow it.
+  double _x = kMiddle;
+  double _y = kMiddle;
+  bool _dragged = false;
 
   @override
   void initState() {
@@ -89,33 +96,52 @@ class _ShaderViewState extends State<ShaderView>
 
   void _start() {
     _error = null;
+    _x = _y = kMiddle;
     try {
       final run = _run = widget.open(widget.shader.source);
       _codeOnly = run == null;
       if (run == null) return;
       _show(run.frame(0));
-      if (!run.animated) _release();
+      if (!run.animated && !run.draggable) _release();
     } on ShaderError catch (e) {
       _fail(e);
     }
   }
 
   void _animate() {
-    final still = _run == null || MediaQuery.disableAnimationsOf(context);
-    if (still) {
-      _ticker.stop();
-    } else if (!_ticker.isActive) {
-      _nextUs = 0;
-      _ticker.start();
-    }
+    final still = MediaQuery.disableAnimationsOf(context);
+    _moving = !still && (_run?.animated ?? false);
+    if (_moving) _wake();
+  }
+
+  void _wake() {
+    if (_ticker.isActive) return;
+    _nextUs = 0;
+    _ticker.start();
+  }
+
+  // The next tick draws it, so that a fast drag of a heavy shader does not
+  // hold up the app.
+  void _drag(PointerEvent e, double side) {
+    if (_run == null) return;
+    double pixel(double dp) => (dp / side).clamp(0.0, 1.0) * kShaderPixels;
+    _x = pixel(e.localPosition.dx);
+    _y = kShaderPixels - pixel(e.localPosition.dy);
+    _dragged = true;
+    _wake();
   }
 
   void _tick(Duration at) {
     final run = _run;
     if (run == null || _decoding || at.inMicroseconds < _nextUs) return;
+    if (!_moving && !_dragged) return _ticker.stop();
+    _dragged = false;
+    final seconds = _moving
+        ? at.inMicroseconds / Duration.microsecondsPerSecond
+        : 0.0;
     final spent = Stopwatch()..start();
     try {
-      _show(run.frame(at.inMicroseconds / Duration.microsecondsPerSecond));
+      _show(run.frame(seconds, x: _x, y: _y));
     } on ShaderError catch (e) {
       setState(() => _fail(e));
     }
@@ -153,8 +179,43 @@ class _ShaderViewState extends State<ShaderView>
     );
   }
 
+  Widget _picture() {
+    final side = min(ShaderView.side, widget.maxHeight);
+    final picture = SizedBox.square(
+      dimension: side,
+      child: RawImage(image: _image, fit: BoxFit.contain),
+    );
+    if (!(_run?.draggable ?? false)) return picture;
+    return Listener(
+      onPointerDown: (e) => _drag(e, side),
+      onPointerMove: (e) => _drag(e, side),
+      onPointerHover: (e) => _drag(e, side),
+      // The drag is the picture's: the chat under it does not scroll.
+      child: RawGestureDetector(
+        gestures: {
+          EagerGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                EagerGestureRecognizer.new,
+                (_) {},
+              ),
+        },
+        child: picture,
+      ),
+    );
+  }
+
+  (String, IconData) get _kind {
+    if (_codeOnly) {
+      return ('code of a shader, not drawn on this device', Icons.code);
+    }
+    return _run?.draggable ?? false
+        ? ('drawn by a shader you can drag on', Icons.touch_app)
+        : ('drawn by a shader', Icons.gradient);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final (spoken, icon) = _kind;
     final caption = Theme.of(context).textTheme.bodySmall;
     final code = caption?.copyWith(
       fontFamily: kMonoFamily,
@@ -204,21 +265,13 @@ class _ShaderViewState extends State<ShaderView>
             Semantics(
               image: true,
               label: widget.shader.title,
-              child: SizedBox.square(
-                dimension: min(ShaderView.side, widget.maxHeight),
-                child: RawImage(image: _image, fit: BoxFit.contain),
-              ),
+              child: _picture(),
             ),
           Row(
             children: [
               SpokenLabel(
-                semanticLabel: _codeOnly
-                    ? 'code of a shader, not drawn on this device'
-                    : 'drawn by a shader',
-                child: Icon(
-                  _codeOnly ? Icons.code : Icons.gradient,
-                  size: AppTextSize.label,
-                ),
+                semanticLabel: spoken,
+                child: Icon(icon, size: AppTextSize.label),
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(child: ContentText(widget.shader.title, style: caption)),

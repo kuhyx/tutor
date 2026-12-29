@@ -58,7 +58,7 @@ JOBS: Final = 3
 CHANGED: Final = "the card changed meanwhile"
 GLSLANG: Final = "glslangValidator"
 # As the app runs a shader (``app/lib/session/shader_run.dart`` ``runnable``).
-_UNIFORMS: Final = {"u_resolution": "vec2", "u_time": "float"}
+_UNIFORMS: Final = {"u_resolution": "vec2", "u_time": "float", "u_mouse": "vec2"}
 _OPEN_LOOP: Final = re.compile(r"\b(while|do)\b|\bfor\s*\([^;)]*;\s*;")
 _COMMENT: Final = re.compile(r"//[^\n]*|/\*.*?\*/", re.DOTALL)
 _logger = logging.getLogger(__name__)
@@ -102,7 +102,8 @@ point; a box is a "polygon" with `fill` and a "text" in its middle, wide enough 
 its words (a letter takes 2.5% of the window's width, and leave a letter free on \
 each side).
 - Colour means something: one colour for the thing the card is about, grey for the rest.
-- A slider only when dragging it teaches the answer; its first value already shows it.
+- A slider or `u_mouse` only when dragging teaches the answer; the first picture \
+already shows it.
 - Boxes and steps: `axes` false. Graphs and charts: `axes` true, a window that just \
 holds the data.
 - It is true: check each number and each direction against the card.

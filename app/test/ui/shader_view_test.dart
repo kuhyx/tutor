@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/message.dart';
@@ -14,18 +15,22 @@ import '../support/ui.dart';
 
 /// A run that counts its frames; from frame [failAt] on it fails.
 class _FakeRun implements ShaderRun {
-  new({this.animated = false, this.failAt = 1 << 30});
+  new({this.animated = false, this.draggable = false, this.failAt = 1 << 30});
 
   @override
   final bool animated;
+  @override
+  final bool draggable;
   final int failAt;
   final List<double> frames = [];
+  final List<(double, double)> drags = [];
   int disposed = 0;
 
   @override
-  Uint8List frame(double seconds) {
+  Uint8List frame(double seconds, {double x = kMiddle, double y = kMiddle}) {
     if (frames.length >= failAt) throw const ShaderError('stopped');
     frames.add(seconds);
+    drags.add((x, y));
     return Uint8List(kShaderPixels * kShaderPixels * 4);
   }
 
@@ -56,16 +61,22 @@ void main() {
     settle: false, // a moving one never settles
   );
 
-  // The picture is decoded by the engine, outside the test's fake clock.
-  Future<void> decode(WidgetTester t) async {
-    await t.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 50)),
-    );
-    await t.pump();
-  }
-
   bool drawn(WidgetTester t) =>
       t.widget<RawImage>(find.byType(RawImage)).image != null;
+
+  // The picture is decoded by the engine, outside the test's fake clock; the
+  // first one of a run can take longer.
+  Future<void> decode(WidgetTester t) async {
+    var tries = 0;
+    do {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await t.pump();
+    } while (find.byType(RawImage).evaluate().isNotEmpty &&
+        !drawn(t) &&
+        ++tries < 40);
+  }
 
   testWidgets('a still shader is drawn once and gives its context back', (
     t,
@@ -109,6 +120,83 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect([...run.frames, drawn(t)], [0.0, true]);
     await t.pumpWidget(const SizedBox());
+    expect(run.disposed, 1);
+  });
+
+  testWidgets('a drag on the picture moves u_mouse, not the page', (t) async {
+    final run = _FakeRun(draggable: true);
+    final page = ScrollController();
+    addTearDown(page.dispose);
+    await pumpScreen(
+      t,
+      Scaffold(
+        body: ListView(
+          controller: page,
+          children: [
+            ShaderView(_step, open: (_) => run),
+            const SizedBox(height: 2000),
+          ],
+        ),
+      ),
+    );
+    await decode(t);
+    expect([run.disposed, run.drags.single], [0, (128.0, 128.0)]);
+    expectNoWords(t, 'shader to drag on');
+
+    final corner = t.getTopLeft(find.byType(RawImage));
+    final finger = await t.startGesture(corner + const Offset(64, 200));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 40));
+    await decode(t);
+    expect(run.drags.last, (64.0, 56.0));
+    // Outside the picture it stays on the edge.
+    await finger.moveTo(corner + const Offset(400, 20));
+    await t.pump(const Duration(milliseconds: 40));
+    await decode(t);
+    expect(run.drags.last, (256.0, 236.0));
+    await finger.up();
+    expect(page.offset, 0);
+
+    // It rests: no clock, no more frames, and u_time never ran.
+    await t.pumpAndSettle();
+    final drawn = run.frames.length;
+    await t.pump(const Duration(seconds: 1));
+    expect(run.frames, List.filled(drawn, 0));
+
+    await t.pumpWidget(const SizedBox());
+    expect(run.disposed, 1);
+  });
+
+  testWidgets('a mouse needs no button, also with animations off', (t) async {
+    final run = _FakeRun(draggable: true, animated: true);
+    await show(t, (_) => run, still: true);
+    await decode(t);
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(
+      t.getTopLeft(find.byType(RawImage)) + const Offset(10, 250),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 40));
+    await decode(t);
+    expect(run.drags.last, (10.0, 6.0));
+    expect(run.frames.toSet(), {0.0});
+  });
+
+  testWidgets('a dragged shader that stops no longer takes the drag', (
+    t,
+  ) async {
+    final run = _FakeRun(draggable: true, failAt: 1);
+    await show(t, (_) => run);
+    await decode(t);
+    final finger = await t.startGesture(t.getCenter(find.byType(RawImage)));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 40));
+    expect(find.text('stopped'), findsOneWidget);
+    await finger.moveBy(const Offset(5, 5));
+    await finger.up();
+    await t.pumpAndSettle();
     expect(run.disposed, 1);
   });
 

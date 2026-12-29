@@ -83,13 +83,15 @@ The worker puts each file in `feedback_files/<fid>/` and lists it in `attachment
 - `SHD` = `{"title","source"}`: a message has one or none.
   The model writes `source` in `GLSL ES 1.00`, in 4000 signs or less.
   It may use `u_resolution`, and `u_time` if it moves.
+  It may use `u_mouse`: a drag on the square then moves it.
+  `u_mouse` counts dots as `gl_FragCoord` does, and is `128, 128` at first.
   The app does not trust this text.
   `tutor/shader.py` checks its form and its size.
   The web app gives it to `shaderSource` of `WebGL` and to no other code.
   The phone app gives it to `glShaderSource` of `OpenGL ES` and to no other code.
   The app draws a square of 256 by 256 dots.
   The app frees `WebGL` or `OpenGL ES` when it has drawn a still one.
-  It keeps them for one with `u_time` until it leaves the chat.
+  It keeps them for one with `u_time` or `u_mouse` until it leaves the chat.
   If the code is wrong, the app shows the error and the code.
   If a device has none of the two, the app shows just the code.
 - `FIG` = `{"title","x","y","axes","equal","params","items"}`: a message has one or none.
