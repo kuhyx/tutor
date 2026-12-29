@@ -25,7 +25,7 @@ It takes the `tutor` package from `app/` in this repo, at a tag:
   tutor:
     git:
       url: https://github.com/kuhyx/tutor
-      ref: v1.0.28
+      ref: v1.0.29
       path: app
 ```
 
