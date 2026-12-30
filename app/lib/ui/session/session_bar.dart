@@ -52,7 +52,25 @@ class CardActions {
   /// Report a problem with the whole experience.
   final VoidCallback onReport;
 
-  /// The glyphs, in the bar's (and the drawer's) order.
+  /// The same set, where a press calls [first] before the action.
+  CardActions after(VoidCallback first) {
+    VoidCallback then(VoidCallback action) => () {
+      first();
+      action();
+    };
+    VoidCallback? maybe(VoidCallback? action) =>
+        action == null ? null : then(action);
+    return CardActions(
+      onSwitch: maybe(onSwitch),
+      onMarkDone: maybe(onMarkDone),
+      onStop: maybe(onStop),
+      onEdit: then(onEdit),
+      onHistory: then(onHistory),
+      onReport: then(onReport),
+    );
+  }
+
+  /// The glyphs, in the bar's (and the sheet's) order.
   List<Widget> glyphs() => [
     GlyphButton(
       icon: Icons.swap_horiz,

@@ -1,6 +1,6 @@
 /// Session (curriculum §8): the chat, Card done -> Next / Stop, card actions,
 /// Known, stats; wide desktop: all in the bar, the card pane beside the chat
-/// (phone: side panel inline); phone keyboard up: no bars, no sidebar.
+/// (phone: side panel inline); phone keyboard up: no bars.
 library;
 
 import 'dart:async';
@@ -76,8 +76,7 @@ class _SessionScreenState extends State<SessionScreen> {
   late final AppLifecycleListener _lifecycle;
   late final VoidCallback _unwatch;
   final _scroll = ScrollController();
-  final _scaffold = GlobalKey<ScaffoldState>();
-  late final _keyboard = SessionKeyboard(_scaffold);
+  final _keyboard = SessionKeyboard();
   late final SessionSubjects _subjectFeed = SessionSubjects(_s, _feed);
   Map<String, SubjectData> get _subjects => _subjectFeed.subjects.value;
 
@@ -245,7 +244,6 @@ class _SessionScreenState extends State<SessionScreen> {
             actions: card,
           );
           return SessionFrame(
-            scaffoldKey: _scaffold,
             keyboard: keyboard,
             wide: wide,
             desk: desk,

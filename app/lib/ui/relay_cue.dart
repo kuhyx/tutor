@@ -9,6 +9,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/relay/relay_kinds.dart';
 import 'package:tutor/relay/request_relay.dart';
@@ -142,15 +143,7 @@ class _DueRingState extends State<DueRing> {
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: IconTheme.of(context).size ?? 24,
-        child: CircularProgressIndicator(
-          value: widget.fillAt(at),
-          strokeWidth: 3,
-          color: cueColor(context, CueKind.blocked),
-          backgroundColor: cueColor(
-            context,
-            CueKind.blocked,
-          ).withValues(alpha: 0.2),
-        ),
+        child: AppProgress.small(value: widget.fillAt(at)),
       ),
     );
   }

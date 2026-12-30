@@ -1,6 +1,6 @@
 /// The Session AppBar's buttons: on a wide desktop window the card actions
 /// and Known, then copy the session id; on narrow windows and the phone,
-/// copy and the side panel drawer. Glyphs only (the old wording is spoken).
+/// copy and the card panel. Glyphs only (the old wording is spoken).
 library;
 
 import 'package:design_system/design_system.dart';
@@ -12,10 +12,10 @@ import 'package:tutor/widgets/spoken_label.dart';
 
 /// The AppBar actions; [sid] is null until a session shows. [card] (the
 /// wide desktop bar) puts the card actions and [mastered]'s Known glyph
-/// first; without it, [wide] decides the drawer button.
+/// first; [onSide] opens the card panel where it is not beside the chat.
 List<Widget> sessionActions({
   required String? sid,
-  required bool wide,
+  VoidCallback? onSide,
   CardActions? card,
   List<String> mastered = const [],
 }) => [
@@ -28,13 +28,11 @@ List<Widget> sessionActions({
         onPressed: () => _copy(context, sid),
       ),
     ),
-  if (!wide)
-    Builder(
-      builder: (context) => GlyphButton(
-        icon: Icons.view_sidebar_outlined,
-        semanticLabel: 'Card and progress',
-        onPressed: Scaffold.of(context).openEndDrawer,
-      ),
+  if (onSide != null)
+    GlyphButton(
+      icon: Icons.info_outline,
+      semanticLabel: 'Card and progress',
+      onPressed: onSide,
     ),
 ];
 

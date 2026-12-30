@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/log_event.dart';
@@ -127,7 +128,7 @@ void main() {
     final stream = FakeStream();
     final s = await fixtureServices(db, stream);
     await pumpScreen(t, EditorScreen(services: s));
-    await t.tap(find.byType(DropdownButtonFormField<String>));
+    await t.tap(find.byType(AppMenuField<String>));
     await t.pumpAndSettle();
     await t.tap(find.text('Vegetable gardening').last);
     await t.pumpAndSettle();

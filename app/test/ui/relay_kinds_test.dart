@@ -6,6 +6,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/request.dart';
@@ -124,11 +125,7 @@ void main() {
     var clock = DateTime.fromMillisecondsSinceEpoch(fixtureNow);
     final due = fixtureNow + const Duration(hours: 12).inMilliseconds;
     await t.pumpWidget(MaterialApp(home: DueRing(due, now: () => clock)));
-    double fill() => t
-        .widget<CircularProgressIndicator>(
-          find.byType(CircularProgressIndicator),
-        )
-        .value!;
+    double fill() => t.widget<AppProgress>(find.byType(AppProgress)).value!;
     expect(fill(), 0.5);
     clock = clock.add(const Duration(hours: 6));
     await t.pump(const Duration(minutes: 1));

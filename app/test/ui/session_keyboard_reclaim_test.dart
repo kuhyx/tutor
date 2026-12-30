@@ -1,7 +1,7 @@
 // Phone session with the keyboard up reclaims the screen (todo 340c295b-10):
-// no top bar, no sidebar, only the last tutor message as feed, no pencil,
+// no top bar, only the last tutor message as feed, no pencil,
 // one row [hint][field][action], the shared control sizes, the status bar
-// hidden via SystemChrome; keyboard down brings the bar and sidebar back.
+// hidden via SystemChrome; keyboard down brings the bar back.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/session/collapsed_tile.dart';
@@ -19,9 +19,6 @@ Finder get _question =>
     find.textContaining('Which stroke makes the power?').hitTestable();
 
 Finder get _field => find.byType(TextField).hitTestable();
-
-ScaffoldState _scaffold(WidgetTester t) =>
-    t.state<ScaffoldState>(find.byType(Scaffold).first);
 
 Future<void> _keyboardUp(WidgetTester t) async {
   pixelView(t, keyboard: _keyboard);
@@ -42,9 +39,7 @@ Finder _asked(String part) => find.descendant(
 void main() {
   tearDown(() => debugPhone = null);
 
-  testWidgets('keyboard up: bar, sidebar, feed and pencil gone; one row', (
-    t,
-  ) async {
+  testWidgets('keyboard up: bar, feed and pencil gone; one row', (t) async {
     await openComposer(t, phone: true);
     pixelView(t);
     await t.pumpAndSettle();
@@ -87,15 +82,9 @@ void main() {
     );
     // The chips make room while typing.
     expect(find.text('The power stroke'), findsNothing);
-
-    // No edge swipe opens the drawer.
-    final size = t.view.physicalSize / t.view.devicePixelRatio;
-    await t.dragFrom(Offset(size.width - 2, 300), const Offset(-300, 0));
-    await t.pumpAndSettle();
-    expect(_scaffold(t).isEndDrawerOpen, isFalse);
   });
 
-  testWidgets('keyboard down: bar and sidebar back, tile has no chevron', (
+  testWidgets('keyboard down: bar and card panel back, tile has no chevron', (
     t,
   ) async {
     await openComposer(t, phone: true);
@@ -112,18 +101,7 @@ void main() {
     expect(find.byIcon(Icons.edit_outlined), findsNothing);
     await t.tap(glyphsLabelled('Card and progress'));
     await t.pumpAndSettle();
-    expect(_scaffold(t).isEndDrawerOpen, isTrue);
-  });
-
-  testWidgets('an open sidebar closes when the keyboard rises', (t) async {
-    await openComposer(t, phone: true);
-    pixelView(t);
-    await t.pumpAndSettle();
-    _scaffold(t).openEndDrawer();
-    await t.pumpAndSettle();
-    expect(_scaffold(t).isEndDrawerOpen, isTrue);
-    await _keyboardUp(t);
-    expect(_scaffold(t).isEndDrawerOpen, isFalse);
+    expect(find.byType(BottomSheet), findsOneWidget);
   });
 
   testWidgets('plain box, keyboard up: the folded tile has no chevron and '

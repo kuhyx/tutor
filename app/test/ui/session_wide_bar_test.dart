@@ -1,5 +1,5 @@
 // The wide Session screen (kuhy, 2026-11-22): the title, the day's stats
-// and every action sit in the top bar; the sidebar is a 300 px strip with
+// and every action sit in the top bar; beside the chat is a 300 px strip with
 // only the target card; Known opens as a dialog. Below about 1400 px the
 // stats take a second line under the title, and the actions never wrap.
 import 'package:flutter/services.dart';
@@ -119,7 +119,7 @@ void main() {
     });
   }
 
-  testWidgets('below 900 px: the drawer and stats row stay', (t) async {
+  testWidgets('below 900 px: the card button and stats row stay', (t) async {
     await _open(t, const Size(800, 900));
     expect(glyphsLabelled('Card and progress'), findsOneWidget);
     expect(_inBar(find.byType(SessionHeader)), findsNothing);

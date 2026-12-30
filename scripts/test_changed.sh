@@ -48,17 +48,6 @@ while IFS= read -r f; do
     esac
 done < <({ git diff --name-only HEAD 2>/dev/null || git ls-files; git ls-files --others --exclude-standard; } | sort -u)
 
-# The app's whole suite, capped like every heavy run here (2 GiB is too tight
-# for the Flutter test compiler: 4 GiB, 20 % CPU).
-run_app() {
-    local -a cmd=(fvm flutter test)
-    if [[ -x "$HOME/.claude/scripts/capped.sh" ]]; then
-        (cd app && CAP_MEM=4G CAP_CPU_PCT=20 "$HOME/.claude/scripts/capped.sh" "${cmd[@]}")
-    else
-        (cd app && "${cmd[@]}")
-    fi
-}
-
 if [[ $touched -eq 0 && $app_touched -eq 0 ]]; then
     echo "no python or app changes vs HEAD: nothing to test"; exit 0
 fi
@@ -71,13 +60,21 @@ elif [[ $touched -eq 1 ]]; then
     echo "python: ${#uniq[@]} test file(s)"
     "$PY" -m pytest -q --tb=short --no-cov "${uniq[@]}" || rc=1
 fi
+app_rc=0
 if [[ $app_full -eq 1 ]]; then
+    # Two capped halves of about 30 s; the whole suite in one job runs into the
+    # 60 s cap. It remembers a half that passed.
     echo "app: running full suite"
-    run_app || rc=1
+    app/tool/test_all.sh || app_rc=$?
 elif [[ $app_touched -eq 1 ]]; then
     mapfile -t app_uniq < <(printf '%s\n' "${app_tests[@]}" | sort -u)
     echo "app: ${#app_uniq[@]} test file(s)"
-    scripts/app_test_files.sh "${app_uniq[@]}" || rc=1
+    scripts/app_test_files.sh "${app_uniq[@]}" || app_rc=$?
 fi
+# 75: the build queue has no slot yet, so nothing failed. Run the gate again.
+if [[ $rc -eq 0 && $app_rc -eq 75 ]]; then
+    echo "test-changed: queued, run it again"; exit 75
+fi
+[[ $app_rc -eq 0 ]] || rc=1
 [[ $rc -eq 0 ]] && echo "test-changed: pass" || echo "test-changed: FAIL"
 exit $rc

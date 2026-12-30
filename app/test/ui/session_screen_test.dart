@@ -121,7 +121,7 @@ void main() {
     expect(cueLabelled('Session id copied'), findsOneWidget);
   });
 
-  testWidgets('phone: side panel in the drawer; mark done, switch, not_live', (
+  testWidgets('phone: card panel in a sheet; mark done, switch, not_live', (
     t,
   ) async {
     final db = fixtureDb();
@@ -144,8 +144,8 @@ void main() {
     await sent(t);
     final done = await answer(t, db, stream, code: 'not_live');
     expect(done['kind'], 'card_done');
-    await t.tapAt(const Offset(10, 400)); // close the drawer
     await t.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
     expect(controlByLabel('Continue this session'), findsOneWidget);
     await t.tap(controlByLabel('Continue this session'));
     await sent(t);

@@ -1,5 +1,6 @@
-/// The Session's side panel (`index.html` aside) on narrow windows and the
-/// phone (a drawer): target card, the card actions, known concepts.
+/// The Session's card panel (`index.html` aside): a sheet on narrow windows
+/// and an upright phone, beside the chat on a phone on its side. It has the
+/// target card, the card actions and the known concepts.
 /// Text-free: glyph buttons (the old wording is their spoken label); the
 /// subject, card and concept names are content.
 library;
@@ -12,12 +13,13 @@ import 'package:tutor/model/plan.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/model/session.dart';
 import 'package:tutor/session/session_feed.dart';
+import 'package:tutor/ui/fit_parts.dart';
 import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/session/session_bar.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
-/// Side panel.
+/// The card panel.
 class SessionSide extends StatelessWidget {
   /// Creates the panel.
   const new({
@@ -40,41 +42,52 @@ class SessionSide extends StatelessWidget {
   /// The card action glyphs.
   final CardActions actions;
 
+  /// Opens the panel as a sheet. An action closes it first, as the actions
+  /// open screens over the session, or in its place.
+  Future<void> open(BuildContext context) => showFitSheet(
+    context,
+    title: subject?.meta.title,
+    children: (sheet) => _parts(actions.after(() => Navigator.pop(sheet))),
+  );
+
   @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final m = meta;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: [
-        if (subject != null) ...[
-          ContentText(subject!.meta.title, style: text.titleMedium),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        Row(
-          children: [
-            const SpokenLabel(
-              semanticLabel: 'Target card',
-              child: Icon(Icons.gps_fixed, size: AppTextSize.body),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: ContentText(m?.card?.front ?? '-')),
-          ],
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(AppSpacing.md),
+    children: [
+      if (subject != null) ...[
+        ContentText(
+          subject!.meta.title,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: AppSpacing.md),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: actions.glyphs(),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        // Known concepts: a glyph, the count, the names (content).
-        knownCount(mastered),
-        const SizedBox(height: AppSpacing.xs),
-        for (final c in mastered.reversed) ContentText('• $c'),
       ],
-    );
-  }
+      ..._parts(actions),
+    ],
+  );
+
+  List<Widget> _parts(CardActions actions) => [
+    Row(
+      children: [
+        const SpokenLabel(
+          semanticLabel: 'Target card',
+          child: Icon(Icons.gps_fixed, size: AppTextSize.body),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: ContentText(meta?.card?.front ?? '-')),
+      ],
+    ),
+    const SizedBox(height: AppSpacing.md),
+    Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: actions.glyphs(),
+    ),
+    const SizedBox(height: AppSpacing.lg),
+    // Known concepts: a glyph, the count, the names (content).
+    knownCount(mastered),
+    const SizedBox(height: AppSpacing.xs),
+    for (final c in mastered.reversed) ContentText('• $c'),
+  ];
 }
 
 /// Known concept names of [subject] plus those [view]'s turns marked, oldest

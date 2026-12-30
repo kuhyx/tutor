@@ -1,6 +1,8 @@
-/// The Session screen's Scaffold: the bar (title, stats, actions), the end
-/// drawer and the body with a wheel that scrolls the chat.
+/// The Session screen's Scaffold: the bar (title, stats, actions) and the
+/// body with a wheel that scrolls the chat.
 library;
+
+import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/session.dart';
@@ -12,12 +14,12 @@ import 'package:tutor/ui/session/session_bar.dart';
 import 'package:tutor/ui/session/session_chrome.dart';
 import 'package:tutor/ui/session/session_header.dart';
 import 'package:tutor/ui/session/session_layout.dart';
+import 'package:tutor/ui/session/session_side.dart';
 
 /// The Session screen's Scaffold around [chat] and [side].
 class SessionFrame extends StatelessWidget {
   /// Creates the frame; [wide] and [desk] come from the window's [width].
   const new({
-    required this.scaffoldKey,
     required this.keyboard,
     required this.wide,
     required this.desk,
@@ -35,13 +37,10 @@ class SessionFrame extends StatelessWidget {
     super.key,
   });
 
-  /// The Scaffold's key (`SessionKeyboard` closes its drawer).
-  final GlobalKey<ScaffoldState> scaffoldKey;
-
-  /// Phone keyboard up: the bar (and its sidebar button) goes.
+  /// Phone keyboard up: the bar (and its card button) goes.
   final bool keyboard;
 
-  /// The side panel sits beside the chat (else in the end drawer).
+  /// The card panel sits beside the chat (else a button opens it).
   final bool wide;
 
   /// Wide on a desktop: the actions and stats in the bar, the card pane.
@@ -77,12 +76,11 @@ class SessionFrame extends StatelessWidget {
   /// The chat column.
   final Widget chat;
 
-  /// The side panel: the drawer's content, or inline on a phone.
-  final Widget side;
+  /// The card panel: a sheet, or beside the chat on a phone on its side.
+  final SessionSide side;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    key: scaffoldKey,
     appBar: keyboard
         ? null
         : sessionAppBar(
@@ -100,14 +98,11 @@ class SessionFrame extends StatelessWidget {
             stats: desk ? barStats(meta, today, now) : null,
             actions: sessionActions(
               sid: sid,
-              wide: wide,
+              onSide: wide ? null : () => unawaited(side.open(context)),
               card: desk ? card : null,
               mastered: mastered,
             ),
           ),
-    endDrawer: wide ? null : Drawer(child: SafeArea(child: side)),
-    drawerEnableOpenDragGesture: !keyboard,
-    endDrawerEnableOpenDragGesture: !keyboard,
     // A wheel anywhere, the empty margins too, scrolls the chat.
     body: Listener(
       behavior: HitTestBehavior.translucent,

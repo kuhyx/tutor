@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
@@ -130,13 +131,13 @@ void main() {
     await t.pumpAndSettle();
     expect(_bars('by card age'), findsOneWidget);
     // One subject: garden has no card and no entry.
-    await t.tap(find.byType(DropdownButtonFormField<String>));
+    await t.tap(find.byType(AppMenuField<String>));
     await t.pumpAndSettle();
     await t.tap(find.text('Vegetable gardening').last);
     await t.pumpAndSettle();
     expect(spoken('Cards: 0'), findsOneWidget);
     expect(spokenHas('Nothing studied yet'), findsOneWidget);
-    await t.tap(find.byType(DropdownButtonFormField<String>));
+    await t.tap(find.byType(AppMenuField<String>));
     await t.pumpAndSettle();
     await t.tap(find.byIcon(Icons.layers_outlined).last);
     await t.pumpAndSettle();

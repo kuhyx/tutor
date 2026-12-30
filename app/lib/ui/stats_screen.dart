@@ -63,30 +63,27 @@ class _StatsScreenState extends State<StatsScreen> {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       // The picked subject's title (content) or the all-subjects glyph.
-      SizedBox(
-        width: 240,
-        // '' stands for all subjects: a menu shows no entry for null.
-        child: AppMenuField<String>(
-          key: ValueKey(_subject),
-          initialValue: titles.containsKey(_subject) ? _subject : '',
-          onChanged: (v) =>
-              setState(() => _subject = v == null || v.isEmpty ? null : v),
-          items: [
-            const DropdownMenuItem(
-              value: '',
-              child: Icon(Icons.layers_outlined, semanticLabel: 'All subjects'),
-            ),
-            for (final MapEntry(:key, value: title) in titles.entries)
-              DropdownMenuItem(
-                value: key,
-                child: ContentText(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+      // '' stands for all subjects: a menu shows no entry for null.
+      AppMenuField<String>(
+        initialValue: titles.containsKey(_subject) ? _subject : '',
+        tooltip: 'Subject',
+        onChanged: (v) =>
+            setState(() => _subject = v == null || v.isEmpty ? null : v),
+        items: [
+          const DropdownMenuItem(
+            value: '',
+            child: Icon(Icons.layers_outlined, semanticLabel: 'All subjects'),
+          ),
+          for (final MapEntry(:key, value: title) in titles.entries)
+            DropdownMenuItem(
+              value: key,
+              child: ContentText(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-          ],
-        ),
+            ),
+        ],
       ),
       for (final MapEntry(key: p, value: (icon, label)) in _periods.entries)
         GlyphChip(

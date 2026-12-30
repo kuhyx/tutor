@@ -1,6 +1,7 @@
 // Home during a Claude outage (plan e79be0be-0 steps 2 and 7, mockup F1):
 // the red banner with the reason glyph, the reset ring and the free-chat
 // glyph; Start runs the chooser before any chat request goes out.
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
@@ -69,7 +70,7 @@ void main() {
       expect(find.byType(OutageBanner), findsOneWidget);
       expect(bySpoken('Claude limit — back at ${hhmm(until)}'), findsOne);
       expect(find.byIcon(Icons.hourglass_bottom), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(AppProgress), findsOneWidget);
       expect(controlByLabel('Free chat'), findsOneWidget);
     }
   });

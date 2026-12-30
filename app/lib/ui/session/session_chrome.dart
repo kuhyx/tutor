@@ -1,5 +1,5 @@
 /// The Session screen's input chrome: the phone keyboard's effect on the
-/// status bar and sidebar, and wheel forwarding to the chat.
+/// status bar, and wheel forwarding to the chat.
 library;
 
 import 'dart:async';
@@ -11,26 +11,13 @@ import 'package:tutor/ui/status_bar.dart';
 /// Tracks the phone keyboard: while it is up the Android status bar (clock,
 /// battery) is hidden and the nav bar stays (kuhy, 2026-11-10).
 class SessionKeyboard {
-  /// Creates the tracker for the screen's [scaffold].
-  new(this.scaffold);
-
-  /// The screen's scaffold, whose sidebar a rising keyboard closes.
-  final GlobalKey<ScaffoldState> scaffold;
-
   bool _keyboard = false; // phone keyboard up at the last build
 
-  /// The keyboard rose or fell: the status bar follows, and a rising
-  /// keyboard closes the sidebar (it cannot be opened while it is up).
+  /// The keyboard rose or fell: the status bar follows.
   void changed({required bool keyboard}) {
     if (keyboard == _keyboard) return;
     _keyboard = keyboard;
     unawaited(setStatusBar(show: !keyboard));
-    if (keyboard) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final s = scaffold.currentState;
-        if (s != null && s.isEndDrawerOpen) s.closeEndDrawer();
-      });
-    }
   }
 
   /// The screen is going: a hidden status bar comes back.

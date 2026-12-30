@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/progress/terms.dart';
@@ -63,7 +64,7 @@ void main() {
     stream.listens[_rev]!.add(RtdbPut('/catalog', next));
     await t.pump();
     // The old plan stays on screen while the refetch runs: no spinner.
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgress), findsNothing);
     await t.pumpAndSettle();
     expect(spokenHas('ready · 3 cards'), findsNWidgets(2));
     expect(markOf(ModuleMark.generating), findsNothing);

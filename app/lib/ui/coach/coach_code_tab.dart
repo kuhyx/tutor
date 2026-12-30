@@ -45,6 +45,7 @@ class CoachCodeTab extends StatelessWidget {
         AppMenuField<String>(
           key: const ValueKey('lang'),
           initialValue: langs.contains(s.lang) ? s.lang : null,
+          tooltip: 'Language',
           items: [
             for (final l in langs)
               DropdownMenuItem(

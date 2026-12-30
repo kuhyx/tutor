@@ -190,9 +190,8 @@ class _EditorScreenState extends State<EditorScreen> {
         children: [
           if (_subjects.isNotEmpty)
             AppMenuField<String>(
-              // A rebuild with another subject redraws the chosen one.
-              key: ValueKey(_subject),
               initialValue: _subjects.containsKey(_subject) ? _subject : null,
+              tooltip: 'Subject',
               items: [
                 for (final e in _subjects.entries)
                   DropdownMenuItem(
