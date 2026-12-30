@@ -4,7 +4,8 @@
 Merges whole subjects into one new subject (:mod:`tutor.curriculum.merge`
 builds it). Refused, exit 2 and nothing written, when:
 
-* any file of the data dir names a source or ``--into`` (:func:`references`):
+* any file of the data dir names a source or ``--into``
+  (:func:`.merge_checks.references`):
   ``log.jsonl`` (events are immutable and keyed on the subject, so a subject
   with history never merges), session and rework transcripts,
   ``module_state.json``, ``review_due.json``, post-mortems, redraft runs...;
@@ -13,7 +14,7 @@ builds it). Refused, exit 2 and nothing written, when:
   plan, has a ``generating`` module or holds an unknown file;
 * (not on ``--dry-run``) a reply is in flight (``redraft_task``'s rule, as the
   deploy script's), or the data dir is the live one and the live release
-  cannot serve a merged subject yet (no ``merge.py`` in it: deploy first, its
+  cannot serve a merged subject yet (no ``absorb.py`` in it: deploy first, its
   16 KB plan cap would fail every fold that writes the merged plan), or a
   source changed between reading and moving it.
 
@@ -25,25 +26,32 @@ removal: the worker deletes ``subjects/<src>`` from RTDB and bumps
 ``rev.catalog``, so Home drops it everywhere; ids stay taken); and
 ``subject_merges.json`` maps each source to ``--into`` (the worker points a
 stale ``prefs.current_subject`` at it). ``--data DIR`` runs on a copy.
+
+``--into`` may be one of the sources: it keeps its id, files and history and
+absorbs the others, which may then have a history too (:mod:`.absorb` copies
+it). Files that only record the past (``merge_checks._PAST``) may name an absorbed
+subject; anything else, another subject that ``needs`` it or a session open on
+it (used in the last day; an older one was left) refuses. The survivor's old
+dir goes to the backup as well.
 """
 
 from __future__ import annotations
 
 import argparse
 import logging
-import os
 from pathlib import Path
-import re
 import shutil
 import sys
 import time
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING
 
-from tutor.curriculum import merge
+from tutor.curriculum import absorb, draw_ledger, merge, module_state, review_due
 from tutor.curriculum.archive import subject_event
 from tutor.curriculum.context import Context
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.eventlog import ARCHIVE
+from tutor.curriculum.merge_checks import LOCK_FILE, refuse_history, refuse_ties
+from tutor.curriculum.merge_undo import UNDO_FILE, backup_dir, undo_note
 from tutor.curriculum.records import bad
 from tutor.curriculum.subject_store import LOCK
 from tutor.ledger_io import exclusive
@@ -52,44 +60,11 @@ from tutor.store import data_dir
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Any
 
     from tutor.curriculum.subject_store import SubjectStore
 
-LOCK_FILE: Final = "merge.lock"
-UNDO_FILE: Final = "UNDO.txt"
-# Not read: subject dirs never name another subject (and quote prose and
-# URLs), backups are old copies, the map and the lock are the merge's own.
-_SKIP: Final = frozenset({"subjects", "backups", merge.MAP_FILE, LOCK_FILE})
-_SHOWN: Final = 5  # referencing files listed per id
 _logger = logging.getLogger(__name__)
-
-
-def references(root: Path, ids: list[str]) -> dict[str, list[str]]:
-    """Id -> the data-dir files naming it as a value, a key part or a path part.
-
-    An id counts between ``"``, ``/`` or ``:`` and one of those or ``.``
-    (``"s": "car"``, ``state:car:m:1``, ``redraft/<run>/car/``, ``car.json``),
-    never inside prose ("a car") or a longer id (``car-2``).
-    """
-    word = "|".join(re.escape(i) for i in ids)
-    pattern = re.compile(rf'["/:]({word})["/:.]')
-    found: dict[str, list[str]] = {}
-    for top, dirs, files in os.walk(root):
-        here = Path(top)
-        dirs[:] = sorted(d for d in dirs if here != root or d not in _SKIP)
-        for name in sorted(files):
-            path = here / name
-            if (here == root and name in _SKIP) or not path.is_file():
-                continue  # a socket or a dangling link has no text either
-            rel = str(path.relative_to(root))
-            try:
-                text = f"/{rel}\n" + path.read_bytes().decode("utf-8", "replace")
-            except OSError as err:
-                msg = f"cannot read {path} to look for the subjects: {err}"
-                raise bad(msg) from err
-            for hit in sorted(set(pattern.findall(text))):
-                found.setdefault(hit, []).append(rel)
-    return found
 
 
 def snapshot(store: SubjectStore, sources: list[str]) -> dict[str, bytes]:
@@ -101,16 +76,16 @@ def snapshot(store: SubjectStore, sources: list[str]) -> dict[str, bytes]:
     }
 
 
-def _refuse_history(root: Path, into: str, sources: list[str]) -> None:
-    found = references(root, [*sources, into])
-    if found:
-        lines = [
-            f"{i}: {', '.join(found[i][:_SHOWN])}"
-            + (f" (+{len(found[i]) - _SHOWN} more)" if len(found[i]) > _SHOWN else "")
-            for i in sorted(found)
-        ]
-        msg = "these files name a subject of the merge: " + "; ".join(lines)
-        raise bad(msg)
+def history(ctx: Context, into: str, parts: list[merge.Part]) -> list[dict[str, Any]]:
+    """The absorbed subjects' events as ``into``'s, checked; none for a new id."""
+    absorbed = {p.subject for p in parts} - {into}
+    if len(absorbed) == len(parts):
+        return []
+    events = ctx.log.read()
+    skip = absorb.skipped(events, into, absorb.drop_twins(parts, into)[1])
+    copied = absorb.copies(events, into, absorbed, skip, ctx.clock())
+    absorb.verify(events, copied, into, absorbed, skip)
+    return copied
 
 
 def prepare(
@@ -118,10 +93,8 @@ def prepare(
 ) -> tuple[merge.Merged, list[merge.Part], dict[str, bytes]]:
     """Read, check and build; nothing written. ``bad_request`` when refused."""
     store = ctx.subjects
-    if (
-        into in sources
-        or store.dir(into).exists()
-        or into in merge.redirects(ctx.data_dir)
+    if into not in sources and (
+        store.dir(into).exists() or into in merge.redirects(ctx.data_dir)
     ):
         msg = f"{into} already exists, or was merged away; pick a new id"
         raise bad(msg)
@@ -130,11 +103,15 @@ def prepare(
         store.need_meta(source)  # unknown -> bad_request, before any read
     before = snapshot(store, unique)  # first: a later change refuses the move
     parts = [merge.read(store, s) for s in unique]
-    _refuse_history(ctx.data_dir, into, unique)
-    built = merge.build(
-        into, title, goal or merge.default_goal(title, parts), parts, ctx.clock()
-    )
-    return built, parts, before
+    refuse_history(ctx.data_dir, into, unique)
+    refuse_ties(ctx, into, unique)
+    goal = goal or merge.default_goal(title, parts)
+    if into not in unique:
+        return merge.build(into, title, goal, parts, ctx.clock()), parts, before
+    settled, _ = absorb.drop_twins(parts, into)
+    built = merge.build(into, title, goal, settled, ctx.clock())
+    survivor = next(p for p in parts if p.subject == into)
+    return merge.survive(built, survivor), parts, before
 
 
 def live_release_ready(root: Path) -> bool:
@@ -143,49 +120,7 @@ def live_release_ready(root: Path) -> bool:
     if root.resolve() != (home / ".local/share/tutor").resolve():
         return True
     release = home / ".local/lib/tutor-live/current"
-    return (release / "tutor/curriculum/merge.py").is_file()
-
-
-def backup_dir(root: Path, into: str, now_ms: int) -> Path:
-    """``backups/merge-<time>-<into>/``, not yet created; never an existing one."""
-    stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(now_ms / 1000))
-    target = root / "backups" / f"merge-{stamp}-{into}"
-    n = 1
-    while target.exists():
-        n += 1
-        target = target.with_name(f"merge-{stamp}-{into}-{n}")
-    return target
-
-
-def undo_note(
-    root: Path, backup: Path, merged: merge.Merged, parts: list[merge.Part]
-) -> str:
-    """``UNDO.txt``: what moved where and how to put it back."""
-    into, sources = merged.subject, [p.subject for p in merge.ordered(parts)]
-    tool = ".venv/bin/python -m tutor subject"
-    lines = [
-        f"merge-subjects: {', '.join(sources)} -> {into} (data dir {root}).",
-        "The source dirs here are byte-identical to what was merged.",
-        "",
-        f"Undo, while {into} has no history (nothing taught, reviewed or flagged",
-        "in it), from a tutor checkout:",
-        f"  {tool} archive {into} --data {root}",
-        f"  mv {root}/subjects/{into} {backup}/{into}.merged",
-    ]
-    for source in sources:
-        lines += [
-            f"  mv {backup}/{source} {root}/subjects/{source}",
-            f"  {tool} unarchive {source} --data {root}",
-        ]
-    lines += [
-        f"then remove {', '.join(sources)} from {root}/{merge.MAP_FILE}.",
-        "The live worker re-publishes the sources and removes the merged",
-        "subject from every device on its next sync (within a minute).",
-        "",
-        "Each source's own plan notes:",
-    ]
-    lines += [f"  {p.subject}: {p.plan.notes}" for p in merge.ordered(parts)]
-    return "\n".join(lines) + "\n"
+    return (release / "tutor/curriculum/absorb.py").is_file()
 
 
 def apply(
@@ -196,12 +131,14 @@ def apply(
 ) -> Path:
     """Write the merged subject, move the sources away; returns the backup dir."""
     root, store = ctx.data_dir, ctx.subjects
-    sources = [p.subject for p in parts]
+    sources, into = [p.subject for p in parts], merged.subject
+    gone = [s for s in sources if s != into]
     with exclusive(root / LOCK_FILE), LOCK:
-        target = store.dir(merged.subject)
-        if target.exists():
+        target = store.dir(into)
+        if into not in sources and target.exists():
             msg = f"{merged.subject} appeared meanwhile; nothing written"
             raise bad(msg)
+        copied = history(ctx, into, parts)  # may refuse: before any write
         tmp = store.base / f".merge-{merged.subject}.tmp"
         shutil.rmtree(tmp, ignore_errors=True)  # a crashed run's, never published
         merge.write(merged, tmp)
@@ -209,20 +146,33 @@ def apply(
             shutil.rmtree(tmp)
             msg = "a source changed while merging (the live server?); nothing written"
             raise bad(msg)
-        backup = backup_dir(root, merged.subject, ctx.clock())
+        backup = backup_dir(root, into, ctx.clock())
         backup.mkdir(parents=True)
         (backup / UNDO_FILE).write_text(
             undo_note(root, backup, merged, parts), encoding="utf-8"
         )
+        if into in sources:
+            target.rename(backup / into)
         tmp.rename(target)
-        for source in sources:
+        for source in gone:
             store.dir(source).rename(backup / source)
         at = ctx.clock()
-        ctx.log.append(
-            [subject_event(ARCHIVE, s, dev=ctx.device, at=at) for s in sources]
-        )
-        merge.remember(root, sources, merged.subject)
+        archived = [subject_event(ARCHIVE, s, dev=ctx.device, at=at) for s in gone]
+        ctx.log.append([*archived, *copied])
+        merge.remember(root, gone, into)
+        _carry(ctx, merged, gone)
     return backup
+
+
+def _carry(ctx: Context, merged: merge.Merged, gone: list[str]) -> None:
+    """What is keyed on a subject outside its dir, for the merged one."""
+    asked = {ref.partition("/")[::2] for ref in draw_ledger.asked(ctx)}
+    ids = {c for s, c in asked if s in gone and c in merged.cards}
+    draw_ledger.note(ctx, merged.subject, ids)
+    for subject in {merged.subject, *gone} & module_state.SUBJECTS:
+        at_s = ctx.clock() / 1000
+        module_state.record(ctx.data_dir, subject, at_s, backfill_all=True)
+        review_due.record(ctx.data_dir, subject, at_s)
 
 
 def plan_lines(
@@ -230,12 +180,13 @@ def plan_lines(
 ) -> list[str]:
     """The changes, one line each (the dry run's plan)."""
     into = merged.subject
+    gone = [p.subject for p in parts if p.subject != into]
     lines = [
         f"write subjects/{into}/ ({', '.join(sorted(merged.files()))})",
         *(f"move subjects/{p.subject} -> {backup}/{p.subject}" for p in parts),
         f"write {backup}/{UNDO_FILE}",
         (
-            f"append {len(parts)} subject_archive events to log.jsonl (the "
+            f"append {len(gone)} subject_archive events to log.jsonl (the "
             "worker deletes subjects/<source> from RTDB, bumps rev.catalog)"
         ),
         (
@@ -251,7 +202,9 @@ def _parser() -> argparse.ArgumentParser:
         prog="python -m tutor merge-subjects", description=__doc__
     )
     parser.add_argument("sources", nargs="+", help="the subject ids to merge")
-    parser.add_argument("--into", required=True, help="the new subject's id")
+    parser.add_argument(
+        "--into", required=True, help="a new id, or a source's: it absorbs the others"
+    )
     parser.add_argument("--title", required=True, help="the new subject's title")
     parser.add_argument("--goal", default=None, help="default: title + source titles")
     parser.add_argument("--dry-run", action="store_true", help="print, write nothing")
@@ -265,7 +218,10 @@ def _run(ctx: Context, args: argparse.Namespace) -> list[str]:
     )
     if args.dry_run:
         backup = backup_dir(ctx.data_dir, args.into, ctx.clock())
-        return ["dry run, nothing written", *plan_lines(merged, parts, backup)]
+        count = len(history(ctx, args.into, parts))
+        lines = plan_lines(merged, parts, backup)
+        extra = [f"  copy {count} events to {args.into}"] if count else []
+        return ["dry run, nothing written", *lines, *extra]
     if reply_in_flight(ctx.data_dir / "sessions", time.time()):
         msg = "a reply is in flight; run it again once the tutor has answered"
         raise bad(msg)

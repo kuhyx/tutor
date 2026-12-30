@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tutor import __main__ as tutor_main
-from tutor.curriculum import merge, merge_cli, profiles, webpages
+from tutor.curriculum import merge, merge_cli, merge_undo, profiles, webpages
 from tutor.curriculum.advance import fold_and_advance
 from tutor.curriculum.errors import RequestError
 from tutor.curriculum.eventlog import ARCHIVE
@@ -141,9 +141,9 @@ def test_dry_run_prints_the_plan_and_writes_nothing(
 
 
 def test_backup_dirs_never_collide(tmp_path: Path) -> None:
-    first = merge_cli.backup_dir(tmp_path, "x", T0)
+    first = merge_undo.backup_dir(tmp_path, "x", T0)
     first.mkdir(parents=True)
-    second = merge_cli.backup_dir(tmp_path, "x", T0)
+    second = merge_undo.backup_dir(tmp_path, "x", T0)
     assert second.name == f"{first.name}-2"
     stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(T0 / 1000))
     assert first.name == f"merge-{stamp}-x"

@@ -8,7 +8,8 @@ device's new ``log/{dev}`` events into the local log, re-folds
 deletes archived subjects (``curriculum/archive.py``; also one whose files
 a merge moved away, ``curriculum/merge_cli.py``), points Home's pick of a
 merged-away subject at the one that took it in, PATCHes this
-worker's own ``taught``/``untaught`` events to ``log/{own}``,
+worker's own ``taught``/``untaught`` events to ``log/{own}`` (and the history a
+merge copied to ``log/{merged device}``, :mod:`tutor.curriculum.absorb`),
 queues card generation, and pays new app-review minutes
 (:mod:`tutor.review_credit`; a failure there is logged, never blocks the
 rest), today's and yesterday's leftover minutes (:mod:`tutor.leftover`), then
@@ -26,8 +27,8 @@ from typing import TYPE_CHECKING, Any, Final
 
 from tutor import carry, leftover, review_credit
 from tutor.credit import local_day
+from tutor.curriculum import absorb, log_order, merge, outage_retry, theory_phase
 from tutor.curriculum import handlers as cur
-from tutor.curriculum import log_order, merge, outage_retry, theory_phase
 from tutor.curriculum.ids import valid_id
 from tutor.curriculum.subject_store import read_json
 from tutor.relay import hooks
@@ -44,6 +45,11 @@ _DEFAULTS: Final[dict[str, object]] = {
     "concepts": [],
 }
 _logger = logging.getLogger(__name__)
+
+
+def _merged_devs(events: list[dict[str, Any]]) -> list[str]:
+    """The devices that hold copied history (``absorb``): this worker's too."""
+    return sorted({e["dev"] for e in events if e["dev"].startswith(absorb.DEV_PREFIX)})
 
 
 class CurriculumSync:
@@ -76,6 +82,9 @@ class CurriculumSync:
         self._catalog = catalog if isinstance(catalog, int) else 0
         mine = await rtdb.get(f"log/{self.w.worker}", {"shallow": "true"})
         self._pushed = set(mine) if isinstance(mine, dict) else set()
+        for dev in _merged_devs(await asyncio.to_thread(self.ctx.log.read)):
+            there = await rtdb.get(f"log/{dev}", {"shallow": "true"})
+            self._pushed |= set(there) if isinstance(there, dict) else set()
         # An archived subject whose files a merge moved away is still known.
         known = set(self.ctx.subjects.subjects(archived=True)) | self.ctx.archived()
         for subject in sorted(known):
@@ -118,7 +127,7 @@ class CurriculumSync:
         return fresh
 
     async def push(self) -> None:
-        """PATCH this worker's own events RTDB does not have yet."""
+        """PATCH this worker's own and merged events RTDB does not have yet."""
         own = self.w.worker
         events = await asyncio.to_thread(self.ctx.log.read)
         # An own event minted below an eid already stored (a backdated
@@ -128,14 +137,15 @@ class CurriculumSync:
         if lifted:
             await asyncio.to_thread(self.ctx.log.append, lifted)
             events = [*events, *lifted]
-        new = {
-            e["eid"]: {k: v for k, v in e.items() if k not in {"dev", "eid"}}
-            for e in events
-            if e["dev"] == own and e["eid"] not in self._pushed
-        }
-        if new:
-            await self.w.rtdb.patch(f"log/{own}", new)
-            self._pushed |= set(new)
+        for dev in (own, *_merged_devs(events)):
+            new = {
+                e["eid"]: {k: v for k, v in e.items() if k not in {"dev", "eid"}}
+                for e in events
+                if e["dev"] == dev and e["eid"] not in self._pushed
+            }
+            if new:
+                await self.w.rtdb.patch(f"log/{dev}", new)
+                self._pushed |= set(new)
 
     async def publish(self, subject: str) -> bool:
         """Publish ``subject``'s changed parts; False when nothing moved.

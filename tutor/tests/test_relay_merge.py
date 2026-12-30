@@ -6,10 +6,10 @@ from __future__ import annotations
 import asyncio
 from typing import TYPE_CHECKING
 
-from tutor.curriculum import archive, merge, merge_cli
+from tutor.curriculum import absorb, archive, merge, merge_cli
 from tutor.curriculum.subject_store import write_json
 from tutor.relay.curriculum_sync import CurriculumSync
-from tutor.tests._cur import T0, card, make_ctx, module, subject
+from tutor.tests._cur import T0, card, make_ctx, module, review, subject, taught
 from tutor.tests._fake_rtdb import FakeRtdb
 from tutor.tests._relay_support import engine, wiring
 from tutor.tests.test_relay_lanes import Rig, run
@@ -84,6 +84,37 @@ def test_a_restarted_worker_still_removes_them_and_repoints_home(
     assert fake.get(f"{ROOT}/subjects/bike") is None
     assert fake.get(f"{ROOT}/subjects/wheels/meta/title") == "Wheels"
     assert fake.get(PICK) == "wheels"
+
+
+def test_copied_history_is_pushed_once_under_its_own_device(tmp_path: Path) -> None:
+    eng, _ = engine(tmp_path)
+    data = tmp_path / "data"
+    _two(data)
+    ctx, _ = make_ctx(data)
+    taught(ctx, "bike", "bike-1", T0)
+    review(ctx, "bike", "bike-1", T0 + 1, 3)
+    merged, parts, before = merge_cli.prepare(ctx, "car", "C", None, ["car", "bike"])
+    merge_cli.apply(ctx, merged, parts, before)
+    fake = FakeRtdb()
+
+    async def restart() -> None:
+        sync = CurriculumSync(wiring(fake, eng))
+        await sync.startup()
+        await sync.push()
+        await sync.w.rtdb.aclose()
+
+    asyncio.run(restart())
+    by_worker, by_phone = (absorb.merged_dev("car", d) for d in (ctx.device, "d1"))
+    (lesson,) = fake.get(f"{ROOT}/log/{by_worker}").values()
+    assert lesson == {"k": "taught", "s": "car", "c": "bike-1", "at": T0}
+    (recall,) = fake.get(f"{ROOT}/log/{by_phone}").values()
+    assert (recall["k"], recall["s"], recall["r"]) == ("review", "car", 3)
+    # Another start knows what is there, and sends nothing again.
+    sent = fake.get(f"{ROOT}/log")
+    eid = next(iter(sent[by_phone]))
+    fake.set(f"{ROOT}/log/{by_phone}/{eid}", "mark")
+    asyncio.run(restart())
+    assert fake.get(f"{ROOT}/log/{by_phone}/{eid}") == "mark"
 
 
 def test_home_pick_is_left_alone_unless_it_was_merged_away(tmp_path: Path) -> None:

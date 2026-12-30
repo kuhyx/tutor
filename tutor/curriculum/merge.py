@@ -18,6 +18,9 @@ Each module keeps the pages its own subject was pinned to (``pinned.json``,
 profiles' differing slots are joined (domain, background, concepts) or take
 the generic wording of a new profile (the rest). ``merge_cli`` refuses
 subjects with any history and does the writing; this module only builds.
+A module that ``needs`` another source needs that source's own modules after the
+merge (``absorb.link``), and that source comes first (:func:`ordered`).
+Merging into one of the sources, history and all: :mod:`tutor.curriculum.absorb`.
 
 ``subject_merges.json`` in the data dir maps every merged-away id to the
 subject that took it in (:func:`resolve`): the worker points Home's stale
@@ -26,12 +29,12 @@ pick at it (``relay.curriculum_sync``).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 import json
 import time
 from typing import TYPE_CHECKING, Any, Final
 
-from tutor.curriculum import profiles, webpages
+from tutor.curriculum import absorb, profiles, webpages
 from tutor.curriculum.ids import valid_id
 from tutor.curriculum.records import MAX_NOTES, CardRec, Meta, Plan, bad
 from tutor.curriculum.subject_store import (
@@ -47,6 +50,7 @@ if TYPE_CHECKING:
 
 MAP_FILE: Final = "subject_merges.json"  # merged-away id -> the subject now
 PATHS_FILE: Final = "paths.json"
+COVERAGE_FILE: Final = "coverage.json"  # module id -> its report (``coverage``)
 # Every file a subject dir may hold; anything else refuses the merge.
 FILES: Final = frozenset(
     {
@@ -56,6 +60,7 @@ FILES: Final = frozenset(
         "concepts.json",
         "profile.json",
         PATHS_FILE,
+        COVERAGE_FILE,
         webpages.PINS_FILE,
     }
 )
@@ -76,6 +81,7 @@ class Part:  # pylint: disable=too-many-instance-attributes  # a subject's files
     profile: profiles.Profile
     paths: dict[str, Any]
     pins: dict[str, list[str]]
+    coverage: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -90,6 +96,7 @@ class Merged:  # pylint: disable=too-many-instance-attributes  # a subject's fil
     profile: profiles.Profile
     paths: dict[str, Any]
     pins: dict[str, list[str]]
+    coverage: dict[str, Any] = field(default_factory=dict)
 
     def files(self) -> dict[str, object]:
         """File name -> JSON, ``meta.json`` last (the commit point)."""
@@ -102,6 +109,8 @@ class Merged:  # pylint: disable=too-many-instance-attributes  # a subject's fil
         }
         if self.pins:
             out[webpages.PINS_FILE] = self.pins
+        if self.coverage:
+            out[COVERAGE_FILE] = self.coverage
         out["meta.json"] = meta_json(self.meta)
         return out
 
@@ -154,6 +163,7 @@ def read(store: SubjectStore, subject: str) -> Part:
         profile,
         _dict(read_json(where / PATHS_FILE, {})),
         pins,
+        _dict(read_json(where / COVERAGE_FILE, {})),
     )
 
 
@@ -187,8 +197,24 @@ def _check(parts: list[Part]) -> None:
 
 
 def ordered(parts: list[Part]) -> list[Part]:
-    """The sources in creation order (``meta.created``, then id)."""
-    return sorted(parts, key=lambda p: (p.meta.created, p.subject))
+    """The sources in creation order (``meta.created``, then id).
+
+    One that another source ``needs`` goes before it: plan order is teaching
+    order. Two that need each other stay in creation order.
+    """
+    left = sorted(parts, key=lambda p: (p.meta.created, p.subject))
+    needs = {
+        p.subject: {r.partition("/")[0] for m in p.plan.modules for r in m.needs}
+        for p in left
+    }
+    out: list[Part] = []
+    while left:
+        names = {p.subject for p in left}
+        free = (p for p in left if not (needs[p.subject] & names) - {p.subject})
+        part = next(free, left[0])
+        out.append(part)
+        left = [p for p in left if p.subject != part.subject]
+    return out
 
 
 def default_goal(title: str, parts: list[Part]) -> str:
@@ -240,7 +266,7 @@ def build(into: str, title: str, goal: str, parts: list[Part], now_ms: int) -> M
     if webpages.pinned(goal):
         msg = "the goal must name no URL: each module keeps its pages in pinned.json"
         raise bad(msg)
-    parts = ordered(parts)
+    parts = absorb.link(ordered(parts), into)
     modules = [replace(m) for p in parts for m in p.plan.modules]
     plan = Plan(rev=1, status="approved", notes=_notes(parts, now_ms), modules=modules)
     meta = Meta(
@@ -269,7 +295,24 @@ def build(into: str, title: str, goal: str, parts: list[Part], now_ms: int) -> M
         profile=_profile(into, parts),
         paths={k: v for p in parts for k, v in p.paths.items()},
         pins={k: v for p in parts for k, v in _pins(p).items()},
+        coverage={k: v for p in parts for k, v in p.coverage.items()},
     )
+
+
+def survive(merged: Merged, survivor: Part) -> Merged:
+    """``merged`` as the next revision of ``survivor``, whose id it has."""
+    plan = replace(
+        merged.plan, rev=survivor.plan.rev + 1, history=survivor.plan.history
+    )
+    meta = replace(
+        survivor.meta,
+        title=merged.meta.title,
+        goal=merged.meta.goal,
+        plan_rev=plan.rev,
+        rev=survivor.meta.rev + 1,
+    )
+    plan_json(plan)  # the byte cap, now with the history
+    return replace(merged, plan=plan, meta=meta)
 
 
 def write(merged: Merged, where: Path) -> None:

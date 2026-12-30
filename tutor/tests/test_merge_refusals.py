@@ -61,7 +61,6 @@ def test_an_unreadable_file_refuses(
 @pytest.mark.parametrize(
     ("argv", "says"),
     [
-        (["--into", "design", "--title", "T", *SOURCES], "already exists"),
         (["--into", "Bad Id", "--title", "T", *SOURCES], "bad subject id"),
         (["--into", "new", "--title", "T", "nope", "design"], "unknown subject"),
         (["--into", "new", "--title", "T", "design", "design"], "at least two"),
@@ -119,9 +118,9 @@ def test_unknown_files_a_bad_profile_or_no_plan_refuse(
     ctx, _ = make_ctx(tmp_path / "data")
     one(ctx)
     argv = ["--into", "new", "--title", "T", "design", "other"]
-    stray = ctx.subjects.dir("other") / "coverage.json"
+    stray = ctx.subjects.dir("other") / "notes.json"
     stray.write_text("{}")
-    assert "files merge does not know: ['coverage.json']" in refused(ctx, capsys, argv)
+    assert "files merge does not know: ['notes.json']" in refused(ctx, capsys, argv)
     stray.unlink()
     write_json(ctx.subjects.dir("other") / "profile.json", {"domain": 1})
     assert "other: profile slots missing" in refused(ctx, capsys, argv)
@@ -151,7 +150,7 @@ def test_the_live_data_dir_waits_for_a_release_that_knows_merging(
     assert "deploy this checkout first" in refused(ctx, capsys, ARGS)
     release = Path.home() / ".local/lib/tutor-live/current/tutor/curriculum"
     release.mkdir(parents=True)
-    (release / "merge.py").write_text("")
+    (release / "absorb.py").write_text("")
     assert merge_cli.live_release_ready(live)
     assert merge_cli.live_release_ready(tmp_path)
     assert run_cli(ctx, ARGS) == 0

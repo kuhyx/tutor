@@ -40,3 +40,41 @@ is written.
   id stays taken, also after a restart); `subject_merges.json` (data dir)
   maps each source to `ID`, and the worker PUTs `prefs/current_subject` = `ID`
   when it names a merged-away source (its only write to `prefs`).
+
+## `ID` can name one of the old subjects
+
+Then `ID` keeps its name, its files, and its log.
+It takes in each of the other subjects.
+Those subjects can have a log too.
+`absorb.py` holds this part.
+`merge_checks.py` holds the checks, and `merge_undo.py` writes `UNDO.txt`.
+Now the live release needs `absorb.py`, not `merge.py`.
+
+The tool sets these parts of `ID`:
+
+- The tool adds one to `rev` in `meta.json` and in `plan.json`.
+- `ID` keeps `created` and the old plans.
+- You give it a new `--title` and `--goal`.
+- The plan puts a subject first when one more subject `needs` it.
+- The tool makes each `needs` name a module of `ID`.
+- `ID` keeps one card when both have the same card.
+
+The tool adds these events to the log:
+
+- It writes each old event once more, and `s` names `ID`.
+- The new event keeps its `at` and gets a new `eid`.
+- Each old device gets one new `dev` for `ID`.
+- The tool puts `6d657267-` at the start of that `dev`.
+- The new event has no `dur_ms`, since `ledger.json` holds that time.
+- The tool folds the log and checks each card.
+- The worker sends these events to `log/{dev}`.
+
+The tool writes no file when it finds one of these:
+
+- Both subjects use one card `id` for two cards.
+- One more subject has the old subject in its `needs`.
+- The old subject has a live session from the last day.
+- A file names the old subject, and `_PAST` does not list that file.
+- The new events give a card a new state.
+
+The tool puts the old files of `ID` in `backups/` too.
