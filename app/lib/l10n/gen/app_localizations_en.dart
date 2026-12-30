@@ -16,13 +16,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stop => 'Stop';
 
   @override
-  String get stillWorking => 'Still working';
+  String get stillWorking => 'Working';
 
   @override
-  String get newProject => 'New project';
+  String get newProject => 'New';
 
   @override
-  String get endProject => 'End project';
+  String get endProject => 'End';
 
   @override
   String get createProject => 'Create';
@@ -47,8 +47,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n days left',
-      one: '1 day left',
+      other: '$n days',
+      one: '1 day',
     );
     return '$_temp0';
   }
@@ -59,13 +59,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyMinutes => 'Minutes per day';
+  String get dailyMinutes => 'Daily';
 
   @override
-  String get unlockMinutes => 'Unlock minutes';
+  String get unlockMinutes => 'Unlock';
 
   @override
-  String get gatesOff => 'Turned off';
+  String get gatesOff => 'Off';
 
   @override
   String get gateKept => 'kept';
@@ -74,25 +74,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subjects => 'Tutor subjects';
 
   @override
-  String get sites => 'Sites, comma separated';
+  String get sites => 'Sites';
 
   @override
-  String get workUrl => 'Work URL';
+  String get workUrl => 'URL';
 
   @override
-  String get queued => 'Saved, sending later';
+  String get queued => 'Queued';
 
   @override
-  String get missedCheckin => 'Missed a check-in';
+  String get missedCheckin => 'Missed';
 
   @override
-  String get noProject => 'No focus project';
+  String get noProject => 'None';
 
   @override
   String get focus => 'Focus';
 
   @override
-  String get retestNoSubmit => 'Re-test: do NOT submit this on LeetCode';
+  String get retestSemantic => 'Re-test: do NOT submit this on LeetCode';
+
+  @override
+  String get retestNoSubmit => 'Submit';
 
   @override
   String get todayTitle => 'Today';
@@ -109,7 +112,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTooltip => 'Home';
 
   @override
-  String get allDone => 'All done';
+  String get allDone => 'Done';
 
   @override
   String stepOf(int n, int total) {

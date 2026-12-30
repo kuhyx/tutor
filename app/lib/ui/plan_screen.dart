@@ -197,7 +197,10 @@ class _PlanScreenState extends State<PlanScreen> {
                 _send(RequestBody.planEdit(data.id, plan.rev, modules)),
             onApprove: () => _send(RequestBody.planApprove(data.id, plan.rev)),
           ),
-          const LearnHeader(Icons.rate_review_outlined, 'Ask for changes'),
+          const LearnHeader(
+            Icons.rate_review_outlined,
+            semanticLabel: 'Ask for changes',
+          ),
           FieldLabel(
             semanticLabel: 'Comment (e.g. "less history, more maintenance")',
             child: TextField(
@@ -219,7 +222,10 @@ class _PlanScreenState extends State<PlanScreen> {
             ),
           ),
         ] else ...[
-          const LearnHeader(Icons.view_agenda_outlined, 'Modules'),
+          const LearnHeader(
+            Icons.view_agenda_outlined,
+            semanticLabel: 'Modules',
+          ),
           for (final m in plan.modules)
             ModuleProgressTile(
               module: m,
@@ -233,7 +239,7 @@ class _PlanScreenState extends State<PlanScreen> {
             ),
         ],
         if (plan != null && plan.history.isNotEmpty) ...[
-          const LearnHeader(Icons.history, 'Revisions'),
+          const LearnHeader(Icons.history, semanticLabel: 'Revisions'),
           for (final h in plan.history) RevisionLine(h),
         ],
       ],

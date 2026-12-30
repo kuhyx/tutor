@@ -68,7 +68,7 @@ void main() {
   fitTest('Focus, no project', (t, scale) async {
     await open(t, scale, active: false);
     expectFits(t, state: 'none');
-    expectReachable(t, find.text('New project'));
+    expectReachable(t, find.text('New'));
   });
 
   fitTest('Focus running', (t, scale) async {
@@ -89,7 +89,7 @@ void main() {
     await t.pumpAndSettle();
     expectFits(t, state: 'form');
     expectReachable(t, find.text('Save'));
-    for (final label in ['Name', 'Minutes per day', 'Sites', 'Work URL']) {
+    for (final label in ['Name', 'Daily', 'Sites', 'URL']) {
       final field = find.ancestor(
         of: find.textContaining(label),
         matching: find.byType(TextField),

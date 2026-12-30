@@ -5,7 +5,6 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/coach/coach_models.dart';
 import 'package:tutor/coach/coach_requests.dart';
-import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/ui/coach/coach_parts.dart';
 import 'package:tutor/ui/coach/coach_reveal.dart';
 import 'package:tutor/ui/coach/coach_session.dart';
@@ -124,11 +123,7 @@ class _CoachChatState extends State<CoachChat> {
       return Column(
         children: [
           StatusStrip(_s.state),
-          if (o != null && o.retest)
-            ListTile(
-              leading: const Icon(Icons.event_repeat, semanticLabel: 'Re-test'),
-              title: Text(AppLocalizations.of(context).retestNoSubmit),
-            ),
+          if (o != null && o.retest) const NoSubmitTile(),
           Expanded(
             child: LayoutBuilder(
               builder: (context, room) => Column(

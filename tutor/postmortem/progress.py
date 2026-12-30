@@ -136,9 +136,9 @@ def start(found: Request, rev: int, now: float) -> None:
         }
     )
     _notify(
-        f"Post-mortem {found.unit} started",
-        f"Revision {rev}, {len(found.solves)} solves. ETA ~{_clock(now + guess)}"
-        f" ({round(guess / 60)} min).",
+        f"▶ Post-mortem {found.unit}",
+        f"{len(found.solves)} solves · ~{_clock(now + guess)}"
+        f" ({round(guess / 60)} min)",
     )
 
 
@@ -184,11 +184,10 @@ def finish(now: float, *, applied: object = None, error: str | None = None) -> N
     )
     unit = doc.get("unit")
     if error is not None:
-        _notify(f"Post-mortem {unit} failed", error[:ERROR_CAP], "critical")
+        _notify(f"✗ Post-mortem {unit}", error[:ERROR_CAP], "critical")
         return
     changes = ", ".join(f"{v} {k}" for k, v in (summary or {}).items() if v)
     _notify(
-        f"Post-mortem {unit} done",
-        f"{changes or 'no card changes'}. Next modules wait for your approval"
-        f" (todo: Apply post-mortem {unit}).",
+        f"✓ Post-mortem {unit}",
+        f"{changes or '0'} · ⏳ Approve",
     )

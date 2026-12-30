@@ -230,8 +230,7 @@ class AnswerBar extends StatelessWidget {
             _side(flag),
           ];
     // The last 4 keeps the side slots off the grades; it fits a 360 phone.
-    const need =
-        2 * _gradeWidth + _gradeGap + 2 * _sidePad + 2 * _sideSlot + 4;
+    const need = 2 * _gradeWidth + _gradeGap + 2 * _sidePad + 2 * _sideSlot + 4;
     return SizedBox(
       height: kAnswerBarHeight,
       child: LayoutBuilder(

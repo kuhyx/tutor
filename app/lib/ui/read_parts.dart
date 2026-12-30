@@ -149,19 +149,19 @@ class ReadRateBar extends StatelessWidget {
   );
 
   Widget _button(BuildContext context, ReadRating rating) {
-    final (icon, tone, label) = switch (rating) {
-      ReadRating.again => (Icons.replay, AppButtonTone.danger, 'Again'),
+    final (icon, tone, spoken: semantic) = switch (rating) {
+      ReadRating.again => (Icons.replay, AppButtonTone.danger, spoken: 'Again'),
       ReadRating.gotIt => (
         Icons.check_circle_outline,
         AppButtonTone.success,
-        'Got it',
+        spoken: 'Got it',
       ),
     };
     final rate = onRate;
     final tap = rate == null ? null : () => rate(rating);
     final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     Widget button = SpokenLabel(
-      semanticLabel: label,
+      semanticLabel: semantic,
       button: true,
       enabled: tap != null,
       onTap: tap,

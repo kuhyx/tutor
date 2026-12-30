@@ -148,9 +148,7 @@ void main() {
     expect(spoken('2 Good'), findsOne);
   });
 
-  testWidgets('answer side: Undo | 1 2 | Flag in one row at 360 dp', (
-    t,
-  ) async {
+  testWidgets('answer side: Undo | 1 2 | Flag in one row at 360 dp', (t) async {
     phone360(t);
     await openCards(t, [_card('One'), _card('Two')]);
     await t.tap(spoken('Show answer (Space)'));

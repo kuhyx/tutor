@@ -42,7 +42,7 @@ class RequestStatusLine extends StatelessWidget {
   const new(
     this.runner, {
     this.queuedText,
-    this.queuedSpoken,
+    this.semanticQueued,
     this.stalledText,
     this.steps = true,
     super.key,
@@ -64,7 +64,7 @@ class RequestStatusLine extends StatelessWidget {
   final String? queuedText;
 
   /// Spoken instead of the default "waiting for the PC" while queued.
-  final String? queuedSpoken;
+  final String? semanticQueued;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -83,7 +83,7 @@ class RequestStatusLine extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.sm,
             children: [
-              StepBar(track, spoken: queuedSpoken),
+              StepBar(track, spoken: semanticQueued),
               if (queued != null) Text(queued),
             ],
           ),

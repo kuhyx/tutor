@@ -129,7 +129,7 @@ void main() {
   testWidgets('the due check-in is a card inline, not the tap', (t) async {
     await open(t);
     expect(find.text('What is a rung?'), findsOneWidget);
-    expect(find.text('Still working'), findsNothing);
+    expect(find.text('Working'), findsNothing);
     expect(controlByLabel('Show answer (Space)'), findsOneWidget);
     await done(t);
   });
@@ -168,8 +168,8 @@ void main() {
     t,
   ) async {
     await open(t, subjects: const []);
-    expect(find.text('Still working'), findsOneWidget);
-    await t.tap(find.text('Still working'));
+    expect(find.text('Working'), findsOneWidget);
+    await t.tap(find.text('Working'));
     await settle(t);
     expect(focusEvents().single['event'], 'checkin');
     await done(t);

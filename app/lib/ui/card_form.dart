@@ -166,45 +166,19 @@ class _CardFormState extends State<CardForm> {
   Widget build(BuildContext context) {
     final problems = _problems;
     final fields = [
-      _field(
-        _front,
-        Icons.help_outline,
-        'Front (question, <=$kFrontWords words)',
-        limit: kFrontWords,
-      ),
+      _field(_front, Icons.help_outline, 'Front', limit: kFrontWords),
       _field(
         _back,
         Icons.lightbulb_outline,
-        'Back (answer, <=$kBackWords words)',
+        'Back',
         lines: 3,
         limit: kBackWords,
       ),
-      _field(_source, Icons.link, 'Source (https link)', lines: 1),
-      _field(
-        _excerpt,
-        Icons.format_quote,
-        'Excerpt (verbatim from the source)',
-        lines: 4,
-      ),
-      _field(
-        _requires,
-        Icons.account_tree_outlined,
-        'Requires (card ids, comma separated)',
-        lines: 1,
-      ),
-      _field(
-        _mnemonic,
-        Icons.tips_and_updates_outlined,
-        'Mnemonic (optional, one line)',
-        lines: 1,
-      ),
-      _field(
-        _code,
-        Icons.code,
-        'Code skeleton (optional, monospace)',
-        lines: 12,
-        style: sqlMono,
-      ),
+      _field(_source, Icons.link, 'Source', lines: 1),
+      _field(_excerpt, Icons.format_quote, 'Excerpt', lines: 4),
+      _field(_requires, Icons.account_tree_outlined, 'Requires', lines: 1),
+      _field(_mnemonic, Icons.tips_and_updates_outlined, 'Mnemonic', lines: 1),
+      _field(_code, Icons.code, 'Skeleton', lines: 12, style: sqlMono),
       if (widget.card?.visual case final v? when !_undrawn)
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,

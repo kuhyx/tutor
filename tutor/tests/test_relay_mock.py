@@ -73,7 +73,7 @@ def test_start_builds_the_paper_without_leaking_keys(sd: FakeSd) -> None:
     assert "correct" not in wire
     assert "reference" not in wire
     assert "private" not in wire
-    assert all(t["title"] == f"SQL task {i}" for i, t in enumerate(tasks[11:], 1))
+    assert all(t["title"] == f"SQL {i}" for i, t in enumerate(tasks[11:], 1))
     assert sd.saved[0]["kind"] == "write"
     assert [t["topic"] for t in tasks[11:]][1] == "pivot"
     assert len(tasks[11]["sample"]) == 5

@@ -103,7 +103,7 @@ void main() {
       expect(find.byType(TeachLock), findsNWidgets(glyphs));
       // The tile's merged label carries the lock's word (an e2e finds it).
       expect(
-        find.bySemanticsLabel(RegExp(teachLockLabel)),
+        find.bySemanticsLabel(RegExp(teachLockSemantics)),
         findsNWidgets(glyphs),
       );
       await pumpScreen(

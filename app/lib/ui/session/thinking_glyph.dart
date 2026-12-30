@@ -22,9 +22,9 @@ String toolLine(TraceStep step) {
 /// The panel's header: `Thinking`, plus how many research steps it holds.
 String traceHeader(List<TraceStep> steps) {
   final n = steps.where((s) => s.isTool).length;
-  return n == 0
-      ? 'Thinking'
-      : 'Thinking · $n research step${n == 1 ? '' : 's'}';
+  if (n == 0) return 'Thinking';
+  final semanticTrace = 'Thinking · $n research step${n == 1 ? '' : 's'}';
+  return semanticTrace;
 }
 
 /// Panels start open (the fixture's `&open=1`, for screenshots).

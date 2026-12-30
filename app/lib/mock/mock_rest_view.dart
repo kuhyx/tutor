@@ -24,11 +24,11 @@ class MockRestView extends StatelessWidget {
 
   Widget _mark(BuildContext context, int i) {
     final next = session.block + 1;
-    final (icon, state) = i < next
-        ? (Icons.check_circle, 'done')
+    final (icon, spoken: state) = i < next
+        ? (Icons.check_circle, spoken: 'done')
         : i == next
-        ? (Icons.play_circle_outline, 'next')
-        : (Icons.circle_outlined, 'to come');
+        ? (Icons.play_circle_outline, spoken: 'next')
+        : (Icons.circle_outlined, spoken: 'to come');
     return Icon(
       icon,
       key: ValueKey('block-$i-${state.replaceAll(' ', '-')}'),

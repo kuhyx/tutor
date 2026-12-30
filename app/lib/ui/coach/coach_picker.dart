@@ -8,9 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/coach/coach_models.dart';
 import 'package:tutor/coach/coach_requests.dart';
-import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/relay/request_runner.dart';
+import 'package:tutor/ui/coach/coach_parts.dart';
 import 'package:tutor/ui/coach/coach_screen.dart';
 import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/sql/done_listener.dart';
@@ -122,10 +122,7 @@ class _CoachPickerScreenState extends State<CoachPickerScreen> {
 
   List<Widget> _sections(CoachList lists) => [
     if (lists.due.isNotEmpty) ...[
-      ListTile(
-        leading: const Icon(Icons.event_repeat, semanticLabel: 'Re-test'),
-        title: Text(AppLocalizations.of(context).retestNoSubmit),
-      ),
+      const NoSubmitTile(),
       for (final d in lists.due)
         ListTile(
           title: ContentText(d.title),

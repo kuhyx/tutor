@@ -86,9 +86,10 @@ class TutorApp extends StatelessWidget {
             routes: host == null ? null : const Stream.empty(),
           )
         : _Message(
-            'This build has no Firebase identifiers '
-            '(${config.missing.join(', ')}). Run '
-            '`dart run tool/write_firebase_config.dart` in app/ and rebuild.',
+            spoken:
+                'This build has no Firebase identifiers '
+                '(${config.missing.join(', ')}). Run '
+                '`dart run tool/write_firebase_config.dart` in app/ and rebuild.',
           ),
   );
 }
@@ -143,7 +144,9 @@ class _GateState extends State<_Gate> {
     future: _services,
     builder: (context, snap) {
       final services = snap.data;
-      if (snap.hasError) return _Message('Could not start: ${snap.error}');
+      if (snap.hasError) {
+        return _Message(spoken: 'Could not start: ${snap.error}');
+      }
       if (services == null) return _Loading(_track);
       return FutureBuilder<bool>(
         future: _session ??= _hasSession(services),
@@ -257,17 +260,17 @@ class _Loading extends StatelessWidget {
 }
 
 class _Message extends StatelessWidget {
-  const new(this.text);
+  const new({required this.spoken});
 
   /// The spoken detail; the screen paints an error cue only.
-  final String text;
+  final String spoken;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
-        child: CueChip(kind: CueKind.error, semanticLabel: text),
+        child: CueChip(kind: CueKind.error, semanticLabel: spoken),
       ),
     ),
   );

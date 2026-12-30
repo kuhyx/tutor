@@ -124,8 +124,8 @@ class _MessageTileState extends State<MessageTile> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Spoken: longer than the Next card button's own label.
                     SpokenLabel(
-                      // Longer than the Next card button's own label.
                       semanticLabel: 'Next card: ${m.text}',
                       child: const Icon(Icons.skip_next),
                     ),

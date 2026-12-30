@@ -99,7 +99,7 @@ class _PlanEditorState extends State<PlanEditor> {
           children: [
             const LearnHeader(
               Icons.format_list_numbered,
-              'Modules (teaching order)',
+              semanticLabel: 'Modules (teaching order)',
             ),
             for (final (i, m) in _modules.indexed) _tile(i, m),
             Row(

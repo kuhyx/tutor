@@ -85,7 +85,10 @@ class _ProgressScreenState extends State<ProgressScreen> {
               ),
             )
           else ...[
-            const LearnHeader(Icons.timer_outlined, 'Credited minutes per day'),
+            const LearnHeader(
+              Icons.timer_outlined,
+              semanticLabel: 'Credited minutes per day',
+            ),
             ProgressChart(
               values: [for (final d in days) d.minutes],
               labels: [for (final d in days) d.day],
@@ -93,19 +96,28 @@ class _ProgressScreenState extends State<ProgressScreen> {
               unit: 'min',
             ),
             const SizedBox(height: AppSpacing.lg),
-            const LearnHeader(Icons.school_outlined, 'Cards taught (total)'),
+            const LearnHeader(
+              Icons.school_outlined,
+              semanticLabel: 'Cards taught (total)',
+            ),
             ProgressChart(
               values: [for (final d in days) d.taughtTotal],
               labels: [for (final d in days) d.day],
               line: true,
               unit: 'cards',
             ),
-            const LearnHeader(Icons.calendar_month_outlined, 'Days'),
+            const LearnHeader(
+              Icons.calendar_month_outlined,
+              semanticLabel: 'Days',
+            ),
             _DayTable(days.reversed.toList()),
           ],
         ];
         final second = <Widget>[
-          const LearnHeader(Icons.view_agenda_outlined, 'Modules'),
+          const LearnHeader(
+            Icons.view_agenda_outlined,
+            semanticLabel: 'Modules',
+          ),
           // Its own height: a fixed box cut the padded 64 px glyph.
           if (modules.isEmpty)
             const GlyphEmpty(

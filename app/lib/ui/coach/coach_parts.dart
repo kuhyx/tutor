@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/coach/coach_models.dart';
+import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/ui/fit_layouts.dart';
 import 'package:tutor/ui/metrics_cap.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
@@ -179,4 +180,24 @@ class ChoiceButtons extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// The re-test warning: a struck-out "Submit" behind a block sign.
+class NoSubmitTile extends StatelessWidget {
+  /// Creates the warning.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final error = Theme.of(context).colorScheme.error;
+    return ListTile(
+      leading: Icon(Icons.block, color: error, semanticLabel: l.retestSemantic),
+      title: Text(
+        l.retestNoSubmit,
+        style: TextStyle(color: error, decoration: TextDecoration.lineThrough),
+      ),
+      trailing: const Icon(Icons.event_repeat, semanticLabel: 'Re-test'),
+    );
+  }
 }

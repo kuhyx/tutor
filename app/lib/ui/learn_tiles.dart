@@ -80,7 +80,7 @@ class ModuleTitleRow extends StatelessWidget {
 /// heading.
 class LearnHeader extends StatelessWidget {
   /// Creates the header.
-  const new(this.icon, this.semanticLabel, {super.key});
+  const new(this.icon, {required this.semanticLabel, super.key});
 
   /// The glyph.
   final IconData icon;

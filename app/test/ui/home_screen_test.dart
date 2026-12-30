@@ -66,7 +66,7 @@ void main() {
 
     await t.tap(find.byIcon(Icons.more_vert));
     await t.pumpAndSettle();
-    await t.tap(bySpoken('Sign out').first);
+    await t.tap(bySpoken('Logout').first);
     await t.pumpAndSettle();
     expect(signedOut, isTrue);
   });
@@ -120,7 +120,7 @@ void main() {
     await t.tap(find.byIcon(Icons.more_vert));
     await t.pumpAndSettle();
     expect(bySpoken('History'), findsOneWidget);
-    expect(bySpoken('Sign out'), findsNothing);
+    expect(bySpoken('Logout'), findsNothing);
   });
 
   testWidgets('the focus deep link opens the focus screen with autoStart', (
@@ -202,8 +202,8 @@ void main() {
     await t.pumpAndSettle();
     for (final (item, screen) in [
       ('History', HistoryScreen),
-      ('Edit cards', EditorScreen),
-      ('Unlock forecast', UnlockScreen),
+      ('Editor', EditorScreen),
+      ('Unlock', UnlockScreen),
     ]) {
       await t.tap(find.byIcon(Icons.more_vert));
       await t.pumpAndSettle();
@@ -215,14 +215,14 @@ void main() {
     }
     await t.tap(find.byIcon(Icons.more_vert));
     await t.pumpAndSettle();
-    await t.tap(bySpoken('Display size').first);
+    await t.tap(bySpoken('Zoom').first);
     await t.pumpAndSettle();
     expect(find.text('100%'), findsOneWidget);
     await t.tap(glyphsLabelled('Done'));
     await t.pumpAndSettle();
     await t.tap(find.byIcon(Icons.more_vert));
     await t.pumpAndSettle();
-    await t.tap(bySpoken('Report a problem').first);
+    await t.tap(bySpoken('Report').first);
     await t.pumpAndSettle();
     expect(glyphsLabelled('Save report'), findsOneWidget);
   });

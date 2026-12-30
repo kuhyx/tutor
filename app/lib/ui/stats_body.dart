@@ -58,12 +58,12 @@ List<Widget> statsBody(
     ...countsSection(cardCounts(log)),
     ...histogramSection(
       Icons.timelapse,
-      'Card intervals in days',
+      semanticLabel: 'Card intervals in days',
       intervals(active),
       mean: num1(intervals(active).mean ?? 0),
     ),
     ...buttonsSection(context, answerButtons(log.entries, from)),
-    const LearnHeader(Icons.verified_outlined, 'True retention'),
+    const LearnHeader(Icons.verified_outlined, semanticLabel: 'True retention'),
     RetentionTable(trueRetention(log.entries, today)),
     ..._fsrs(active, now),
   ];
@@ -77,22 +77,22 @@ List<Widget> _calendar(StudyLog log, int today, int from) {
       if (key >= from && key <= today) value,
   ];
   return [
-    const LearnHeader(Icons.calendar_month_outlined, 'Calendar'),
+    const LearnHeader(Icons.calendar_month_outlined, semanticLabel: 'Calendar'),
     tileWrap([
       StatTile(
         Icons.local_fire_department_outlined,
-        'Current streak in days',
+        semanticLabel: 'Current streak in days',
         '${s.current}',
         color: s.current > 0 ? AppPalette.accent : null,
       ),
       StatTile(
         Icons.emoji_events_outlined,
-        'Longest streak in days',
+        semanticLabel: 'Longest streak in days',
         '${s.longest}',
       ),
       StatTile(
         Icons.event_available,
-        'Days studied in the period',
+        semanticLabel: 'Days studied in the period',
         '${shown.length}/${today - from + 1}',
       ),
     ]),
@@ -121,7 +121,7 @@ List<Widget> _forecast(
   );
   final (bars, starts) = stackBars([f.days]);
   return [
-    const LearnHeader(Icons.upcoming_outlined, 'Future due'),
+    const LearnHeader(Icons.upcoming_outlined, semanticLabel: 'Future due'),
     StatBars(
       bars: bars,
       colors: const [AppPalette.accent],
@@ -131,10 +131,22 @@ List<Widget> _forecast(
           '${f.total} in the period',
     ),
     tileWrap([
-      StatTile(Icons.today, 'Due today, overdue included', '${f.today}'),
-      StatTile(Icons.event, 'Due tomorrow', '${f.tomorrow}'),
-      StatTile(Icons.functions, 'Due in the period', '${f.total}'),
-      StatTile(Icons.speed, 'Daily load', num1(dailyLoad(active))),
+      StatTile(
+        Icons.today,
+        semanticLabel: 'Due today, overdue included',
+        '${f.today}',
+      ),
+      StatTile(Icons.event, semanticLabel: 'Due tomorrow', '${f.tomorrow}'),
+      StatTile(
+        Icons.functions,
+        semanticLabel: 'Due in the period',
+        '${f.total}',
+      ),
+      StatTile(
+        Icons.speed,
+        semanticLabel: 'Daily load',
+        num1(dailyLoad(active)),
+      ),
     ]),
   ];
 }
@@ -160,7 +172,7 @@ List<Widget> _reviews(
   return [
     Row(
       children: [
-        const LearnHeader(Icons.bar_chart, 'Reviews per day'),
+        const LearnHeader(Icons.bar_chart, semanticLabel: 'Reviews per day'),
         const Spacer(),
         GlyphChip(
           icon: Icons.eco_outlined,
@@ -186,16 +198,24 @@ List<Widget> _reviews(
           '${byRating ? 'by rating' : 'by card age'}',
     ),
     tileWrap([
-      StatTile(Icons.functions, 'Total in the period', '${sum.total}'),
+      StatTile(
+        Icons.functions,
+        semanticLabel: 'Total in the period',
+        '${sum.total}',
+      ),
       StatTile(
         Icons.event_available,
-        'Mean per day studied',
+        semanticLabel: 'Mean per day studied',
         num1(sum.perStudiedDay),
       ),
-      StatTile(Icons.date_range, 'Mean per day', num1(sum.perDay)),
+      StatTile(
+        Icons.date_range,
+        semanticLabel: 'Mean per day',
+        num1(sum.perDay),
+      ),
       StatTile(
         Icons.timer_outlined,
-        'Minutes answering',
+        semanticLabel: 'Minutes answering',
         minutesNum((sum.durMs / 60000).round()),
       ),
     ]),
@@ -209,19 +229,19 @@ List<Widget> _fsrs(Map<String, FsrsCard> active, DateTime now) {
   return [
     ...histogramSection(
       Icons.fitness_center,
-      'Card difficulty',
+      semanticLabel: 'Card difficulty',
       d,
       mean: pct(d.mean == null ? null : (d.mean! * 100).round()),
     ),
     ...histogramSection(
       Icons.anchor,
-      'Card stability in days',
+      semanticLabel: 'Card stability in days',
       s,
       mean: num1(s.mean ?? 0),
     ),
     ...histogramSection(
       Icons.psychology_outlined,
-      'Card retrievability now',
+      semanticLabel: 'Card retrievability now',
       r,
       mean: pct(r.mean == null ? null : (r.mean! * 100).round()),
     ),

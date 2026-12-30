@@ -79,7 +79,7 @@ class _NewSubjectState extends State<NewSubjectField> {
       ),
       RequestStatusLine(
         widget.runner,
-        queuedSpoken: 'Sent; the PC drafts a plan when it is on...',
+        semanticQueued: 'Sent; the PC drafts a plan when it is on...',
       ),
       Align(
         alignment: Alignment.centerRight,

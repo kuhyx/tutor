@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/coach/coach_drafts.dart';
 import 'package:tutor/coach/coach_requests.dart';
+import 'package:tutor/ui/coach/coach_parts.dart';
 import 'package:tutor/ui/coach/coach_postmortem.dart';
 import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -187,7 +188,7 @@ void main() {
 
   testWidgets('a re-test shows the no-submit notice', (t) async {
     await rig.open(t, first: {...openData, 'retest': true});
-    expect(find.textContaining('do NOT submit'), findsOneWidget);
+    expect(find.byType(NoSubmitTile), findsOneWidget);
   });
 
   testWidgets('a premium problem asks for the statement, then sends it', (

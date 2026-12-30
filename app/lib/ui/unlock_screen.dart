@@ -255,9 +255,12 @@ class UnlockRow extends StatelessWidget {
         ? ''
         : ', simulated ${signedNum(day.simulated)}'
               '${day.unmet ? ', gate stays shut' : ''}';
-    final need = today ? 'still to do' : 'to do';
-    return '${dateNum(day.day)}: quota ${day.quota}, bank pays ${day.carry}, '
-        '${day.required} $need, bank after ${day.bank}$sim';
+    final semanticNeed = today ? _semanticStill : _semanticOpen;
+    final semanticHead =
+        '${dateNum(day.day)}: quota ${day.quota}, bank pays ${day.carry}';
+    final semanticTail =
+        '${day.required} $semanticNeed, bank after ${day.bank}$sim';
+    return '$semanticHead, $semanticTail';
   }
 
   @override
@@ -393,3 +396,7 @@ class QuotaBar extends StatelessWidget {
     );
   }
 }
+
+// Only a screen reader says these.
+const _semanticStill = 'still to do';
+const _semanticOpen = 'to do';

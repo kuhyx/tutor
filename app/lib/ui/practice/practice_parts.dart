@@ -14,10 +14,10 @@ import 'package:tutor/ui/sql/sql_editor.dart';
 import 'package:tutor/widgets/content_text.dart';
 
 /// The glyph and spoken word of each kind's chip.
-const Map<PracticeKind, (IconData, String)> practiceKindGlyphs = {
-  PracticeKind.scenario: (Icons.forum_outlined, 'Scenario'),
-  PracticeKind.ownCode: (Icons.folder_open_outlined, 'My code'),
-  PracticeKind.lab: (Icons.science_outlined, 'Lab'),
+const Map<PracticeKind, (IconData, {String spoken})> practiceKindGlyphs = {
+  PracticeKind.scenario: (Icons.forum_outlined, spoken: 'Scenario'),
+  PracticeKind.ownCode: (Icons.folder_open_outlined, spoken: 'My code'),
+  PracticeKind.lab: (Icons.science_outlined, spoken: 'Lab'),
 };
 
 /// The kind chips; choosing one opens that kind's task.
@@ -37,7 +37,7 @@ class PracticeKindChips extends StatelessWidget {
     child: Wrap(
       spacing: AppSpacing.sm,
       children: [
-        for (final MapEntry(key: k, value: (icon, word))
+        for (final MapEntry(key: k, value: (icon, spoken: word))
             in practiceKindGlyphs.entries)
           GlyphChip(
             key: ValueKey('kind-${k.wire}'),

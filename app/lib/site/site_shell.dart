@@ -69,10 +69,10 @@ class _SiteBar extends StatelessWidget {
   final Site site;
   final PickDeck pick;
 
-  void _say(BuildContext context, IconData icon, String label) {
+  void _say(BuildContext context, IconData icon, {required String spoken}) {
     showMark(
       context,
-      Icon(icon, semanticLabel: label),
+      Icon(icon, semanticLabel: spoken),
       error: icon == Icons.error_outline,
     );
   }
@@ -83,21 +83,33 @@ class _SiteBar extends StatelessWidget {
     try {
       site.addDeckBytes(file.bytes, name: file.name);
     } on FormatException catch (e) {
-      _say(context, Icons.error_outline, 'Not a deck file: ${e.message}');
+      _say(
+        context,
+        Icons.error_outline,
+        spoken: 'Not a deck file: ${e.message}',
+      );
       return;
     }
-    _say(context, Icons.check, 'Deck added');
+    _say(context, Icons.check, spoken: 'Deck added');
   }
 
   Future<void> _copyPrompt(BuildContext context) async {
     final prompt = site.tutor.prompt();
     if (prompt == null) {
-      _say(context, Icons.info_outline, 'Start a session on a card first');
+      _say(
+        context,
+        Icons.info_outline,
+        spoken: 'Start a session on a card first',
+      );
       return;
     }
     await Clipboard.setData(ClipboardData(text: prompt));
     if (context.mounted) {
-      _say(context, Icons.check, 'Prompt copied: paste it into your chat');
+      _say(
+        context,
+        Icons.check,
+        spoken: 'Prompt copied: paste it into your chat',
+      );
     }
   }
 

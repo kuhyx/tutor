@@ -84,14 +84,16 @@ class MonthCell {
   String get spoken {
     final a = asked;
     final when = dateNum(day);
-    if (a == null) return '$when: no plan';
+    final semanticNone = '$when: no plan';
+    if (a == null) return semanticNone;
     if (kind != MonthKind.future) {
       final state = met
           ? 'met'
           : missed
           ? 'missed'
           : 'open';
-      return '$when: $done of $a minutes, $state';
+      final semanticDone = '$when: $done of $a minutes, $state';
+      return semanticDone;
     }
     final sim = simulated == 0
         ? ''

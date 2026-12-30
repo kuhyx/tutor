@@ -64,7 +64,7 @@ class ModuleProgressTile extends StatelessWidget {
       // The lock glyph's word too: this label replaces its children's.
       semanticLabel: [
         badge,
-        if (!m.teachable) teachLockLabel,
+        if (!m.teachable) teachLockSemantics,
         if (m.waiting.isNotEmpty) waitingLabel(m.waiting),
         if (m.cards > 0) '${m.cards} cards',
         if (counted) tally!.doneText,

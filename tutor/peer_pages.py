@@ -146,9 +146,12 @@ class Page:
         try:
             got = await self._far.send(asked, stream=True)
         except httpx.TransportError as exc:
-            text = f"The other PC does not answer ({type(exc).__name__})."
-            _logger.warning("%s %s", text, request.scope["path"])
-            return PlainTextResponse(text, status_code=502)
+            _logger.warning(
+                "The other PC does not answer (%s). %s",
+                type(exc).__name__,
+                request.scope["path"],
+            )
+            return PlainTextResponse(f"Offline ({type(exc).__name__})", status_code=502)
         answer = StreamingResponse(
             got.aiter_raw(), got.status_code, background=BackgroundTask(got.aclose)
         )

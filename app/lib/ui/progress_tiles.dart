@@ -73,18 +73,22 @@ class _ProgressFitState extends State<ProgressFit> {
     return fitPage([
       _pad(
         _stats([
-          (Icons.timer_outlined, 'Credited today', credited),
-          (Icons.school_outlined, 'Cards taught', '$taught'),
+          (Icons.timer_outlined, credited, spoken: 'Credited today'),
+          (Icons.school_outlined, '$taught', spoken: 'Cards taught'),
         ]),
       ),
       const SizedBox(height: AppSpacing.sm),
       _pad(
         _stats([
-          (Icons.calendar_month_outlined, 'Days logged', '${days.length}'),
+          (
+            Icons.calendar_month_outlined,
+            '${days.length}',
+            spoken: 'Days logged',
+          ),
           (
             Icons.verified_outlined,
-            'Modules reviewed',
             '$reviewed/${widget.modules.length}',
+            spoken: 'Modules reviewed',
           ),
         ]),
       ),
@@ -113,7 +117,7 @@ class _ProgressFitState extends State<ProgressFit> {
                   context,
                   header: const LearnHeader(
                     Icons.calendar_month_outlined,
-                    'All days',
+                    semanticLabel: 'All days',
                   ),
                   children: (_) => [widget.allDays],
                 ),
@@ -186,9 +190,9 @@ class _ProgressFitState extends State<ProgressFit> {
       );
 
   // Glyph + number per stat; the old label is the spoken label.
-  Widget _stats(List<(IconData, String, String)> cells) => Row(
+  Widget _stats(List<(IconData, String, {String spoken})> cells) => Row(
     children: [
-      for (final (i, (icon, label, value)) in cells.indexed) ...[
+      for (final (i, (icon, value, spoken: label)) in cells.indexed) ...[
         if (i > 0) const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: AppCard(

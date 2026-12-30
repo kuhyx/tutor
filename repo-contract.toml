@@ -9,3 +9,21 @@ kind = "tool"
 build = "scripts/build_site_app.sh"
 dist = "app/build/site"
 limits = "No PC or account: subjects come from a sample deck or your own JSON file, and the tutor's replies from a chat of your own (copy the prompt, paste the answer)."
+
+# The UI says at most one word per thing (../utils/repo_contract/README.md).
+[one_word]
+names = ["Claude Phone"]
+content = [
+  "app/lib/site/sample_deck.dart",
+  "tutor/curriculum/migrate.py",
+  "tutor/curriculum/planner.py",
+  "tutor/curriculum/sql_cards.py",
+  "tutor/model_fault.py",
+  "tutor/phone_subjects.py",
+  "tutor/phone_take.py",
+  "tutor/prompt.py",
+  "tutor/prompt_rules_tail.py",
+  "tutor/relay/lc_cards.py",
+  "tutor/resume.py",
+]
+reason = "cards and subject names he studies (sample deck, migrate, sql_cards, lc_cards); prompts only the model reads (planner, prompt, prompt_rules_tail, resume); marks matched in its errors (model_fault); records of the feedback log, on no screen (phone_subjects, phone_take)"

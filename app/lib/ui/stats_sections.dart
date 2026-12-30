@@ -41,16 +41,22 @@ String pct(int? p) => p == null ? '-' : '$p%';
 String num1(double v) =>
     v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
 
-/// A glyph + number tile; [label] is spoken.
+/// A glyph + number tile; [semanticLabel] is spoken.
 class StatTile extends StatelessWidget {
   /// Creates the tile.
-  const new(this.icon, this.label, this.value, {this.color, super.key});
+  const new(
+    this.icon,
+    this.value, {
+    required this.semanticLabel,
+    this.color,
+    super.key,
+  });
 
   /// The glyph.
   final IconData icon;
 
   /// Spoken name.
-  final String label;
+  final String semanticLabel;
 
   /// Painted value (digits).
   final String value;
@@ -65,7 +71,7 @@ class StatTile extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: SpokenLabel(
-        semanticLabel: '$label: $value',
+        semanticLabel: '$semanticLabel: $value',
         child: GlyphStat(
           icon,
           value,
@@ -89,20 +95,24 @@ Widget tileWrap(List<Widget> tiles) => Padding(
 
 /// Anki's Today.
 List<Widget> todaySection(BuildContext context, TodayStats t) => [
-  const LearnHeader(Icons.today, 'Today'),
+  const LearnHeader(Icons.today, semanticLabel: 'Today'),
   tileWrap([
-    StatTile(Icons.style_outlined, 'Studied', '${t.cards}'),
-    StatTile(kindIcons[0], 'Learned', '${t.learned}'),
-    StatTile(Icons.repeat, 'Reviews', '${t.reviews.total}'),
+    StatTile(Icons.style_outlined, semanticLabel: 'Studied', '${t.cards}'),
+    StatTile(kindIcons[0], semanticLabel: 'Learned', '${t.learned}'),
+    StatTile(Icons.repeat, semanticLabel: 'Reviews', '${t.reviews.total}'),
     StatTile(
       gradeIcon(Grade.again),
-      'Again',
+      semanticLabel: 'Again',
       '${t.reviews.failed}',
       color: gradeTint(context, Grade.again),
     ),
-    StatTile(Icons.check_circle_outline, 'Correct', pct(t.reviews.percent)),
-    StatTile(kindIcons[2], 'Mature', pct(t.mature.percent)),
-    StatTile(Icons.timer_outlined, 'Minutes', '${t.minutes}'),
+    StatTile(
+      Icons.check_circle_outline,
+      semanticLabel: 'Correct',
+      pct(t.reviews.percent),
+    ),
+    StatTile(kindIcons[2], semanticLabel: 'Mature', pct(t.mature.percent)),
+    StatTile(Icons.timer_outlined, semanticLabel: 'Minutes', '${t.minutes}'),
   ]),
 ];
 
@@ -126,12 +136,12 @@ List<Widget> countsSection(CardCounts c) {
     AppPalette.danger,
   ];
   return [
-    LearnHeader(Icons.style_outlined, 'Cards: ${c.total}'),
+    LearnHeader(Icons.style_outlined, semanticLabel: 'Cards: ${c.total}'),
     ShareStrip(values: c.all, colors: colors),
     const SizedBox(height: AppSpacing.sm),
     tileWrap([
       for (final (i, n) in c.all.indexed)
-        StatTile(icons[i], names[i], '$n', color: colors[i]),
+        StatTile(icons[i], semanticLabel: names[i], '$n', color: colors[i]),
     ]),
   ];
 }
@@ -204,7 +214,7 @@ List<Widget> buttonsSection(
   BuildContext context,
   Map<EntryKind, List<int>> buttons,
 ) => [
-  const LearnHeader(Icons.touch_app_outlined, 'Answers'),
+  const LearnHeader(Icons.touch_app_outlined, semanticLabel: 'Answers'),
   for (final MapEntry(key: kind, value: n) in buttons.entries) ...[
     Row(
       children: [
@@ -224,13 +234,13 @@ List<Widget> buttonsSection(
         if (Grade.choices.contains(g) || n[g.value - 1] > 0)
           StatTile(
             gradeIcon(g),
-            '${kindNames[kind.index]} ${gradeLabel(g)}',
+            semanticLabel: '${kindNames[kind.index]} ${gradeLabel(g)}',
             '${n[g.value - 1]}',
             color: gradeTint(context, g),
           ),
       StatTile(
         Icons.check_circle_outline,
-        '${kindNames[kind.index]} correct',
+        semanticLabel: '${kindNames[kind.index]} correct',
         pct(PassFail(passed: n[1] + n[2] + n[3], failed: n[0]).percent),
       ),
     ]),
@@ -240,11 +250,11 @@ List<Widget> buttonsSection(
 /// A histogram with its mean as a tile.
 List<Widget> histogramSection(
   IconData icon,
-  String label,
   Histogram h, {
+  required String semanticLabel,
   required String mean,
 }) => [
-  LearnHeader(icon, '$label, ${h.total} cards'),
+  LearnHeader(icon, semanticLabel: '$semanticLabel, ${h.total} cards'),
   StatBars(
     bars: [
       for (final c in h.counts) [c],
@@ -252,11 +262,13 @@ List<Widget> histogramSection(
     colors: const [AppPalette.accent],
     labels: h.labels,
     semanticLabel: [
-      '$label:',
+      '$semanticLabel:',
       for (final (i, c) in h.counts.indexed) '${h.labels[i]} $c,',
     ].join(' '),
     height: 140,
   ),
   const SizedBox(height: AppSpacing.sm),
-  tileWrap([StatTile(Icons.functions, '$label mean', mean)]),
+  tileWrap([
+    StatTile(Icons.functions, semanticLabel: '$semanticLabel mean', mean),
+  ]),
 ];

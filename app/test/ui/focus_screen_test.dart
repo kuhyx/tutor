@@ -11,7 +11,7 @@ void main() {
   testWidgets('shows the project, ring, off and kept gates', (t) async {
     await open(t);
     expect(find.text('HackerRank prep'), findsOneWidget);
-    expect(find.text('4 days left'), findsOneWidget);
+    expect(find.text('4 days'), findsOneWidget);
     expect(find.text('42'), findsOneWidget);
     expect(find.text('120'), findsOneWidget);
     expect(find.text('LeetCode'), findsOneWidget);
@@ -128,8 +128,8 @@ void main() {
 
   testWidgets('no project: only New project', (t) async {
     await open(t, active: false);
-    expect(find.text('No focus project'), findsOneWidget);
-    expect(find.text('New project'), findsOneWidget);
+    expect(find.text('None'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget);
     expect(find.text('Start'), findsNothing);
   });
 

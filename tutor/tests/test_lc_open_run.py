@@ -100,7 +100,7 @@ def test_premium_slug_asks_for_a_paste(monkeypatch: pytest.MonkeyPatch) -> None:
     assert (pasted["kind"], pasted["title"]) == ("sql", "T")
     fakes.replies.append(s.reply("Restated. Which part?"))
     untitled = s.call("lc_open", {"statement": "Do another thing."})
-    assert (untitled["kind"], untitled["title"]) == ("algo", "Pasted problem")
+    assert (untitled["kind"], untitled["title"]) == ("algo", "Pasted")
 
 
 def test_open_failures(monkeypatch: pytest.MonkeyPatch) -> None:

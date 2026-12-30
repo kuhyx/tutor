@@ -51,10 +51,10 @@ class _StatsScreenState extends State<StatsScreen> {
     return (log, {for (final s in subjects) s.id: s.meta.title});
   }
 
-  static const Map<StatsPeriod, (IconData, String)> _periods = {
-    StatsPeriod.month: (Icons.date_range, '1 month'),
-    StatsPeriod.year: (Icons.calendar_month_outlined, '1 year'),
-    StatsPeriod.all: (Icons.all_inclusive, 'All time'),
+  static const Map<StatsPeriod, (IconData, {String spoken})> _periods = {
+    StatsPeriod.month: (Icons.date_range, spoken: '1 month'),
+    StatsPeriod.year: (Icons.calendar_month_outlined, spoken: '1 year'),
+    StatsPeriod.all: (Icons.all_inclusive, spoken: 'All time'),
   };
 
   Widget _filters(Map<String, String> titles) => Wrap(
@@ -85,10 +85,10 @@ class _StatsScreenState extends State<StatsScreen> {
             ),
         ],
       ),
-      for (final MapEntry(key: p, value: (icon, label)) in _periods.entries)
+      for (final MapEntry(key: p, value: (icon, :spoken)) in _periods.entries)
         GlyphChip(
           icon: icon,
-          semanticLabel: label,
+          semanticLabel: spoken,
           selected: _period == p,
           onSelected: () => setState(() => _period = p),
         ),

@@ -8,6 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/session/answers.dart';
 import 'package:tutor/ui/session/composer_parts.dart';
 
+/// An answer box's spoken label.
+const semanticAnswer = 'Your answer';
+const _semanticSend = 'Ctrl+Enter to send';
+
 /// The composer's boxes laid out.
 class ComposerLayout extends StatelessWidget {
   /// Creates the layout; the builders make the state-owning parts.
@@ -76,7 +80,7 @@ class ComposerLayout extends StatelessWidget {
             SendRow(
               canSend: canSend,
               onSend: onSend,
-              hint: 'Ctrl+Enter to send',
+              semanticHint: _semanticSend,
             ),
           ] else if (phone)
             Flexible(child: step())
@@ -85,12 +89,12 @@ class ComposerLayout extends StatelessWidget {
               QuestionLabel(a, onReport: onReport),
               const SizedBox(height: AppSpacing.xs),
               chips(i),
-              field(i, 'Your answer'),
+              field(i, semanticAnswer),
             ],
             SendRow(
               canSend: canSend,
               onSend: onSend,
-              hint: 'Ctrl+Enter to send',
+              semanticHint: _semanticSend,
             ),
           ],
         ],

@@ -50,10 +50,10 @@ class PresenceChip extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<PcPresence>(
     valueListenable: state,
     builder: (context, value, _) {
-      final (icon, label) = switch (value) {
-        PcPresence.checking => (Icons.sync, 'PC: checking'),
-        PcPresence.online => (Icons.computer, 'PC online'),
-        PcPresence.offline => (Icons.cloud_off, 'PC offline'),
+      final (icon, spoken: label) = switch (value) {
+        PcPresence.checking => (Icons.sync, spoken: 'PC: checking'),
+        PcPresence.online => (Icons.computer, spoken: 'PC online'),
+        PcPresence.offline => (Icons.cloud_off, spoken: 'PC offline'),
       };
       return Center(
         child: GlyphPill(

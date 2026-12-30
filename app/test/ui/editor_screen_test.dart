@@ -75,22 +75,10 @@ void main() {
     await t.tap(find.text('What are the four strokes?'));
     await t.pumpAndSettle();
     expect(spoken('Edit card'), findsOneWidget);
-    await t.enterText(
-      fieldByLabel('Front (question, <=25 words)'),
-      'Which four strokes?',
-    );
-    await t.enterText(
-      fieldByLabel('Requires (card ids, comma separated)'),
-      'eng-crank, ',
-    );
-    await t.enterText(
-      fieldByLabel('Mnemonic (optional, one line)'),
-      ' suck, squeeze, bang, blow ',
-    );
-    await t.enterText(
-      fieldByLabel('Code skeleton (optional, monospace)'),
-      'for (;;) {\n  step();\n}  \n',
-    );
+    await t.enterText(fieldByLabel('Front'), 'Which four strokes?');
+    await t.enterText(fieldByLabel('Requires'), 'eng-crank, ');
+    await t.enterText(fieldByLabel('Mnemonic'), ' suck, squeeze, bang, blow ');
+    await t.enterText(fieldByLabel('Skeleton'), 'for (;;) {\n  step();\n}  \n');
     await t.tap(spoken('Save card'));
     await sent(t);
     final edit = await answer(

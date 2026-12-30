@@ -159,9 +159,9 @@ class _MockTestScreenState extends State<MockTestScreen> {
   /// Asks before giving up what is left of [tasks], showing submitted/all.
   Future<bool> _sure(
     Iterable<MockTask> tasks,
-    IconData icon,
-    String say,
-  ) async {
+    IconData icon, {
+    required String spoken,
+  }) async {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -177,7 +177,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
           IconButton(
             key: const ValueKey('confirm'),
             onPressed: () => Navigator.pop(c, true),
-            icon: Icon(icon, semanticLabel: say),
+            icon: Icon(icon, semanticLabel: spoken),
           ),
         ],
       ),
@@ -186,12 +186,12 @@ class _MockTestScreenState extends State<MockTestScreen> {
   }
 
   Future<void> _confirm() async {
-    if (await _sure(_s.paper.tasks, Icons.flag, 'Finish')) await _end();
+    if (await _sure(_s.paper.tasks, Icons.flag, spoken: 'Finish')) await _end();
   }
 
   Future<void> _endBlock() async {
     final tasks = [for (final i in _s.current) _s.paper.tasks[i]];
-    if (!await _sure(tasks, Icons.skip_next, 'End section')) return;
+    if (!await _sure(tasks, Icons.skip_next, spoken: 'End section')) return;
     _s.endBlock();
     await _close();
   }

@@ -72,8 +72,8 @@ class _NumericDatePickerState extends State<NumericDatePicker> {
       setState(() => _month = DateTime(_month.year, _month.month + months));
 
   Widget _arrow(
-    IconData icon,
-    String spoken, {
+    IconData icon, {
+    required String spoken,
     required bool on,
     required int by,
   }) => IconButton(
@@ -84,7 +84,12 @@ class _NumericDatePickerState extends State<NumericDatePicker> {
   Widget _header(TextTheme text) => Row(
     key: NumericDatePicker.headerKey,
     children: [
-      _arrow(Icons.chevron_left, 'Previous month', on: _hasPrev, by: -1),
+      _arrow(
+        Icons.chevron_left,
+        spoken: 'Previous month',
+        on: _hasPrev,
+        by: -1,
+      ),
       Expanded(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -95,7 +100,7 @@ class _NumericDatePickerState extends State<NumericDatePicker> {
           ],
         ),
       ),
-      _arrow(Icons.chevron_right, 'Next month', on: _hasNext, by: 1),
+      _arrow(Icons.chevron_right, spoken: 'Next month', on: _hasNext, by: 1),
     ],
   );
 

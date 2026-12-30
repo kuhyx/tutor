@@ -91,7 +91,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
-    await tester.tap(bySpoken('Sign out').first);
+    await tester.tap(bySpoken('Logout').first);
     await tester.pumpAndSettle();
     expect(cueContaining('signs in from the tutor server'), findsOneWidget);
   });

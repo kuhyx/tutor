@@ -18,7 +18,7 @@ void main() {
       UnlockScreen(services: s),
       size: const Size(1366, 1600),
     );
-    expect(spoken('Unlock forecast'), findsOneWidget);
+    expect(spoken('Unlock'), findsOneWidget);
     expect(
       spoken('10/12: quota 30, bank pays 10, 0 still to do, bank after 20'),
       findsOneWidget,

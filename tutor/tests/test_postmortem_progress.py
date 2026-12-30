@@ -48,7 +48,7 @@ def test_a_run_moves_through_its_stages_and_learns_its_duration(
         2,
     )
     assert doc["estimate_s"] == progress.DEFAULT_ESTIMATE_S
-    assert bubbles[0][0] == "Post-mortem u1 started"
+    assert bubbles[0][0] == "▶ Post-mortem u1"
     assert "3 solves" in bubbles[0][1]
     assert "(11 min)" in bubbles[0][1]
     progress.stage("applying", 1500.0)
@@ -62,9 +62,8 @@ def test_a_run_moves_through_its_stages_and_learns_its_duration(
     assert doc["estimate_s"] == 600.0
     assert doc["summary"] == {"added": 2, "edited": 3, "untaught": 0}
     assert bubbles[1] == (
-        "Post-mortem u1 done",
-        "2 added, 3 edited. Next modules wait for your approval"
-        " (todo: Apply post-mortem u1).",
+        "✓ Post-mortem u1",
+        "2 added, 3 edited · ⏳ Approve",
         "normal",
     )
     progress.start(REQ, 3, 2000.0)
@@ -83,7 +82,7 @@ def test_a_failure_keeps_the_estimate_and_notifies_critical(
     assert (doc["state"], doc["summary"]) == ("failed", None)
     assert doc["durations"] == [100.0, 300.0]  # a failed run says nothing about time
     assert len(doc["error"]) == progress.ERROR_CAP
-    assert bubbles[-1][0] == "Post-mortem u1 failed"
+    assert bubbles[-1][0] == "✗ Post-mortem u1"
     assert bubbles[-1][2] == "critical"
 
 
@@ -96,8 +95,8 @@ def test_stage_and_finish_ignore_a_file_that_is_not_running(
     progress.start(REQ, 1, 1.0)
     progress.finish(2.0, applied=None)
     progress.finish(3.0)  # already done: no second bubble
-    assert [b[0] for b in bubbles] == ["Post-mortem u1 started", "Post-mortem u1 done"]
-    assert "no card changes" in bubbles[1][1]
+    assert [b[0] for b in bubbles] == ["▶ Post-mortem u1", "✓ Post-mortem u1"]
+    assert bubbles[1][1].startswith("0 · ")
 
 
 def test_an_unreadable_file_starts_over(
@@ -165,8 +164,8 @@ def test_the_tick_records_start_stages_and_end(
     assert _doc()["state"] == "done"
     assert _doc()["summary"]["suspended"] == 1
     assert [b[0] for b in bubbles] == [
-        "Post-mortem prefix-sums started",
-        "Post-mortem prefix-sums done",
+        "▶ Post-mortem prefix-sums",
+        "✓ Post-mortem prefix-sums",
     ]
 
 

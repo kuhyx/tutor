@@ -108,7 +108,7 @@ class SendRow extends StatelessWidget {
   const new({
     required this.canSend,
     required this.onSend,
-    this.hint,
+    this.semanticHint,
     super.key,
   });
 
@@ -119,18 +119,18 @@ class SendRow extends StatelessWidget {
   final VoidCallback onSend;
 
   /// Shortcut hint; null = none.
-  final String? hint;
+  final String? semanticHint;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: hint == null
+        child: semanticHint == null
             ? const SizedBox.shrink()
             : Align(
                 alignment: Alignment.centerLeft,
                 child: SpokenLabel(
-                  semanticLabel: hint!,
+                  semanticLabel: semanticHint!,
                   child: const Icon(Icons.keyboard_outlined),
                 ),
               ),

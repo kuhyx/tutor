@@ -41,7 +41,7 @@ class StepDots extends StatelessWidget {
 
 /// What "I don't know" sends: the tutor explains the idea and asks an
 /// easier question (prompt rule 12).
-const kDontKnow = "I don't know";
+const kDontKnowPrompt = "I don't know";
 
 /// Phone: the lead glyphs ([hint], [dontKnow], and [type] while the field is
 /// closed), the answer [field] and the [action] glyph in one row. The tree

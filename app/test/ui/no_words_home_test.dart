@@ -65,7 +65,7 @@ void main() {
     await t.tap(find.byIcon(Icons.more_vert));
     await t.pumpAndSettle();
     expectNoWords(t, 'home menu');
-    await t.tap(bySpoken('Display size').first);
+    await t.tap(bySpoken('Zoom').first);
     await t.pumpAndSettle();
     expectNoWords(t, 'display size');
     await t.tap(glyphsLabelled('Done'));
@@ -73,7 +73,7 @@ void main() {
 
     await t.tap(find.byIcon(Icons.more_vert));
     await t.pumpAndSettle();
-    await t.tap(bySpoken('Report a problem').first);
+    await t.tap(bySpoken('Report').first);
     await t.pumpAndSettle();
     expectNoWords(t, 'report');
     await t.tap(glyphsLabelled('Save report'));

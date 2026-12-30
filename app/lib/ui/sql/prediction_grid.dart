@@ -116,12 +116,16 @@ class _PredictionGridState extends State<PredictionGrid> {
         ),
       ),
     );
-    Widget step(Key key, IconData icon, VoidCallback? onTap, String label) =>
-        IconButton(
-          key: key,
-          onPressed: onTap,
-          icon: Icon(icon, semanticLabel: label),
-        );
+    Widget step(
+      Key key,
+      IconData icon,
+      VoidCallback? onTap, {
+      required String spoken,
+    }) => IconButton(
+      key: key,
+      onPressed: onTap,
+      icon: Icon(icon, semanticLabel: spoken),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -147,13 +151,13 @@ class _PredictionGridState extends State<PredictionGrid> {
                     const ValueKey('add-col'),
                     Icons.add,
                     _cols < _maxCols ? _addColumn : null,
-                    'Add column',
+                    spoken: 'Add column',
                   ),
                   step(
                     const ValueKey('remove-col'),
                     Icons.remove,
                     _cols > 1 ? _removeColumn : null,
-                    'Remove column',
+                    spoken: 'Remove column',
                   ),
                 ],
               ),
@@ -166,13 +170,13 @@ class _PredictionGridState extends State<PredictionGrid> {
               const ValueKey('add-row'),
               Icons.add,
               _cells.length < _maxRows ? _addRow : null,
-              'Add row',
+              spoken: 'Add row',
             ),
             step(
               const ValueKey('remove-row'),
               Icons.remove,
               _cells.length > 1 ? _removeRow : null,
-              'Remove row',
+              spoken: 'Remove row',
             ),
           ],
         ),

@@ -64,8 +64,8 @@ class GlyphEmpty extends StatelessWidget {
 /// tinted chip, then [trailing] (content only, such as a subject's title).
 void showCueSnack(
   BuildContext context,
-  CueKind kind,
-  String semanticLabel, {
+  CueKind kind, {
+  required String semanticLabel,
   IconData? icon,
   List<Widget> trailing = const [],
 }) {
@@ -188,13 +188,13 @@ class TeachLock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SpokenLabel(
-    semanticLabel: teachLockLabel,
+    semanticLabel: teachLockSemantics,
     child: Icon(Icons.lock, color: Theme.of(context).colorScheme.outline),
   );
 }
 
 /// [TeachLock]'s spoken word (also in a module tile's merged label).
-const teachLockLabel = 'Not teachable now';
+const teachLockSemantics = 'Not teachable now';
 
 /// What a module still waits for in another subject (`waiting`): an
 /// hourglass and the refs, `subject` or `subject → module`.
@@ -235,8 +235,10 @@ String waitingRef(String ref) =>
     ref.replaceAll('-', ' ').replaceFirst('/', ' → ');
 
 /// [WaitingFor]'s spoken words (also in a module tile's merged label).
-String waitingLabel(List<String> refs) =>
-    'Waits for ${refs.map(waitingRef).join(', ')}';
+String waitingLabel(List<String> refs) {
+  final semanticWaiting = 'Waits for ${refs.map(waitingRef).join(', ')}';
+  return semanticWaiting;
+}
 
 /// Recall as a percent number (`62%`), tinted like a bar.
 class RecallStat extends StatelessWidget {

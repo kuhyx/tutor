@@ -116,7 +116,9 @@ void main() {
     final runner = RequestRunner(s.relay);
     await pumpScreen(
       t,
-      Scaffold(body: RequestStatusLine(runner, queuedSpoken: 'Kept for later')),
+      Scaffold(
+        body: RequestStatusLine(runner, semanticQueued: 'Kept for later'),
+      ),
       settle: false,
     );
     expect(find.byType(StepBar), findsNothing);

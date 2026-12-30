@@ -55,7 +55,7 @@ class _ReportDialogState extends State<ReportDialog> {
   final List<Attachment> _files = [];
   late final AttachPickers _pickers = widget.pickers ?? platformPickers();
   StreamSubscription<Attachment>? _pastes;
-  String? _error;
+  String? _semanticError;
   String? _saved;
   bool _busy = false;
 
@@ -82,7 +82,7 @@ class _ReportDialogState extends State<ReportDialog> {
       (await pick()).forEach(_add);
     } on Object catch (error) {
       // `on Object`: a platform picker can throw anything; shown, not lost.
-      if (mounted) setState(() => _error = 'Not attached: $error');
+      if (mounted) setState(() => _semanticError = 'Not attached: $error');
     }
   }
 
@@ -97,7 +97,7 @@ class _ReportDialogState extends State<ReportDialog> {
   Future<void> _submit() async {
     setState(() {
       _busy = true;
-      _error = null;
+      _semanticError = null;
     });
     try {
       final fid = await widget.sender.send(
@@ -111,7 +111,9 @@ class _ReportDialogState extends State<ReportDialog> {
     } on Object catch (error) {
       // `on Object`: an empty text is an ArgumentError; both are shown and
       // the report stays in the box.
-      setState(() => _error = 'Not saved: $error. Your report is kept.');
+      setState(
+        () => _semanticError = 'Not saved: $error. Your report is kept.',
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -173,11 +175,11 @@ class _ReportDialogState extends State<ReportDialog> {
                     ),
                 ],
               ),
-            if (_error != null)
+            if (_semanticError != null)
               CueChip(
-                key: ValueKey(_error),
+                key: ValueKey(_semanticError),
                 kind: CueKind.error,
-                semanticLabel: _error!,
+                semanticLabel: _semanticError!,
               ),
           ],
         ),

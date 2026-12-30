@@ -108,7 +108,7 @@ void main() {
       await t.tap(spoken('Add card').first);
       await t.pumpAndSettle();
       expectNoWords(t, 'card form with problems');
-      await t.enterText(fieldLabelled('Front (question, <=25 words)'), 'Q?');
+      await t.enterText(fieldLabelled('Front'), 'Q?');
       await t.pumpAndSettle();
       expectNoWords(t, 'card form typed');
     });

@@ -125,7 +125,7 @@ class _PhoneStepState extends State<PhoneStep> {
             ),
       dontKnow: phoneGlyph(
         Icons.help_outline,
-        kDontKnow,
+        kDontKnowPrompt,
         w.enabled ? w.onDontKnow : null,
       ),
       type: phoneGlyph(Icons.keyboard_outlined, 'Type', w.onOpenField),

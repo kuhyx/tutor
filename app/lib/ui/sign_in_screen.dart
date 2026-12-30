@@ -38,14 +38,14 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   bool _busy = false;
-  String? _message;
+  String? _semanticError;
 
   Future<void> _signIn() async {
     setState(() {
       _busy = true;
-      _message = null;
+      _semanticError = null;
     });
-    String? message;
+    String? semanticError;
     try {
       final outcome = await widget.services.auth.signInWithGoogle(
         tokenFetcher: widget.tokenFetcher,
@@ -54,16 +54,16 @@ class _SignInScreenState extends State<SignInScreen> {
         widget.onSignedIn();
         return;
       }
-      message = 'Sign-in cancelled.';
+      semanticError = 'Sign-in cancelled.';
     } on Object catch (error) {
       // `on Object`: the wrong-account guard throws FirebaseAuthError, the
       // plugin can throw Errors; both are shown, never swallowed.
-      message = '$error';
+      semanticError = '$error';
     }
     if (mounted) {
       setState(() {
         _busy = false;
-        _message = message;
+        _semanticError = semanticError;
       });
     }
   }
@@ -73,7 +73,7 @@ class _SignInScreenState extends State<SignInScreen> {
     final supported =
         widget.supported ??
         googleSignInSupported(widget.services.config.serverClientId);
-    final failed = _message != null;
+    final failed = _semanticError != null;
     return Scaffold(
       body: Center(
         child: Padding(
@@ -112,9 +112,9 @@ class _SignInScreenState extends State<SignInScreen> {
                 // Cancelled or failed: red tint, shake, error glyph; the
                 // detail is the spoken label.
                 CueChip(
-                  key: ValueKey(_message),
+                  key: ValueKey(_semanticError),
                   kind: CueKind.error,
-                  semanticLabel: _message!,
+                  semanticLabel: _semanticError!,
                 ),
               ],
             ],

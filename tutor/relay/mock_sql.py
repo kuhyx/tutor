@@ -104,7 +104,7 @@ async def pick(
             {
                 "id": task,
                 "section": "sql",
-                "title": f"SQL task {n}",
+                "title": f"SQL {n}",
                 "topic": got["meta"]["topic"],
                 "prompt_md": _untitled(got["task_md"]),
                 "tables": got["tables"],

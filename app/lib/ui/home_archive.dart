@@ -42,6 +42,7 @@ class SubjectArchiver {
   /// shows it again with an error cue.
   void archive(BuildContext context, String subject, String title) {
     hidden.value = {...hidden.value, subject};
+    final semanticUndo = 'Undo archive $title';
     showMark(
       context,
       Align(
@@ -50,7 +51,7 @@ class SubjectArchiver {
       ),
       action: (
         icon: Icons.undo,
-        label: 'Undo archive $title',
+        label: semanticUndo,
         onPressed: () =>
             unawaited(_send(context, unarchiveBody(subject), subject)),
       ),
@@ -70,7 +71,8 @@ class SubjectArchiver {
     if (status is RelayFailed || status is RelayNotSent) {
       if (!undo) _show(subject);
       if (context.mounted) {
-        showCueSnack(context, CueKind.error, 'Not saved: ${body.kind.wire}');
+        final semanticError = 'Not saved: ${body.kind.wire}';
+        showCueSnack(context, CueKind.error, semanticLabel: semanticError);
       }
       return;
     }

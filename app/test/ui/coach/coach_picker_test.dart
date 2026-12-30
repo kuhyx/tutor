@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tutor/ui/coach/coach_parts.dart';
 import 'package:tutor/ui/coach/coach_picker.dart';
 import 'package:tutor/ui/coach/coach_screen.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -43,10 +44,7 @@ void main() {
   ) async {
     await open(t);
     expect(find.text('Group Anagrams'), findsOneWidget);
-    expect(
-      find.text('Re-test: do NOT submit this on LeetCode'),
-      findsOneWidget,
-    );
+    expect(find.byType(NoSubmitTile), findsOneWidget);
     expect(find.text('Two Sum'), findsOneWidget);
     expect(find.text('lru-cache'), findsOneWidget);
     expect(find.text('hashing'), findsOneWidget);
@@ -61,7 +59,7 @@ void main() {
       settle: false,
     );
     await answer(t, db, stream);
-    expect(find.text('Re-test: do NOT submit this on LeetCode'), findsNothing);
+    expect(find.byType(NoSubmitTile), findsNothing);
   });
 
   testWidgets('a pasted URL opens that problem by its slug', (t) async {

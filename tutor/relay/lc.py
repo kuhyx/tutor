@@ -66,7 +66,7 @@ async def _problem(body: dict[str, Any]) -> lc_backend.Problem:
         statement = str(body["statement"])
         slug = "paste-" + hashlib.sha256(statement.encode()).hexdigest()[:8]
         kind = "sql" if body["lang"] in SQL_LANGS else "algo"
-        title = body["title"] or "Pasted problem"
+        title = body["title"] or "Pasted"
         return lc_backend.Problem(slug, title, "medium", statement, {}, kind)
     if body["problem"] is None:
         msg = "lc_open needs problem, statement or lc_id"

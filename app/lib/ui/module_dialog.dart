@@ -52,7 +52,10 @@ Future<ModuleEdit?> editModuleDialog(
                 ),
               ),
               if (earlier.isNotEmpty)
-                const LearnHeader(Icons.account_tree_outlined, 'Requires'),
+                const LearnHeader(
+                  Icons.account_tree_outlined,
+                  semanticLabel: 'Requires',
+                ),
               for (final e in earlier)
                 CheckboxListTile(
                   value: requires.contains(e.id),

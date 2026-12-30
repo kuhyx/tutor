@@ -5,25 +5,19 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/phone/phone_mode.dart';
 
-/// Said while the phone answers.
-const phoneServesText = 'The phone answers: the PC is unreachable';
+/// Said while the phone answers (behind a cloud-off glyph).
+const phoneServesText = 'Phone';
 
-/// The words for a problem [code]: what to do about it.
+/// The words for a problem [code]: what to do in the Claude Phone app.
 String phoneProblemText(String code) => switch (code) {
-  'not_set_up' =>
-    'Phone tutor not set up: open Claude Phone and finish the setup',
-  'not_logged_in' =>
-    'Claude on the phone is signed out: sign in inside Claude Phone',
-  'not_allowed' =>
-    'Claude Phone refused this app: install both from the same release',
-  'limit' => 'Claude on the phone is at its limit: try again later',
-  'offline' =>
-    'The phone is offline: connect once so Claude Phone can finish its setup',
-  'no_local_model' =>
-    'No model on the phone: download it in Claude Phone on Wi-Fi',
-  'busy_update' => 'Claude Phone is updating: try again in a few minutes',
-  _ =>
-    'The tutor on the phone did not start: open Claude Phone, then try again',
+  'not_set_up' => 'Claude Phone: setup',
+  'not_logged_in' => 'Claude Phone: sign-in',
+  'not_allowed' => 'Claude Phone: reinstall',
+  'limit' => 'Claude Phone: limit',
+  'offline' => 'Claude Phone: offline',
+  'no_local_model' => 'Claude Phone: download',
+  'busy_update' => 'Claude Phone: updating',
+  _ => 'Claude Phone: open',
 };
 
 /// [body] under the phone's line, when the app has a phone side.
@@ -52,17 +46,27 @@ class PhoneLine extends StatelessWidget {
       if (code == null && mode.side.value == PhoneSide.pc) {
         return const SizedBox.shrink();
       }
+      final color = code == null
+          ? Theme.of(context).colorScheme.onSurfaceVariant
+          : AppPalette.warning;
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Text(
-          code == null ? phoneServesText : phoneProblemText(code),
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: AppTextSize.caption,
-            color: code == null
-                ? Theme.of(context).colorScheme.onSurfaceVariant
-                : AppPalette.warning,
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: AppSpacing.sm,
+          children: [
+            Icon(
+              code == null ? Icons.cloud_off : Icons.phonelink_erase,
+              size: AppTextSize.label,
+              color: color,
+            ),
+            Flexible(
+              child: Text(
+                code == null ? phoneServesText : phoneProblemText(code),
+                style: TextStyle(fontSize: AppTextSize.caption, color: color),
+              ),
+            ),
+          ],
         ),
       );
     },

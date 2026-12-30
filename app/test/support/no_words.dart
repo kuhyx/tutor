@@ -41,7 +41,7 @@ List<RegExp> _loadApproved() {
   return out;
 }
 
-/// `{n, plural, =1{1 day left} other{{n} days left}}` -> its branches.
+/// `{n, plural, =1{1 day} other{{n} days}}` -> its branches.
 List<RegExp> _patterns(String value) {
   final plural = RegExp(r'^\{\w+, plural,(.*)\}$').firstMatch(value);
   final templates = plural == null

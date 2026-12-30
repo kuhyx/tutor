@@ -106,19 +106,19 @@ abstract class AppLocalizations {
   /// No description provided for @stillWorking.
   ///
   /// In en, this message translates to:
-  /// **'Still working'**
+  /// **'Working'**
   String get stillWorking;
 
   /// No description provided for @newProject.
   ///
   /// In en, this message translates to:
-  /// **'New project'**
+  /// **'New'**
   String get newProject;
 
   /// No description provided for @endProject.
   ///
   /// In en, this message translates to:
-  /// **'End project'**
+  /// **'End'**
   String get endProject;
 
   /// No description provided for @createProject.
@@ -160,7 +160,7 @@ abstract class AppLocalizations {
   /// No description provided for @daysLeft.
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, =1{1 day left} other{{n} days left}}'**
+  /// **'{n, plural, =1{1 day} other{{n} days}}'**
   String daysLeft(int n);
 
   /// No description provided for @banked.
@@ -172,19 +172,19 @@ abstract class AppLocalizations {
   /// No description provided for @dailyMinutes.
   ///
   /// In en, this message translates to:
-  /// **'Minutes per day'**
+  /// **'Daily'**
   String get dailyMinutes;
 
   /// No description provided for @unlockMinutes.
   ///
   /// In en, this message translates to:
-  /// **'Unlock minutes'**
+  /// **'Unlock'**
   String get unlockMinutes;
 
   /// No description provided for @gatesOff.
   ///
   /// In en, this message translates to:
-  /// **'Turned off'**
+  /// **'Off'**
   String get gatesOff;
 
   /// No description provided for @gateKept.
@@ -202,31 +202,31 @@ abstract class AppLocalizations {
   /// No description provided for @sites.
   ///
   /// In en, this message translates to:
-  /// **'Sites, comma separated'**
+  /// **'Sites'**
   String get sites;
 
   /// No description provided for @workUrl.
   ///
   /// In en, this message translates to:
-  /// **'Work URL'**
+  /// **'URL'**
   String get workUrl;
 
   /// No description provided for @queued.
   ///
   /// In en, this message translates to:
-  /// **'Saved, sending later'**
+  /// **'Queued'**
   String get queued;
 
   /// No description provided for @missedCheckin.
   ///
   /// In en, this message translates to:
-  /// **'Missed a check-in'**
+  /// **'Missed'**
   String get missedCheckin;
 
   /// No description provided for @noProject.
   ///
   /// In en, this message translates to:
-  /// **'No focus project'**
+  /// **'None'**
   String get noProject;
 
   /// No description provided for @focus.
@@ -235,10 +235,16 @@ abstract class AppLocalizations {
   /// **'Focus'**
   String get focus;
 
-  /// No description provided for @retestNoSubmit.
+  /// No description provided for @retestSemantic.
   ///
   /// In en, this message translates to:
   /// **'Re-test: do NOT submit this on LeetCode'**
+  String get retestSemantic;
+
+  /// No description provided for @retestNoSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
   String get retestNoSubmit;
 
   /// No description provided for @todayTitle.
@@ -268,7 +274,7 @@ abstract class AppLocalizations {
   /// No description provided for @allDone.
   ///
   /// In en, this message translates to:
-  /// **'All done'**
+  /// **'Done'**
   String get allDone;
 
   /// No description provided for @stepOf.

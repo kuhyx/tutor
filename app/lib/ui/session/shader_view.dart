@@ -204,18 +204,18 @@ class _ShaderViewState extends State<ShaderView>
     );
   }
 
-  (String, IconData) get _kind {
+  (IconData, {String spoken}) get _kind {
     if (_codeOnly) {
-      return ('code of a shader, not drawn on this device', Icons.code);
+      return (Icons.code, spoken: 'code of a shader, not drawn on this device');
     }
     return _run?.draggable ?? false
-        ? ('drawn by a shader you can drag on', Icons.touch_app)
-        : ('drawn by a shader', Icons.gradient);
+        ? (Icons.touch_app, spoken: 'drawn by a shader you can drag on')
+        : (Icons.gradient, spoken: 'drawn by a shader');
   }
 
   @override
   Widget build(BuildContext context) {
-    final (spoken, icon) = _kind;
+    final (icon, :spoken) = _kind;
     final caption = Theme.of(context).textTheme.bodySmall;
     final code = caption?.copyWith(
       fontFamily: kMonoFamily,

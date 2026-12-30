@@ -153,20 +153,21 @@ Future<String?> _waitingIn(
 
 // The review glyph beside the waiting subject's title: before, the button
 // spun and came back as it was, saying nothing (kuhy, 2026-12-24).
-void _sayWaiting(BuildContext context, Blocked blocked, String? title) =>
-    showCueSnack(
-      context,
-      CueKind.blocked,
-      '${blocked.text()} ${title ?? 'It'} is not ready here yet; try again '
-      'in a moment.',
-      icon: Icons.style,
-      trailing: [
-        if (title != null)
-          Flexible(
-            child: Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.sm),
-              child: Text(title),
-            ),
+void _sayWaiting(BuildContext context, Blocked blocked, String? title) {
+  final semanticWait = '${blocked.text()} ${title ?? 'It'}: not ready, retry.';
+  showCueSnack(
+    context,
+    CueKind.blocked,
+    semanticLabel: semanticWait,
+    icon: Icons.style,
+    trailing: [
+      if (title != null)
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.only(left: AppSpacing.sm),
+            child: Text(title),
           ),
-      ],
-    );
+        ),
+    ],
+  );
+}

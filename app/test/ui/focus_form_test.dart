@@ -51,11 +51,11 @@ void main() {
     final fields = find.byType(TextField);
     await t.enterText(fields.at(0), 'HackerRank prep');
     await t.enterText(
-      find.widgetWithText(TextField, 'Sites, comma separated'),
+      find.widgetWithText(TextField, 'Sites'),
       'hackerrank.com, leetcode.com',
     );
     await t.enterText(
-      find.widgetWithText(TextField, 'Work URL'),
+      find.widgetWithText(TextField, 'URL'),
       'https://www.hackerrank.com/dashboard',
     );
     await t.tap(find.text('LeetCode'));
@@ -157,7 +157,7 @@ void main() {
       FocusFormScreen(services: s, status: _status, edit: _edited),
     );
     final save = find.widgetWithText(FilledButton, 'Save');
-    final url = find.widgetWithText(TextField, 'Work URL');
+    final url = find.widgetWithText(TextField, 'URL');
     for (final bad in ['javascript:alert(1)', 'hackerrank.com', 'https://']) {
       await t.enterText(url, bad);
       await t.pump();

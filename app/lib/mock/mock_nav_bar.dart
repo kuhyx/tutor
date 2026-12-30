@@ -19,10 +19,10 @@ class MockNavBar extends StatelessWidget {
         .take(i + 1)
         .where((o) => o.section == t.section)
         .length;
-    final (icon, spoken) = switch (t.section) {
-      MockSection.pyMcq => (Icons.quiz_outlined, 'Multiple choice'),
-      MockSection.pyCode => (Icons.code, 'Python code'),
-      MockSection.sql => (Icons.storage_outlined, 'SQL'),
+    final (icon, :spoken) = switch (t.section) {
+      MockSection.pyMcq => (Icons.quiz_outlined, spoken: 'Multiple choice'),
+      MockSection.pyCode => (Icons.code, spoken: 'Python code'),
+      MockSection.sql => (Icons.storage_outlined, spoken: 'SQL'),
     };
     return Row(
       mainAxisSize: MainAxisSize.min,

@@ -121,7 +121,11 @@ class _EditorScreenState extends State<EditorScreen> {
     final m = s.plan?.modules.where((m) => m.id == card?.module).firstOrNull;
     if (card == null || m == null) {
       log('editor: no card $id in ${s.id}', level: 900);
-      showCueSnack(context, CueKind.error, 'No card $id in this subject.');
+      showCueSnack(
+        context,
+        CueKind.error,
+        semanticLabel: 'No card $id in this subject.',
+      );
       return;
     }
     _open.add(m.id);
@@ -161,7 +165,7 @@ class _EditorScreenState extends State<EditorScreen> {
       showCueSnack(
         context,
         CueKind.ok,
-        'Flagged; it leaves review until edited.',
+        semanticLabel: 'Flagged; it leaves review until edited.',
       );
     }
   }

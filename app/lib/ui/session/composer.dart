@@ -66,7 +66,7 @@ class Composer extends StatefulWidget {
 }
 
 /// The plain box's spoken label.
-const _plainLabel = 'Your answer. Reason it out; guesses are welcome.';
+const _semanticPlain = 'Your answer. Reason it out; guesses are welcome.';
 
 class _ComposerState extends State<Composer> {
   List<Asked> _asked = const [];
@@ -185,7 +185,7 @@ class _ComposerState extends State<Composer> {
   }
 
   void _dontKnow() {
-    if (widget.enabled) unawaited(widget.onSend(kDontKnow));
+    if (widget.enabled) unawaited(widget.onSend(kDontKnowPrompt));
   }
 
   void _go(int step) => setState(() {
@@ -225,7 +225,7 @@ class _ComposerState extends State<Composer> {
       asked: _asked,
       phone: widget.phone,
       canSend: canSend,
-      plainLabel: _plainLabel,
+      plainLabel: _semanticPlain,
       field: _box,
       chips: _chips,
       onSend: () => unawaited(_send()),
@@ -238,7 +238,7 @@ class _ComposerState extends State<Composer> {
         enabled: widget.enabled,
         canSend: canSend,
         chips: _chips,
-        field: (i) => _box(i, 'Your answer'),
+        field: (i) => _box(i, semanticAnswer),
         onGo: _go,
         onHint: _hint,
         onDontKnow: _dontKnow,

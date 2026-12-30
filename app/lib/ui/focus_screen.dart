@@ -213,7 +213,12 @@ class _FocusScreenState extends State<FocusScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ContentText(project.name, style: text.headlineSmall),
-        Text(l.daysLeft(project.daysLeft), style: text.bodyMedium),
+        Row(
+          children: [
+            const Icon(Icons.hourglass_bottom, size: AppSpacing.md),
+            Text(l.daysLeft(project.daysLeft), style: text.bodyMedium),
+          ],
+        ),
         Expanded(
           child: card != null
               ? CheckinCardRun.view(card)
@@ -247,9 +252,15 @@ class _FocusScreenState extends State<FocusScreen> {
             label: Text(l.stillWorking),
           ),
         if (_timer.isLapsed)
-          Text(
-            l.missedCheckin,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          Row(
+            spacing: AppSpacing.sm,
+            children: [
+              Icon(Icons.alarm_off, color: Theme.of(context).colorScheme.error),
+              Text(
+                l.missedCheckin,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
           ),
         const SizedBox(height: AppSpacing.sm),
         StartStopButton(running: running, onPressed: _toggle),

@@ -146,10 +146,10 @@ class _ReadScreenState extends State<ReadScreen> {
         ReadStage.empty when _run.retainedDue > 0 => SizedBox(
           height: 360,
           child: Center(
+            // The PC's due gate holds reading while any card is due
+            // (2026-12-13): the whole due queue, finished subjects first.
             child: GlyphButton(
               icon: Icons.history_edu,
-              // The PC's due gate holds reading while any card is due
-              // (2026-12-13): the whole due queue, finished subjects first.
               semanticLabel:
                   'Review due cards (${_run.retainedDue}): the finished '
                   'subjects come first',

@@ -92,9 +92,9 @@ class CardStateIcon extends StatelessWidget {
 String cardStateWord(StudyCard card, CardProgress? p) => card.removedBySplit
     ? 'Split'
     : card.removedByTutor
-    ? 'Removed by tutor'
+    ? _semanticRemovedByTutor
     : card.restructured
-    ? 'Moved by tutor'
+    ? _semanticMovedByTutor
     : card.restorable
     ? 'Removed'
     : card.suspended
@@ -103,13 +103,23 @@ String cardStateWord(StudyCard card, CardProgress? p) => card.removedBySplit
 
 /// What the Editor's Restore does for a [StudyCard.restorable] card.
 String restoreTip(StudyCard card) => card.removedBySplit
-    ? 'Undoes the split: the parts go, this card comes back'
+    ? _semanticUndoSplit
     : card.restructured
-    ? "Undoes the tutor's move or prerequisite change"
+    ? _semanticUndoMove
     : card.removedUnrecorded
-    ? 'Removed before the Editor kept a record: only un-suspends it, '
-          'prerequisites are not restored'
-    : 'Puts the card and its prerequisites back';
+    ? _semanticUnsuspend
+    : _semanticPutBack;
+
+// Only a screen reader says these (the Editor's semantics).
+const _semanticRemovedByTutor = 'Removed by tutor';
+const _semanticMovedByTutor = 'Moved by tutor';
+const _semanticUndoSplit =
+    'Undoes the split: the parts go, this card comes back';
+const _semanticUndoMove = "Undoes the tutor's move or prerequisite change";
+const _semanticUnsuspend =
+    'Removed before the Editor kept a record: only un-suspends it, '
+    'prerequisites are not restored';
+const _semanticPutBack = 'Puts the card and its prerequisites back';
 
 /// The Editor row's extra marks: removed / split / suspended, due, flagged;
 /// each a glyph whose spoken label is the old word.

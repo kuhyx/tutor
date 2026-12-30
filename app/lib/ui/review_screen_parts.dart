@@ -46,12 +46,13 @@ extension on _ReviewScreenState {
     final face = CardFace(item.card, revealed: run.revealed);
     final bar = AnswerBar(run, onFlag: () => _flag(run));
     // Nothing on screen names the subject or counts the cards: spoken only.
-    final label = 'Review: ${_name ?? item.subjectTitle}, ${run.left} left';
+    final semanticLabel =
+        'Review: ${_name ?? item.subjectTitle}, ${run.left} left';
     // Phone: one page, never paged; the card shrinks its text, then
     // scrolls inside itself, if it does not fit (FitCard).
     if (isCompact(context)) {
       return _labelled(
-        label,
+        semanticLabel,
         Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
@@ -70,7 +71,7 @@ extension on _ReviewScreenState {
       );
     }
     return _labelled(
-      label,
+      semanticLabel,
       PageList(
         children: [
           face,

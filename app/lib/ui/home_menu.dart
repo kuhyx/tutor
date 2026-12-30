@@ -12,15 +12,15 @@ List<PopupMenuEntry<String>> homeMenuItems({
 }) => [
   if (compact) _entry('refresh', Icons.refresh, 'Refresh'),
   _entry('drill', Icons.touch_app_outlined, 'Drill'),
-  if (!siteApp) _entry('mock', Icons.quiz_outlined, 'Mock test'),
+  if (!siteApp) _entry('mock', Icons.quiz_outlined, 'Mock'),
   _entry('history', Icons.history, 'History'),
   _entry('progress', Icons.show_chart, 'Progress'),
   _entry('stats', Icons.query_stats, 'Statistics'),
-  if (!siteApp) _entry('unlock', Icons.lock_clock, 'Unlock forecast'),
-  if (!siteApp) _entry('editor', Icons.edit_note, 'Edit cards'),
-  _entry('display', Icons.zoom_in, 'Display size'),
-  if (!siteApp) _entry('report', Icons.bug_report_outlined, 'Report a problem'),
-  if (signOut) _entry('signout', Icons.logout, 'Sign out'),
+  if (!siteApp) _entry('unlock', Icons.lock_clock, 'Unlock'),
+  if (!siteApp) _entry('editor', Icons.edit_note, 'Editor'),
+  _entry('display', Icons.zoom_in, 'Zoom'),
+  if (!siteApp) _entry('report', Icons.bug_report_outlined, 'Report'),
+  if (signOut) _entry('signout', Icons.logout, 'Logout'),
 ];
 
 PopupMenuItem<String> _entry(String value, IconData icon, String label) =>

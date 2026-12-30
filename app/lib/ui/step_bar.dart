@@ -190,7 +190,7 @@ class _StepBarState extends State<StepBar> {
                   _count(
                     Icons.stairs_outlined,
                     '${track.remaining}',
-                    '${track.remaining} more after this one',
+                    spoken: '${track.remaining} more after this one',
                     small,
                     tooltip: 'Remaining',
                   ),
@@ -198,7 +198,7 @@ class _StepBarState extends State<StepBar> {
                   _count(
                     Icons.timer_outlined,
                     waitClock(elapsed),
-                    'Waited ${_spokenWait(elapsed)}',
+                    spoken: 'Waited ${_spokenWait(elapsed)}',
                     small,
                     tooltip: 'Waited',
                   ),
@@ -240,8 +240,8 @@ class _StepBarState extends State<StepBar> {
   Widget _count(
     IconData icon,
     String value,
-    String spoken,
     TextStyle? style, {
+    required String spoken,
     required String tooltip,
   }) => _named(
     tooltip,
