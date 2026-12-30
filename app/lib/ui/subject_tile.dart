@@ -100,7 +100,7 @@ class SubjectTile extends StatelessWidget {
         children: [
           ListTile(
             leading: Icon(
-              current ? Icons.radio_button_checked : Icons.radio_button_off,
+              current ? Icons.check_box : Icons.check_box_outline_blank,
               semanticLabel: current ? 'New material from here' : null,
             ),
             title: ContentText(entry.meta.title),

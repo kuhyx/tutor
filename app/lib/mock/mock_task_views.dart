@@ -143,10 +143,7 @@ class _Option extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: AppSpacing.sm),
     child: Row(
       children: [
-        Icon(
-          selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-          size: 20,
-        ),
+        Checkbox(value: selected, onChanged: (_) => onTap()),
         const SizedBox(width: AppSpacing.sm),
         Expanded(child: ContentText(text, style: sqlMono)),
       ],

@@ -87,7 +87,7 @@ class HomeFit extends StatelessWidget {
       corner: [
         if (current)
           const Icon(
-            Icons.radio_button_checked,
+            Icons.check_box,
             size: 16,
             semanticLabel: 'New material from here',
           ),
