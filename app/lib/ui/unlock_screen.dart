@@ -65,7 +65,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const SpokenLabel(
-        semanticLabel: 'Unlock forecast',
+        semanticLabel: 'Unlock',
         child: Icon(Icons.lock_clock),
       ),
     ),
