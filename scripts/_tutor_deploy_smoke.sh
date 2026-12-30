@@ -30,6 +30,8 @@ scratch_server() {
     if ! wait_listening "$SMOKE_PORT"; then
         echo "Smoke test: $release did not start:" >&2
         tail -n 20 "$tmp/smoke.log" >&2
+        # Still starting, it would keep writing to the copy that cleanup removes.
+        systemctl --user stop "tutor-$SMOKE_PORT-*" 2>/dev/null || true
         return 1
     fi
     SMOKE_PID="$(port_pid "$SMOKE_PORT")"

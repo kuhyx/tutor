@@ -97,8 +97,10 @@ free_port() {
     exit 1
 }
 
+# Up to a minute or more: at load 130 a start took longer than 10 s, and a
+# deploy failed on it (2026-12-30).
 wait_listening() {
-    for _ in $(seq 100); do
+    for _ in $(seq 600); do
         if [[ -n "$(port_pid "$1" || true)" ]]; then
             return 0
         fi
