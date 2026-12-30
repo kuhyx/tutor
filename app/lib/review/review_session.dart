@@ -1,5 +1,5 @@
 /// Offline FSRS review (curriculum §5): the due queue from the folded event
-/// log, then front -> reveal -> Again/Hard/Good/Easy or Flag. Every answer
+/// log, then front -> reveal -> Again/Good or Flag. Every answer
 /// is an event queued locally first, so a phone with no network still
 /// reviews; the queue is flushed best-effort after each answer. Back undoes
 /// the last rating (a `review_undo` event) and shows that card again.
@@ -38,7 +38,7 @@ class ReviewSession extends ChangeNotifier {
   /// Where answers go.
   final EventLog events;
 
-  /// Again/Hard put the card back at the end.
+  /// Again puts the card back at the end (an old Hard would too).
   final bool requeue;
 
   /// The reviews' `src` ([checkinSource] for the focus check-in card).
@@ -77,7 +77,7 @@ class ReviewSession extends ChangeNotifier {
   /// Answered or flagged so far (a requeued card counts each time).
   int get done => _index;
 
-  /// Cards finished: rated (Good/Easy when requeuing) or flagged.
+  /// Cards finished: rated (Good when requeuing) or flagged.
   int get cardsDone => _finished.length;
 
   /// Cards still to show, requeued ones included.

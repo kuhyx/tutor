@@ -26,7 +26,7 @@ void main() {
     await t.tap(spoken('Show answer (Space)'));
     await t.pumpAndSettle();
     expectFits(t, state: 'back');
-    expectReachable(t, spoken('3 Good'));
+    expectReachable(t, spoken('2 Good'));
     await t.tap(spoken('Flag (F)'));
     await t.pumpAndSettle();
     pixelView(t, scale: scale, keyboard: fitKeyboard);

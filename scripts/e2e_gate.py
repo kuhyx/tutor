@@ -188,7 +188,7 @@ def pass_review(flow: Flow, title: str) -> None:
         flow.step(f"card {n + 1}: wait 1.5 s (the 1 s presence floor), then Good")
         time.sleep(1.5)
         flow.tap(REVEAL)
-        flow.tap("3 Good")
+        flow.tap("2 Good")
 
 
 def f21_check(flow: Flow, state: State) -> None:

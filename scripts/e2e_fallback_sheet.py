@@ -152,7 +152,7 @@ def plan(flow: Flow) -> None:
         flow.step(f"card {n + 1}: wait 1.5 s, then Good")
         time.sleep(1.5)
         flow.tap("Show answer (Space)")
-        flow.tap("3 Good")
+        flow.tap("2 Good")
     time.sleep(1)
     flow.tap("Back")
     flow.expect("Review ", timeout=20)

@@ -1,6 +1,6 @@
 /// Review's card face (front; once revealed the mnemonic above it, then the
 /// back, its code, excerpt and source) and its one-row answer bar: Flag and
-/// Show answer, then Undo, the four ratings (Back's undone rating marked)
+/// Show answer, then Undo, the two ratings (Back's undone rating marked)
 /// and Flag; and their keys.
 library;
 
@@ -43,12 +43,8 @@ String gradeLabel(Grade g) => switch (g) {
 };
 
 /// The digit key for rating [g].
-LogicalKeyboardKey gradeKey(Grade g) => switch (g.value) {
-  1 => LogicalKeyboardKey.digit1,
-  2 => LogicalKeyboardKey.digit2,
-  3 => LogicalKeyboardKey.digit3,
-  _ => LogicalKeyboardKey.digit4,
-};
+LogicalKeyboardKey gradeKey(Grade g) =>
+    g == Grade.again ? LogicalKeyboardKey.digit1 : LogicalKeyboardKey.digit2;
 
 /// Back's keys on desktop: Backspace or Ctrl+Z.
 const backKeys = [
@@ -123,13 +119,13 @@ class CardFace extends StatelessWidget {
 const double kQuestionBarHeight = 48;
 
 /// The answer side's bar height (dp): a gap, the earlier-rating strip and
-/// one row of Undo, the four ratings and Flag.
+/// one row of Undo, the two ratings and Flag.
 const double kAnswerBarHeight = 64;
 
 // The answer row's pieces (dp).
 const double _rowHeight = 48;
 const double _strip = 12;
-const double _gradeWidth = 56;
+const double _gradeWidth = 96;
 const double _gradeGap = 4;
 const double _sideSlot = 48;
 const double _sidePad = AppSpacing.xs; // + the body's 8 = 12 from the edge
@@ -188,7 +184,7 @@ class AnswerBar extends StatelessWidget {
     final earlier = run.undoneGrade;
     final lead = earlier ?? Grade.good;
     final grades = [
-      for (final (i, g) in Grade.values.indexed) ...[
+      for (final (i, g) in Grade.choices.indexed) ...[
         if (i > 0) const SizedBox(width: _gradeGap),
         SizedBox(
           width: _gradeWidth,
@@ -233,9 +229,9 @@ class AnswerBar extends StatelessWidget {
             const Spacer(),
             _side(flag),
           ];
-    // The last 4 keeps the side slots off the grades; 344 fits a 360 phone.
+    // The last 4 keeps the side slots off the grades; it fits a 360 phone.
     const need =
-        4 * _gradeWidth + 3 * _gradeGap + 2 * _sidePad + 2 * _sideSlot + 4;
+        2 * _gradeWidth + _gradeGap + 2 * _sidePad + 2 * _sideSlot + 4;
     return SizedBox(
       height: kAnswerBarHeight,
       child: LayoutBuilder(
@@ -287,29 +283,26 @@ class GradeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The lead rating is filled in its tone (easy: the theme's gold); the
-    // others carry it on their glyph.
+    // The lead rating is filled in its tone; the other carries it on its
+    // glyph.
     final tint = filled ? null : gradeTint(context, grade);
-    final tone = switch (grade) {
-      Grade.again => AppButton.filled(AppButtonTone.danger),
-      Grade.hard => AppButton.filled(AppButtonTone.warning),
-      Grade.good => AppButton.filled(AppButtonTone.success),
-      Grade.easy => null,
-    };
+    final tone = AppButton.filled(
+      grade == Grade.again ? AppButtonTone.danger : AppButtonTone.success,
+    );
     // A huge system font scales the face down to the fixed button.
     final face = FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('${grade.value}'),
+          Text('${grade.digit}'),
           const SizedBox(width: AppSpacing.xs),
           Icon(gradeIcon(grade), color: tint),
         ],
       ),
     );
     return SpokenLabel(
-      semanticLabel: '${grade.value} ${gradeLabel(grade)}',
+      semanticLabel: '${grade.digit} ${gradeLabel(grade)}',
       button: true,
       enabled: onPressed != null,
       onTap: onPressed,

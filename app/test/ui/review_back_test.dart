@@ -33,7 +33,7 @@ void main() {
     expect(first, findsOneWidget);
     await t.sendKeyEvent(LogicalKeyboardKey.space);
     await t.pumpAndSettle();
-    await t.sendKeyEvent(LogicalKeyboardKey.digit3); // Good, by mistake
+    await t.sendKeyEvent(LogicalKeyboardKey.digit2); // Good, by mistake
     await t.pumpAndSettle();
     expect(reviewLeft(1), findsOneWidget);
 
@@ -46,7 +46,7 @@ void main() {
     expect(first, findsOneWidget);
     expect(reviewLeft(2), findsOneWidget);
     // Revealed, the earlier Good highlighted.
-    expect(spoken('3 Good'), findsOneWidget);
+    expect(spoken('2 Good'), findsOneWidget);
     expect(gradeFilled(t, Grade.good), isTrue);
     expect(gradeFilled(t, Grade.again), isFalse);
     expect(spoken('Earlier: Good'), findsOneWidget);
@@ -57,7 +57,7 @@ void main() {
     // The last card: rate, then Ctrl+Z from the end screen.
     await t.sendKeyEvent(LogicalKeyboardKey.space);
     await t.pumpAndSettle();
-    await t.sendKeyEvent(LogicalKeyboardKey.digit4);
+    await t.sendKeyEvent(LogicalKeyboardKey.digit2);
     await t.pumpAndSettle();
     expect(spokenHas('All done'), findsOneWidget);
     expect(spoken('Back'), findsOneWidget);
@@ -65,18 +65,18 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.keyZ);
     await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await t.pumpAndSettle();
-    expect(gradeFilled(t, Grade.easy), isTrue);
+    expect(gradeFilled(t, Grade.good), isTrue);
     // Backspace: back once more, to the first card (now Again).
     await t.sendKeyEvent(LogicalKeyboardKey.backspace);
     await t.pumpAndSettle();
     expect(first, findsOneWidget);
     expect(gradeFilled(t, Grade.again), isTrue);
-    await t.tap(spoken('2 Hard'));
+    await t.tap(spoken('1 Again'));
     await t.pumpAndSettle();
 
     final all = await s.events.all();
     expect(all.map((e) => e.event).whereType<ReviewUndoEvent>(), hasLength(3));
-    // The fold sees only Hard on the first card, no rating on the second.
+    // The fold sees only Again on the first card, no rating on the second.
     final folded = fold(all, {
       'car/eng-crank': const CardInfo(rev: 2),
       'car/eng-strokes': const CardInfo(rev: 1),

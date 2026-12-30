@@ -1,8 +1,8 @@
 /// Review (curriculum §5): offline FSRS queue across all subjects (or one
 /// subject's, from a Review inside that subject). Front ->
 /// reveal mnemonic (on top) + back + excerpt + source link ->
-/// Again/Hard/Good/Easy, or Flag; a struggling card gets the help offer (`struggle_offer.dart`).
-/// Keys: Space reveals, 1-4 rate, F flags, Backspace / Ctrl+Z go Back, Esc
+/// Again/Good, or Flag; a struggling card gets the help offer (`struggle_offer.dart`).
+/// Keys: Space reveals, 1-2 rate, F flags, Backspace / Ctrl+Z go Back, Esc
 /// leaves (wide). [ReviewScreen.drill] opens Drill (`drill_view.dart`)
 /// instead: pick-an-answer cards from the PC, no model. On a phone neither
 /// has an app bar or the status bar: back is the system swipe.
@@ -64,7 +64,7 @@ class ReviewScreen extends StatefulWidget {
   /// retained gate).
   final bool retained;
 
-  /// The module gate's cards: Again/Hard requeued, and the screen closes
+  /// The module gate's cards: Again requeued, and the screen closes
   /// with `true` once every card is passed (the Session then sends Next).
   final GateReview? gate;
 
@@ -77,7 +77,7 @@ class ReviewScreen extends StatefulWidget {
   /// Services.
   final TutorServices services;
 
-  /// Reviews this module (every taught card, Again/Hard requeued) instead
+  /// Reviews this module (every taught card, Again requeued) instead
   /// of the due queue.
   final ModuleRef? module;
 
@@ -233,7 +233,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
         builder: (context, _) => CallbackShortcuts(
           bindings: {
             const SingleActivator(LogicalKeyboardKey.space): run.reveal,
-            for (final g in Grade.values)
+            for (final g in Grade.choices)
               SingleActivator(gradeKey(g)): () => unawaited(run.rate(g)),
             const SingleActivator(LogicalKeyboardKey.keyF): () =>
                 unawaited(_flag(run)),

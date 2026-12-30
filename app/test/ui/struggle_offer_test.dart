@@ -103,7 +103,7 @@ void main() {
     expect(bySpoken(_offer), findsNothing);
     await _rate(t, '1 Again');
     expect(bySpoken(_offer), findsOneWidget);
-    await _rate(t, '3 Good'); // the next rating replaces the offer
+    await _rate(t, '2 Good'); // the next rating replaces the offer
     expect(bySpoken(_offer), findsNothing);
   });
 

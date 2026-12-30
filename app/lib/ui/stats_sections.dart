@@ -91,8 +91,8 @@ Widget tileWrap(List<Widget> tiles) => Padding(
 List<Widget> todaySection(BuildContext context, TodayStats t) => [
   const LearnHeader(Icons.today, 'Today'),
   tileWrap([
-    StatTile(Icons.style_outlined, 'Cards studied', '${t.cards}'),
-    StatTile(kindIcons[0], 'Cards learned', '${t.learned}'),
+    StatTile(Icons.style_outlined, 'Studied', '${t.cards}'),
+    StatTile(kindIcons[0], 'Learned', '${t.learned}'),
     StatTile(Icons.repeat, 'Reviews', '${t.reviews.total}'),
     StatTile(
       gradeIcon(Grade.again),
@@ -101,8 +101,8 @@ List<Widget> todaySection(BuildContext context, TodayStats t) => [
       color: gradeTint(context, Grade.again),
     ),
     StatTile(Icons.check_circle_outline, 'Correct', pct(t.reviews.percent)),
-    StatTile(kindIcons[2], 'Mature correct', pct(t.mature.percent)),
-    StatTile(Icons.timer_outlined, 'Minutes answering', '${t.minutes}'),
+    StatTile(kindIcons[2], 'Mature', pct(t.mature.percent)),
+    StatTile(Icons.timer_outlined, 'Minutes', '${t.minutes}'),
   ]),
 ];
 
@@ -126,7 +126,7 @@ List<Widget> countsSection(CardCounts c) {
     AppPalette.danger,
   ];
   return [
-    LearnHeader(Icons.style_outlined, 'Card counts, ${c.total} cards'),
+    LearnHeader(Icons.style_outlined, 'Cards: ${c.total}'),
     ShareStrip(values: c.all, colors: colors),
     const SizedBox(height: AppSpacing.sm),
     tileWrap([
@@ -204,7 +204,7 @@ List<Widget> buttonsSection(
   BuildContext context,
   Map<EntryKind, List<int>> buttons,
 ) => [
-  const LearnHeader(Icons.touch_app_outlined, 'Answer buttons'),
+  const LearnHeader(Icons.touch_app_outlined, 'Answers'),
   for (final MapEntry(key: kind, value: n) in buttons.entries) ...[
     Row(
       children: [
@@ -219,13 +219,15 @@ List<Widget> buttonsSection(
       ],
     ),
     tileWrap([
+      // Hard and Easy: only in a period with old reviews that have them.
       for (final g in Grade.values)
-        StatTile(
-          gradeIcon(g),
-          '${kindNames[kind.index]} ${gradeLabel(g)}',
-          '${n[g.value - 1]}',
-          color: gradeTint(context, g),
-        ),
+        if (Grade.choices.contains(g) || n[g.value - 1] > 0)
+          StatTile(
+            gradeIcon(g),
+            '${kindNames[kind.index]} ${gradeLabel(g)}',
+            '${n[g.value - 1]}',
+            color: gradeTint(context, g),
+          ),
       StatTile(
         Icons.check_circle_outline,
         '${kindNames[kind.index]} correct',

@@ -151,6 +151,9 @@ run ends when each card shown got Good/Easy. (The plan screen's "Review this
 module" is another list, `moduleItems`: taught cards not yet passed, due or
 not.) No request goes to the worker and no text is new.
 
+Since 2026-12-30 a card has two keys: Again and Good.
+Old logs can still hold 2 and 4.
+
 With no due card the route shows that other list (2026-12-21).
 The lock's `↻ N` button counts the held file's `unreviewed` cards.
 The tutor taught those cards, but they come due on the next day.

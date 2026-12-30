@@ -85,16 +85,16 @@ void main() {
   testWidgets('every section, from the log', (t) async {
     await _pump(t, await _services());
     expect(spoken('Statistics'), findsOneWidget);
-    expect(spoken('Cards studied: 1'), findsOneWidget);
+    expect(spoken('Studied: 1'), findsOneWidget);
     expect(spoken('Again: 1'), findsOneWidget);
     expect(spoken('Correct: 0%'), findsOneWidget);
-    expect(spoken('Minutes answering: 2'), findsNWidgets(1));
+    expect(spoken('Minutes: 2'), findsNWidgets(1));
     expect(spoken('Current streak in days: 2'), findsOneWidget);
     expect(spoken('Longest streak in days: 2'), findsOneWidget);
     expect(find.byType(StatHeatmap), findsOneWidget);
     expect(_bars('Future due: 1 today, 0 tomorrow, 2 in'), findsOneWidget);
     expect(_bars('Reviews per day, 4 in 30 days'), findsOneWidget);
-    expect(spoken('Card counts, 4 cards'), findsOneWidget);
+    expect(spoken('Cards: 4'), findsOneWidget);
     expect(spoken('New: 1'), findsOneWidget);
     expect(spoken('Learning: 1'), findsOneWidget);
     expect(spoken('Young: 1'), findsOneWidget);
@@ -134,13 +134,13 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Vegetable gardening').last);
     await t.pumpAndSettle();
-    expect(spoken('Card counts, 0 cards'), findsOneWidget);
+    expect(spoken('Cards: 0'), findsOneWidget);
     expect(spokenHas('Nothing studied yet'), findsOneWidget);
     await t.tap(find.byType(DropdownButtonFormField<String>));
     await t.pumpAndSettle();
     await t.tap(find.byIcon(Icons.layers_outlined).last);
     await t.pumpAndSettle();
-    expect(spoken('Card counts, 4 cards'), findsOneWidget);
+    expect(spoken('Cards: 4'), findsOneWidget);
   });
 
   testWidgets('no log yet; a broken cache shows the error cue', (t) async {

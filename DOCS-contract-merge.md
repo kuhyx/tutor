@@ -78,3 +78,19 @@ The tool writes no file when it finds one of these:
 - The new events give a card a new state.
 
 The tool puts the old files of `ID` in `backups/` too.
+
+## The `reshape-subject` tool cuts a subject into new modules
+
+`python -m tutor reshape-subject ID --plan FILE [--cards-from COPY] [--dry-run]`
+
+`tutor/curriculum/reshape.py` shows what `FILE` holds.
+
+- Each card keeps its ID, its past, and its due date.
+- `FILE` must give each live card a module.
+- The worker writes more cards for a module that has old cards.
+- `--cards-from` adds the new cards of a copy.
+- The tool checks the quote of each new card.
+- Exit 2 means the tool wrote no file.
+- The tool writes no file while the worker writes cards.
+- The new `meta.rev` sends the subject to the phone.
+- `backups/reshape-<time>-<id>/UNDO.txt` shows how to go back.

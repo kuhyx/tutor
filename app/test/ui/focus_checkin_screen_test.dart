@@ -157,7 +157,7 @@ void main() {
     await open(t);
     await t.tap(controlByLabel('Show answer (Space)'));
     await t.pump();
-    await t.tap(controlByLabel('3 Good'));
+    await t.tap(controlByLabel('2 Good'));
     await settle(t);
     expect(reviews(), hasLength(1));
     expect(focusEvents(), isEmpty);

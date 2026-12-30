@@ -126,7 +126,7 @@ void main() {
     // 496 dp of content room; this card takes the measured rest.
     expect(bar.top - card.top - 2 * kCardPad, 496);
     expect(card.height - 2 * kCardPad, closeTo(473, 1.5));
-    for (final g in ['1 Again', '2 Hard', '3 Good', '4 Easy', 'Flag (F)']) {
+    for (final g in ['1 Again', '2 Good', 'Flag (F)']) {
       expectReachable(t, spoken(g));
     }
   });
@@ -245,9 +245,9 @@ void main() {
     _onePage(t);
     expect(_cardScale(t), kMinCardScale);
     expect(_cardScroll(t).maxScrollExtent, greaterThan(0));
-    expectReachable(t, spoken('3 Good'));
+    expectReachable(t, spoken('2 Good'));
     // The next card starts again at the default size, unscrolled.
-    await t.tap(spoken('3 Good'));
+    await t.tap(spoken('2 Good'));
     await t.pumpAndSettle();
     expect(find.text('Short'), findsOneWidget);
     expect(_cardScale(t), 1);

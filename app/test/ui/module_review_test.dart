@@ -1,6 +1,6 @@
 // "Module Anki": a done-but-not-reviewed module offers "Review this
 // module" (Home, Plan); the run holds every taught card of the module and
-// re-queues Again/Hard until Good/Easy.
+// re-queues Again until Good.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
@@ -73,16 +73,14 @@ void main() {
     await _rate(t, '1 Again');
     expect(find.text('What ignites the mixture?'), findsOneWidget);
     expect(reviewLeft(1), findsOneWidget);
-    await _rate(t, '2 Hard');
-    expect(find.text('What ignites the mixture?'), findsOneWidget);
-    await _rate(t, '3 Good');
+    await _rate(t, '2 Good');
     expect(spokenHas('All done'), findsOneWidget);
     expect(spokenHas('Reviewed 1 card'), findsOneWidget);
     final grades = (await s.events.all())
         .map((e) => e.event)
         .whereType<ReviewEvent>()
         .map((e) => e.grade);
-    expect(grades, [Grade.again, Grade.hard, Grade.good]);
+    expect(grades, [Grade.again, Grade.good]);
     // Back on Home (the system back: no back arrow on a phone Review) the
     // module is reviewed: no action any more.
     await t.binding.handlePopRoute();

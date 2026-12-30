@@ -30,7 +30,7 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.space);
     await t.pumpAndSettle();
     expect(find.textContaining('crankshaft revolution'), findsOneWidget);
-    await t.sendKeyEvent(LogicalKeyboardKey.digit3);
+    await t.sendKeyEvent(LogicalKeyboardKey.digit2);
     await t.pumpAndSettle();
     expect(reviewLeft(2), findsOneWidget);
     await t.tap(spoken('Show answer (Space)'));

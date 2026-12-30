@@ -48,10 +48,10 @@ while IFS= read -r f; do
     esac
 done < <({ git diff --name-only HEAD 2>/dev/null || git ls-files; git ls-files --others --exclude-standard; } | sort -u)
 
-# The app's tests, capped like every heavy run here (2 GiB is too tight
+# The app's whole suite, capped like every heavy run here (2 GiB is too tight
 # for the Flutter test compiler: 4 GiB, 20 % CPU).
 run_app() {
-    local -a cmd=(fvm flutter test "$@")
+    local -a cmd=(fvm flutter test)
     if [[ -x "$HOME/.claude/scripts/capped.sh" ]]; then
         (cd app && CAP_MEM=4G CAP_CPU_PCT=20 "$HOME/.claude/scripts/capped.sh" "${cmd[@]}")
     else
@@ -77,7 +77,7 @@ if [[ $app_full -eq 1 ]]; then
 elif [[ $app_touched -eq 1 ]]; then
     mapfile -t app_uniq < <(printf '%s\n' "${app_tests[@]}" | sort -u)
     echo "app: ${#app_uniq[@]} test file(s)"
-    run_app "${app_uniq[@]}" || rc=1
+    scripts/app_test_files.sh "${app_uniq[@]}" || rc=1
 fi
 [[ $rc -eq 0 ]] && echo "test-changed: pass" || echo "test-changed: FAIL"
 exit $rc

@@ -152,7 +152,7 @@ def f9(flow: Flow) -> None:
     _clock(flow, 421)
     _card_shown(flow)
     flow.shot("card")
-    _rate(flow, "3 Good")
+    _rate(flow, "2 Good")
     review = _review(flow, subject)
     flow.step("activity: start, then one tutor heartbeat at the review's at")
     deadline = time.monotonic() + 15

@@ -145,10 +145,10 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(spoken('Show answer (Space)'));
     await t.pumpAndSettle();
-    expect(spoken('3 Good'), findsOne);
+    expect(spoken('2 Good'), findsOne);
   });
 
-  testWidgets('answer side: Undo | 1 2 3 4 | Flag in one row at 360 dp', (
+  testWidgets('answer side: Undo | 1 2 | Flag in one row at 360 dp', (
     t,
   ) async {
     phone360(t);
@@ -157,9 +157,9 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     expect(spoken('Back'), findsNothing); // nothing to undo: slot kept
-    _centredAt(t, gradeButton(Grade.again), 180 - 1.5 * 60);
-    _centredAt(t, gradeButton(Grade.easy), 180 + 1.5 * 60);
-    await t.tap(spoken('3 Good'));
+    _centredAt(t, gradeButton(Grade.again), 180 - 50);
+    _centredAt(t, gradeButton(Grade.good), 180 + 50);
+    await t.tap(spoken('2 Good'));
     await t.pumpAndSettle();
     expect(find.text('Two'), findsOne);
     await t.tap(spoken('Show answer (Space)'));
@@ -168,7 +168,7 @@ void main() {
     expect(bar.height, kAnswerBarHeight);
     final order = [
       spoken('Back'),
-      for (final g in Grade.values) gradeButton(g),
+      for (final g in Grade.choices) gradeButton(g),
       spoken('Flag (F)'),
     ];
     final rects = [for (final f in order) t.getRect(f)];
@@ -179,7 +179,7 @@ void main() {
     }
     expect(rects.first.left, greaterThanOrEqualTo(12));
     expect(rects.last.right, lessThanOrEqualTo(360 - 12));
-    expect(t.getSize(gradeButton(Grade.good)).width, 56);
+    expect(t.getSize(gradeButton(Grade.good)).width, 96);
     // Drawn as high as every button; the tap area is 48.
     final face = find.descendant(
       of: gradeButton(Grade.good),
@@ -244,7 +244,7 @@ void main() {
     expect(spoken('Flag (F)'), findsNothing);
     expect(spoken('Back'), findsNothing);
     expect(gradeButton(Grade.again), findsOne);
-    _centredAt(t, gradeButton(Grade.again), 180 - 1.5 * 60);
+    _centredAt(t, gradeButton(Grade.again), 180 - 50);
     expect(t.getSize(find.byType(AnswerBar)).height, kAnswerBarHeight);
     expect(t.takeException(), isNull);
   });

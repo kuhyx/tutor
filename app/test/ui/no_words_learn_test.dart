@@ -45,7 +45,7 @@ void main() {
       await t.tap(spoken('Show answer (Space)'));
       await t.pumpAndSettle();
       expectNoWords(t, 'review answer');
-      await t.tap(spoken('3 Good'));
+      await t.tap(spoken('2 Good'));
       await t.pumpAndSettle();
       // Back sits on the answer side's bar.
       await t.tap(spoken('Show answer (Space)'));
@@ -62,7 +62,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(spoken('Show answer (Space)'));
       await t.pumpAndSettle();
-      await t.tap(spoken('3 Good'));
+      await t.tap(spoken('2 Good'));
       await t.pumpAndSettle();
       expect(spokenHas('All done'), findsOneWidget);
       expectNoWords(t, 'review end');

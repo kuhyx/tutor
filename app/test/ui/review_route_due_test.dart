@@ -169,7 +169,7 @@ void main() {
     final ctx = await _root(t);
     unawaited(openRoute(ctx, s, '/review/car/engine'));
     await t.pumpAndSettle();
-    for (final grade in ['1 Again', '3 Good']) {
+    for (final grade in ['1 Again', '2 Good']) {
       await t.tap(spoken('Show answer (Space)'));
       await t.pumpAndSettle();
       await t.tap(spoken(grade));

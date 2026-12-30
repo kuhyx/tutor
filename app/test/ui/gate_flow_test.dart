@@ -67,7 +67,7 @@ Future<void> _passAll(WidgetTester t, int n) async {
   for (var i = 0; i < n; i++) {
     await t.tap(controlByLabel('Show answer (Space)'));
     await _settle(t);
-    await t.tap(controlByLabel('3 Good'));
+    await t.tap(controlByLabel('2 Good'));
     await _settle(t);
   }
 }
