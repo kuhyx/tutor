@@ -1,7 +1,7 @@
 name: tutor
 description: "Tutor: learn any subject with a PC tutor and offline spaced review."
 publish_to: 'none'
-version: 1.0.39+16
+version: 1.0.40+17
 
 environment:
   sdk: ^3.14.0
@@ -31,7 +31,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.10.3
+      ref: design_system-v0.11.0
       path: design_system
   # Memory for the phone's EGL / OpenGL ES calls (lib/session/shader_gles.dart).
   ffi: 2.2.0
@@ -64,7 +64,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.11
+      ref: kuhy-credit-v0.4.12
       path: kuhy_credit/flutter
   # crdt_sync_flutter's passphrase dialog is built from this Material copy:
   # MaterialApp must also hand it its own MaterialLocalizations (ui/app.dart).
@@ -76,7 +76,7 @@ dependencies:
   phone_claude:
     git:
       url: https://github.com/kuhyx/utils
-      ref: phone_claude-v0.1.8
+      ref: phone_claude-v0.1.9
       path: phone_claude
   # The relay client (RTDB REST/SSE, e2e sealing, request hub, rev watcher,
   # passphrase gate, session): shared with other apps' PC relays.

@@ -19,7 +19,7 @@ import 'package:tutor/ui/home_counters.dart';
 import 'package:tutor/ui/home_fit.dart';
 import 'package:tutor/ui/home_subjects.dart';
 import 'package:tutor/ui/new_subject_field.dart';
-import 'package:tutor/ui/outage_banner.dart';
+import 'package:tutor/ui/outage_card.dart';
 import 'package:tutor/ui/session_kind_glyph.dart';
 import 'package:tutor/ui/subject_tile.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -135,7 +135,7 @@ class HomeBody extends StatelessWidget {
           ),
         ),
       PcOfflineBanner(presence),
-      OutageBanner(today?.unavailable, onFreeChat: onFreeChat),
+      OutageCard(today?.unavailable, onFreeChat: onFreeChat),
       AppCard(
         margin: const EdgeInsets.all(AppSpacing.xs),
         padding: EdgeInsets.zero,

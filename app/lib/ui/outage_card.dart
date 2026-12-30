@@ -1,6 +1,6 @@
-/// Home's outage banner (mockup F1): while `stats.today.unavailable` is open,
-/// a red-tinted row with the reason glyph, a ring for the time left until
-/// the reset, and the free-chat glyph on the right. No words: the reason
+/// Home's outage card (mockup F1): while `stats.today.unavailable` is open,
+/// a card with the reason glyph in the danger tone, a ring for the time left
+/// until the reset, and the free-chat glyph on the right. No words: the reason
 /// and the reset time are the spoken label. It leaves by itself at the
 /// window's end (Home only rebuilds on a reload).
 library;
@@ -15,8 +15,8 @@ import 'package:tutor/ui/code_glyphs.dart';
 import 'package:tutor/ui/relay_cue.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
-/// The banner for [window]; nothing when it is null or already past.
-class OutageBanner extends StatefulWidget {
+/// The card for [window]; nothing when it is null or already past.
+class OutageCard extends StatefulWidget {
   /// Creates the banner; [now] is the clock (tests).
   const new(this.window, {this.onFreeChat, this.now, super.key});
 
@@ -33,10 +33,10 @@ class OutageBanner extends StatefulWidget {
   final DateTime Function()? now;
 
   @override
-  State<OutageBanner> createState() => _OutageBannerState();
+  State<OutageCard> createState() => _OutageCardState();
 }
 
-class _OutageBannerState extends State<OutageBanner> {
+class _OutageCardState extends State<OutageCard> {
   Timer? _end;
 
   DateTime _now() => (widget.now ?? DateTime.now)();
@@ -48,12 +48,12 @@ class _OutageBannerState extends State<OutageBanner> {
   }
 
   @override
-  void didUpdateWidget(OutageBanner old) {
+  void didUpdateWidget(OutageCard old) {
     super.didUpdateWidget(old);
     if (old.window?.until != widget.window?.until) _arm();
   }
 
-  // One timer at the window's end hides the banner.
+  // One timer at the window's end hides the card.
   void _arm() {
     _end?.cancel();
     final w = widget.window;
@@ -78,32 +78,34 @@ class _OutageBannerState extends State<OutageBanner> {
     final free = widget.onFreeChat;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: AppBanner(
-        '',
-        tone: AppPillTone.danger,
-        icon: unavailableIcon(w.reason),
-        action: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.md,
-          children: [
-            // [said] names the reason and the time back.
-            SpokenLabel(
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          leading: Icon(
+            unavailableIcon(w.reason),
+            color: AppPillTone.danger.color,
+          ),
+          // [said] names the reason and the time back.
+          title: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SpokenLabel(
               semanticLabel: said,
               child: DueRing(
                 w.until * 1000,
                 now: widget.now,
-                span: OutageBanner.span,
+                span: OutageCard.span,
               ),
             ),
-            if (free != null)
-              GlyphButton(
-                icon: Icons.forum_outlined,
-                semanticLabel: 'Free chat',
-                tooltip: (l) => l.tooltip_ask,
-                tint: AppPalette.accent,
-                onPressed: free,
-              ),
-          ],
+          ),
+          trailing: free == null
+              ? null
+              : GlyphButton(
+                  icon: Icons.forum_outlined,
+                  semanticLabel: 'Free chat',
+                  tooltip: (l) => l.tooltip_ask,
+                  tint: AppPalette.accent,
+                  onPressed: free,
+                ),
         ),
       ),
     );

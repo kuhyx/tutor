@@ -57,26 +57,28 @@ extension on _PlanScreenState {
     );
   }
 
-  // Reload banner, refresh error, the subject's name (content), its goal,
+  // Reload card, refresh error, the subject's name (content), its goal,
   // a status glyph and the request's status.
   List<Widget> _header(SubjectData data) {
     final text = Theme.of(context).textTheme;
     return [
       if (_data.hasPending)
-        AppBanner(
-          '',
-          tone: AppPillTone.warning,
-          action: CueChip(
-            kind: CueKind.blocked,
-            icon: Icons.sync_problem,
-            semanticLabel: 'Plan changed — reload',
-            trailing: [
-              GlyphButton(
-                icon: Icons.refresh,
-                semanticLabel: 'Reload plan',
-                onPressed: _data.applyPending,
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            title: const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CueChip(
+                kind: CueKind.blocked,
+                icon: Icons.sync_problem,
+                semanticLabel: 'Plan changed — reload',
               ),
-            ],
+            ),
+            trailing: GlyphButton(
+              icon: Icons.refresh,
+              semanticLabel: 'Reload plan',
+              onPressed: _data.applyPending,
+            ),
           ),
         ),
       if (_data.error != null)

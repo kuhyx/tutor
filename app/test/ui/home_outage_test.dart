@@ -11,7 +11,7 @@ import 'package:tutor/model/outage_window.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/ui/drill_view.dart';
 import 'package:tutor/ui/home_screen.dart';
-import 'package:tutor/ui/outage_banner.dart';
+import 'package:tutor/ui/outage_card.dart';
 import 'package:tutor/ui/read_screen.dart';
 import 'package:tutor/ui/review_screen.dart';
 import 'package:tutor/ui/session/session_screen.dart';
@@ -67,7 +67,7 @@ void main() {
     final until = _nowS() + 7200;
     for (final size in [kPhone, const Size(1366, 900)]) {
       await _home(t, until: until, size: size);
-      expect(find.byType(OutageBanner), findsOneWidget);
+      expect(find.byType(OutageCard), findsOneWidget);
       expect(bySpoken('Claude limit — back at ${hhmm(until)}'), findsOne);
       expect(find.byIcon(Icons.hourglass_bottom), findsOneWidget);
       expect(find.byType(AppProgress), findsOneWidget);
@@ -84,7 +84,7 @@ void main() {
 
   testWidgets('the banner leaves by itself once the window ends', (t) async {
     var now = DateTime.fromMillisecondsSinceEpoch(1000 * 1000);
-    Widget banner(int until) => OutageBanner(
+    Widget card(int until) => OutageCard(
       OutageWindow(until: until, reason: UnavailableReason.overloaded),
       now: () => now,
       onFreeChat: () {},
@@ -96,7 +96,7 @@ void main() {
       Scaffold(
         body: ValueListenableBuilder(
           valueListenable: until,
-          builder: (_, at, _) => banner(at),
+          builder: (_, at, _) => card(at),
         ),
       ),
     );
@@ -196,7 +196,7 @@ void main() {
     expect(find.byIcon(Icons.portable_wifi_off), findsWidgets);
     await t.pageBack();
     await t.pumpAndSettle();
-    expect(find.byType(OutageBanner), findsOneWidget);
+    expect(find.byType(OutageCard), findsOneWidget);
   });
 
   testWidgets("read mode's free-chat glyph starts one over read mode", (
