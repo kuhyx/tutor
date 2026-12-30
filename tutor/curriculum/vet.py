@@ -74,6 +74,7 @@ class Batch:
     limit: int = 12
     gated: bool = False  # a LeetCode subject: no bare "What is X?" front
     style: str = ""  # the subject's card_style: the judge and repair read it
+    banned: tuple[str, ...] = ()  # words no card may contain (``never_name``)
     lean: bool = False  # profile code_check "lean": each card's code must compile
 
     def about(self) -> str:
@@ -81,6 +82,8 @@ class Batch:
         return card_style.add(self.scope.about(), self.style)
 
 
+NAMES: Final = "names_tool"
+"""A card has a word the profile's ``never_name`` lists (``card_style.banned``)."""
 DEFINITION: Final = "definition"
 """Gated subjects (post-mortem prefix-sums): a bare "What is X?" front is refused."""
 _TERM = r"(an?\s+|the\s+)?[\w\s\-'\"`]{1,40}"
@@ -163,14 +166,18 @@ def _label(item: object, n: int) -> str:
     return str(named) if named else f"card-{n}"
 
 
-def _code(rec: CardRec, *, hard: bool, gated: bool = False) -> list[quality.Problem]:
-    """What the code checks of the card rules (and the gated rule) find."""
+def _code(rec: CardRec, batch: Batch, *, hard: bool) -> list[quality.Problem]:
+    """What the code checks find: the card rules, the gated one, banned words."""
     found = quality.problems(
         rec.front, rec.back, rec.mnemonic, hard=hard, requires=rec.requires
     )
-    if gated and definition_front(rec.front):
+    if batch.gated and definition_front(rec.front):
         why = "a bare definition front; name a cue he can see in a statement or code"
         found.append(quality.Problem(DEFINITION, why))
+    said = (rec.front, rec.back, rec.mnemonic, rec.excerpt, rec.code)
+    if names := card_style.named(batch.banned, *said):
+        why = f"names {', '.join(names)}: this module names none; ask the general idea"
+        found.append(quality.Problem(NAMES, why))
     return found
 
 
@@ -224,7 +231,7 @@ def _problem(
         hint = card_fit.detail(item) if isinstance(item, dict) else ""
         return _label(item, n), f"{got} ({hint})" if hint else got, None
     cid, rec = got
-    broken = _code(rec, hard=cid in batch.hard, gated=batch.gated)
+    broken = _code(rec, batch, hard=cid in batch.hard)
     if broken:
         return cid, quality.describe(broken), rec
     if batch.lean:

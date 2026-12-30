@@ -6,6 +6,7 @@
 ``python -m tutor sql-pack`` / ``mock-prebuild``: drill pack, pre-built mocks.
 ``python -m tutor subject archive|unarchive ID``: hide a subject, or undo it.
 ``python -m tutor merge-subjects --into ID --title T SRC...``: merge subjects.
+``python -m tutor reshape-subject ID --plan FILE``: other modules, same cards.
 ``python -m tutor review-due SUBJECT``: re-publish its ``review_due.json`` rows.
 ``python -m tutor redraft start|status|drain|report``: the Opus backfill.
 ``python -m tutor postmortem UNIT --dry-run|--retry``: a unit's post-mortem;
@@ -48,6 +49,7 @@ from tutor.curriculum import (
     migrate,
     module_state_cli,
     regen,
+    reshape_cli,
     review_due_cli,
     sql_cards_cli,
 )
@@ -74,6 +76,7 @@ TOOLS: Final[dict[str, ModuleType]] = {
     "mock-prebuild": mock_prebuild,
     "subject": archive,
     "merge-subjects": merge_cli,
+    "reshape-subject": reshape_cli,
     "review-due": review_due_cli,
     "postmortem": postmortem_cli,
     "apply-postmortem": postmortem_future,

@@ -34,6 +34,22 @@ pass the same vectors.
 ## 1a. Merging subjects
 `python -m tutor merge-subjects` (PC only): `DOCS-contract-merge.md`.
 
+## The `reshape-subject` tool cuts a subject into new modules
+
+`python -m tutor reshape-subject ID --plan FILE [--cards-from COPY] [--dry-run]`
+
+`tutor/curriculum/reshape.py` shows what `FILE` holds.
+
+- Each card keeps its ID, its past, and its due date.
+- `FILE` must give each live card a module.
+- The worker writes more cards for a module that has old cards.
+- `--cards-from` adds the new cards of a copy.
+- The tool checks the quote of each new card.
+- Exit 2 means the tool wrote no file.
+- The tool writes no file while the worker writes cards.
+- The new `meta.rev` sends the subject to the phone.
+- `backups/reshape-<time>-<id>/UNDO.txt` shows how to go back.
+
 ## 2. Plan: `subjects/{subj}/plan` (worker)
 ```json
 {"rev":2,"status":"draft","notes":"why this order (<=600 ch)",

@@ -54,6 +54,10 @@ then code.
 - A `profile.json` can hold a `module_style` table, keyed by module.
   It can set `card_style` and `code_check` for that one module.
   So one math module can get Lean proofs in a subject on code.
+- `max_cards` sets the top card count of a module.
+  The model then splits each point into small cards.
+- `never_name` lists the words that a card may not hold.
+  `vet` turns down a card with one of them.
 - The tutor in a session reads the `card_style` and each `module_style`.
   The tutor reads them when it edits a card.
 

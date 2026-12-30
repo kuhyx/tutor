@@ -264,6 +264,16 @@ Those subjects must have no past yet.
 The tool moves the source subjects to `backups/merge-<time>-<ID>/`.
 It leaves an `UNDO.txt` file there (`DOCS-contract-merge.md`).
 
+### The `reshape-subject` step gives a subject other modules
+
+`python -m tutor reshape-subject ID --plan FILE` cuts a subject into the modules that `FILE` lists.
+The tool keeps each card with its ID, its past, and its due date.
+`--dry-run` prints the new shape, and `--data DIR` works on a copy.
+`--cards-from COPY` adds the new cards that you made in a copy.
+The tool puts the old files in `backups/reshape-<time>-<ID>/`.
+`UNDO.txt` there shows how to go back.
+`tutor/curriculum/reshape.py` shows what `FILE` holds.
+
 ## Tasks make you use what you learned
 
 Cards teach what the source of a module says.

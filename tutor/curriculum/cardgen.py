@@ -42,8 +42,8 @@ from tutor.curriculum import (
 )
 from tutor.curriculum.draft_prompt import (
     GATED_MOST,
-    SYSTEM,
     prompt,
+    system,
     with_lessons,
     with_style,
 )
@@ -145,22 +145,25 @@ def _outcome(
         profile = card_style.for_module(ctx.subjects.profile_raw(subject), module.id)
         text = with_style(text, profile)
         gated = subject in GATED
+        most = card_style.limit(profile, MAX_CARDS)
         report: dict[str, Any] = {}
         batch = vet.Batch(
             scope,
             found,
             frozenset(existing),
-            limit=GATED_MOST if gated else MAX_CARDS,
+            limit=GATED_MOST if gated else most,
             gated=gated,
             style=card_style.of(profile),
+            banned=card_style.banned(profile),
             lean=lean_check.wanted(profile),
         )
         if gated:  # drafted against the guard's problem list (post-mortem prefix-sums)
             items, report = coverage.draft(ctx, subject, module.id, text)
             vetted = vet.vet(ctx, batch, items if isinstance(items, list) else [])
         else:  # each card checked as soon as it is written
+            rules_text = system(most, many="max_cards" in profile)
             planned, write = outline.plan(
-                ctx.model, SYSTEM, text, MAX_CARDS, ctx.planner()
+                ctx.model, rules_text, text, most, ctx.planner()
             )
             vetted = vet.stream(ctx, batch, planned, write)
         known = plan_context.in_deck(scope.plan, module, existing, set())

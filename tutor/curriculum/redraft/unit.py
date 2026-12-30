@@ -146,6 +146,7 @@ def _draft(
         frozenset(snap.cards),
         limit=limit,
         style=card_style.of(profile),
+        banned=card_style.banned(profile),
         lean=lean_check.wanted(profile),
     )
     return batch, vet.stream(ctx, batch, planned, write)
