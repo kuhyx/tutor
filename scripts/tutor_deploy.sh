@@ -97,8 +97,7 @@ free_port() {
     exit 1
 }
 
-# Up to a minute or more: at load 130 a start took longer than 10 s, and a
-# deploy failed on it (2026-12-30).
+# Up to a minute or more: on a busy machine a start takes longer than 10 s.
 wait_listening() {
     for _ in $(seq 600); do
         if [[ -n "$(port_pid "$1" || true)" ]]; then
@@ -208,7 +207,9 @@ main() {
     copy_release "$release"
     echo "Release copied: $release"
 
-    TEMP_DIR="$(mktemp -d)"
+    # In memory (about 20 MB): the scratch servers fsync each file they write,
+    # and on a busy disk one fsync took 40 s and more (2026-12-30).
+    TEMP_DIR="$(mktemp -d -p "$([[ -w /dev/shm ]] && echo /dev/shm || echo "${TMPDIR:-/tmp}")")"
     baseline_session >"$TEMP_DIR/before"
     before="$(<"$TEMP_DIR/before")"
     smoke_test "$release" "$before"
