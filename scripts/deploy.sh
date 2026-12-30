@@ -3,7 +3,8 @@
 # One-command deploy: build the desktop web app, then put it live with
 # tutor_deploy.sh (fresh release, smoke test, wait for idle, restart
 # tutor.service). Idempotent; exits non-zero unless the smoke test passes.
-# The phone app ships through CI-signed release APKs, not from here.
+# This is the PC half. The phone gets every finished change too (CLAUDE.md):
+# ~/.claude/scripts/phone_deploy.sh ~/src/tutor/app --release
 #
 # It ships the committed HEAD only. It builds and deploys from a throwaway
 # detached worktree of HEAD, never the working tree: another change may sit
