@@ -10,6 +10,10 @@ class MainActivity : FlutterActivity() {
     private var focus: FocusChannel? = null
     private var links: DeepLinkChannel? = null
 
+    /** image_picker starts the camera here (Camera.kt). */
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) =
+        super.startActivityForResult(Camera.aim(intent, packageManager), requestCode, options)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Recreated after process death: the task replays the launch intent,
         // whose link was already opened.
