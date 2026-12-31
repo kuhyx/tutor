@@ -1,0 +1,186 @@
+[
+ {
+  "id": "js-string-charat-s-i",
+  "front": "JavaScript: get the character at index i. How?",
+  "back": "`s[i]`: 1-char string; s[i] gives undefined out of range, charAt gives ''. Strings are immutable: s[0] = 'x' silently does nothing.",
+  "code": "'abc'[1]  // 'b'\n'abc'.charAt(5)  // ''\n'abc'[5]  // undefined",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/charAt",
+  "excerpt": "The charAt() method of String values returns a new string consisting of the single UTF-16 code unit at the given index."
+ },
+ {
+  "id": "js-string-charcodeat",
+  "front": "JavaScript: get the char code of the character at index i. How?",
+  "back": "`s.charCodeAt(i)`: number (UTF-16 code unit). Alphabet index idiom: s.charCodeAt(i) - 97.",
+  "code": "'a'.charCodeAt(0)  // 97\n'c'.charCodeAt(0)-'a'.charCodeAt(0);\n// 2",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/charCodeAt",
+  "excerpt": "The charCodeAt() method of String values returns an integer between 0 and 65535 representing the UTF-16 code unit at the given index."
+ },
+ {
+  "id": "js-string-string-fromcharcode",
+  "front": "JavaScript: turn a char code into a character. How?",
+  "back": "`String.fromCharCode(code)`: string. Static method on String, not on a string value.",
+  "code": "String.fromCharCode(97+2)  // 'c'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/fromCharCode",
+  "excerpt": "The String.fromCharCode() static method returns a string created from the specified sequence of UTF-16 code units."
+ },
+ {
+  "id": "js-string-split",
+  "front": "JavaScript: split a string into an array by a separator. How?",
+  "back": "`s.split(sep)`: array of strings.",
+  "code": "'a,b'.split(',')  // [ 'a', 'b' ]\n'abc'.split('')  // [ 'a', 'b', 'c' ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split",
+  "excerpt": "The split() method of String values takes a pattern and divides this string into an ordered list of substrings by searching for the pattern, puts these substrings into an array, and returns the array."
+ },
+ {
+  "id": "js-string-spread",
+  "front": "JavaScript: turn a string into an array of characters. How?",
+  "back": "`[...s]`: new array of characters. Unlike split(''), spread keeps emoji/surrogate pairs whole.",
+  "code": "[...'abc']  // [ 'a', 'b', 'c' ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax",
+  "excerpt": "The spread ( ... ) syntax allows an iterable, such as an array or string, to be expanded in places where zero or more arguments (for function calls) or elements (for array literals) are expected."
+ },
+ {
+  "id": "js-string-reverse-a-string",
+  "front": "JavaScript: reverse a string. How?",
+  "back": "`[...s].reverse().join('')`: new string. Strings have no reverse(); go via an array.",
+  "code": "[...'abc'].reverse().join('')  // 'cba'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reverse",
+  "excerpt": "The reverse() method of Array instances reverses an array in place and returns the reference to the same array, the first array element now becoming the last, and the last array element becoming the first."
+ },
+ {
+  "id": "js-string-slice",
+  "front": "JavaScript: get s[i..j) as a substring. How?",
+  "back": "`s.slice(i, j)`: new string; end exclusive.",
+  "code": "'abcdef'.slice(1,3)  // 'bc'\n'abcdef'.slice(-2)  // 'ef'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/slice",
+  "excerpt": "The slice() method of String values extracts a section of this string and returns it as a new string, without modifying the original string."
+ },
+ {
+  "id": "js-string-substring",
+  "front": "JavaScript: substring by two indices (and how it differs from slice). How?",
+  "back": "`s.substring(i, j)`: new string; end exclusive. Prefer slice(): substring swaps arguments and treats negatives as 0.",
+  "code": "'abcdef'.substring(3,1)  // 'bc'\n'abcdef'.slice(3,1)  // ''\n'abcdef'.substring(-2)  // 'abcdef'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/substring",
+  "excerpt": "The substring() method of String values returns the part of this string from the start index up to and excluding the end index, or to the end of the string if no end index is supplied."
+ },
+ {
+  "id": "js-string-indexof",
+  "front": "JavaScript: find the index of a substring (-1 if absent). How?",
+  "back": "`s.indexOf(sub)`: first index, or -1.",
+  "code": "'hello'.indexOf('l')  // 2\n'hello'.indexOf('z')  // -1",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/indexOf",
+  "excerpt": "The indexOf() method of String values searches this string and returns the index of the first occurrence of the specified substring."
+ },
+ {
+  "id": "js-string-includes",
+  "front": "JavaScript: check whether a string contains a substring. How?",
+  "back": "`s.includes(sub)`: boolean. Case-sensitive; a RegExp argument throws.",
+  "code": "'hello'.includes('ell')  // true",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/includes",
+  "excerpt": "The includes() method of String values performs a case-sensitive search to determine whether a given string may be found within this string, returning true or false as appropriate."
+ },
+ {
+  "id": "js-string-startswith",
+  "front": "JavaScript: check whether a string starts with a prefix. How?",
+  "back": "`s.startsWith(prefix)`: boolean.",
+  "code": "'hello'.startsWith('he')  // true",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith",
+  "excerpt": "The startsWith() method of String values determines whether this string begins with the characters of a specified string, returning true or false as appropriate."
+ },
+ {
+  "id": "js-string-endswith",
+  "front": "JavaScript: check whether a string ends with a suffix. How?",
+  "back": "`s.endsWith(suffix)`: boolean.",
+  "code": "'hello'.endsWith('lo')  // true",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/endsWith",
+  "excerpt": "The endsWith() method of String values determines whether this string ends with the characters of a specified string, returning true or false as appropriate."
+ },
+ {
+  "id": "js-string-tolowercase",
+  "front": "JavaScript: lowercase a string. How?",
+  "back": "`s.toLowerCase()`: new string.",
+  "code": "'aBc'.toLowerCase()  // 'abc'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toLowerCase",
+  "excerpt": "The toLowerCase() method of String values returns this string converted to lower case."
+ },
+ {
+  "id": "js-string-touppercase",
+  "front": "JavaScript: uppercase a string. How?",
+  "back": "`s.toUpperCase()`: new string.",
+  "code": "'aBc'.toUpperCase()  // 'ABC'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toUpperCase",
+  "excerpt": "The toUpperCase() method of String values returns this string converted to uppercase."
+ },
+ {
+  "id": "js-string-trim",
+  "front": "JavaScript: strip whitespace from both ends. How?",
+  "back": "`s.trim()`: new string.",
+  "code": "'  a b '.trim()  // 'a b'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trim",
+  "excerpt": "The trim() method of String values removes whitespace from both ends of this string and returns a new string, without modifying the original string."
+ },
+ {
+  "id": "js-string-repeat",
+  "front": "JavaScript: repeat a string n times. How?",
+  "back": "`s.repeat(n)`: new string. Negative n throws RangeError.",
+  "code": "'ab'.repeat(3)  // 'ababab'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/repeat",
+  "excerpt": "The repeat() method of String values constructs and returns a new string which contains the specified number of copies of this string, concatenated together."
+ },
+ {
+  "id": "js-string-padstart",
+  "front": "JavaScript: left-pad a string to a length (e.g. zero-pad). How?",
+  "back": "`s.padStart(len, '0')`: new string.",
+  "code": "'5'.padStart(3,'0')  // '005'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/padStart",
+  "excerpt": "The padStart() method of String values pads this string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length."
+ },
+ {
+  "id": "js-string-padend",
+  "front": "JavaScript: right-pad a string to a length. How?",
+  "back": "`s.padEnd(len, ' ')`: new string.",
+  "code": "'ab'.padEnd(5,'.')  // 'ab...'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/padEnd",
+  "excerpt": "The padEnd() method of String values pads this string with a given string (repeated and/or truncated, if needed) so that the resulting string has a given length."
+ },
+ {
+  "id": "js-string-replace",
+  "front": "JavaScript: replace occurrences of a pattern (first only vs all). How?",
+  "back": "`s.replace(pattern, replacement)`: new string. A string pattern replaces only the FIRST match. Use /x/g or replaceAll.",
+  "code": "'aaa'.replace('a','b')  // 'baa'\n'aaa'.replace(/a/g,'b')  // 'bbb'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace",
+  "excerpt": "The replace() method of String values returns a new string with one, some, or all matches of a pattern replaced by a replacement ."
+ },
+ {
+  "id": "js-string-replaceall",
+  "front": "JavaScript: replace ALL occurrences of a substring. How?",
+  "back": "`s.replaceAll(sub, replacement)`: new string. A RegExp argument must have the g flag or it throws.",
+  "code": "'aaa'.replaceAll('a','b')  // 'bbb'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replaceAll",
+  "excerpt": "The replaceAll() method of String values returns a new string with all matches of a pattern replaced by a replacement ."
+ },
+ {
+  "id": "js-string-at",
+  "front": "JavaScript: get the LAST character (or nth from the end). How?",
+  "back": "`s.at(-1)`: 1-char string, or undefined.",
+  "code": "'abc'.at(-1)  // 'c'\n'abc'.at(0)  // 'a'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/at",
+  "excerpt": "The at() method of String values takes an integer value and returns a new String consisting of the single UTF-16 code unit located at the specified offset."
+ },
+ {
+  "id": "js-string-match",
+  "front": "JavaScript: find all regex matches in a string. How?",
+  "back": "`s.match(/\\d+/g)`: array of matches, or null if none. Without the g flag you get a single match object, not all matches. null → use ?? [].",
+  "code": "'a1b22'.match(/\\d+/g)  // [ '1', '22' ]\n'abc'.match(/\\d+/g)  // null",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/match",
+  "excerpt": "The match() method of String values retrieves the result of matching this string against a regular expression ."
+ },
+ {
+  "id": "js-string-matchall",
+  "front": "JavaScript: iterate all regex matches including capture groups. How?",
+  "back": "`[...s.matchAll(/(\\d)(\\w)/g)]`: iterator of match arrays. The regex must have the g flag or it throws.",
+  "code": "const re = /(\\d)(\\w)/g;\nconst all = [...'1a2b'.matchAll(re)];\nall.length  // 2\nall[0][1]  // '1'\nall[0][2]  // 'a'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll",
+  "excerpt": "The matchAll() method of String values returns an iterator of all results matching this string against a regular expression , including capturing groups ."
+ }
+]

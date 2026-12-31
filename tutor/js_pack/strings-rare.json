@@ -1,0 +1,74 @@
+[
+ {
+  "id": "js-string-trimstart",
+  "front": "JavaScript: strip whitespace from the START only. How?",
+  "back": "`s.trimStart()`: new string.",
+  "code": "'  a '.trimStart()  // 'a '",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trimStart",
+  "excerpt": "The trimStart() method of String values removes whitespace from the beginning of this string and returns a new string, without modifying the original string. trimLeft() is an alias of this method."
+ },
+ {
+  "id": "js-string-trimend",
+  "front": "JavaScript: strip whitespace from the END only. How?",
+  "back": "`s.trimEnd()`: new string.",
+  "code": "'  a '.trimEnd()  // '  a'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/trimEnd",
+  "excerpt": "The trimEnd() method of String values removes whitespace from the end of this string and returns a new string, without modifying the original string. trimRight() is an alias of this method."
+ },
+ {
+  "id": "js-string-lastindexof",
+  "front": "JavaScript: find the LAST index of a substring. How?",
+  "back": "`s.lastIndexOf(sub)`: last index, or -1.",
+  "code": "'hello'.lastIndexOf('l')  // 3",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/lastIndexOf",
+  "excerpt": "The lastIndexOf() method of String values searches this string and returns the index of the last occurrence of the specified substring."
+ },
+ {
+  "id": "js-string-substr",
+  "front": "JavaScript: substring by start index and LENGTH (deprecated). How?",
+  "back": "`s.substr(start, length)`: new string. Second arg is a length, not an end index. Deprecated.",
+  "code": "'abcdef'.substr(1,3)  // 'bcd'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/substr",
+  "excerpt": "Avoid using this feature in new projects."
+ },
+ {
+  "id": "js-string-concat",
+  "front": "JavaScript: concatenate strings with a method call. How?",
+  "back": "`s.concat(a, b)`: new string. Just use + or a template literal.",
+  "code": "'a'.concat('b','c')  // 'abc'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/concat",
+  "excerpt": "The concat() method of String values concatenates the string arguments to this string and returns a new string."
+ },
+ {
+  "id": "js-string-search",
+  "front": "JavaScript: find the index of a regex match. How?",
+  "back": "`s.search(/c/)`: index, or -1.",
+  "code": "'abc'.search(/c/)  // 2",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/search",
+  "excerpt": "The search() method of String values executes a search for a match between a regular expression and this string, returning the index of the first match in the string."
+ },
+ {
+  "id": "js-string-localecompare",
+  "front": "JavaScript: compare two strings for sorting. How?",
+  "back": "`a.localeCompare(b)`: negative / 0 / positive number. Locale-aware and slower; for plain code-unit order use a < b ? -1 : 1.",
+  "code": "const a = ['b', 'a', 'c'];\na.sort((x, y) => x.localeCompare(y));\na  // [ 'a', 'b', 'c' ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare",
+  "excerpt": "The localeCompare() method of String values returns a number indicating whether this string comes before, or after, or is the same as the given string in sort order."
+ },
+ {
+  "id": "js-string-codepointat",
+  "front": "JavaScript: get the full Unicode code point at index i. How?",
+  "back": "`s.codePointAt(i)`: number. charCodeAt would return only half of the surrogate pair.",
+  "code": "'😀'.codePointAt(0)  // 128512",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/codePointAt",
+  "excerpt": "The codePointAt() method of String values returns a non-negative integer that is the Unicode code point value of the character starting at the given index."
+ },
+ {
+  "id": "js-string-normalize",
+  "front": "JavaScript: normalize Unicode (e.g. strip accents with NFD). How?",
+  "back": "`s.normalize('NFD')`: new string.",
+  "code": "'é'.normalize('NFD').length  // 2",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize",
+  "excerpt": "The normalize() method of String values returns the Unicode Normalization Form of this string."
+ }
+]

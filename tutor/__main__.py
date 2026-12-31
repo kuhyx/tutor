@@ -3,6 +3,7 @@
 
 ``python -m tutor migrate [--data DIR]``: the one-off curriculum migration.
 ``python -m tutor sql-cards``: seed the SQL lesson cards (``sql_cards_cli``).
+``python -m tutor js-cards``: the JavaScript method cards (``curriculum.js_cards``).
 ``python -m tutor sql-pack`` / ``mock-prebuild``: drill pack, pre-built mocks.
 ``python -m tutor subject archive|unarchive ID``: hide a subject, or undo it.
 ``python -m tutor merge-subjects --into ID --title T SRC...``: merge subjects.
@@ -45,6 +46,7 @@ from tutor.curriculum import (
     coverage,
     draw_cards,
     fit_cards,
+    js_cards,
     merge_cli,
     migrate,
     module_state_cli,
@@ -72,6 +74,7 @@ TOOLS: Final[dict[str, ModuleType]] = {
     "redraft": redraft_cli,
     "migrate": migrate,
     "sql-cards": sql_cards_cli,
+    "js-cards": js_cards,
     "sql-pack": sql_pack_cli,
     "mock-prebuild": mock_prebuild,
     "subject": archive,

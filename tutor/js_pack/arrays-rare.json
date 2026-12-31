@@ -1,0 +1,66 @@
+[
+ {
+  "id": "js-array-findlastindex",
+  "front": "JavaScript: get the INDEX of the last element matching a predicate. How?",
+  "back": "`arr.findLastIndex((x) => x < 3)`: index, or -1.",
+  "code": "[1,2,3,4].findLastIndex((x)=>x<3)  // 1",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findLastIndex",
+  "excerpt": "The findLastIndex() method of Array instances iterates the array in reverse order and returns the index of the first element that satisfies the provided testing function."
+ },
+ {
+  "id": "js-array-reduceright",
+  "front": "JavaScript: fold an array from right to left. How?",
+  "back": "`arr.reduceRight((acc, x) => acc + x, '')`: the final accumulator.",
+  "code": "const s = ['a', 'b', 'c'];\nconst add = (acc, x) => acc + x;\ns.reduceRight(add, '')  // 'cba'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight",
+  "excerpt": "The reduceRight() method of Array instances applies a function against an accumulator and each value of the array (from right-to-left) to reduce it to a single value."
+ },
+ {
+  "id": "js-array-copywithin",
+  "front": "JavaScript: copy part of the array onto another part of itself, in place. How?",
+  "back": "`arr.copyWithin(target, start, end)`: the SAME array. Changes it in place.",
+  "code": "[1,2,3,4,5].copyWithin(0,3);\n// [ 4, 5, 3, 4, 5 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/copyWithin",
+  "excerpt": "The copyWithin() method of Array instances shallow copies part of this array to another location in the same array and returns this array without modifying its length."
+ },
+ {
+  "id": "js-array-keys",
+  "front": "JavaScript: iterate over the indices of an array. How?",
+  "back": "`arr.keys()`: iterator of indices.",
+  "code": "[...['a','b','c'].keys()];\n// [ 0, 1, 2 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/keys",
+  "excerpt": "The keys() method of Array instances returns a new array iterator object that contains the keys for each index in the array."
+ },
+ {
+  "id": "js-array-values",
+  "front": "JavaScript: iterate over the values of an array as an iterator. How?",
+  "back": "`arr.values()`: iterator of values.",
+  "code": "[...['a','b'].values()]  // [ 'a', 'b' ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/values",
+  "excerpt": "The values() method of Array instances returns a new array iterator object that iterates the value of each item in the array."
+ },
+ {
+  "id": "js-array-tospliced",
+  "front": "JavaScript: get a COPY with items removed/inserted (splice without mutation). How?",
+  "back": "`arr.toSpliced(i, k, ...items)`: new array.",
+  "code": "const a=[1,2,3,4];\na.toSpliced(1,2,9)  // [ 1, 9, 4 ]\na  // [ 1, 2, 3, 4 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSpliced",
+  "excerpt": "The toSpliced() method of Array instances is the copying version of the splice() method."
+ },
+ {
+  "id": "js-array-with",
+  "front": "JavaScript: get a COPY with one index replaced. How?",
+  "back": "`arr.with(i, v)`: new array.",
+  "code": "const a=[1,2,3];\na.with(1,9)  // [ 1, 9, 3 ]\na  // [ 1, 2, 3 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/with",
+  "excerpt": "The with() method of Array instances is the copying version of using the bracket notation to change the value of a given index."
+ },
+ {
+  "id": "js-array-array-of",
+  "front": "JavaScript: create an array from the given arguments. How?",
+  "back": "`Array.of(7)`: new array. Array(7) makes 7 empty slots; Array.of(7) makes [7].",
+  "code": "Array.of(7)  // [ 7 ]\nArray(3).length  // 3",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/of",
+  "excerpt": "The Array.of() static method creates a new Array instance from a variable number of arguments, regardless of number or type of the arguments."
+ }
+]

@@ -1,0 +1,146 @@
+[
+ {
+  "id": "js-array-indexof",
+  "front": "JavaScript: find the index of x in arr (-1 if absent). How?",
+  "back": "`arr.indexOf(x)`: first index, or -1. Uses ===, so it can't find NaN; includes() can.",
+  "code": "[1,2,3].indexOf(2)  // 1\n[1,2,3].indexOf(9)  // -1",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf",
+  "excerpt": "The indexOf() method of Array instances returns the first index at which a given element can be found in the array, or -1 if it is not present."
+ },
+ {
+  "id": "js-array-lastindexof",
+  "front": "JavaScript: find the LAST index of x in arr. How?",
+  "back": "`arr.lastIndexOf(x)`: last index, or -1.",
+  "code": "[1,2,1].lastIndexOf(1)  // 2",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf",
+  "excerpt": "The lastIndexOf() method of Array instances returns the last index at which a given element can be found in the array, or -1 if it is not present."
+ },
+ {
+  "id": "js-array-includes",
+  "front": "JavaScript: check whether arr contains x. How?",
+  "back": "`arr.includes(x)`: boolean.",
+  "code": "[1,2,3].includes(2)  // true\n[NaN].includes(NaN)  // true",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/includes",
+  "excerpt": "The includes() method of Array instances determines whether an array includes a certain value among its entries, returning true or false as appropriate."
+ },
+ {
+  "id": "js-array-find",
+  "front": "JavaScript: get the first element matching a predicate. How?",
+  "back": "`arr.find((x) => x > 2)`: the element, or undefined.",
+  "code": "[1,2,3,4].find((x)=>x>2)  // 3",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find",
+  "excerpt": "The find() method of Array instances returns the first element in the provided array that satisfies the provided testing function."
+ },
+ {
+  "id": "js-array-findindex",
+  "front": "JavaScript: get the INDEX of the first element matching a predicate. How?",
+  "back": "`arr.findIndex((x) => x > 2)`: index, or -1.",
+  "code": "[1,2,3,4].findIndex((x)=>x>2)  // 2",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex",
+  "excerpt": "The findIndex() method of Array instances returns the index of the first element in an array that satisfies the provided testing function."
+ },
+ {
+  "id": "js-array-findlast",
+  "front": "JavaScript: get the LAST element matching a predicate. How?",
+  "back": "`arr.findLast((x) => x < 3)`: the element, or undefined.",
+  "code": "[1,2,3,4].findLast((x)=>x<3)  // 2",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findLast",
+  "excerpt": "The findLast() method of Array instances iterates the array in reverse order and returns the value of the first element that satisfies the provided testing function."
+ },
+ {
+  "id": "js-array-filter",
+  "front": "JavaScript: keep only elements matching a predicate. How?",
+  "back": "`arr.filter((x) => x % 2 === 0)`: new array.",
+  "code": "[1,2,3,4].filter((x)=>x%2===0);\n// [ 2, 4 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter",
+  "excerpt": "The filter() method of Array instances creates a shallow copy of a portion of a given array, filtered down to just the elements from the given array that pass the test implemented by the provided function."
+ },
+ {
+  "id": "js-array-map",
+  "front": "JavaScript: transform every element into a new array. How?",
+  "back": "`arr.map((x, i) => x * 2)`: new array of same length. ['1','2','3'].map(parseInt) is [1,NaN,NaN] — map passes the index as the 2nd arg. Use map(Number).",
+  "code": "[1,2,3].map((x)=>x*2)  // [ 2, 4, 6 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map",
+  "excerpt": "The map() method of Array instances creates a new array populated with the results of calling a provided function on every element in the calling array."
+ },
+ {
+  "id": "js-array-reduce",
+  "front": "JavaScript: fold an array into one value (e.g. a sum). How?",
+  "back": "`arr.reduce((acc, x) => acc + x, 0)`: the final accumulator. Without an initial value an empty array throws TypeError.",
+  "code": "[1,2,3].reduce((acc,x)=>acc+x,0)  // 6",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce",
+  "excerpt": "The reduce() method of Array instances executes a user-supplied \"reducer\" callback function on each element of the array, in order, passing in the return value from the calculation on the preceding element."
+ },
+ {
+  "id": "js-array-foreach",
+  "front": "JavaScript: run a side effect for every element. How?",
+  "back": "`arr.forEach((x, i) => { ... })`: undefined (not chainable). Can't break/return early. Use for...of when you need that.",
+  "code": "const out=[];\n[1,2,3].forEach((x)=>out.push(x*2));\nout  // [ 2, 4, 6 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach",
+  "excerpt": "The forEach() method of Array instances executes a provided function once for each array element."
+ },
+ {
+  "id": "js-array-some",
+  "front": "JavaScript: check whether ANY element matches. How?",
+  "back": "`arr.some((x) => x > 2)`: boolean (short-circuits).",
+  "code": "[1,2,3].some((x)=>x>2)  // true\n[].some((x)=>x>2)  // false",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/some",
+  "excerpt": "The some() method of Array instances returns true if it finds an element in the array that satisfies the provided testing function."
+ },
+ {
+  "id": "js-array-every",
+  "front": "JavaScript: check whether ALL elements match. How?",
+  "back": "`arr.every((x) => x > 0)`: boolean (short-circuits). Empty array → true.",
+  "code": "[1,2,3].every((x)=>x>0)  // true\n[].every((x)=>x>0)  // true",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every",
+  "excerpt": "The every() method of Array instances returns false if it finds an element in the array that does not satisfy the provided testing function."
+ },
+ {
+  "id": "js-array-flatmap",
+  "front": "JavaScript: map each element to several and flatten one level. How?",
+  "back": "`arr.flatMap((x) => [x, x * 2])`: new array.",
+  "code": "[1,2].flatMap((x)=>[x,x*2]);\n// [ 1, 2, 2, 4 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap",
+  "excerpt": "The flatMap() method of Array instances returns a new array formed by applying a given callback function to each element of the array, and then flattening the result by one level."
+ },
+ {
+  "id": "js-array-array-isarray",
+  "front": "JavaScript: check whether a value is an array. How?",
+  "back": "`Array.isArray(x)`: boolean. typeof [] is 'object', so typeof can't tell.",
+  "code": "Array.isArray([])  // true\nArray.isArray('a')  // false",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray",
+  "excerpt": "The Array.isArray() static method determines whether the passed value is an Array ."
+ },
+ {
+  "id": "js-array-at",
+  "front": "JavaScript: get the LAST element (or the nth from the end). How?",
+  "back": "`arr.at(-1)`: element, or undefined. arr[-1] is undefined — only at() takes negatives.",
+  "code": "[1,2,3].at(-1)  // 3\n[1,2,3].at(0)  // 1",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at",
+  "excerpt": "The at() method of Array instances takes an integer value and returns the item at that index, allowing for positive and negative integers."
+ },
+ {
+  "id": "js-array-entries",
+  "front": "JavaScript: loop with both index and value. How?",
+  "back": "`for (const [i, x] of arr.entries()) { ... }`: iterator of [index, value] pairs.",
+  "code": "[...['a','b'].entries()];\n// [ [ 0, 'a' ], [ 1, 'b' ] ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/entries",
+  "excerpt": "The entries() method of Array instances returns a new array iterator object that contains the key/value pairs for each index in the array."
+ },
+ {
+  "id": "js-array-tosorted",
+  "front": "JavaScript: get a sorted COPY (don't touch the original). How?",
+  "back": "`arr.toSorted((a, b) => a - b)`: new sorted array. ES2023; same lexicographic default as sort().",
+  "code": "const a=[3,1,2];\na.toSorted((x,y)=>x-y)  // [ 1, 2, 3 ]\na  // [ 3, 1, 2 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted",
+  "excerpt": "The toSorted() method of Array instances is the copying version of the sort() method."
+ },
+ {
+  "id": "js-array-toreversed",
+  "front": "JavaScript: get a reversed COPY (don't touch the original). How?",
+  "back": "`arr.toReversed()`: new reversed array.",
+  "code": "const a=[1,2,3];\na.toReversed()  // [ 3, 2, 1 ]\na  // [ 1, 2, 3 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toReversed",
+  "excerpt": "The toReversed() method of Array instances is the copying counterpart of the reverse() method."
+ }
+]

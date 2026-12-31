@@ -1,0 +1,122 @@
+[
+ {
+  "id": "js-array-push",
+  "front": "JavaScript: append x to the END of arr. How?",
+  "back": "`arr.push(x)`: the NEW LENGTH (not the array). Changes it in place.",
+  "code": "const a=[1,2];\nconst r=a.push(3);\nr  // 3\na  // [ 1, 2, 3 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push",
+  "excerpt": "The push() method of Array instances adds the specified elements to the end of an array and returns the new length of the array."
+ },
+ {
+  "id": "js-array-pop",
+  "front": "JavaScript: remove and get the LAST element of arr. How?",
+  "back": "`arr.pop()`: the removed element (undefined if empty). Changes it in place.",
+  "code": "const a=[1,2,3];\nconst r=a.pop();\nr  // 3\na  // [ 1, 2 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop",
+  "excerpt": "The pop() method of Array instances removes the last element from an array and returns that element."
+ },
+ {
+  "id": "js-array-unshift",
+  "front": "JavaScript: add x to the START of arr. How?",
+  "back": "`arr.unshift(x)`: the NEW LENGTH. Changes it in place. O(n): every element shifts. Don't use in hot loops.",
+  "code": "const a=[2,3];\nconst r=a.unshift(1);\nr  // 3\na  // [ 1, 2, 3 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/unshift",
+  "excerpt": "The unshift() method of Array instances adds the specified elements to the beginning of an array and returns the new length of the array."
+ },
+ {
+  "id": "js-array-shift",
+  "front": "JavaScript: remove and get the FIRST element of arr. How?",
+  "back": "`arr.shift()`: the removed element (undefined if empty). Changes it in place. O(n). A BFS queue via shift() is fine on LeetCode sizes, but use an index pointer for big inputs.",
+  "code": "const a=[1,2,3];\nconst r=a.shift();\nr  // 1\na  // [ 2, 3 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift",
+  "excerpt": "The shift() method of Array instances removes the first element from an array and returns that removed element."
+ },
+ {
+  "id": "js-array-splice",
+  "front": "JavaScript: at index i, remove k elements and insert items, in place. How?",
+  "back": "`arr.splice(i, k, ...items)` returns an array of the removed items. The second argument is a count, not an end index.",
+  "code": "const a=[1,2,3,4];\nconst r=a.splice(1,2,9);\nr  // [ 2, 3 ]\na  // [ 1, 9, 4 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice",
+  "excerpt": "The splice() method of Array instances changes the contents of an array by removing or replacing existing elements and/or adding new elements in place ."
+ },
+ {
+  "id": "js-array-slice",
+  "front": "JavaScript: copy arr[i..j) into a new array. How?",
+  "back": "`arr.slice(i, j)`: new array (shallow copy); end is exclusive.",
+  "code": "[1,2,3,4].slice(1,3)  // [ 2, 3 ]\n[1,2,3,4].slice(-2)  // [ 3, 4 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice",
+  "excerpt": "The slice() method of Array instances returns a shallow copy of a portion of an array into a new array object selected from start to end ( end not included)"
+ },
+ {
+  "id": "js-array-concat",
+  "front": "JavaScript: join arrays into a new array. How?",
+  "back": "`a.concat(b, c)`: new array. [...a, ...b] does the same.",
+  "code": "[1].concat([2],[3,4])  // [ 1, 2, 3, 4 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/concat",
+  "excerpt": "The concat() method of Array instances is used to merge two or more arrays."
+ },
+ {
+  "id": "js-array-sort",
+  "front": "JavaScript: sort numbers ascending (in place). How?",
+  "back": "`arr.sort((a, b) => a - b)`: the SAME array (sorted). Changes it in place. Default sort is LEXICOGRAPHIC: [10,9,1].sort() → [1,10,9].",
+  "code": "const a=[10,9,1];\nconst d=[...a].sort();\na.sort((x,y)=>x-y);\nd  // [ 1, 10, 9 ]\na  // [ 1, 9, 10 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+  "excerpt": "The sort() method of Array instances sorts the elements of an array in place and returns the reference to the same array, now sorted."
+ },
+ {
+  "id": "js-array-reverse",
+  "front": "JavaScript: reverse an array in place. How?",
+  "back": "`arr.reverse()`: the SAME array (reversed). Changes it in place. Need a copy? toReversed() or [...arr].reverse().",
+  "code": "const a=[1,2,3];\nconst r=a.reverse();\nr  // [ 3, 2, 1 ]\na  // [ 3, 2, 1 ]\nr===a  // true",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reverse",
+  "excerpt": "The reverse() method of Array instances reverses an array in place and returns the reference to the same array, the first array element now becoming the last, and the last array element becoming the first."
+ },
+ {
+  "id": "js-array-join",
+  "front": "JavaScript: join array elements into a string. How?",
+  "back": "`arr.join(sep)`: string. Default separator is a comma, not empty. Use join('') to concatenate.",
+  "code": "[1,2,3].join('-')  // '1-2-3'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join",
+  "excerpt": "The join() method of Array instances returns a new string that is the concatenation of all elements in this array, separated by commas or a specified separator string."
+ },
+ {
+  "id": "js-array-flat",
+  "front": "JavaScript: flatten nested arrays (any depth). How?",
+  "back": "`arr.flat(Infinity)`: new array; default depth is 1.",
+  "code": "[1,[2,[3]]].flat(Infinity);\n// [ 1, 2, 3 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat",
+  "excerpt": "The flat() method of Array instances creates a new array with all sub-array elements concatenated into it recursively up to the specified depth."
+ },
+ {
+  "id": "js-array-fill",
+  "front": "JavaScript: create an array of n zeros. How?",
+  "back": "`new Array(n).fill(0)`: the SAME array (filled). Changes it in place. fill([]) / fill({}) shares ONE reference across all slots. Use Array.from for a 2D grid.",
+  "code": "new Array(3).fill(0)  // [ 0, 0, 0 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill",
+  "excerpt": "The fill() method of Array instances changes all elements within a range of indices in an array to a static value."
+ },
+ {
+  "id": "js-array-array-from",
+  "front": "JavaScript: create an array of length n from a function of the index. How?",
+  "back": "`Array.from({ length: n }, (_, i) => i * i)`: new array. Also converts a Set/Map/string: Array.from(set).",
+  "code": "Array.from({length:3},(_,i)=>i*i);\n// [ 0, 1, 4 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from",
+  "excerpt": "The Array.from() static method creates a new, shallow-copied Array instance from an iterable or array-like object."
+ },
+ {
+  "id": "js-array-array-from-2d-grid",
+  "front": "JavaScript: an m×n grid of zeros with independent rows. How?",
+  "back": "Give `Array.from({ length: m }, row)` a function that makes a new row each time. `fill` with one row would put that same row everywhere.",
+  "code": "const row = () => Array(3).fill(0);\nconst g = Array.from({length: 2}, row);\ng[0][0] = 1;\ng  // [ [ 1, 0, 0 ], [ 0, 0, 0 ] ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from",
+  "excerpt": "The Array.from() static method creates a new, shallow-copied Array instance from an iterable or array-like object."
+ },
+ {
+  "id": "js-array-length",
+  "front": "JavaScript: empty an array in place. How?",
+  "back": "`arr.length = 0`: (assignment) — array is truncated. Changes it in place. Aliases see the change; arr = [] only rebinds the variable.",
+  "code": "const a=[1,2,3];\na.length=0;\na  // []",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/length",
+  "excerpt": "The length data property of an Array instance represents the number of slots in that array."
+ }
+]

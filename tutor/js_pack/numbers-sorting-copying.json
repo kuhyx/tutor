@@ -1,0 +1,130 @@
+[
+ {
+  "id": "js-extras-math-max-math-min",
+  "front": "JavaScript: max / min of an array. How?",
+  "back": "`Math.max(...arr)`: number; Math.max() is -Infinity, Math.min() is Infinity. Spread of ~100k+ items overflows the stack; use a loop or reduce.",
+  "code": "Math.max(...[1,5,3])  // 5\nMath.min(...[1,5,3])  // 1",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/max",
+  "excerpt": "The Math.max() static method returns the largest of the numbers given as input parameters, or - Infinity if there are no parameters."
+ },
+ {
+  "id": "js-extras-infinity-sentinel",
+  "front": "JavaScript: initialize a running min / max. How?",
+  "back": "Start at `Infinity` for a min and at `-Infinity` for a max: any number replaces it.",
+  "code": "let best = Infinity;\nfor (const x of [4, 2, 8]) {\n  best = Math.min(best, x);\n}\nbest  // 2",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Infinity",
+  "excerpt": "The Infinity global property is a numeric value representing infinity."
+ },
+ {
+  "id": "js-extras-math-floor-trunc",
+  "front": "JavaScript: integer division (and negatives). How?",
+  "back": "`Math.floor(a / b)`: number. Floor and trunc differ for negatives. Math.round(-2.5) is -2 (ties go toward +∞).",
+  "code": "Math.floor(-7/2)  // -4\nMath.trunc(-7/2)  // -3\nMath.floor(7/2)  // 3",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor",
+  "excerpt": "The Math.floor() static method always rounds down and returns the largest integer less than or equal to a given number."
+ },
+ {
+  "id": "js-extras-math-ceil-round-abs-sqrt-pow",
+  "front": "JavaScript: ceil, round, absolute value, square root, power. How?",
+  "back": "`Math.ceil(x); Math.round(x); Math.abs(x); Math.sqrt(x); x ** n`: number.",
+  "code": "Math.ceil(2.1)  // 3\nMath.round(2.5)  // 3\nMath.abs(-3)  // 3\nMath.sqrt(16)  // 4\n2**10  // 1024",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/ceil",
+  "excerpt": "The Math.ceil() static method always rounds up and returns the smallest integer greater than or equal to a given number."
+ },
+ {
+  "id": "js-extras-parseint-number",
+  "front": "JavaScript: convert a string to a number. How?",
+  "back": "`parseInt(s, 10)`: number (NaN on failure). parseInt is lenient (stops at the first bad char); Number is strict. Always pass the radix.",
+  "code": "parseInt('42px',10)  // 42\nString(Number('42px'))  // 'NaN'",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt",
+  "excerpt": "The parseInt() function parses a string argument and returns an integer of the specified radix (the base in mathematical numeral systems)."
+ },
+ {
+  "id": "js-extras-tostring-radix-parseint-s-radix",
+  "front": "JavaScript: convert between decimal and binary (or another base). How?",
+  "back": "`n.toString(2); parseInt(s, 2)`: string / number.",
+  "code": "(5).toString(2)  // '101'\nparseInt('101',2)  // 5",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toString",
+  "excerpt": "The toString() method of Number values returns a string representing this number value."
+ },
+ {
+  "id": "js-extras-bit-operations",
+  "front": "JavaScript: shift, mask, XOR, and shift-left bit tricks. How?",
+  "back": "`n >> 1; n & 1; a ^ b; 1 << k`: 32-bit signed integer. Bitwise ops work on 32-bit signed ints: above 2^31 use BigInt. >>> 0 gives unsigned.",
+  "code": "7>>1  // 3\n7&1  // 1\n5^3  // 6\n1<<3  // 8",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_AND",
+  "excerpt": "The bitwise AND ( & ) operator returns a number or BigInt whose binary representation has a 1 in each bit position for which the corresponding bits of both operands are 1 ."
+ },
+ {
+  "id": "js-extras-sort-numbers-asc-desc",
+  "front": "JavaScript: sort numbers ascending and descending. How?",
+  "back": "`arr.sort((a, b) => a - b)`: the SAME array, sorted in place. The comparator returns a number, not a boolean: (a, b) => a > b misbehaves.",
+  "code": "const a=[3,1,2];\n[...a].sort((x,y)=>x-y)  // [ 1, 2, 3 ]\n[...a].sort((x,y)=>y-x)  // [ 3, 2, 1 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+  "excerpt": "The sort() method of Array instances sorts the elements of an array in place and returns the reference to the same array, now sorted."
+ },
+ {
+  "id": "js-extras-sort-by-two-keys",
+  "front": "JavaScript: sort pairs by the first value, then by the second. How?",
+  "back": "`arr.sort((a, b) => a[0] - b[0] || a[1] - b[1])`, in place. 0 is falsy, so `||` moves on to the next key only on ties.",
+  "code": "const a = [[2, 1], [1, 5], [1, 2]];\na.sort((p, q) =>\n  p[0] - q[0] || p[1] - q[1]);\na  // [ [ 1, 2 ], [ 1, 5 ], [ 2, 1 ] ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+  "excerpt": "The sort() method of Array instances sorts the elements of an array in place and returns the reference to the same array, now sorted."
+ },
+ {
+  "id": "js-extras-sort-strings-by-length",
+  "front": "JavaScript: sort strings by length. How?",
+  "back": "`arr.sort((a, b) => a.length - b.length)`: the SAME array, sorted in place.",
+  "code": "const a = ['ccc', 'a', 'bb'];\na.sort((x, y) => x.length - y.length);\na  // [ 'a', 'bb', 'ccc' ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
+  "excerpt": "The sort() method of Array instances sorts the elements of an array in place and returns the reference to the same array, now sorted."
+ },
+ {
+  "id": "js-extras-swap-with-destructuring",
+  "front": "JavaScript: swap two variables (or array slots) without a temp. How?",
+  "back": "`[a, b] = [b, a]`. The previous line must end with a semicolon or ASI joins them.",
+  "code": "let a=1,b=2;\n[a,b]=[b,a];\na  // 2\nb  // 1",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring",
+  "excerpt": "The destructuring syntax is a JavaScript syntax that makes it possible to unpack values from arrays, or properties from objects, into distinct variables."
+ },
+ {
+  "id": "js-extras-array-destructuring-rest",
+  "front": "JavaScript: split off the first element and keep the rest. How?",
+  "back": "`const [first, ...rest] = arr`.",
+  "code": "const [first,...rest]=[1,2,3];\nfirst  // 1\nrest  // [ 2, 3 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring",
+  "excerpt": "The destructuring syntax is a JavaScript syntax that makes it possible to unpack values from arrays, or properties from objects, into distinct variables."
+ },
+ {
+  "id": "js-extras-spread-copy",
+  "front": "JavaScript: copy an array / append without mutating. How?",
+  "back": "`const b = [...a, x]`: new array (SHALLOW copy). Nested arrays are still shared. For 2D grids: grid.map((r) => [...r]).",
+  "code": "const a=[1,2];\nconst b=[...a,3];\nb  // [ 1, 2, 3 ]\na  // [ 1, 2 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax",
+  "excerpt": "The spread ( ... ) syntax allows an iterable, such as an array or string, to be expanded in places where zero or more arguments (for function calls) or elements (for array literals) are expected."
+ },
+ {
+  "id": "js-extras-object-destructuring-rest",
+  "front": "JavaScript: pull one field out of an object and keep the rest. How?",
+  "back": "`const { a, ...rest } = obj`.",
+  "code": "const {a,...r}={a:1,b:2,c:3};\na  // 1\nr  // { b: 2, c: 3 }",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring",
+  "excerpt": "The destructuring syntax is a JavaScript syntax that makes it possible to unpack values from arrays, or properties from objects, into distinct variables."
+ },
+ {
+  "id": "js-extras-structuredclone",
+  "front": "JavaScript: deep-copy a nested array/object. How?",
+  "back": "`structuredClone(x)`: deep copy. Throws on functions. JSON.parse(JSON.stringify(x)) loses undefined/Map/Set.",
+  "code": "const a=[[1]];\nconst b=structuredClone(a);\nb[0][0]=9;\na  // [ [ 1 ] ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone",
+  "excerpt": "The structuredClone() method of the Window interface creates a deep clone of a value using the structured clone algorithm ."
+ },
+ {
+  "id": "js-extras-nullish-vs-or",
+  "front": "JavaScript: default a value only when null/undefined (not for 0). How?",
+  "back": "`x ?? fallback`: x unless it is null/undefined. || also replaces 0, '' and false; ?? only replaces null and undefined.",
+  "code": "0||5  // 5\n0??5  // 0",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing",
+  "excerpt": "The nullish coalescing ( ?? ) operator is a logical operator that returns its right-hand side operand when its left-hand side operand is null or undefined , and otherwise returns its left-hand side operand."
+ }
+]

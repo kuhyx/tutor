@@ -1,0 +1,74 @@
+[
+ {
+  "id": "js-extras-map-get-set-has",
+  "front": "JavaScript: store and read key/value pairs in a Map. How?",
+  "back": "`m.set(k, v)`, `m.get(k)`, `m.has(k)`, `m.size`. `set` returns the Map, `get` gives undefined for a missing key, and `size` is a property.",
+  "code": "const m=new Map();\nm.set('a',1);\nm.get('a')  // 1\nm.get('b')  // undefined\nm.has('a')  // true\nm.size  // 1",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
+  "excerpt": "The Map object holds key-value pairs and remembers the original insertion order of the keys."
+ },
+ {
+  "id": "js-extras-map-delete",
+  "front": "JavaScript: delete a key from a Map. How?",
+  "back": "`m.delete(k)`: true if the key existed, else false. Changes it in place.",
+  "code": "const m=new Map([['a',1]]);\nm.delete('a')  // true\nm.delete('a')  // false\nm.size  // 0",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/delete",
+  "excerpt": "The delete() method of Map instances removes the entry specified by the key from this Map ."
+ },
+ {
+  "id": "js-extras-map-counter",
+  "front": "JavaScript: count frequencies with a Map. How?",
+  "back": "`m.set(c, (m.get(c) ?? 0) + 1)`. Changes it in place.",
+  "code": "const m = new Map();\nfor (const c of 'aab') {\n  m.set(c, (m.get(c) ?? 0) + 1);\n}\nm.get('a')  // 2\nm.get('b')  // 1",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/get",
+  "excerpt": "The get() method of Map instances returns the value corresponding to the key in this Map , or undefined if there is none."
+ },
+ {
+  "id": "js-extras-map-iterate",
+  "front": "JavaScript: loop over a Map's key/value pairs. How?",
+  "back": "`for (const [k, v] of m) { ... }`: iterates [key, value] pairs in insertion order.",
+  "code": "const m = new Map([['a', 1], ['b', 2]]);\nconst out = [];\nfor (const [k, v] of m) out.push(k + v);\nout  // [ 'a1', 'b2' ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/entries",
+  "excerpt": "The entries() method of Map instances returns a new map iterator object that contains the [key, value] pairs for each element in this map in insertion order."
+ },
+ {
+  "id": "js-extras-set-basics",
+  "front": "JavaScript: track unique values in a Set. How?",
+  "back": "`const s = new Set(arr); s.add(x); s.has(x); s.delete(x); s.size`: add() returns the Set; has()/delete() return boolean. Changes it in place.",
+  "code": "const s=new Set([1,2,2,3]);\ns.add(4);\ns.size  // 4\ns.has(2)  // true\ns.delete(9)  // false",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set",
+  "excerpt": "The Set object lets you store unique values of any type, whether primitive values or object references."
+ },
+ {
+  "id": "js-extras-set-dedupe",
+  "front": "JavaScript: remove duplicates from an array. How?",
+  "back": "`[...new Set(arr)]`: new array, first-seen order.",
+  "code": "[...new Set([3,1,3,2,1])];\n// [ 3, 1, 2 ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set",
+  "excerpt": "The Set object lets you store unique values of any type, whether primitive values or object references."
+ },
+ {
+  "id": "js-extras-object-entries",
+  "front": "JavaScript: get [key, value] pairs of an object. How?",
+  "back": "`Object.entries(obj)`: array of [key, value]. Integer-like keys come first in ascending order, regardless of insertion.",
+  "code": "Object.entries({a:1,b:2});\n// [ [ 'a', 1 ], [ 'b', 2 ] ]",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries",
+  "excerpt": "The Object.entries() static method returns an array of a given object's own enumerable string-keyed property key-value pairs."
+ },
+ {
+  "id": "js-extras-object-fromentries",
+  "front": "JavaScript: build an object from [key, value] pairs. How?",
+  "back": "`Object.fromEntries(pairs)`: new object. Works with a Map too: Object.fromEntries(map).",
+  "code": "Object.fromEntries([['a',1],['b',2]]);\n// { a: 1, b: 2 }",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries",
+  "excerpt": "The Object.fromEntries() static method transforms a list of key-value pairs into an object."
+ },
+ {
+  "id": "js-extras-object-counter",
+  "front": "JavaScript: count frequencies with a plain object. How?",
+  "back": "`o[c] = (o[c] || 0) + 1`. Changes it in place. Keys become strings; prefer Map when keys are numbers or you need .size.",
+  "code": "const o={};\nfor (const c of 'aab') o[c]=(o[c]||0)+1;\no  // { a: 2, b: 1 }",
+  "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing",
+  "excerpt": "The nullish coalescing ( ?? ) operator is a logical operator that returns its right-hand side operand when its left-hand side operand is null or undefined , and otherwise returns its left-hand side operand."
+ }
+]
