@@ -105,7 +105,7 @@ void main() {
     await open(t);
     await tapKey(t, 'interview-toggle');
     await tapKey(t, 'interview-no-trip');
-    expect(t.widget<Switch>(key('interview-no-trip')).value, isTrue);
+    expect(t.widget<Checkbox>(key('interview-no-trip')).value, isTrue);
 
     prompts.range = (
       start: DateTime(2026, 11, 14),
@@ -114,7 +114,7 @@ void main() {
     await tapKey(t, 'interview-trip-add');
     expect(key('interview-trip:2026-11-14'), findsOneWidget);
     expect(
-      t.widget<Switch>(key('interview-no-trip')).value,
+      t.widget<Checkbox>(key('interview-no-trip')).value,
       isFalse,
       reason: 'adding a trip clears no-trip',
     );

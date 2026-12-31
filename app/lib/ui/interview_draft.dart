@@ -110,10 +110,10 @@ List<Widget> interviewFields(
         const Spacer(),
         Semantics(
           label: a11y('interview-toggle'),
-          child: Switch(
+          child: Checkbox(
             key: const ValueKey('interview-toggle'),
             value: draft.on,
-            onChanged: (v) => draft.toggle(value: v),
+            onChanged: (v) => draft.toggle(value: v!),
           ),
         ),
       ],
@@ -187,10 +187,10 @@ List<Widget> interviewFields(
           Icon(Icons.no_luggage, color: scheme.onSurfaceVariant),
           Semantics(
             label: a11y('interview-no-trip'),
-            child: Switch(
+            child: Checkbox(
               key: const ValueKey('interview-no-trip'),
               value: draft.noTrip,
-              onChanged: (v) => draft.setNoTrip(value: v),
+              onChanged: (v) => draft.setNoTrip(value: v!),
             ),
           ),
         ],
