@@ -265,76 +265,87 @@ class _MockTestScreenState extends State<MockTestScreen> {
     final editor = task.section.typed ? _editor(task) : null;
     final typing =
         isCompact(context) && MediaQuery.viewInsetsOf(context).bottom > 0;
-    return Scaffold(
-      appBar: AppBar(
-        title: _title,
-        actions: [
-          if (!resting && _s.block < _s.paper.blocks.length - 1)
-            IconButton(
-              key: const ValueKey('end-block'),
-              onPressed: _endBlock,
-              icon: const Icon(Icons.skip_next, semanticLabel: 'End section'),
-            ),
-          IconButton(
-            key: const ValueKey('finish'),
-            onPressed: _confirm,
-            icon: const Icon(Icons.flag_outlined, semanticLabel: 'Finish'),
-          ),
-        ],
-      ),
+    return AppPage(
+      name: 'Mock test',
       body: SafeArea(
-        child: resting
-            ? _rest()
-            : Column(
-                children: [
-                  // Phone, typing: the task and its keys get the room; the
-                  // task chips and notes return with the keyboard down.
-                  if (!typing) MockNavBar(_s),
-                  if (_notes && !typing && _s.paper.notes.isNotEmpty)
-                    ListTile(
-                      // The server's fixed paper notes: spoken only.
-                      title: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: CueChip(
-                          kind: CueKind.blocked,
-                          icon: Icons.info_outline,
-                          semanticLabel: _s.paper.notes.join(' '),
-                        ),
-                      ),
-                      trailing: IconButton(
-                        key: const ValueKey('notes-close'),
-                        onPressed: () => setState(() => _notes = false),
-                        icon: const Icon(Icons.close, semanticLabel: 'Dismiss'),
-                      ),
-                    ),
-                  if (_unsent)
-                    const Icon(Icons.cloud_off, key: ValueKey('unsent')),
-                  RequestStatusLine(_finish),
-                  Expanded(
-                    child: mockTaskBody(
-                      session: _s,
-                      task: task,
-                      editor: editor,
-                      out: _outs[task.id],
-                      runLine: RequestStatusLine(_run),
-                      onRun: editor == null
-                          ? null
-                          : () {
-                              _runTask = task.id;
-                              unawaited(
-                                _run.run(
-                                  mockRun(
-                                    _s.paper.mockId,
-                                    task.id,
-                                    editor.text,
-                                  ),
-                                ),
-                              );
-                            },
+        // The clock and the test's two ends share the task chips' row. No
+        // button floats here: the editor's own stand at the bottom.
+        child: Column(
+          children: [
+            Row(
+              children: [
+                const SizedBox(width: AppSpacing.md),
+                _title,
+                // Phone, typing: the task and its keys get the room; the
+                // task chips and notes return with the keyboard down.
+                Expanded(
+                  child: resting || typing
+                      ? const SizedBox.shrink()
+                      : MockNavBar(_s),
+                ),
+                if (!resting && _s.block < _s.paper.blocks.length - 1)
+                  IconButton(
+                    key: const ValueKey('end-block'),
+                    onPressed: _endBlock,
+                    icon: const Icon(
+                      Icons.skip_next,
+                      semanticLabel: 'End section',
                     ),
                   ),
-                ],
+                IconButton(
+                  key: const ValueKey('finish'),
+                  onPressed: _confirm,
+                  icon: const Icon(
+                    Icons.flag_outlined,
+                    semanticLabel: 'Finish',
+                  ),
+                ),
+              ],
+            ),
+            if (resting)
+              Expanded(child: _rest())
+            else ...[
+              if (_notes && !typing && _s.paper.notes.isNotEmpty)
+                ListTile(
+                  // The server's fixed paper notes: spoken only.
+                  title: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: CueChip(
+                      kind: CueKind.blocked,
+                      icon: Icons.info_outline,
+                      semanticLabel: _s.paper.notes.join(' '),
+                    ),
+                  ),
+                  trailing: IconButton(
+                    key: const ValueKey('notes-close'),
+                    onPressed: () => setState(() => _notes = false),
+                    icon: const Icon(Icons.close, semanticLabel: 'Dismiss'),
+                  ),
+                ),
+              if (_unsent) const Icon(Icons.cloud_off, key: ValueKey('unsent')),
+              RequestStatusLine(_finish),
+              Expanded(
+                child: mockTaskBody(
+                  session: _s,
+                  task: task,
+                  editor: editor,
+                  out: _outs[task.id],
+                  runLine: RequestStatusLine(_run),
+                  onRun: editor == null
+                      ? null
+                      : () {
+                          _runTask = task.id;
+                          unawaited(
+                            _run.run(
+                              mockRun(_s.paper.mockId, task.id, editor.text),
+                            ),
+                          );
+                        },
+                ),
               ),
+            ],
+          ],
+        ),
       ),
     );
   }

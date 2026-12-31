@@ -1,26 +1,23 @@
 /// The Session screen's card actions (Switch card, Mark card done, Stop
 /// here, Edit cards, History, Report a problem) and, on a wide desktop
-/// window, the top bar that holds them with the title and the day's stats,
-/// the narrow card pane beside the chat and the Known dialog (kuhy,
+/// window, the card pane beside the chat that holds them with the title and
+/// the day's stats, and the Known dialog (kuhy,
 /// 2026-11-22). Glyphs only; the old wording is the spoken label.
 library;
 
 import 'package:design_system/design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/session.dart';
 import 'package:tutor/site_app.dart';
+import 'package:tutor/ui/common.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/count_badge.dart';
+import 'package:tutor/widgets/cue_chip.dart';
 import 'package:tutor/widgets/spoken_label.dart';
-
-/// From this window width the stats share the title's line.
-const kBarOneLine = 1400.0;
 
 /// The wide desktop card pane's width.
 const kCardPaneWidth = 300.0;
-
-/// The height of the line under the bar that holds a phone's LeetCode stats.
-const double kBarRowHeight = AppSpacing.xl + AppSpacing.sm;
 
 /// What the card action glyphs do; a null callback greys its glyph.
 class CardActions {
@@ -70,7 +67,7 @@ class CardActions {
     );
   }
 
-  /// The glyphs, in the bar's (and the sheet's) order.
+  /// The glyphs, in the pane's (and the sheet's) order.
   List<Widget> glyphs() => [
     GlyphButton(
       icon: Icons.swap_horiz,
@@ -114,21 +111,13 @@ class CardActions {
   ];
 }
 
-/// The bar's title: the subject's name, then the day's [stats] on the same
-/// line, or under it when [twoLines]. The name shortens first.
-class BarTitle extends StatelessWidget {
+/// What the session is on: the subject's name, or a lesson's unit.
+class SessionTitle extends StatelessWidget {
   /// Creates the title.
-  const new({
-    required this.title,
-    required this.stats,
-    required this.twoLines,
-    this.lead,
-    this.spoken,
-    super.key,
-  });
+  const new(this.title, {this.lead, this.spoken, super.key});
 
-  /// The subject's name (content), or a lesson's unit; null before it loads.
-  final String? title;
+  /// The subject's name (content), or a lesson's unit.
+  final String title;
 
   /// A glyph before the [title] (the pencil of a LeetCode unit).
   final IconData? lead;
@@ -136,62 +125,63 @@ class BarTitle extends StatelessWidget {
   /// What a screen reader says for the [lead] and [title] together.
   final String? spoken;
 
-  /// The stats and marks; null before the session loads.
-  final Widget? stats;
-
-  /// The stats sit on a second line.
-  final bool twoLines;
-
   @override
   Widget build(BuildContext context) {
-    final text = title == null
-        ? const SizedBox.shrink()
-        : ContentText(title!, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final text = ContentText(
+      title,
+      style: Theme.of(context).textTheme.titleMedium,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
     final glyph = lead;
-    final say = spoken;
-    final name = glyph == null
-        ? text
-        : SpokenLabel(
-            semanticLabel: say ?? title ?? '',
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(glyph),
-                const SizedBox(width: AppSpacing.sm),
-                Flexible(child: text),
-              ],
-            ),
-          );
-    final s = stats;
-    if (s == null) return name;
-    return twoLines
-        ? Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [name, s],
-          )
-        : Row(
-            children: [
-              Flexible(child: name),
-              const SizedBox(width: AppSpacing.lg),
-              s,
-            ],
-          );
+    if (glyph == null) return text;
+    return SpokenLabel(
+      semanticLabel: spoken ?? title,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(glyph),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(child: text),
+        ],
+      ),
+    );
   }
 }
 
-/// The wide desktop pane: only the target card's front.
+/// The wide desktop pane: the title, the day's [stats], the card actions
+/// with Known and the session id, and the target card's front.
 class SessionCardPane extends StatelessWidget {
   /// Creates the pane for [meta] (null before it arrives).
-  const new({required this.meta, super.key});
+  const new({
+    required this.meta,
+    required this.title,
+    required this.stats,
+    required this.actions,
+    super.key,
+  });
 
   /// Session meta.
   final SessionMeta? meta;
 
+  /// The session's title, when known.
+  final Widget? title;
+
+  /// The stats and marks; null before the session loads.
+  final Widget? stats;
+
+  /// The action glyphs.
+  final List<Widget> actions;
+
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.md),
+    padding: const EdgeInsets.all(AppSpacing.md) + pageRoom(context),
     children: [
+      ?title,
+      if (stats != null) ...[const SizedBox(height: AppSpacing.sm), stats!],
+      const SizedBox(height: AppSpacing.sm),
+      Wrap(children: actions),
+      const SizedBox(height: AppSpacing.md),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -207,7 +197,30 @@ class SessionCardPane extends StatelessWidget {
   );
 }
 
-/// The bar's Known glyph: opens [showKnown] for [mastered].
+/// Copies the session id [sid].
+Widget copySidButton(String sid) => Builder(
+  builder: (context) => GlyphButton(
+    icon: Icons.copy_outlined,
+    semanticLabel: 'Copy session id',
+    onPressed: () => _copy(context, sid),
+  ),
+);
+
+Future<void> _copy(BuildContext context, String sid) async {
+  await Clipboard.setData(ClipboardData(text: sid));
+  // Copied: a check glyph, never a sentence.
+  if (!context.mounted) return;
+  showMark(
+    context,
+    const CueChip(
+      kind: CueKind.ok,
+      semanticLabel: 'Session id copied',
+      bare: true,
+    ),
+  );
+}
+
+/// The Known glyph: opens [showKnown] for [mastered].
 Widget knownGlyph(List<String> mastered) => Builder(
   builder: (context) => GlyphButton(
     icon: Icons.checklist,

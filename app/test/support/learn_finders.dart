@@ -2,6 +2,7 @@
 /// control, by the spoken label it carries (the old wording).
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/log_event.dart';
@@ -16,7 +17,10 @@ import 'package:tutor/widgets/spoken_label.dart';
 
 /// The control or mark spoken exactly [label] (taps hit its centre).
 Finder spoken(String label) => find.byWidgetPredicate(
-  (w) => w is SpokenLabel && w.semanticLabel == label,
+  (w) =>
+      w is SpokenLabel && w.semanticLabel == label ||
+      // A page's name is only spoken: it draws no title.
+      w is AppPage && w.name == label,
   description: 'spoken "$label"',
 );
 

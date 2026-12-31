@@ -153,8 +153,9 @@ class _FocusScreenState extends State<FocusScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.focus)),
+    return AppPage(
+      name: l.focus,
+
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -164,7 +165,10 @@ class _FocusScreenState extends State<FocusScreen> {
               padding: const EdgeInsets.all(AppSpacing.md),
               child: ListenableBuilder(
                 listenable: _timer,
-                builder: (context, _) => _body(context, l),
+                builder: (context, _) => Padding(
+                  padding: pageRoom(context),
+                  child: _body(context, l),
+                ),
               ),
             ),
           ),

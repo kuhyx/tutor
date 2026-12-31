@@ -54,7 +54,8 @@ void main() {
 
   fitTest('Coach chat, statement and pin, keyboard', (t, scale) async {
     await chatWithPin(t, rig, scale);
-    await typing(t, scale, fitKeyboard);
+    // The page has no bar, so it takes that much more keyboard to fold.
+    await typing(t, scale, fitKeyboard + kToolbarHeight);
     // No room for the statement's body: its title stays, folded; a tap
     // keeps it open for when there is room again.
     expectReachable(t, _key('statement-header'), state: 'keyboard');
@@ -68,7 +69,7 @@ void main() {
 
   fitTest('Coach chat, statement and pin, tall keyboard', (t, scale) async {
     await chatWithPin(t, rig, scale);
-    await typing(t, scale, 430);
+    await typing(t, scale, 430 + kToolbarHeight);
     // Not even the title: the thread takes all there is.
     expect(_key('statement-header'), findsNothing);
   });

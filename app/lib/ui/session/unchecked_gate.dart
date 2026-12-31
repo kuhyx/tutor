@@ -44,20 +44,16 @@ class UncheckedGateScreen extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      actions: const [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+  Widget build(BuildContext context) => AppPage(
+    body: PageList(
+      children: [
+        const Align(
+          alignment: Alignment.centerLeft,
           child: SpokenLabel(
             semanticLabel: 'Waiting for Claude’s check',
             child: Icon(Icons.pending_actions, color: AppPalette.warning),
           ),
         ),
-      ],
-    ),
-    body: PageList(
-      children: [
         for (final MapEntry(key: id, value: front) in fronts.entries)
           AppCard(
             margin: const EdgeInsets.all(AppSpacing.xs),

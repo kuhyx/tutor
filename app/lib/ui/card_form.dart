@@ -219,15 +219,9 @@ class _CardFormState extends State<CardForm> {
         ),
       ),
     );
-    return Scaffold(
-      appBar: AppBar(
-        title: SpokenLabel(
-          semanticLabel: widget.card == null ? 'New card' : 'Edit card',
-          child: Icon(
-            widget.card == null ? Icons.note_add_outlined : Icons.edit_outlined,
-          ),
-        ),
-      ),
+    return AppPage(
+      name: widget.card == null ? 'New card' : 'Edit card',
+
       body: fitForm(
         context,
         fields: fields,

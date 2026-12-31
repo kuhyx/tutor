@@ -179,8 +179,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
     _focus.requestFocus();
   }
 
-  // Phone: the whole page is the card; no app bar, no status bar, back
-  // is the system edge swipe (kuhy, 2026-12-10). Wide: the app bar and Esc.
+  // Phone: the whole page is the card; no status bar, back is the system
+  // edge swipe (kuhy, 2026-12-10). Wide: Esc too.
   @override
   Widget build(BuildContext context) {
     final compact = isCompact(context);
@@ -201,8 +201,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
             const SingleActivator(LogicalKeyboardKey.escape): () =>
                 Navigator.of(context).maybePop(),
         },
-        child: Scaffold(
-          appBar: compact ? null : AppBar(title: _title()),
+        child: AppPage(
+          name: widget.drill ? 'Drill' : 'Review',
           // Only dialogs type here: the card keeps its room under them.
           resizeToAvoidBottomInset: widget.drill,
           body: compact ? SafeArea(bottom: !widget.drill, child: body) : body,
@@ -246,15 +246,20 @@ class _ReviewScreenState extends State<ReviewScreen> {
               children: [
                 Expanded(child: _body(context, run)),
                 if (run.struggling case final item?)
-                  StruggleOffer(
-                    item: item,
-                    presence: widget.services.presence.state,
-                    runner: _runner,
-                    onHelp: () => unawaited(_help(run, item)),
-                    onDismiss: () {
-                      run.dismissStruggle();
-                      _focus.requestFocus();
-                    },
+                  Builder(
+                    builder: (context) => Padding(
+                      padding: backGap(context),
+                      child: StruggleOffer(
+                        item: item,
+                        presence: widget.services.presence.state,
+                        runner: _runner,
+                        onHelp: () => unawaited(_help(run, item)),
+                        onDismiss: () {
+                          run.dismissStruggle();
+                          _focus.requestFocus();
+                        },
+                      ),
+                    ),
                   ),
               ],
             ),

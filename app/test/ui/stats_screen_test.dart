@@ -173,7 +173,7 @@ void main() {
     await t.tap(bySpoken('Statistics').first);
     await t.pumpAndSettle();
     expect(find.byType(StatsScreen), findsOneWidget);
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
     unawaited(openRoute(t.element(find.byType(HomeScreen)), s, '/stats'));
     await t.pumpAndSettle();

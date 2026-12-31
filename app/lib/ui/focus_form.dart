@@ -210,8 +210,9 @@ class _FocusFormState extends State<FocusFormScreen> {
         ),
       ),
     ];
-    return Scaffold(
-      appBar: AppBar(title: Text(_edit == null ? l.newProject : l.editProject)),
+    return AppPage(
+      name: _edit == null ? l.newProject : l.editProject,
+
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -221,11 +222,14 @@ class _FocusFormState extends State<FocusFormScreen> {
               context,
               fields: fields,
               bar: bar,
-              wide: (all) => ListView(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                children: all,
+              wide: (all) => Builder(
+                builder: (context) => ListView(
+                  padding:
+                      const EdgeInsets.all(AppSpacing.md) + pageRoom(context),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  children: all,
+                ),
               ),
             ),
           ),

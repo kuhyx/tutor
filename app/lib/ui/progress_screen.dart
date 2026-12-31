@@ -47,13 +47,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const SpokenLabel(
-        semanticLabel: 'Progress',
-        child: Icon(Icons.insights),
-      ),
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Progress',
+
     body: FutureBuilder<(Stats?, List<ModuleProgress>)>(
       future: _data.future,
       builder: (context, snap) {

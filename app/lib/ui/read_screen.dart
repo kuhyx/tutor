@@ -74,8 +74,8 @@ class _ReadScreenState extends State<ReadScreen> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _run,
-    builder: (context, _) => Scaffold(
-      appBar: AppBar(actions: [..._outage(), ..._freeChat()]),
+    builder: (context, _) => AppPage(
+      name: 'Read',
       body: underPhoneLine(
         widget.services.phone,
         CallbackShortcuts(
@@ -91,9 +91,18 @@ class _ReadScreenState extends State<ReadScreen> {
             autofocus: true,
             child: Column(
               children: [
-                Expanded(child: PageList(children: _children())),
-                if (_run.prompt != null && _run.flipped && !_failed)
-                  ReadRateBar(onRate: _busy ? null : _rate),
+                Expanded(
+                  // With the rate bar under it, the list needs no room of
+                  // its own: the floating back button lies beside the bar.
+                  child: PageList(room: !_rating, children: _children()),
+                ),
+                if (_rating)
+                  Builder(
+                    builder: (context) => Padding(
+                      padding: backGap(context),
+                      child: ReadRateBar(onRate: _busy ? null : _rate),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -101,6 +110,8 @@ class _ReadScreenState extends State<ReadScreen> {
       ),
     ),
   );
+
+  bool get _rating => _run.prompt != null && _run.flipped && !_failed;
 
   bool get _busy => _run.stage == ReadStage.loading;
 
@@ -133,14 +144,19 @@ class _ReadScreenState extends State<ReadScreen> {
         tint: AppPalette.accent,
         onPressed: open,
       ),
-      const SizedBox(width: AppSpacing.sm),
     ];
   }
 
   List<Widget> _children() {
     final p = _run.prompt;
     return [
-      ReadDots(_run.rated),
+      Row(
+        children: [
+          Expanded(child: ReadDots(_run.rated)),
+          ..._outage(),
+          ..._freeChat(),
+        ],
+      ),
       const SizedBox(height: AppSpacing.md),
       switch (_run.stage) {
         ReadStage.empty when _run.retainedDue > 0 => SizedBox(

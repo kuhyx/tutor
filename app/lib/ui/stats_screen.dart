@@ -17,7 +17,6 @@ import 'package:tutor/ui/step_bar.dart';
 import 'package:tutor/util/load_steps.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/cue_chip.dart';
-import 'package:tutor/widgets/spoken_label.dart';
 
 /// The Stats screen.
 class StatsScreen extends StatefulWidget {
@@ -96,13 +95,9 @@ class _StatsScreenState extends State<StatsScreen> {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const SpokenLabel(
-        semanticLabel: 'Statistics',
-        child: Icon(Icons.query_stats),
-      ),
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Statistics',
+
     body: FutureBuilder<_Data>(
       future: _data.future,
       builder: (context, snap) {

@@ -134,21 +134,17 @@ class _PlanScreenState extends State<PlanScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const SpokenLabel(
-        semanticLabel: 'Plan',
-        child: Icon(Icons.assignment_outlined),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Plan',
+
+    actions: [
+      GlyphButton(
+        icon: Icons.refresh,
+        semanticLabel: 'Reload',
+        tooltip: (l) => l.tooltip_refresh,
+        onPressed: _reload,
       ),
-      actions: [
-        GlyphButton(
-          icon: Icons.refresh,
-          semanticLabel: 'Reload',
-          tooltip: (l) => l.tooltip_refresh,
-          onPressed: _reload,
-        ),
-      ],
-    ),
+    ],
     body: ListenableBuilder(
       // The runner too: the comment box locks while a request runs.
       listenable: Listenable.merge([_data, _runner.changes]),

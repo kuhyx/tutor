@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/relay/request_runner.dart';
@@ -104,10 +105,8 @@ class _SqlPracticeScreenState extends State<SqlPracticeScreen> {
       ...?drills?.topics,
       for (final d in drills?.drills ?? <DrillMeta>[]) d.topic,
     }.toList();
-    return Scaffold(
-      appBar: AppBar(
-        title: const Icon(Icons.storage_outlined, semanticLabel: 'SQL'),
-      ),
+    return AppPage(
+      name: 'SQL',
       body: PageList(
         children: [
           RequestStatusLine(_list),

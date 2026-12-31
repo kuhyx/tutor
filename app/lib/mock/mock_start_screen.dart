@@ -76,10 +76,9 @@ class _MockStartScreenState extends State<MockStartScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Icon(Icons.quiz_outlined, semanticLabel: 'Mock test'),
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Mock test',
+
     body: PageList(
       children: [
         Wrap(

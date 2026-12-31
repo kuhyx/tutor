@@ -97,8 +97,9 @@ class _TranscriptScreenState extends State<TranscriptScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Transcript',
+
     body: StreamBuilder<Fetched<(Transcript, HistoryEntry?)>>(
       stream: _data,
       builder: (context, snap) {

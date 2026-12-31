@@ -4,6 +4,7 @@ library;
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_pages.dart';
 import 'package:tutor/ui/layout.dart';
 
@@ -59,10 +60,15 @@ Widget fitForm(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: fields,
         ),
-        bar: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: bar,
+        bar: Builder(
+          builder: (context) => Padding(
+            padding: backGap(context),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: bar,
+            ),
+          ),
         ),
       )
     : wide([...fields, ...bar]);

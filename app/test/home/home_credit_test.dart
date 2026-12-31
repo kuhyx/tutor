@@ -6,7 +6,7 @@ import '../support/fake_stream.dart';
 import '../support/ui.dart';
 
 void main() {
-  testWidgets('HomeScreen shows KuhyCredit in app bar leading', (t) async {
+  testWidgets('HomeScreen shows KuhyCredit at the end of the page', (t) async {
     final db = fixtureDb();
     final stream = FakeStream();
     final s = await fixtureServices(db, stream);

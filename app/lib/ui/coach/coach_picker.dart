@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/coach/coach_models.dart';
@@ -82,10 +83,9 @@ class _CoachPickerScreenState extends State<CoachPickerScreen> {
   @override
   Widget build(BuildContext context) {
     final lists = _lists;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Icon(Icons.psychology_outlined, semanticLabel: 'Coach'),
-      ),
+    return AppPage(
+      name: 'Coach',
+
       body: PageList(
         children: [
           Row(

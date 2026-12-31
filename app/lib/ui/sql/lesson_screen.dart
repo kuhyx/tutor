@@ -179,8 +179,8 @@ class _SqlLessonScreenState extends State<SqlLessonScreen>
       onToggle: () => setState(() => _tablesOpen = !_tablesOpen),
       chat: _chat(),
     );
-    return Scaffold(
-      appBar: AppBar(title: ContentText(_topic)),
+    return AppPage(
+      name: _topic,
       body: SafeArea(child: body),
     );
   }
@@ -190,6 +190,8 @@ class _SqlLessonScreenState extends State<SqlLessonScreen>
     final next = nextLessonTopic(_topic);
     return Column(
       children: [
+        // The topic: what this page is about.
+        ContentText(_topic, style: Theme.of(context).textTheme.titleMedium),
         if (turn != null)
           ListTile(
             leading: Icon(
@@ -213,15 +215,26 @@ class _SqlLessonScreenState extends State<SqlLessonScreen>
         ),
         RequestStatusLine(_turns),
         if (turn?.done ?? false)
-          LessonEnd(next: next, onNext: () => unawaited(_next(next!)))
+          Builder(
+            builder: (context) => Padding(
+              padding: backGap(context),
+              child: LessonEnd(
+                next: next,
+                onNext: () => unawaited(_next(next!)),
+              ),
+            ),
+          )
         else
           RunnerBuilder(
             _turns,
-            (_) => AnswerBox(
-              controller: _answer,
-              focus: _focus,
-              canSend: _turns.canSend && _lessonId != null,
-              onSend: _send,
+            (context) => Padding(
+              padding: backGap(context),
+              child: AnswerBox(
+                controller: _answer,
+                focus: _focus,
+                canSend: _turns.canSend && _lessonId != null,
+                onSend: _send,
+              ),
             ),
           ),
       ],

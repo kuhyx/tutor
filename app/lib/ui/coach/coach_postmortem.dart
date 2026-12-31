@@ -86,10 +86,9 @@ class _PostMortemState extends State<CoachPostMortemScreen> {
   Widget build(BuildContext context) {
     final r = _result;
     final summary = widget.summaryMd;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Icon(Icons.style_outlined, semanticLabel: 'Post-mortem'),
-      ),
+    return AppPage(
+      name: 'Post-mortem',
+
       body: PageList(
         children: [
           if (summary != null) RichMd(summary),

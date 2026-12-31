@@ -124,20 +124,23 @@ class _SqlDrillScreenState extends State<SqlDrillScreen> {
     final wide = MediaQuery.sizeOf(context).width >= kSqlTwoPanes;
     final title = ContentText(drill?.meta.title ?? widget.title);
     if (drill == null) {
-      return Scaffold(
-        appBar: AppBar(title: title),
+      return AppPage(
+        name: widget.title,
         body: PageList(
           children: [
+            title,
             RequestStatusLine(_get),
             if (_problem != null) problemCue(_problem!),
           ],
         ),
       );
     }
-    final task = fitList(
-      context,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      children: taskWidgets(drill),
+    final task = Builder(
+      builder: (context) => fitList(
+        context,
+        padding: const EdgeInsets.all(AppSpacing.md) + pageRoom(context),
+        children: [title, ...taskWidgets(drill)],
+      ),
     );
     final work = ListenableBuilder(
       listenable: _sql,
@@ -152,7 +155,7 @@ class _SqlDrillScreenState extends State<SqlDrillScreen> {
           bar: [_buttons(drill)],
           // Desktop as before: the buttons under the editor.
           wide: (_) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.md) + pageRoom(context),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             children: [
               ..._work(drill).take(2),
@@ -164,8 +167,8 @@ class _SqlDrillScreenState extends State<SqlDrillScreen> {
       ),
     );
     if (wide) {
-      return Scaffold(
-        appBar: AppBar(title: title),
+      return AppPage(
+        name: drill.meta.title,
         body: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -182,17 +185,13 @@ class _SqlDrillScreenState extends State<SqlDrillScreen> {
     }
     return DefaultTabController(
       length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: title,
-          bottom: const TabBar(
-            tabs: [
-              Tab(
-                icon: Icon(Icons.description_outlined, semanticLabel: 'Task'),
-              ),
-              Tab(icon: Icon(Icons.edit_note, semanticLabel: 'Answer')),
-            ],
-          ),
+      child: AppPage(
+        name: drill.meta.title,
+        tabs: const TabBar(
+          tabs: [
+            Tab(icon: Icon(Icons.description_outlined, semanticLabel: 'Task')),
+            Tab(icon: Icon(Icons.edit_note, semanticLabel: 'Answer')),
+          ],
         ),
         body: SafeArea(child: TabBarView(children: [task, work])),
       ),

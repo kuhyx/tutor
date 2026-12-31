@@ -67,7 +67,7 @@ class TwoColumnPage extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: kTwoColumnMaxWidth),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.lg) + pageRoom(context),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

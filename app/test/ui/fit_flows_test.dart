@@ -56,7 +56,7 @@ void main() {
     await _home(t, db, FakeStream());
     await _tap(t, _subject('garden'));
     expect(find.byType(PlanScreen), findsOneWidget); // draft -> Plan
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
 
     await _longPress(t, _subject('car'));
@@ -64,7 +64,7 @@ void main() {
     expect(controlByLabel('Cards'), findsOneWidget);
     await _tap(t, controlByLabel('Plan'));
     expect(find.byType(PlanScreen), findsOneWidget);
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
     expect(find.byType(BottomSheet), findsNothing);
 
@@ -120,7 +120,7 @@ void main() {
     await _longPress(t, _subject('car'));
     await _tap(t, controlByLabel('Cards'));
     expect(find.byType(EditorScreen), findsOneWidget);
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
     await _longPress(t, _subject('car'));
     await _tap(t, controlByLabel('Review (1 due)').last);
@@ -163,7 +163,7 @@ void main() {
     expect(spokenHas('drafts a plan'), findsOneWidget);
     await answer(t, db, stream, data: {'subject': 'garden'});
     expect(spoken('Modules (teaching order)'), findsOneWidget);
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
     expect(controlByLabel('New subject'), findsOneWidget);

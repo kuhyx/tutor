@@ -7,6 +7,7 @@ import 'package:tutor/mock/mock_links.dart';
 import 'package:tutor/mock/mock_models.dart';
 import 'package:tutor/mock/mock_result_detail.dart';
 import 'package:tutor/mock/mock_session.dart';
+import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_pages.dart';
 import 'package:tutor/ui/layout.dart';
 import 'package:tutor/widgets/content_text.dart';
@@ -40,39 +41,49 @@ class MockResultScreen extends StatelessWidget {
     final r = session.result!;
     final score = '${r.score}/${r.total}';
     final percent = '${r.percent}%';
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(score, key: const ValueKey('score')),
-        actions: [
-          Center(child: Text(percent, key: const ValueKey('percent'))),
-          IconButton(
-            key: const ValueKey('done'),
-            onPressed: () => unawaited(_done(context)),
-            icon: const Icon(Icons.check, semanticLabel: 'Done'),
-          ),
-        ],
-      ),
+    return AppPage(
+      name: 'Mock result',
+      actions: [
+        IconButton(
+          key: const ValueKey('done'),
+          onPressed: () => unawaited(_done(context)),
+          icon: const Icon(Icons.check, semanticLabel: 'Done'),
+        ),
+      ],
       body: SafeArea(
-        child: _list(context, [
-          for (final item in r.items)
-            ExpansionTile(
-              key: ValueKey('item-${item.id}'),
-              initiallyExpanded: !item.correct,
-              leading: Icon(
-                item.correct ? Icons.check_circle : Icons.cancel,
-                color: item.correct ? AppPalette.success : AppPalette.danger,
-              ),
-              title: ContentText(item.title),
-              subtitle: item.topic.isEmpty ? null : ContentText(item.topic),
-              childrenPadding: const EdgeInsets.all(AppSpacing.md),
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        child: Builder(
+          builder: (context) => _list(context, [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                mockItemDetail(item),
-                if (!item.correct && item.link != null)
-                  _StudyButton(item, links),
+                Text(
+                  score,
+                  key: const ValueKey('score'),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Text(percent, key: const ValueKey('percent')),
               ],
             ),
-        ]),
+            for (final item in r.items)
+              ExpansionTile(
+                key: ValueKey('item-${item.id}'),
+                initiallyExpanded: !item.correct,
+                leading: Icon(
+                  item.correct ? Icons.check_circle : Icons.cancel,
+                  color: item.correct ? AppPalette.success : AppPalette.danger,
+                ),
+                title: ContentText(item.title),
+                subtitle: item.topic.isEmpty ? null : ContentText(item.topic),
+                childrenPadding: const EdgeInsets.all(AppSpacing.md),
+                expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  mockItemDetail(item),
+                  if (!item.correct && item.link != null)
+                    _StudyButton(item, links),
+                ],
+              ),
+          ]),
+        ),
       ),
     );
   }
@@ -80,8 +91,8 @@ class MockResultScreen extends StatelessWidget {
   // Phone: a page at a time, never a scroll.
   static Widget _list(BuildContext context, List<Widget> items) =>
       isCompact(context)
-      ? FitPages(children: items)
-      : ListView(children: items);
+      ? FitPages(padding: pageRoom(context), children: items)
+      : ListView(padding: pageRoom(context), children: items);
 }
 
 class _StudyButton extends StatelessWidget {

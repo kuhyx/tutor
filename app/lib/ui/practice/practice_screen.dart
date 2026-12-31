@@ -13,8 +13,8 @@ import 'package:tutor/practice/practice_requests.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/sql/lesson_models.dart';
 import 'package:tutor/storage/kept_text.dart';
+import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/practice/practice_parts.dart';
-import 'package:tutor/ui/request_status.dart';
 import 'package:tutor/ui/sql/done_listener.dart';
 import 'package:tutor/ui/sql/lesson_parts.dart';
 import 'package:tutor/ui/sql/problem_cue.dart';
@@ -206,46 +206,54 @@ class _PracticeState extends State<PracticeScreen> {
   @override
   Widget build(BuildContext context) {
     final t = _task;
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(Icons.fitness_center, semanticLabel: 'Practice'),
-            const SizedBox(width: AppSpacing.sm),
-            Flexible(child: ContentText(t?.moduleTitle ?? widget.module)),
-          ],
-        ),
-        actions: [
-          Badge.count(
-            key: const ValueKey('practice-passed'),
-            count: _passedCount,
-            isLabelVisible: _passedCount > 0,
-            child: const Icon(
-              Icons.emoji_events_outlined,
-              semanticLabel: 'Passed tasks',
-            ),
-          ),
-          RunnerBuilder(
-            _open,
-            (_) => GlyphButton(
-              key: const ValueKey('practice-new'),
-              icon: Icons.autorenew,
-              semanticLabel: 'New task',
-              onPressed: t != null && _open.canSend
-                  ? () => _openKind(t.kind, repo: t.repo, fresh: true)
-                  : null,
-            ),
-          ),
-        ],
-      ),
+    return AppPage(
+      name: 'Practice',
       body: Column(
         children: [
-          PracticeKindChips(selected: _kind, onSelected: _openKind),
+          Row(
+            children: [
+              Expanded(
+                child: PracticeKindChips(
+                  selected: _kind,
+                  onSelected: _openKind,
+                ),
+              ),
+              Badge.count(
+                key: const ValueKey('practice-passed'),
+                count: _passedCount,
+                isLabelVisible: _passedCount > 0,
+                child: const Icon(
+                  Icons.emoji_events_outlined,
+                  semanticLabel: 'Passed tasks',
+                ),
+              ),
+              RunnerBuilder(
+                _open,
+                (_) => GlyphButton(
+                  key: const ValueKey('practice-new'),
+                  icon: Icons.autorenew,
+                  semanticLabel: 'New task',
+                  onPressed: t != null && _open.canSend
+                      ? () => _openKind(t.kind, repo: t.repo, fresh: true)
+                      : null,
+                ),
+              ),
+            ],
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
+                Row(
+                  children: [
+                    const Icon(Icons.fitness_center, semanticLabel: 'Practice'),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: ContentText(t?.moduleTitle ?? widget.module),
+                    ),
+                  ],
+                ),
                 if (_unfit != null)
                   BubbleView((mine: false, md: _unfit, grid: null)),
                 PracticeRepoList(
@@ -270,24 +278,30 @@ class _PracticeState extends State<PracticeScreen> {
           RequestStatusLine(_open),
           RequestStatusLine(_turns),
           if (t?.kind == PracticeKind.ownCode)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: FieldLabel(
-                semanticLabel: 'Attach a file path or commit',
-                child: TextField(
-                  key: const ValueKey('attach'),
-                  controller: _attach,
-                  decoration: iconDecoration(Icons.attach_file),
+            Builder(
+              builder: (context) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm)
+                    .add(backGap(context)),
+                child: FieldLabel(
+                  semanticLabel: 'Attach a file path or commit',
+                  child: TextField(
+                    key: const ValueKey('attach'),
+                    controller: _attach,
+                    decoration: iconDecoration(Icons.attach_file),
+                  ),
                 ),
               ),
             ),
           RunnerBuilder(
             _turns,
-            (_) => AnswerBox(
-              controller: _answer,
-              focus: _focus,
-              canSend: t != null && _turns.canSend,
-              onSend: _send,
+            (context) => Padding(
+              padding: backGap(context),
+              child: AnswerBox(
+                controller: _answer,
+                focus: _focus,
+                canSend: t != null && _turns.canSend,
+                onSend: _send,
+              ),
             ),
           ),
         ],

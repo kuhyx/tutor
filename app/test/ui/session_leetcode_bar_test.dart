@@ -1,4 +1,4 @@
-// A LeetCode theory lesson (kuhy, 2026-11-22): the top bar shows the unit
+// A LeetCode theory lesson (kuhy, 2026-11-22): the header shows the unit
 // (a pencil and its name), then the LeetCode accounting as glyph + number,
 // in place of every tutor number, on desktop and on the phone.
 import 'package:design_system/design_system.dart';
@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/rtdb_event.dart';
+import 'package:tutor/ui/session/session_bar.dart';
 import 'package:tutor/ui/session/session_header.dart';
 import 'package:tutor/ui/session/session_screen.dart';
 import 'package:tutor/util/device.dart';
@@ -71,21 +72,28 @@ Future<void> _openPhone(WidgetTester t, {String? mode = 'normal'}) async {
   await _feed(t, db, stream);
 }
 
+// There is no bar: the numbers are the SessionHeader's, and the unit leads
+// them there, or heads the card pane beside a wide window's chat.
 Finder _inBar(Finder f) =>
-    find.descendant(of: find.byType(AppBar), matching: f);
+    find.descendant(of: find.byType(SessionHeader), matching: f);
+
+Finder _atTitle(Finder f) {
+  final pane = find.byType(SessionCardPane);
+  return find.descendant(
+    of: pane.evaluate().isEmpty ? find.byType(SessionHeader) : pane,
+    matching: f,
+  );
+}
 
 Finder get _timer => _inBar(find.byIcon(Icons.timer_outlined));
 Finder get _credit => _inBar(find.byIcon(Icons.diamond_outlined));
 Finder get _owed => _inBar(find.byIcon(Icons.circle_outlined));
 Finder get _cards => _inBar(find.byIcon(Icons.style_outlined));
 
-void _theBarHoldsTheAccounting(WidgetTester t, {String ratio = '7/12'}) {
-  expect(_inBar(find.byIcon(Icons.edit_outlined)), findsOneWidget);
+void _theHeaderHoldsTheAccounting(WidgetTester t, {String ratio = '7/12'}) {
+  expect(_atTitle(find.byIcon(Icons.edit_outlined)), findsOneWidget);
   expect(
-    find.descendant(
-      of: find.byType(AppBar),
-      matching: find.widgetWithText(ContentText, 'prefix-sums'),
-    ),
+    _atTitle(find.widgetWithText(ContentText, 'prefix-sums')),
     findsOneWidget,
   );
   expect(_inBar(find.text(ratio)), findsOneWidget);
@@ -106,19 +114,22 @@ void _theBarHoldsTheAccounting(WidgetTester t, {String ratio = '7/12'}) {
 }
 
 void main() {
-  testWidgets('wide: unit, then ⏱ ◆ ○ ▤ in the bar, tutor numbers gone', (
+  testWidgets('wide: unit, then ⏱ ◆ ○ ▤ beside the chat, tutor numbers gone', (
     t,
   ) async {
     await _open(t, const Size(1920, 1080));
-    _theBarHoldsTheAccounting(t);
+    _theHeaderHoldsTheAccounting(t);
     expect(_inBar(find.text('1')), findsOneWidget);
     expect(_inBar(find.text('6')), findsOneWidget);
     expect(_inBar(find.text('3/9')), findsOneWidget);
-    // Left to right: the mock-up's order.
-    final xs = [
-      for (final f in [_timer, _credit, _owed, _cards]) t.getRect(f).left,
+    // Reading order, the mock-up's: further right, or on a lower row.
+    final rects = [
+      for (final f in [_timer, _credit, _owed, _cards]) t.getRect(f),
     ];
-    expect(xs, [...xs]..sort());
+    for (var i = 1; i < rects.length; i++) {
+      final (a, b) = (rects[i - 1], rects[i]);
+      expect(b.left >= a.right || b.top >= a.bottom, isTrue, reason: '$i');
+    }
     // The marks stay: this fixture's reply is long overdue.
     expect(_inBar(find.byIcon(Icons.hourglass_disabled)), findsOneWidget);
     expect(t.takeException(), isNull);
@@ -161,45 +172,61 @@ void main() {
     expect(_inBar(find.text('2')), findsOneWidget);
   });
 
-  testWidgets("a session without the map keeps today's bar", (t) async {
+  testWidgets("a session without the map keeps today's numbers", (t) async {
     await _open(t, const Size(1920, 1080), mode: null);
     expect(_inBar(find.byIcon(Icons.bolt)), findsWidgets);
     expect(_inBar(find.byIcon(Icons.edit_outlined)), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(SessionTitle),
+        matching: find.byIcon(Icons.edit_outlined),
+      ),
+      findsNothing,
+    );
     expect(_inBar(find.byIcon(Icons.diamond_outlined)), findsNothing);
     expect(find.text('How a car works'), findsOneWidget);
   });
 
-  testWidgets('a stopped session with a leftover map keeps the ordinary bar', (
-    t,
-  ) async {
-    await _open(t, const Size(1920, 1080), stopped: true);
-    expect(_inBar(find.byIcon(Icons.edit_outlined)), findsNothing);
-    expect(_inBar(find.byIcon(Icons.diamond_outlined)), findsNothing);
-    expect(find.text('prefix-sums'), findsNothing);
-    expect(find.text('How a car works'), findsOneWidget);
-  });
+  testWidgets(
+    'a stopped session with a leftover map keeps the ordinary header',
+    (t) async {
+      await _open(t, const Size(1920, 1080), stopped: true);
+      expect(_inBar(find.byIcon(Icons.edit_outlined)), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(SessionTitle),
+          matching: find.byIcon(Icons.edit_outlined),
+        ),
+        findsNothing,
+      );
+      expect(_inBar(find.byIcon(Icons.diamond_outlined)), findsNothing);
+      expect(find.text('prefix-sums'), findsNothing);
+      expect(find.text('How a car works'), findsOneWidget);
+    },
+  );
 
   for (final w in [1366.0, 900.0]) {
-    testWidgets('$w px: the stats take the second line, all on the bar', (
+    testWidgets('$w px: the stats take the second line, all in the pane', (
       t,
     ) async {
       await _open(t, Size(w, 900));
-      _theBarHoldsTheAccounting(t);
-      final title = t.getRect(_inBar(find.byType(ContentText)).first);
-      final stats = t.getRect(_inBar(find.byType(SessionHeader)));
+      _theHeaderHoldsTheAccounting(t);
+      final title = t.getRect(_atTitle(find.byType(ContentText)).first);
+      final stats = t.getRect(find.byType(SessionHeader));
       expect(stats.top, greaterThanOrEqualTo(title.bottom - 1));
       expect(stats.right, lessThanOrEqualTo(w));
       expect(t.takeException(), isNull);
     });
   }
 
-  testWidgets('phone: ⏱ ○ ◆ ▤ in a row under the title, below the status bar', (
+  testWidgets('phone: ⏱ ○ ◆ ▤ at the top, unit first, below the status bar', (
     t,
   ) async {
     await _openPhone(t);
-    _theBarHoldsTheAccounting(t);
+    _theHeaderHoldsTheAccounting(t);
     const top = fitTopPx / fitDpr;
-    final bar = t.getRect(find.byType(AppBar));
+    final bar = t.getRect(find.byType(SessionHeader));
+    expect(bar.top, closeTo(top, 1), reason: 'right under the status bar');
     for (final f in [_timer, _credit, _owed, _cards]) {
       final r = t.getRect(f);
       expect(r.top, greaterThanOrEqualTo(top), reason: 'under the status bar');
@@ -215,10 +242,9 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('phone, an ordinary session: no row, as before', (t) async {
+  testWidgets('phone, an ordinary session: the tutor numbers', (t) async {
     await _openPhone(t, mode: null);
-    expect(_inBar(find.byIcon(Icons.bolt)), findsNothing);
-    expect(find.byIcon(Icons.bolt), findsWidgets, reason: 'the row above chat');
+    expect(_inBar(find.byIcon(Icons.bolt)), findsWidgets);
     expect(_inBar(find.byIcon(Icons.diamond_outlined)), findsNothing);
   });
 }

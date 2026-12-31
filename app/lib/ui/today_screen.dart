@@ -151,36 +151,20 @@ class _TodayScreenState extends State<TodayScreen> {
   Widget build(BuildContext context) {
     final step = _plan.current;
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.todayTitle),
-        actions: [
-          ListenableBuilder(
-            listenable: _s.focus,
-            builder: (_, _) => Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: Center(
-                child: Text(
-                  _s.focus.isRunning
-                      ? l10n.timerOn(_s.focus.counted.inMinutes)
-                      : l10n.timerOff,
-                  key: const ValueKey('today-timer'),
-                ),
-              ),
-            ),
+    return AppPage(
+      name: l10n.todayTitle,
+      actions: [
+        // "Home" is ledger-approved: its tooltip stays (text-approvals).
+        approvedTooltip(
+          message: l10n.homeTooltip,
+          child: IconButton(
+            key: const ValueKey('today-home'),
+            icon: const Icon(Icons.home_outlined),
+            onPressed: widget.openHome,
           ),
-          // "Home" is ledger-approved: its tooltip stays (text-approvals).
-          approvedTooltip(
-            message: l10n.homeTooltip,
-            child: IconButton(
-              key: const ValueKey('today-home'),
-              icon: const Icon(Icons.home_outlined),
-              onPressed: widget.openHome,
-            ),
-          ),
-        ],
-      ),
-      body: _body(context, step),
+        ),
+      ],
+      body: Builder(builder: (context) => _body(context, step)),
     );
   }
 
@@ -189,7 +173,19 @@ class _TodayScreenState extends State<TodayScreen> {
     // Phone: Start and Done stay under the step on every page.
     final split = step != null && isCompact(context);
     final page = PageList(
+      // Split, the floating button lies over the bar under this list.
+      room: !split,
       children: [
+        ListenableBuilder(
+          listenable: _s.focus,
+          builder: (_, _) => Text(
+            _s.focus.isRunning
+                ? l10n.timerOn(_s.focus.counted.inMinutes)
+                : l10n.timerOff,
+            key: const ValueKey('today-timer'),
+            textAlign: TextAlign.end,
+          ),
+        ),
         PlanDots(_plan),
         const SizedBox(height: AppSpacing.lg),
         if (step == null)
@@ -209,11 +205,14 @@ class _TodayScreenState extends State<TodayScreen> {
     if (!split) return page;
     return FitSplit(
       body: page,
-      bar: StepActions(
-        step: step,
-        busy: _busy,
-        onStart: () => unawaited(_start(step)),
-        onDone: () => unawaited(_done(step)),
+      bar: Padding(
+        padding: backGap(context),
+        child: StepActions(
+          step: step,
+          busy: _busy,
+          onStart: () => unawaited(_start(step)),
+          onDone: () => unawaited(_done(step)),
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@
 /// `ensureSemantics()` needed: they read the widgets' own fields.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/widgets/cue_chip.dart';
@@ -10,6 +11,8 @@ import 'package:tutor/widgets/icon_field.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 
 String? _spoken(Widget w) => switch (w) {
+  // A page's name is only spoken: it draws no title.
+  AppPage(:final name) => name,
   GlyphButton(:final semanticLabel) => semanticLabel,
   SpokenLabel(:final semanticLabel) => semanticLabel,
   CueChip(:final semanticLabel) => semanticLabel,

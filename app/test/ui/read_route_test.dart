@@ -36,7 +36,7 @@ void main() {
     expect(find.byType(ReadScreen), findsOne);
     expect(lastRequest(db).$2['body'], {'subject': 'car'});
     await answer(t, db, stream, data: {'empty': true});
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
     await t.tap(find.byKey(const ValueKey('all')));
     await sent(t);

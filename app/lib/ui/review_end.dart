@@ -11,7 +11,7 @@ import 'package:tutor/widgets/count_badge.dart';
 /// The screen once [run] has no card left (or never had one).
 class ReviewEnd extends StatelessWidget {
   /// Creates the end state; [module] = a module review, not the due queue.
-  const new(this.run, {required this.module, super.key});
+  const new(this.run, {required this.module, this.title, super.key});
 
   /// The finished run.
   final ReviewSession run;
@@ -19,12 +19,16 @@ class ReviewEnd extends StatelessWidget {
   /// A module review.
   final bool module;
 
+  /// What was reviewed (wide only; a phone's page is the card alone).
+  final Widget? title;
+
   @override
   Widget build(BuildContext context) {
     final n = run.cardsDone;
     final empty = run.items.isEmpty;
     return PageList(
       children: [
+        ?title,
         SizedBox(
           height: 240,
           child: GlyphEmpty(

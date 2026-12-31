@@ -4,6 +4,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tutor/ui/session/session_header.dart';
 import 'package:tutor/util/device.dart';
 
 import '../support/composer.dart';
@@ -77,7 +78,7 @@ void main() {
     t.view.viewInsets = const FakeViewPadding(bottom: 300);
     addTearDown(t.view.resetViewInsets);
     await t.pumpAndSettle();
-    expect(find.byType(AppBar), findsOneWidget);
+    expect(t.getSize(find.byType(SessionHeader)).height, greaterThan(0));
     expect(find.byIcon(Icons.edit_outlined), findsNWidgets(3));
     expect(calls, isEmpty);
   });

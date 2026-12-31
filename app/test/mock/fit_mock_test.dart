@@ -44,6 +44,10 @@ void main() {
       await rig.pumpTest(t);
       pixelView(t, scale: scale);
       await t.pumpAndSettle();
+      // The chips share their row with the clock and Finish: at a large
+      // font the last ones are a sideways swipe away.
+      await t.ensureVisible(find.byKey(ValueKey('nav-$i')));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(ValueKey('nav-$i')));
       await t.pumpAndSettle();
       expectFits(t, state: 'task $i');

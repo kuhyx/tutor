@@ -183,13 +183,9 @@ class _EditorScreenState extends State<EditorScreen> {
         ? null
         : subjectProgress(s, fold, DateTime.now());
     final compact = isCompact(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: const SpokenLabel(
-          semanticLabel: 'Edit cards',
-          child: Icon(Icons.edit_note),
-        ),
-      ),
+    return AppPage(
+      name: 'Edit cards',
+
       body: PageList(
         children: [
           if (_subjects.isNotEmpty)

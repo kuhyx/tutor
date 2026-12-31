@@ -3,6 +3,7 @@
 library;
 
 import 'package:design_system/design_system.dart';
+import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/home/home_loader.dart';
 import 'package:tutor/home/lock_subjects.dart';
@@ -46,8 +47,12 @@ class HomeBody extends StatelessWidget {
     this.onReviewRetained,
     this.archiver,
     this.onFreeChat,
+    this.tools = const [],
     super.key,
   });
+
+  /// Buttons and state for the whole page, after the Today card's own.
+  final List<Widget> tools;
 
   /// Starts the free-model chat (the outage banner's glyph).
   final VoidCallback? onFreeChat;
@@ -164,6 +169,7 @@ class HomeBody extends StatelessWidget {
               Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   // The retained gate: a finished subject's due cards come
                   // before anything new, so reviewing them is the main
@@ -207,6 +213,7 @@ class HomeBody extends StatelessWidget {
                   ),
                   if (draftsOf(shown) case final drafts when drafts.isNotEmpty)
                     ApproveDraftsButton(drafts: drafts, runner: runner),
+                  ...tools,
                 ],
               ),
             ],
@@ -248,6 +255,7 @@ class HomeBody extends StatelessWidget {
             const Divider(height: AppSpacing.xl),
             NewSubjectField(runner: runner, onSubmit: onNewSubject),
           ],
+          const Center(child: KuhyCredit()),
         ],
       ),
     );

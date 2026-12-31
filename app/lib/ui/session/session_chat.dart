@@ -21,6 +21,7 @@ import 'package:tutor/ui/session/last_message.dart';
 import 'package:tutor/ui/session/session_bits.dart';
 import 'package:tutor/ui/session/session_header.dart';
 import 'package:tutor/ui/session/session_turns.dart';
+import 'package:tutor/widgets/spoken_label.dart';
 
 /// The chat column.
 class SessionChat extends StatefulWidget {
@@ -42,11 +43,19 @@ class SessionChat extends StatefulWidget {
     this.phone = false,
     this.keyboard = false,
     this.desk = false,
+    this.title,
+    this.onSide,
     super.key,
   });
 
-  /// Wide desktop window: the stats are in the top bar (no row here), the
-  /// latest turn starts under the bar, and the answer panel is pinned at
+  /// The title leading the stats row; null where the panel beside shows it.
+  final Widget? title;
+
+  /// Opens the card panel where it is not beside the chat.
+  final VoidCallback? onSide;
+
+  /// Wide desktop window: the stats are in the card pane (no row here), the
+  /// latest turn starts at the top, and the answer panel is pinned at
   /// the bottom, whole (kuhy, 2026-11-22: the input never moves).
   final bool desk;
 
@@ -208,9 +217,16 @@ class _SessionChatState extends State<SessionChat> {
     return LayoutBuilder(
       builder: (context, box) => Column(
         children: [
-          // A theory lesson's stats sit in the bar (a line under it, phone).
-          if (meta != null && !widget.desk && meta.leetcode == null)
+          if (meta != null && !widget.desk)
             SessionHeader(
+              title: widget.title,
+              trailing: widget.onSide == null
+                  ? null
+                  : GlyphButton(
+                      icon: Icons.info_outline,
+                      semanticLabel: 'Card and progress',
+                      onPressed: widget.onSide,
+                    ),
               meta: meta,
               today: widget.today,
               nowMs: widget.now().millisecondsSinceEpoch,
@@ -242,10 +258,18 @@ class _SessionChatState extends State<SessionChat> {
           const Divider(height: 1),
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: box.maxHeight * _share),
-            child: sessionPanel(
-              phone: widget.phone,
-              dense: widget.keyboard,
-              panel,
+            child: Builder(
+              builder: (context) => Padding(
+                // The pane beside takes the back button on a wide desktop.
+                padding: widget.desk
+                    ? EdgeInsetsDirectional.zero
+                    : backGap(context),
+                child: sessionPanel(
+                  phone: widget.phone,
+                  dense: widget.keyboard,
+                  panel,
+                ),
+              ),
             ),
           ),
         ],

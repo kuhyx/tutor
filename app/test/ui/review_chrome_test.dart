@@ -247,15 +247,14 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('wide: the app bar with back, no drill toggle; Esc leaves', (
-    t,
-  ) async {
+  testWidgets('wide: a back arrow, no drill toggle; Esc leaves', (t) async {
     final calls = _recordChrome(t);
     final screen = await _gate([_card('One')]);
     await pumpScreen(t, _opener(screen));
     await t.tap(find.byKey(const ValueKey('open')));
     await t.pumpAndSettle();
-    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    // A window has no system back: the arrow is drawn.
     expect(find.byType(BackButton), findsOneWidget);
     expect(spoken('Review: Stack and queue'), findsOneWidget);
     expect(spoken('Drill'), findsNothing);
@@ -264,7 +263,7 @@ void main() {
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
     expect(find.byType(ReviewScreen), findsNothing);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets("Home's menu opens Drill: no bars, swipe back", (t) async {
     final calls = _recordChrome(t);

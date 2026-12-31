@@ -71,15 +71,14 @@ void _atHost() {
 }
 
 void main() {
-  testWidgets('opens the plan of its subject; the bar arrow returns', (
-    t,
-  ) async {
+  testWidgets('opens the plan of its subject; the arrow returns', (t) async {
     await _openInHost(t);
     expect(t.widget<PlanScreen>(find.byType(PlanScreen)).subject, 'garden');
     await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     _atHost();
-  });
+    // A window has no system back: the arrow is drawn there only.
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('a lesson of its subject starts from the plan', (t) async {
     await _openInHost(t, subject: 'car');

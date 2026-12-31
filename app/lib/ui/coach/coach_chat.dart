@@ -155,7 +155,7 @@ class _CoachChatState extends State<CoachChat> {
             )
           else ...[
             _actions(),
-            _box(),
+            Padding(padding: backGap(context), child: _box()),
           ],
         ],
       );

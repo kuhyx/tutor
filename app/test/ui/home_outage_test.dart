@@ -194,7 +194,7 @@ void main() {
     });
     await answer(t, db, stream, code: 'free_unavailable', settle: false);
     expect(find.byIcon(Icons.portable_wifi_off), findsWidgets);
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
     expect(find.byType(OutageCard), findsOneWidget);
   });
@@ -223,7 +223,7 @@ void main() {
     await answer(t, db, stream, code: 'free_unavailable', settle: false);
     await t.pump(const Duration(seconds: 1)); // the Session's push ends
     expect(find.byIcon(Icons.portable_wifi_off), findsWidgets);
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
     expect(find.byType(ReadScreen), findsOneWidget);
     expect(find.text('What does the crankshaft do?'), findsOneWidget);

@@ -1,4 +1,4 @@
-/// The Home app bar's practice entries.
+/// Home's practice entries.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +56,8 @@ class PresenceChip extends StatelessWidget {
         PcPresence.offline => (Icons.cloud_off, spoken: 'PC offline'),
       };
       return Center(
+        widthFactor: 1,
+        heightFactor: 1,
         child: GlyphPill(
           icon: icon,
           semanticLabel: label,

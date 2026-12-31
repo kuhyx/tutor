@@ -1,7 +1,7 @@
 /// The Session's header: the day's totals and this card's minutes, plus the
-/// paused / stalled / stopped marks; in the top bar on a wide desktop
-/// window, else a row above the chat. With the phone keyboard open nothing
-/// shows (the typing room is taken from it).
+/// paused / stalled / stopped marks; in the card pane on a wide desktop window,
+/// else a row above the chat that leads with the title. With the phone
+/// keyboard open nothing shows (the typing room is taken from it).
 /// Text-free: glyph + number; the old sentences are the spoken labels.
 library;
 
@@ -25,7 +25,9 @@ class SessionHeader extends StatelessWidget {
     required this.nowMs,
     required this.live,
     this.compact = false,
-    this.inBar = false,
+    this.padded = true,
+    this.title,
+    this.trailing,
     super.key,
   });
 
@@ -44,8 +46,14 @@ class SessionHeader extends StatelessWidget {
   /// Nothing shows (the phone keyboard is open).
   final bool compact;
 
-  /// It sits in the top bar (wide desktop): no padding of its own.
-  final bool inBar;
+  /// Off in the card pane, which pads itself.
+  final bool padded;
+
+  /// The session's title, leading the row.
+  final Widget? title;
+
+  /// A button at the row's end.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -77,89 +85,83 @@ class SessionHeader extends StatelessWidget {
         ),
     ];
     if (compact) return const SizedBox.shrink();
+    final stats = Wrap(
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        ?title,
+        // A theory lesson shows LeetCode's numbers instead of the tutor's.
+        if (lc != null)
+          LeetcodeStats(meta: lc)
+        else ...[
+          // The day's totals lead; this card's minutes are secondary.
+          SpokenLabel(
+            semanticLabel: lines.$1,
+            child: Wrap(
+              spacing: AppSpacing.md,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (t?.activeMinutes != null)
+                  GlyphStat(
+                    Icons.timer_outlined,
+                    '${t!.activeMinutes}',
+                    size: AppTextSize.subtitle,
+                  ),
+                if (t != null)
+                  GlyphStat(
+                    Icons.bolt,
+                    '${t.creditedMinutes}/${t.target}',
+                    size: AppTextSize.subtitle,
+                  ),
+                if (t != null && bankNote(t) != null) ...[
+                  GlyphStat(Icons.savings_outlined, '${t.banked ?? 0}'),
+                  GlyphStat(Icons.event_available, '${t.prepaid ?? 0}'),
+                ],
+              ],
+            ),
+          ),
+          SpokenLabel(
+            semanticLabel: lines.$2,
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              children: [
+                GlyphStat(
+                  Icons.style_outlined,
+                  '${(clock.activeSeconds / 60).floor()}',
+                  color: scheme.onSurfaceVariant,
+                ),
+                GlyphStat(
+                  Icons.bolt,
+                  '${meta.creditedMinutes}',
+                  color: scheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ],
+        ...marks,
+      ],
+    );
+    final end = trailing;
     return Container(
-      alignment: inBar ? null : AlignmentDirectional.centerStart,
-      padding: inBar
-          ? EdgeInsets.zero
-          : const EdgeInsets.fromLTRB(
+      width: double.infinity,
+      padding: padded
+          ? const EdgeInsetsDirectional.fromSTEB(
               AppSpacing.md,
               AppSpacing.sm,
               AppSpacing.md,
               0,
+            )
+          : null,
+      child: end == null
+          ? stats
+          : Row(
+              children: [
+                Expanded(child: stats),
+                end,
+              ],
             ),
-      child: Wrap(
-        spacing: AppSpacing.md,
-        runSpacing: AppSpacing.xs,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          // A theory lesson shows LeetCode's numbers instead of the tutor's.
-          if (lc != null)
-            LeetcodeStats(meta: lc)
-          else ...[
-            // The day's totals lead; this card's minutes are secondary.
-            SpokenLabel(
-              semanticLabel: lines.$1,
-              child: Wrap(
-                spacing: AppSpacing.md,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (t?.activeMinutes != null)
-                    GlyphStat(
-                      Icons.timer_outlined,
-                      '${t!.activeMinutes}',
-                      size: AppTextSize.subtitle,
-                    ),
-                  if (t != null)
-                    GlyphStat(
-                      Icons.bolt,
-                      '${t.creditedMinutes}/${t.target}',
-                      size: AppTextSize.subtitle,
-                    ),
-                  if (t != null && bankNote(t) != null) ...[
-                    GlyphStat(Icons.savings_outlined, '${t.banked ?? 0}'),
-                    GlyphStat(Icons.event_available, '${t.prepaid ?? 0}'),
-                  ],
-                ],
-              ),
-            ),
-            SpokenLabel(
-              semanticLabel: lines.$2,
-              child: Wrap(
-                spacing: AppSpacing.sm,
-                children: [
-                  GlyphStat(
-                    Icons.style_outlined,
-                    '${(clock.activeSeconds / 60).floor()}',
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  GlyphStat(
-                    Icons.bolt,
-                    '${meta.creditedMinutes}',
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
-            ),
-          ],
-          ...marks,
-        ],
-      ),
     );
   }
 }
-
-/// The header for the top bar (wide desktop) of [meta]; null before the
-/// session loads. [now] decides "stalled" (null: the wall clock).
-SessionHeader? barStats(
-  SessionMeta? meta,
-  Today? today,
-  DateTime Function()? now,
-) => meta == null
-    ? null
-    : SessionHeader(
-        meta: meta,
-        today: today,
-        nowMs: (now ?? DateTime.now)().millisecondsSinceEpoch,
-        live: !meta.stopped,
-        inBar: true,
-      );

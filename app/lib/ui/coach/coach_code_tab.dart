@@ -73,10 +73,13 @@ class CoachCodeTab extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.md),
                 children: [...top, ...results],
               ),
-              bar: Row(children: [run]),
+              bar: Padding(
+                padding: backGap(context),
+                child: Row(children: [run]),
+              ),
             )
           : ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.md) + pageRoom(context),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
                 ...top,

@@ -16,10 +16,29 @@ export 'package:tutor/ui/request_status.dart';
 /// Widest a reading column gets on desktop.
 const kPageMaxWidth = 760.0;
 
+bool _floating(BuildContext context) =>
+    Scaffold.maybeOf(context)?.widget.floatingActionButton != null;
+
+/// What a list adds at its end on a page with floating buttons, so its last
+/// row comes free.
+EdgeInsets pageRoom(BuildContext context) =>
+    _floating(context) ? AppPage.room : EdgeInsets.zero;
+
+/// Holds a bottom input or button bar beside the floating back button.
+EdgeInsetsDirectional backGap(BuildContext context) =>
+    EdgeInsetsDirectional.only(
+      end: _floating(context) ? AppPage.room.bottom : 0,
+    );
+
 /// A centred, width-capped, scrolling column.
 class PageList extends StatelessWidget {
   /// Creates the page.
-  const new({required this.children, this.controller, super.key});
+  const new({
+    required this.children,
+    this.controller,
+    this.room = true,
+    super.key,
+  });
 
   /// Content; on a phone ([isCompact]) shown a page at a time, never
   /// scrolled.
@@ -28,12 +47,17 @@ class PageList extends StatelessWidget {
   /// Optional scroll controller.
   final ScrollController? controller;
 
+  /// Whether the list itself ends under the page's floating buttons.
+  final bool room;
+
   @override
   Widget build(BuildContext context) => isCompact(context)
       ? SafeArea(
           top: false,
           child: FitPages(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding:
+                const EdgeInsets.all(AppSpacing.md) +
+                (room ? pageRoom(context) : EdgeInsets.zero),
             children: children,
           ),
         )
@@ -43,7 +67,9 @@ class PageList extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: kPageMaxWidth),
             child: ListView(
               controller: controller,
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding:
+                  const EdgeInsets.all(AppSpacing.md) +
+                  (room ? pageRoom(context) : EdgeInsets.zero),
               children: children,
             ),
           ),

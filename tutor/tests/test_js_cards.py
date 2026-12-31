@@ -42,7 +42,7 @@ def test_seed_makes_its_own_subject_and_teaches_nothing(tmp_path: Path) -> None:
     assert [m.id for m in plan.modules] == list(js_cards.MODULES)
     assert {m.status for m in plan.modules} == {"ready"}
     assert sum(m.cards for m in plan.modules) == 98
-    assert ctx.subjects.need_meta(SUBJ).title == "JavaScript methods"
+    assert ctx.subjects.need_meta(SUBJ).title == "JavaScript"
     assert ctx.fold().taught_ids(SUBJ) == set()
 
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/mock/mock_models.dart';
 import 'package:tutor/mock/mock_run_view.dart';
 import 'package:tutor/mock/mock_session.dart';
+import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_layouts.dart';
 import 'package:tutor/ui/metrics_cap.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
@@ -94,7 +95,8 @@ Widget mockTaskBody({
                 fields: [...body, ...after],
                 bar: [_buttons(session, task, onRun)],
                 wide: (_) => ListView(
-                  padding: const EdgeInsets.all(AppSpacing.md),
+                  padding:
+                      const EdgeInsets.all(AppSpacing.md) + pageRoom(context),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   children: [...body, _buttons(session, task, onRun), ...after],

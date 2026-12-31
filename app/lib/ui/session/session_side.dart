@@ -13,6 +13,7 @@ import 'package:tutor/model/plan.dart';
 import 'package:tutor/model/request_body.dart';
 import 'package:tutor/model/session.dart';
 import 'package:tutor/session/session_feed.dart';
+import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/fit_parts.dart';
 import 'package:tutor/ui/nav.dart';
 import 'package:tutor/ui/session/session_bar.dart';
@@ -27,6 +28,7 @@ class SessionSide extends StatelessWidget {
     required this.subject,
     required this.mastered,
     required this.actions,
+    this.sid,
     super.key,
   });
 
@@ -42,6 +44,9 @@ class SessionSide extends StatelessWidget {
   /// The card action glyphs.
   final CardActions actions;
 
+  /// The session on screen; its id can be copied.
+  final String? sid;
+
   /// Opens the panel as a sheet. An action closes it first, as the actions
   /// open screens over the session, or in its place.
   Future<void> open(BuildContext context) => showFitSheet(
@@ -52,7 +57,7 @@ class SessionSide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.md),
+    padding: const EdgeInsets.all(AppSpacing.md) + pageRoom(context),
     children: [
       if (subject != null) ...[
         ContentText(
@@ -80,7 +85,7 @@ class SessionSide extends StatelessWidget {
     Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
-      children: actions.glyphs(),
+      children: [...actions.glyphs(), if (sid != null) copySidButton(sid!)],
     ),
     const SizedBox(height: AppSpacing.lg),
     // Known concepts: a glyph, the count, the names (content).

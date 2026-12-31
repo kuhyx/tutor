@@ -12,7 +12,7 @@ import 'package:tutor/coach/rework_requests.dart';
 import 'package:tutor/relay/request_runner.dart';
 import 'package:tutor/sql/lesson_models.dart';
 import 'package:tutor/storage/kept_text.dart';
-import 'package:tutor/ui/request_status.dart';
+import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/sql/done_listener.dart';
 import 'package:tutor/ui/sql/lesson_parts.dart';
 import 'package:tutor/ui/sql/problem_cue.dart';
@@ -142,33 +142,32 @@ class _ReworkState extends State<ReworkScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Row(
-        children: [
-          const Icon(Icons.help_outline, semanticLabel: 'Rework'),
-          const SizedBox(width: AppSpacing.sm),
-          Flexible(child: ContentText(_opened?.moduleTitle ?? widget.slug)),
-        ],
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: AppSpacing.md),
-          child: Badge.count(
-            key: const ValueKey('rework-cards'),
-            count: _cards.length,
-            isLabelVisible: _cards.isNotEmpty,
-            child: const Icon(Icons.style_outlined, semanticLabel: 'Cards'),
-          ),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Rework',
     body: Column(
       children: [
         Expanded(
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
+              Row(
+                children: [
+                  const Icon(Icons.help_outline, semanticLabel: 'Rework'),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: ContentText(_opened?.moduleTitle ?? widget.slug),
+                  ),
+                  Badge.count(
+                    key: const ValueKey('rework-cards'),
+                    count: _cards.length,
+                    isLabelVisible: _cards.isNotEmpty,
+                    child: const Icon(
+                      Icons.style_outlined,
+                      semanticLabel: 'Cards',
+                    ),
+                  ),
+                ],
+              ),
               for (final b in _thread) BubbleView(b),
               for (final c in _cards)
                 ListTile(
@@ -184,11 +183,14 @@ class _ReworkState extends State<ReworkScreen> {
         RequestStatusLine(_turns),
         RunnerBuilder(
           _turns,
-          (_) => AnswerBox(
-            controller: _answer,
-            focus: _focus,
-            canSend: _opened != null && _turns.canSend,
-            onSend: _send,
+          (context) => Padding(
+            padding: backGap(context),
+            child: AnswerBox(
+              controller: _answer,
+              focus: _focus,
+              canSend: _opened != null && _turns.canSend,
+              onSend: _send,
+            ),
           ),
         ),
       ],

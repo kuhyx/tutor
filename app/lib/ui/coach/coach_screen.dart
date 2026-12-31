@@ -78,10 +78,11 @@ class _CoachScreenState extends State<CoachScreen> {
       final o = _session.opened;
       if (_session.needsStatement) return _PasteForm(_session);
       if (o == null) {
-        return Scaffold(
-          appBar: AppBar(title: ContentText(widget.title ?? '')),
+        return AppPage(
+          name: 'Coach',
           body: PageList(
             children: [
+              if (widget.title case final title?) ContentText(title),
               for (final b in _session.thread) BubbleView(b),
               RequestStatusLine(_session.opener),
               if (_session.problem != null) problemCue(_session.problem!),
@@ -104,15 +105,14 @@ class _CoachScreenState extends State<CoachScreen> {
       );
       return DefaultTabController(
         length: 2,
-        child: Scaffold(
-          appBar: AppBar(
-            title: ContentText(o.title),
-            bottom: const TabBar(
-              tabs: [
-                Tab(icon: Icon(Icons.forum_outlined, semanticLabel: 'Chat')),
-                Tab(icon: Icon(Icons.code, semanticLabel: 'Code')),
-              ],
-            ),
+        child: AppPage(
+          name: o.title,
+          // The statement, here or in the chat, carries the title on screen.
+          tabs: const TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.forum_outlined, semanticLabel: 'Chat')),
+              Tab(icon: Icon(Icons.code, semanticLabel: 'Code')),
+            ],
           ),
           body: SafeArea(
             child: wide
@@ -122,7 +122,13 @@ class _CoachScreenState extends State<CoachScreen> {
                         child: ListView(
                           key: const ValueKey('statement-pane'),
                           padding: const EdgeInsets.all(AppSpacing.md),
-                          children: [RichMd(o.statementMd)],
+                          children: [
+                            ContentText(
+                              o.title,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            RichMd(o.statementMd),
+                          ],
                         ),
                       ),
                       const VerticalDivider(width: 1),
@@ -178,8 +184,8 @@ class _PasteFormState extends State<_PasteForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Coach',
     body: PageList(
       children: [
         RequestStatusLine(widget.session.opener),

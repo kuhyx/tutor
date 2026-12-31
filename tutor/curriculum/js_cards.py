@@ -32,7 +32,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 SUBJECT: Final = "javascript-methods"
-TITLE: Final = "JavaScript methods"
+TITLE: Final = "JavaScript"
 GOAL: Final = (
     "Know the everyday JavaScript methods by heart: which call does the job, "
     "what it returns and whether it changes the original."

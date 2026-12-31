@@ -39,7 +39,7 @@ void main() {
     await t.tap(find.text('Vegetable gardening'));
     await t.pumpAndSettle();
     expect(find.byType(PlanScreen), findsOneWidget); // draft -> Plan screen
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
 
     db.root = setAt(
@@ -61,7 +61,7 @@ void main() {
     final req = await answer(t, db, stream, data: {'subject': 'garden'});
     expect(req['kind'], 'subject_new');
     expect(find.byType(PlanScreen), findsOneWidget);
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
 
     await t.tap(find.byIcon(Icons.more_vert));
@@ -198,7 +198,7 @@ void main() {
       HomeScreen(services: s, onSignedOut: () {}, initialRoute: '/progress'),
     );
     expect(find.byType(ProgressScreen), findsOneWidget);
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
     for (final (item, screen) in [
       ('History', HistoryScreen),
@@ -210,7 +210,7 @@ void main() {
       await t.tap(bySpoken(item).first);
       await t.pumpAndSettle();
       expect(find.byType(screen), findsOneWidget);
-      await t.pageBack();
+      await systemBack(t);
       await t.pumpAndSettle();
     }
     await t.tap(find.byIcon(Icons.more_vert));

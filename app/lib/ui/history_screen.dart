@@ -52,16 +52,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      actions: [
-        GlyphButton(
-          icon: Icons.refresh,
-          semanticLabel: 'Reload',
-          onPressed: _reload,
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'History',
+
+    actions: [
+      GlyphButton(
+        icon: Icons.refresh,
+        semanticLabel: 'Reload',
+        onPressed: _reload,
+      ),
+    ],
     body: StreamBuilder<Fetched<HistoryLists>>(
       stream: _lists,
       builder: (context, snap) {

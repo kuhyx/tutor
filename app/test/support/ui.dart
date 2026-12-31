@@ -106,3 +106,7 @@ Future<void> sent(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 20));
   }
 }
+
+/// Android's own way back: a phone page draws no back button.
+Future<void> systemBack(WidgetTester tester) async =>
+    expect(await tester.binding.handlePopRoute(), isTrue);

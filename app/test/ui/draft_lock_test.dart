@@ -39,7 +39,7 @@ void main() {
     await t.tap(glyphsLabelled('Draft a plan'));
     await sent(t);
     await answer(t, db, stream, data: {'subject': 'garden'});
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
     expect(_field(t, box).controller!.text, isEmpty);
     expect(_field(t, box).enabled, isTrue);

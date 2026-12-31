@@ -183,7 +183,7 @@ void main() {
     db.root = setAt(db.root, '$_garden/meta/title', 'Herbs');
     await _bump(t, db, stream);
     expect(_gets(db, 'tutor/v1-e2e/meta'), homeLoads);
-    await t.pageBack();
+    await systemBack(t);
     await t.pumpAndSettle();
     expect(find.text('Herbs'), findsOneWidget); // refreshed on return
   });

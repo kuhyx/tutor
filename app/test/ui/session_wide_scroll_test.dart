@@ -1,6 +1,6 @@
 // The wide desktop chat (kuhy, 2026-11-22): the latest tutor reply starts
 // right under the top bar, older turns sit one wheel-scroll up, and a new
-// turn lands with its top under the bar again. The answer panel (Q1-Q3,
+// turn lands with its top at the top again. The answer panel (Q1-Q3,
 // their boxes, Send) is pinned at the bottom in one constant place and
 // fits whole: it never scrolls (b3140572-1).
 import 'package:flutter/gestures.dart';
@@ -28,11 +28,9 @@ Future<void> _wheel(WidgetTester t, Offset at, double dy) async {
 void main() {
   tearDown(() => debugPhone = false);
 
-  testWidgets('the reply under the bar, Q1-Q3 and Send pinned below', (
-    t,
-  ) async {
+  testWidgets('the reply at the top, Q1-Q3 and Send pinned below', (t) async {
     await openComposer(t, phone: false, size: _screen);
-    final bar = t.getRect(find.byType(AppBar));
+    const bar = Rect.zero; // No top bar: the window's top edge.
     final reply = rich('Good. Now three quick ones');
     expect(t.getRect(reply).top - bar.bottom, lessThan(48), reason: 'no gap');
     final send = controlByLabel('Send');
@@ -87,9 +85,9 @@ void main() {
     // The chat above the pinned panel is about 400 px tall.
     await _wheel(t, const Offset(100, 300), -300);
     expect(t.getRect(reply).top, greaterThan(before + 250));
-    // At the top of the scroll the oldest turn shows under the bar.
+    // At the top of the scroll the oldest turn shows at the top.
     await _wheel(t, const Offset(100, 300), -5000);
-    final bar = t.getRect(find.byType(AppBar)).bottom;
+    const bar = 0.0; // No top bar: the chat starts at the window's top.
     final oldest = t.getRect(rich('Before I explain'));
     expect(oldest.top, greaterThanOrEqualTo(bar));
     expect(oldest.top, lessThan(bar + 480));
@@ -135,7 +133,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('a new turn lands with its top under the bar', (t) async {
+  testWidgets('a new turn lands with its top at the top', (t) async {
     final (db, stream) = await openComposer(t, phone: false, size: _screen);
     await _wheel(t, const Offset(100, 300), -600);
     db.root = setAt(db.root, '$composeBase/msgs/m0099', {
@@ -149,7 +147,7 @@ void main() {
       RtdbPut('/', getAt(db.root, '$composeBase/msgs')),
     );
     await t.pumpAndSettle();
-    final bar = t.getRect(find.byType(AppBar));
+    const bar = Rect.zero; // No top bar: the window's top edge.
     final reply = t.getRect(rich('A brand new reply.'));
     expect(reply.top - bar.bottom, lessThan(48));
     expect(reply.top, greaterThanOrEqualTo(bar.bottom));

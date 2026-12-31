@@ -219,6 +219,13 @@ class _SessionScreenState extends State<SessionScreen> {
           final wide = box.maxWidth >= kWideLayout;
           // The phone keeps its layout in landscape too.
           final desk = wide && !phone;
+          final side = SessionSide(
+            meta: meta,
+            subject: subject,
+            mastered: mastered,
+            actions: card,
+            sid: view?.sid,
+          );
           final chat = SessionChat(
             services: _s,
             feed: _feed,
@@ -236,15 +243,13 @@ class _SessionScreenState extends State<SessionScreen> {
             phone: phone,
             keyboard: keyboard,
             desk: desk,
-          );
-          final side = SessionSide(
-            meta: meta,
-            subject: subject,
-            mastered: mastered,
-            actions: card,
+            // Beside the chat the panel names the subject already.
+            title: desk || (wide && meta?.leetcode == null)
+                ? null
+                : sessionTitle(meta, subject?.meta.title),
+            onSide: wide ? null : () => unawaited(side.open(context)),
           );
           return SessionFrame(
-            keyboard: keyboard,
             wide: wide,
             desk: desk,
             width: box.maxWidth,

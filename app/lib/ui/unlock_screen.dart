@@ -62,13 +62,9 @@ class _UnlockScreenState extends State<UnlockScreen> {
   int _delta = 0;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const SpokenLabel(
-        semanticLabel: 'Unlock',
-        child: Icon(Icons.lock_clock),
-      ),
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Unlock',
+
     body: FutureBuilder<Stats?>(
       future: _data.future,
       builder: (context, snap) {

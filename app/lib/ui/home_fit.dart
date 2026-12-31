@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 
 import 'package:design_system/design_system.dart';
+import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/home/home_loader.dart';
 import 'package:tutor/model/subject.dart';
@@ -48,6 +49,8 @@ class HomeFit extends StatelessWidget {
         for (final s in list.done) (c) => _subject(c, s),
       // Drafting a subject needs a model: a deck file stands in.
       if (!siteApp) (_) => _NewTile(body),
+      // The credit ends the page.
+      (_) => const Center(child: KuhyCredit()),
     ];
     return fitPage([
       _pad(Column(mainAxisSize: MainAxisSize.min, children: today)),

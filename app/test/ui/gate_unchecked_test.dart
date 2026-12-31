@@ -115,7 +115,7 @@ void main() {
     expect(findByTooltip('Unchecked'), findsWidgets);
     expect(bySpoken('Waiting for Claude’s check'), findsOneWidget);
     // Back: one glyph on the Session, which reopens the list.
-    await t.pageBack();
+    await systemBack(t);
     await _settle(t);
     expect(_requests(db), before);
     final glyph = controlByLabel('1 cards wait for Claude’s check');

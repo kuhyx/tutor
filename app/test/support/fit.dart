@@ -35,6 +35,8 @@ void pixelView(WidgetTester t, {double scale = 1, double keyboard = 0}) {
     ..physicalSize = fitScreen
     ..devicePixelRatio = fitDpr
     ..padding = const FakeViewPadding(top: fitTopPx, bottom: fitBottomPx)
+    // Real phones report both; floating buttons stand clear of this one.
+    ..viewPadding = const FakeViewPadding(top: fitTopPx, bottom: fitBottomPx)
     ..viewInsets = FakeViewPadding(bottom: keyboard * fitDpr);
   t.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(t.view.reset);

@@ -120,7 +120,7 @@ void main() {
     final (db, stream) = await _open(t);
     await answer(t, db, stream, code: 'no_card_left', extra: _gate);
     await _passAll(t, 1);
-    await t.pageBack();
+    await systemBack(t);
     await _settle(t);
     expect(controlByLabel('Review: The four-stroke engine'), findsNothing);
     final glyph = findByTooltip('Review');

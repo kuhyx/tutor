@@ -1,6 +1,6 @@
 part of 'review_screen.dart';
 
-// The wide app bar's title, the spoken screen label and the card page.
+// The wide page's title, the spoken screen label and the card page.
 extension on _ReviewScreenState {
   // The scope's name: a module, the gate, a subject; null = every subject.
   String? get _name =>
@@ -42,7 +42,13 @@ extension on _ReviewScreenState {
       });
       return const SizedBox.shrink();
     }
-    if (item == null) return ReviewEnd(run, module: widget.module != null);
+    if (item == null) {
+      return ReviewEnd(
+        run,
+        module: widget.module != null,
+        title: isCompact(context) ? null : _title(),
+      );
+    }
     final face = CardFace(item.card, revealed: run.revealed);
     final bar = AnswerBar(run, onFlag: () => _flag(run));
     // Nothing on screen names the subject or counts the cards: spoken only.
@@ -64,7 +70,7 @@ extension on _ReviewScreenState {
               Expanded(
                 child: FitCard(fitKey: (item.card, run.revealed), child: face),
               ),
-              bar,
+              Padding(padding: backGap(context), child: bar),
             ],
           ),
         ),
@@ -74,6 +80,7 @@ extension on _ReviewScreenState {
       semanticLabel,
       PageList(
         children: [
+          _title(),
           face,
           const SizedBox(height: AppSpacing.md),
           bar,

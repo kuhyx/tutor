@@ -1,12 +1,12 @@
-// The wide Session screen (kuhy, 2026-11-22): the title, the day's stats
-// and every action sit in the top bar; beside the chat is a 300 px strip with
-// only the target card; Known opens as a dialog. Below about 1400 px the
-// stats take a second line under the title, and the actions never wrap.
+// The wide Session screen (kuhy, 2026-11-22 and 2026-12-31): no top bar.
+// Beside the chat a 300 px strip holds the title, the day's stats, every
+// action and the target card; Known opens as a dialog.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
 import 'package:tutor/sync/rtdb_event.dart';
+import 'package:tutor/ui/session/session_bar.dart';
 import 'package:tutor/ui/session/session_header.dart';
 import 'package:tutor/ui/session/session_screen.dart';
 import 'package:tutor/widgets/content_text.dart';
@@ -46,48 +46,48 @@ Future<void> _open(WidgetTester t, Size size) async {
   await t.pumpAndSettle();
 }
 
-Finder _inBar(Finder f) =>
-    find.descendant(of: find.byType(AppBar), matching: f);
+Finder _inPane(Finder f) =>
+    find.descendant(of: find.byType(SessionCardPane), matching: f);
 
-Rect _title(WidgetTester t) =>
-    t.getRect(_inBar(find.byType(ContentText)).first);
+/// Title, stats, every action in order, then the card, all in the pane.
+void _thePaneHoldsAll(WidgetTester t, Size size) {
+  final pane = t.getRect(find.byType(SessionCardPane));
+  expect(pane.width, 300);
+  expect(pane.top, 0, reason: 'no bar above');
+  final title = t.getRect(_inPane(find.byType(ContentText)).first);
+  expect(find.byType(SessionHeader), findsOneWidget, reason: 'no row');
+  final stats = t.getRect(_inPane(find.byType(SessionHeader)));
+  expect(stats.top, greaterThanOrEqualTo(title.bottom - 1));
+  Rect? last;
+  for (final a in _actions) {
+    final r = t.getRect(_inPane(controlByLabel(a)).hitTestable());
+    expect(r.top, greaterThanOrEqualTo(stats.bottom - 1), reason: a);
+    expect(r.right, lessThanOrEqualTo(size.width), reason: a);
+    if (last != null) {
+      // Reading order: further right, or on a lower row.
+      expect(
+        r.left >= last.right - 1 || r.top >= last.bottom - 1,
+        isTrue,
+        reason: a,
+      );
+    }
+    last = r;
+  }
+  final card = t.getRect(_inPane(bySpoken('Target card')));
+  expect(card.top, greaterThanOrEqualTo(last!.bottom - 1));
+  expect(glyphsLabelled('Card and progress'), findsNothing);
+}
 
 void main() {
   testWidgets('wide: title, stats, then every action, in order', (t) async {
-    await _open(t, const Size(1920, 1080));
-    final stats = _inBar(find.byType(SessionHeader));
-    expect(stats, findsOneWidget);
-    expect(find.byType(SessionHeader), findsOneWidget, reason: 'no row');
-    final title = _title(t);
-    expect(t.getRect(stats).left, greaterThanOrEqualTo(title.right - 1));
-    expect(t.getRect(stats).center.dy, closeTo(title.center.dy, 8));
-    var left = t.getRect(stats).right;
-    for (final a in _actions) {
-      final r = t.getRect(_inBar(controlByLabel(a)).hitTestable());
-      expect(r.left, greaterThanOrEqualTo(left - 1), reason: a);
-      left = r.right;
-    }
-    // The side: a 300 px strip with only the target card.
-    final target = bySpoken('Target card');
-    expect(target, findsOneWidget);
-    final pane = find.ancestor(
-      of: target,
-      matching: find.byWidgetPredicate((w) => w is SizedBox && w.width == 300),
-    );
-    expect(pane, findsOneWidget);
-    for (final a in _actions) {
-      expect(find.descendant(of: pane, matching: bySpoken(a)), findsNothing);
-    }
-    expect(
-      find.descendant(of: pane, matching: find.byType(ContentText)),
-      findsOneWidget,
-      reason: 'the card front only',
-    );
+    const size = Size(1920, 1080);
+    await _open(t, size);
+    _thePaneHoldsAll(t, size);
   });
 
   testWidgets('Known opens a dialog, newest first; Esc closes', (t) async {
     await _open(t, const Size(1920, 1080));
-    await t.tap(_inBar(glyphsLabelled('Known')));
+    await t.tap(_inPane(glyphsLabelled('Known')));
     await t.pumpAndSettle();
     final dialog = find.byType(Dialog);
     expect(dialog, findsOneWidget);
@@ -103,26 +103,17 @@ void main() {
   });
 
   for (final w in [1366.0, 900.0]) {
-    testWidgets('$w px: stats on a second line, every action on the bar', (
-      t,
-    ) async {
-      await _open(t, Size(w, 900));
-      final title = _title(t);
-      final stats = t.getRect(_inBar(find.byType(SessionHeader)));
-      expect(stats.top, greaterThanOrEqualTo(title.bottom - 1));
-      for (final a in _actions) {
-        final r = t.getRect(_inBar(controlByLabel(a)).hitTestable());
-        expect(r.right, lessThanOrEqualTo(w), reason: a);
-        expect(r.top, lessThan(title.bottom), reason: '$a on the title line');
-      }
-      expect(glyphsLabelled('Card and progress'), findsNothing);
+    testWidgets('$w px: every action in the pane', (t) async {
+      final size = Size(w, 900);
+      await _open(t, size);
+      _thePaneHoldsAll(t, size);
     });
   }
 
   testWidgets('below 900 px: the card button and stats row stay', (t) async {
     await _open(t, const Size(800, 900));
     expect(glyphsLabelled('Card and progress'), findsOneWidget);
-    expect(_inBar(find.byType(SessionHeader)), findsNothing);
+    expect(find.byType(SessionCardPane), findsNothing);
     expect(find.byType(SessionHeader), findsOneWidget);
   });
 }

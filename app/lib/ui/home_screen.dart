@@ -4,8 +4,8 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/home/home_loader.dart';
@@ -184,52 +184,49 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _start(SessionEntry e) =>
       openStart(context, _s, e, today: _snapshot.data.today, runner: _runner);
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      // kuhy's credit; the home screen is the root, so no back button here.
-      leading: const Padding(
-        padding: EdgeInsets.all(8),
-        child: KuhyCredit(size: 36, below: true, alignStart: true),
+  /// What acts on the whole page. It stands in the Today card: the phone's
+  /// page never scrolls and the wide one ends in a text field, so nothing
+  /// may float over either.
+  List<Widget> _tools(BuildContext context) => [
+    // Focus, SQL and Coach need the PC, as does its heartbeat.
+    if (!siteApp) ...[
+      ...homeIcons(context, _s, _go),
+      PresenceChip(_presence.state),
+    ],
+    // Phone: no room beside the presence pill at 1.15 font; in the menu.
+    if (!isCompact(context))
+      GlyphButton(
+        icon: Icons.refresh,
+        semanticLabel: 'Refresh',
+        tooltip: (l) => l.tooltip_refresh,
+        onPressed: _refresh,
       ),
-      actions: [
-        // Focus, SQL and Coach need the PC, as does its heartbeat.
-        if (!siteApp) ...[
-          PresenceChip(_presence.state),
-          ...homeIcons(context, _s, _go),
-        ],
-        // Phone: no room beside the presence pill at 1.15 font; in the menu.
-        if (!isCompact(context))
-          GlyphButton(
-            icon: Icons.refresh,
-            semanticLabel: 'Refresh',
-            tooltip: (l) => l.tooltip_refresh,
-            onPressed: _refresh,
-          ),
-        PopupMenuButton<String>(
-          // Spoken only: the framework's own tooltip would paint on hover.
-          tooltip: '',
-          icon: const Icon(Icons.more_vert, semanticLabel: 'More'),
-          onSelected: (v) => switch (v) {
-            'drill' => _go(() => openReview(context, _s, drill: true)),
-            'mock' => _go(() => openMock(context, _s)),
-            'history' => _go(() => openHistory(context, _s)),
-            'progress' => _go(() => openProgress(context, _s)),
-            'stats' => _go(() => openStats(context, _s)),
-            'unlock' => _go(() => openUnlock(context, _s)),
-            'editor' => _go(() => openEditor(context, _s)),
-            'report' => showReport(context, _s, route: '/'),
-            'display' => showDisplaySize(context),
-            'refresh' => _refresh(),
-            _ => _signOut(),
-          },
-          itemBuilder: (_) => homeMenuItems(
-            compact: isCompact(context),
-            signOut: widget.allowSignOut,
-          ),
-        ),
-      ],
+    PopupMenuButton<String>(
+      // Spoken only: the framework's own tooltip would paint on hover.
+      tooltip: '',
+      icon: const Icon(Icons.more_vert, semanticLabel: 'More'),
+      onSelected: (v) => switch (v) {
+        'drill' => _go(() => openReview(context, _s, drill: true)),
+        'mock' => _go(() => openMock(context, _s)),
+        'history' => _go(() => openHistory(context, _s)),
+        'progress' => _go(() => openProgress(context, _s)),
+        'stats' => _go(() => openStats(context, _s)),
+        'unlock' => _go(() => openUnlock(context, _s)),
+        'editor' => _go(() => openEditor(context, _s)),
+        'report' => showReport(context, _s, route: '/'),
+        'display' => showDisplaySize(context),
+        'refresh' => _refresh(),
+        _ => _signOut(),
+      },
+      itemBuilder: (_) => homeMenuItems(
+        compact: isCompact(context),
+        signOut: widget.allowSignOut,
+      ),
     ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => AppPage(
     body: underPhoneLine(
       _s.phone,
       ListenableBuilder(
@@ -241,17 +238,27 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, _) {
           // A failed load shows an error cue (the loader already falls back
           // to the cache when offline, so what is left is worth reading).
-          if (_snapshot.waiting) return StepCenter(_snapshot.track);
           final error = _snapshot.error;
-          if (error != null) {
-            return Center(
-              child: CueChip(
-                kind: CueKind.error,
-                semanticLabel: 'Could not load: $error',
-              ),
+          // Loading or failed, the ways out of Home stay reachable.
+          if (_snapshot.waiting || error != null) {
+            return Column(
+              children: [
+                Wrap(children: _tools(context)),
+                Expanded(
+                  child: _snapshot.waiting
+                      ? StepCenter(_snapshot.track)
+                      : Center(
+                          child: CueChip(
+                            kind: CueKind.error,
+                            semanticLabel: 'Could not load: $error',
+                          ),
+                        ),
+                ),
+              ],
             );
           }
           return HomeBody(
+            tools: _tools(context),
             data: _snapshot.data,
             presence: _presence.state,
             runner: _runner,

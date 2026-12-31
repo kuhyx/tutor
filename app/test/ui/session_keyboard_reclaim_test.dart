@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/session/collapsed_tile.dart';
 import 'package:tutor/ui/session/composer_parts.dart';
+import 'package:tutor/ui/session/session_header.dart';
 import 'package:tutor/util/device.dart';
 
 import '../support/composer.dart';
@@ -46,7 +47,7 @@ void main() {
     await openField(t);
     await _keyboardUp(t);
 
-    expect(find.byType(AppBar), findsNothing);
+    expect(t.getSize(find.byType(SessionHeader)).height, 0);
     expect(glyphsLabelled('Card and progress'), findsNothing);
     expect(find.byIcon(Icons.expand_more), findsNothing);
     expect(find.byIcon(Icons.edit_outlined), findsNothing);
@@ -84,25 +85,26 @@ void main() {
     expect(find.text('The power stroke'), findsNothing);
   });
 
-  testWidgets('keyboard down: bar and card panel back, tile has no chevron', (
-    t,
-  ) async {
-    await openComposer(t, phone: true);
-    pixelView(t);
-    await t.pumpAndSettle();
-    await openField(t);
-    await _keyboardUp(t);
-    await _keyboardDown(t);
-    expect(find.byType(AppBar), findsOneWidget);
-    // The row stays above the gesture bar.
-    expectReachable(t, _field, state: 'keyboard down');
-    expectReachable(t, glyphsLabelled('Next'), state: 'keyboard down');
-    expect(find.byIcon(Icons.expand_more), findsNothing);
-    expect(find.byIcon(Icons.edit_outlined), findsNothing);
-    await t.tap(glyphsLabelled('Card and progress'));
-    await t.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
-  });
+  testWidgets(
+    'keyboard down: header and card panel back, tile has no chevron',
+    (t) async {
+      await openComposer(t, phone: true);
+      pixelView(t);
+      await t.pumpAndSettle();
+      await openField(t);
+      await _keyboardUp(t);
+      await _keyboardDown(t);
+      expect(t.getSize(find.byType(SessionHeader)).height, greaterThan(0));
+      // The row stays above the gesture bar.
+      expectReachable(t, _field, state: 'keyboard down');
+      expectReachable(t, glyphsLabelled('Next'), state: 'keyboard down');
+      expect(find.byIcon(Icons.expand_more), findsNothing);
+      expect(find.byIcon(Icons.edit_outlined), findsNothing);
+      await t.tap(glyphsLabelled('Card and progress'));
+      await t.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+    },
+  );
 
   testWidgets('plain box, keyboard up: the folded tile has no chevron and '
       'a tap opens it', (t) async {
@@ -111,7 +113,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(_field.first);
     await _keyboardUp(t);
-    expect(find.byType(AppBar), findsNothing);
+    expect(t.getSize(find.byType(SessionHeader)).height, 0);
     expect(find.byType(CollapsedTile), findsOneWidget);
     expect(find.byIcon(Icons.expand_more), findsNothing);
     expect(find.byIcon(Icons.edit_outlined), findsNothing);
