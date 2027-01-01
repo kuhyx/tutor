@@ -189,9 +189,32 @@ def test_the_day_gate_locks_with_day_lock(monkeypatch: pytest.MonkeyPatch) -> No
 
     monkeypatch.setattr(gate, "day_hold", lambda _d, *, wait: None)
     monkeypatch.setattr(gate, "run_evening", run)
-    assert gate.run_day(sup.paths(), production=False, today=sup.TUESDAY) == 0
+    code = gate.run_day(
+        sup.paths(), production=False, today=sup.TUESDAY, wait_x=lambda **_: True
+    )
+    assert code == 0
     assert seen == [gate_lock.DayLock]
     assert gate_lock.DayLock.ends_evening is False
+
+
+def test_the_day_gate_waits_for_the_login_before_it_asks_what_holds_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """At boot the login screen refuses X: wait with no limit, then decide."""
+    steps: list[object] = []
+
+    def wait(*, timeout_s: float | None) -> bool:
+        steps.append(timeout_s)
+        return True
+
+    def hold(_day: object, *, wait: bool) -> str:
+        steps.append(("hold", wait))
+        return "night lockdown locked at 21:00"
+
+    monkeypatch.setattr(gate, "day_hold", hold)
+    code = gate.run_day(sup.paths(), production=True, today=sup.TUESDAY, wait_x=wait)
+    assert code == 0
+    assert steps == [None, ("hold", True)]
 
 
 def _holds(

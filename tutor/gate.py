@@ -10,8 +10,8 @@ after tonight's night lockdown.
 
 One rung of the evening chain (gatelock.evening_chain): paid today exits 0 with
 no window; otherwise a HARD lock window runs until the credit lands (exit 0) or
-kuhy ends the evening (exit 10). No X within 10 s exits 3. Read-only: it never
-writes the ledger.
+kuhy ends the evening (exit 10). No X within 10 s exits 3; ``--day`` waits for
+the login instead. Read-only: it never writes the ledger.
 
 Runs under ``/usr/bin/python3``: this module and what it imports are stdlib +
 ``gatelock`` + ``earned_time`` only, never the tutor's venv-only dependencies
@@ -94,7 +94,13 @@ def run_day(
     wait_x: Callable[..., bool] = gatelock.wait_for_x_server,
     lock_factory: Callable[..., Any] | None = None,
 ) -> int:
-    """The day gate: nothing when held, else the evening run with ``DayLock``."""
+    """The day gate: nothing when held, else the evening run with ``DayLock``.
+
+    At boot its timer fires before kuhy logs in, and the login screen refuses
+    our X key. So wait for the login with no limit, and only then ask what
+    holds the gate: the answer may have changed meanwhile.
+    """
+    wait_x(timeout_s=None)
     why = day_hold(today or local_today(), wait=production)
     if why:
         _logger.info("tutor day gate not locking: %s", why)
