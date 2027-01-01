@@ -79,8 +79,8 @@ Read README.md first. These are the invariants that are easy to break.
 - a subject for another app's agent: `~/src/tutor/.venv/bin/python -m tutor teach --app <app> --title <title> --goal "..." --note <file> --approve` (prints one JSON line; 75 = still drafting: again, 1 = failed)
 - code_runner (bubblewrap example runner, was kuhyx/utils): in-repo at `packages/code_runner`, editable via `scripts/setup_dev.sh`; its tests run in the same suite and coverage gate; system python: `packages/code_runner/install.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
-- coverage: n/a: dropped (kuhy, 2026-11-27)
-- coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
+- coverage: `.venv/bin/python -m pytest -n 4 -q --cov --cov-branch --cov-report=lcov:coverage.lcov`
+- coverage-gaps: `coverage-gaps coverage.lcov`
 - app deps: `cd app && fvm flutter pub get && dart run tool/write_firebase_config.dart`
 - app analyze: `cd app && fvm flutter analyze`
 - app test + coverage (full suite): `app/tool/test_all.sh` (three jobs of ~20 s; `TEST_ALL_UI_PARTS=6` cuts the screens finer when the machine is so loaded that the 60 s cap kills one; each one `flutter test --coverage` through `capped.sh` and todoImplementer's build wrapper, which the script puts on `PATH` and which compiles all test files as a few bundles, then `tool/check_coverage.dart`; 75 = no build slot, call again; a green tree is remembered). Do not split it into chunks: each one compiles the app again (48 chunks took 10 min and more). The tests of a change: `scripts/app_test_files.sh test/<path>_test.dart...` (from the root; ~10 s a file on a busy PC: one file per run passes the queue of full builds, with its build folder in RAM); a commit needs no more, the nightly run does the full suite. A `test()` that hangs fails after 10 s (`app/dart_test.yaml`), so hung tests do not hold a build slot
