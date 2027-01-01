@@ -23,11 +23,19 @@ const List<IconData> kindIcons = [
 const kindNames = ['Learned', 'Young', 'Mature'];
 
 /// Tints of [kindIcons].
-const List<Color> kindColors = [
-  AppPalette.warning,
-  Color(0xFFB5C27A), // a light success: young
-  AppPalette.success,
+List<Color> kindColors(BuildContext context) => [
+  context.statusColors.warning,
+  _youngColor(context),
+  context.statusColors.success,
 ];
+
+/// A success shade set apart from mature; towards the text colour, so it
+/// keeps its contrast in both themes.
+Color _youngColor(BuildContext context) => Color.lerp(
+  context.statusColors.success,
+  Theme.of(context).colorScheme.onSurface,
+  0.35,
+)!;
 
 /// The four rating tints, Again..Easy.
 List<Color> gradeColors(BuildContext context) => [
@@ -117,7 +125,7 @@ List<Widget> todaySection(BuildContext context, TodayStats t) => [
 ];
 
 /// Card counts: a share strip and a tile per state.
-List<Widget> countsSection(CardCounts c) {
+List<Widget> countsSection(BuildContext context, CardCounts c) {
   const icons = [
     Icons.fiber_new_outlined,
     Icons.school_outlined,
@@ -127,13 +135,13 @@ List<Widget> countsSection(CardCounts c) {
     Icons.flag_outlined,
   ];
   const names = ['New', 'Learning', 'Young', 'Mature', 'Suspended', 'Flagged'];
-  const colors = [
-    AppPalette.accent,
-    AppPalette.warning,
-    Color(0xFFB5C27A),
-    AppPalette.success,
-    AppPalette.mutedOnLight,
-    AppPalette.danger,
+  final colors = [
+    Theme.of(context).colorScheme.primary,
+    context.statusColors.warning,
+    _youngColor(context),
+    context.statusColors.success,
+    Theme.of(context).colorScheme.onSurfaceVariant,
+    context.statusColors.danger,
   ];
   return [
     LearnHeader(Icons.style_outlined, semanticLabel: 'Cards: ${c.total}'),
@@ -220,7 +228,10 @@ List<Widget> buttonsSection(
       children: [
         SpokenLabel(
           semanticLabel: kindNames[kind.index],
-          child: Icon(kindIcons[kind.index], color: kindColors[kind.index]),
+          child: Icon(
+            kindIcons[kind.index],
+            color: kindColors(context)[kind.index],
+          ),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
@@ -249,6 +260,7 @@ List<Widget> buttonsSection(
 
 /// A histogram with its mean as a tile.
 List<Widget> histogramSection(
+  BuildContext context,
   IconData icon,
   Histogram h, {
   required String semanticLabel,
@@ -259,7 +271,7 @@ List<Widget> histogramSection(
     bars: [
       for (final c in h.counts) [c],
     ],
-    colors: const [AppPalette.accent],
+    colors: [Theme.of(context).colorScheme.primary],
     labels: h.labels,
     semanticLabel: [
       '$semanticLabel:',

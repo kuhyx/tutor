@@ -1,3 +1,4 @@
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/coach/coach_drafts.dart';
@@ -22,6 +23,7 @@ void main() {
     expect(find.textContaining('Restate it'), findsOneWidget);
     expect(find.byKey(const Key('gate')), findsOneWidget);
     expect(find.text('req: 0/3'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('while opening: the status; a damaged reply shows why', (
@@ -31,6 +33,7 @@ void main() {
     expect(find.byType(StepBar), findsOneWidget);
     await rig.reply(t, {...openData, 'langs': 5});
     expect(cueOfKind(CueKind.error), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a message goes as lc_turn; the reply pins its code', (t) async {
@@ -87,6 +90,7 @@ void main() {
     );
     // The pin's own area takes no taps; its close button is what must be.
     expect(find.byKey(const ValueKey('unpin')).hitTestable(), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Hint sends the bare word', (t) async {

@@ -29,9 +29,9 @@ IconData gradeIcon(Grade g) => switch (g) {
 /// The rating's tint.
 Color gradeTint(BuildContext context, Grade g) => switch (g) {
   Grade.again => Theme.of(context).colorScheme.error,
-  Grade.hard => AppPalette.warning,
-  Grade.good => AppPalette.success,
-  Grade.easy => AppPalette.accent,
+  Grade.hard => context.statusColors.warning,
+  Grade.good => context.statusColors.success,
+  Grade.easy => Theme.of(context).colorScheme.primary,
 };
 
 /// The rating's word (spoken only).

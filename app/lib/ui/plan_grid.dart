@@ -107,9 +107,10 @@ class _PlanFitState extends State<PlanFit> {
         review == ModuleReview.done && m.status != ModuleStatus.mastered;
     void sheet() => showLearnSheet(
       context,
-      header: ContentText(
-        m.title,
-        style: Theme.of(context).textTheme.titleLarge,
+      // The sheet's own theme, which may change while it is open.
+      header: Builder(
+        builder: (context) =>
+            ContentText(m.title, style: Theme.of(context).textTheme.titleLarge),
       ),
       children: (sheet) {
         void closeThen(VoidCallback run) {

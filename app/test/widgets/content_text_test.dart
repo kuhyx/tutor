@@ -33,7 +33,7 @@ void main() {
     expect(find.text('The four-stroke engine'), findsOneWidget);
     expect(find.textContaining('rich content'), findsOneWidget);
     expect(find.text('markdown body words'), findsOneWidget);
-    expectNoWords(t, 'content');
+    await expectNoWords(t, 'content');
   });
 
   testWidgets('the same words outside content fail the guard', (t) async {
@@ -78,7 +78,7 @@ void main() {
     );
     expect(find.byType(Math), findsNWidgets(5));
     expect(find.textContaining(r'$'), findsNothing);
-    expectNoWords(t, 'math content');
+    await expectNoWords(t, 'math content');
   });
 
   testWidgets('code, opted-out text and prices stay verbatim', (t) async {

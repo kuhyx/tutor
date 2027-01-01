@@ -45,7 +45,9 @@ class _Example extends StatelessWidget {
         Icon(
           e.ok ? Icons.check_circle : Icons.cancel,
           key: ValueKey('example-${e.n}-${e.ok ? 'ok' : 'bad'}'),
-          color: e.ok ? AppPalette.success : AppPalette.danger,
+          color: e.ok
+              ? context.statusColors.success
+              : context.statusColors.danger,
           size: 20,
         ),
         const SizedBox(width: AppSpacing.sm),

@@ -7,6 +7,7 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sql/sql_models.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
+import 'package:tutor/widgets/selectable.dart';
 
 /// Shows one [SqlOutcome]; give it a new key per outcome so the switch
 /// starts on "what the SQL printed".
@@ -33,9 +34,9 @@ class _ResultViewState extends State<ResultView> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _verdict(o.match),
+          _verdict(context, o.match),
           const SizedBox(height: AppSpacing.sm),
-          SelectableText(
+          Selectable(
             o.error ?? '',
             style: sqlMono.copyWith(color: scheme.error),
           ),
@@ -49,7 +50,7 @@ class _ResultViewState extends State<ResultView> {
       children: [
         Row(
           children: [
-            _verdict(o.match),
+            _verdict(context, o.match),
             if (o.diff.isNotEmpty) ...[
               const SizedBox(width: AppSpacing.sm),
               Text('${o.diff.length}', style: sqlMono),
@@ -84,8 +85,8 @@ class _ResultViewState extends State<ResultView> {
   }
 }
 
-Widget _verdict(bool match) => Icon(
+Widget _verdict(BuildContext context, bool match) => Icon(
   match ? Icons.check_circle_outline : Icons.cancel_outlined,
   semanticLabel: match ? 'Match' : 'Mismatch',
-  color: match ? AppPalette.success : AppPalette.danger,
+  color: match ? context.statusColors.success : context.statusColors.danger,
 );

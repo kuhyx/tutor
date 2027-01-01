@@ -12,11 +12,15 @@ class CountBadge extends StatelessWidget {
   const new(this.count, {this.color, this.icon, super.key});
 
   /// Places a small badge with [count] on [child]'s top end.
-  static Widget on(Widget child, {required int count, Color? color}) => Badge(
-    label: Text('$count'),
-    backgroundColor: color,
-    isLabelVisible: count > 0,
-    child: child,
+  static Widget on(Widget child, {required int count, Color? color}) => Builder(
+    builder: (context) => Badge(
+      label: Text('$count'),
+      backgroundColor: color,
+      // A status fill is 7:1 against the surface, so the digits take that.
+      textColor: color == null ? null : Theme.of(context).colorScheme.surface,
+      isLabelVisible: count > 0,
+      child: child,
+    ),
   );
 
   /// The number.

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
@@ -111,6 +112,7 @@ void main() {
     expect(spokenHas('Card stability in days, 3 cards'), findsOneWidget);
     expect(spokenHas('Card retrievability now, 3 cards'), findsOneWidget);
     expect(spokenHas('Nothing studied yet'), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('period, rating mode and subject filters', (t) async {
@@ -153,6 +155,7 @@ void main() {
     await s.kv.set(kCatalogCacheKey, 'not json');
     await pumpScreen(t, StatsScreen(services: s, key: UniqueKey()));
     expect(cueHas('Could not load'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('phone width pages the sections', (t) async {
@@ -163,6 +166,7 @@ void main() {
     );
     expect(spoken('Statistics'), findsOneWidget);
     // overflow check: reported by the framework itself
+    await expectWcagAaa(t);
   });
 
   testWidgets('Home menu and /stats open it', (t) async {

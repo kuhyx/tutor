@@ -54,6 +54,7 @@ Future<void> pumpFit(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: textFreeTheme(buildLightTheme()),
+      darkTheme: textFreeTheme(buildDarkTheme()),
       builder: (context, child) => UiZoomHost(child: child!),
       home: screen,
     ),

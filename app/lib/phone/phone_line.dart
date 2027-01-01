@@ -48,7 +48,7 @@ class PhoneLine extends StatelessWidget {
       }
       final color = code == null
           ? Theme.of(context).colorScheme.onSurfaceVariant
-          : AppPalette.warning;
+          : context.statusColors.warning;
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.sm),
         child: Row(

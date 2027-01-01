@@ -21,7 +21,10 @@ List<Widget> homeIcons(
     message: AppLocalizations.of(context).focus,
     child: IconButton(
       onPressed: () => go(() => openFocus(context, s)),
-      icon: const Icon(Icons.center_focus_strong_outlined),
+      icon: Icon(
+        Icons.center_focus_strong_outlined,
+        semanticLabel: AppLocalizations.of(context).focus,
+      ),
     ),
   ),
   GlyphButton(

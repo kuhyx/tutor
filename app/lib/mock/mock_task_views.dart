@@ -138,17 +138,20 @@ class _Option extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => AppCard(
-    key: ValueKey('opt-$i'),
-    selected: selected,
-    onTap: onTap,
-    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: Row(
-      children: [
-        Checkbox(value: selected, onChanged: (_) => onTap()),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(child: ContentText(text, style: sqlMono)),
-      ],
+  // One node: the box is spoken with the text of its option.
+  Widget build(BuildContext context) => MergeSemantics(
+    child: AppCard(
+      key: ValueKey('opt-$i'),
+      selected: selected,
+      onTap: onTap,
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          Checkbox(value: selected, onChanged: (_) => onTap()),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: ContentText(text, style: sqlMono)),
+        ],
+      ),
     ),
   );
 }

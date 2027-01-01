@@ -1,6 +1,7 @@
 // The wide Session screen (kuhy, 2026-11-22 and 2026-12-31): no top bar.
 // Beside the chat a 300 px strip holds the title, the day's stats, every
 // action and the target card; Known opens as a dialog.
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,6 +84,7 @@ void main() {
     const size = Size(1920, 1080);
     await _open(t, size);
     _thePaneHoldsAll(t, size);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Known opens a dialog, newest first; Esc closes', (t) async {
@@ -97,9 +99,11 @@ void main() {
     );
     expect(names, findsWidgets);
     expect(find.descendant(of: dialog, matching: bySpoken('Known')), findsOne);
+    await expectWcagAaa(t);
     await t.sendKeyEvent(LogicalKeyboardKey.escape);
     await t.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
+    await expectWcagAaa(t);
   });
 
   for (final w in [1366.0, 900.0]) {
@@ -115,5 +119,6 @@ void main() {
     expect(glyphsLabelled('Card and progress'), findsOneWidget);
     expect(find.byType(SessionCardPane), findsNothing);
     expect(find.byType(SessionHeader), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }

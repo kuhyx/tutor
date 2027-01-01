@@ -212,7 +212,7 @@ class StatHeatmap extends StatelessWidget {
               cell: cell,
               empty: Theme.of(context).colorScheme.outlineVariant
                   .withValues(alpha: 0.5),
-              mark: AppPalette.accent,
+              mark: Theme.of(context).colorScheme.primary,
               today: Theme.of(context).colorScheme.onSurface,
             ),
           ),

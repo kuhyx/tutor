@@ -1,5 +1,6 @@
 // FocusScreen: project, ring, gates, Start/Stop and Edit (autoStart:
 // focus_autostart_test.dart; harness: focus_support.dart).
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/focus_form.dart';
@@ -17,6 +18,7 @@ void main() {
     expect(find.text('LeetCode'), findsOneWidget);
     expect(find.text('Workout'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('overtime shows the real minutes and what is banked', (t) async {
@@ -51,7 +53,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('unbacked'), findsNothing);
-    expectNoWords(t, 'focus with unbacked minutes');
+    await expectNoWords(t, 'focus with unbacked minutes');
+    await expectWcagAaa(t);
   });
 
   testWidgets('no unbacked minutes, no unbacked line', (t) async {

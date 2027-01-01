@@ -51,9 +51,9 @@ class _Mcq extends StatelessWidget {
                   ? Icons.cancel
                   : Icons.circle_outlined,
               color: i == good
-                  ? AppPalette.success
+                  ? context.statusColors.success
                   : i == chosen
-                  ? AppPalette.danger
+                  ? context.statusColors.danger
                   : null,
             ),
             title: ContentText(o, style: sqlMono),

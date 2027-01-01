@@ -207,7 +207,7 @@ class HomeBody extends StatelessWidget {
                   GlyphButton(
                     icon: Icons.touch_app_outlined,
                     semanticLabel: 'Drill',
-                    tint: AppPalette.warning,
+                    tint: context.statusColors.warning,
                     tooltip: (l) => l.tooltip_drill,
                     onPressed: onDrill,
                   ),

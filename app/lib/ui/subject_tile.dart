@@ -155,7 +155,7 @@ class SubjectTile extends StatelessWidget {
                   GlyphButton(
                     icon: Icons.fact_check_outlined,
                     semanticLabel: 'Review ${review.title}',
-                    tint: AppPalette.success,
+                    tint: context.statusColors.success,
                     tooltip: (l) => l.tooltip_review,
                     onPressed: () => onReviewModule!(review),
                   ),
@@ -202,14 +202,14 @@ class SubjectTile extends StatelessWidget {
                   GlyphButton(
                     icon: Icons.keyboard_double_arrow_down,
                     semanticLabel: 'Go deeper',
-                    tint: AppPalette.warning,
+                    tint: context.statusColors.warning,
                     tooltip: (l) => l.tooltip_deeper,
                     onPressed: () => onFinish(true),
                   ),
                   GlyphButton(
                     icon: Icons.replay,
                     semanticLabel: 'Review only',
-                    tint: AppPalette.success,
+                    tint: context.statusColors.success,
                     tooltip: (l) => l.tooltip_review,
                     onPressed: () => onFinish(false),
                   ),

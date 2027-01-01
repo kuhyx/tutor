@@ -73,7 +73,7 @@ class HomeCounters extends StatelessWidget {
               child: GlyphStat(
                 Icons.person_outline,
                 '$own',
-                color: AppPalette.success,
+                color: context.statusColors.success,
               ),
             ),
           ),

@@ -96,6 +96,7 @@ class BlockedPanel extends StatelessWidget {
         excludeFromSemantics: true, // the spoken line says it
         child: SpokenLabel(
           semanticLabel: text,
+          button: true,
           onTap: () => unawaited(_home(context)),
           child: AppTap(
             onTap: () => unawaited(_home(context)),

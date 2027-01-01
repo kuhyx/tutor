@@ -52,7 +52,7 @@ void main() {
   testWidgets('paints digits only: month, year, Monday-first grid', (t) async {
     await _open(t);
     expect(find.byType(NumericDatePicker), findsOneWidget);
-    expectNoWords(t, 'numeric date picker');
+    await expectNoWords(t, 'numeric date picker');
     expect(_header('11'), findsOneWidget);
     expect(_header('2026'), findsOneWidget);
     // 2026-11-01 is a Sunday: last column of the first row, 2 starts row 2.
@@ -99,7 +99,7 @@ void main() {
     expect(_cell(t, 3).enabled, isFalse);
     await _tap(t, next);
     expect(_header('2027'), findsOneWidget, reason: 'last month: › is off');
-    expectNoWords(t, 'numeric date picker 2027-11');
+    await expectNoWords(t, 'numeric date picker 2027-11');
   });
 
   testWidgets('a day then ✓ returns it', (t) async {

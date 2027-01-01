@@ -30,11 +30,11 @@ void main() {
     final where = phone ? 'phone' : 'desktop';
     testWidgets('questions with choices ($where)', (t) async {
       await openComposer(t, phone: phone);
-      expectNoWords(t, 'questions ($where)');
+      await expectNoWords(t, 'questions ($where)');
     });
     testWidgets('comprehension check ($where)', (t) async {
       await openComposer(t, phone: phone, check: true);
-      expectNoWords(t, 'check ($where)');
+      await expectNoWords(t, 'check ($where)');
     });
     testWidgets('card end ($where)', (t) async {
       final (db, stream) = await openComposer(
@@ -48,7 +48,7 @@ void main() {
         RtdbPut('/', getAt(db.root, '$composeBase/meta')),
       );
       await t.pumpAndSettle();
-      expectNoWords(t, 'card end ($where)');
+      await expectNoWords(t, 'card end ($where)');
     });
   }
 
@@ -68,7 +68,7 @@ void main() {
       await t.pump();
     }
     await t.pump(const Duration(milliseconds: 300));
-    expectNoWords(t, 'busy + trace');
+    await expectNoWords(t, 'busy + trace');
   });
 
   testWidgets('blocked: nothing to do, one glyph', (t) async {
@@ -95,14 +95,14 @@ void main() {
       },
       settle: false,
     );
-    expectNoWords(t, 'blocked due');
+    await expectNoWords(t, 'blocked due');
   });
 
   testWidgets('past session with follow-up box and archived mark', (t) async {
     final db = fixtureDb();
     final s = await fixtureServices(db, FakeStream());
     await pumpScreen(t, TranscriptScreen(services: s, sid: _old));
-    expectNoWords(t, 'transcript');
+    await expectNoWords(t, 'transcript');
   });
 
   testWidgets('struggle offer, PC online and offline', (t) async {
@@ -135,10 +135,10 @@ void main() {
         ),
       ),
     );
-    expectNoWords(t, 'struggle online');
+    await expectNoWords(t, 'struggle online');
     presence.value = PcPresence.offline;
     await t.pump();
-    expectNoWords(t, 'struggle offline');
+    await expectNoWords(t, 'struggle offline');
   });
 
   testWidgets('picture and diagram attribution', (t) async {
@@ -162,6 +162,6 @@ void main() {
         ),
       ),
     );
-    expectNoWords(t, 'media');
+    await expectNoWords(t, 'media');
   });
 }

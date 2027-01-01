@@ -1,3 +1,4 @@
+import 'package:design_system/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -155,6 +156,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(controlByLabel('Switch card'));
     await t.pumpAndSettle();
+    await expectWcagAaa(t);
     await t.tap(find.textContaining('What opens the valves?'));
     await sent(t);
     final start = await answer(t, db, stream);

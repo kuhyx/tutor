@@ -34,7 +34,7 @@ class MockRestView extends StatelessWidget {
       key: ValueKey('block-$i-${state.replaceAll(' ', '-')}'),
       size: 32,
       color: i < next
-          ? AppPalette.success
+          ? context.statusColors.success
           : i == next
           ? Theme.of(context).colorScheme.primary
           : Theme.of(context).colorScheme.outline,

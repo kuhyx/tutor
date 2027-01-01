@@ -68,7 +68,7 @@ class CardActions {
   }
 
   /// The glyphs, in the pane's (and the sheet's) order.
-  List<Widget> glyphs() => [
+  List<Widget> glyphs(BuildContext context) => [
     GlyphButton(
       icon: Icons.swap_horiz,
       semanticLabel: 'Switch card',
@@ -78,7 +78,7 @@ class CardActions {
     GlyphButton(
       icon: Icons.task_alt,
       semanticLabel: 'Mark card done',
-      tint: AppPalette.success,
+      tint: context.statusColors.success,
       tooltip: (l) => l.tooltip_complete,
       onPressed: onMarkDone,
     ),

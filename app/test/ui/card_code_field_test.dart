@@ -7,6 +7,7 @@ import 'package:tutor/model/request_body.dart';
 import 'package:tutor/ui/review_answer.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
 import 'package:tutor/ui/sql/rich_md.dart';
+import 'package:tutor/widgets/selectable.dart';
 
 import '../support/ui.dart';
 
@@ -69,13 +70,13 @@ void main() {
   ) async {
     await _face(t, StudyCard.fromJson({..._base, 'code': _skeleton}));
     expect(find.byType(CodeBlock), findsOneWidget);
-    final text = t.widget<SelectableText>(
+    final text = t.widget<Selectable>(
       find.descendant(
         of: find.byType(CodeBlock),
-        matching: find.byType(SelectableText),
+        matching: find.byType(Selectable),
       ),
     );
-    expect(text.data, _skeleton);
+    expect(text.text, _skeleton);
     expect(text.style?.fontFamily, kMonoFamily);
     expect(t.getSize(find.byType(CodeBlock)).width, lessThanOrEqualTo(360));
   });

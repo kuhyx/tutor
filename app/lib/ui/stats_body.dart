@@ -52,11 +52,12 @@ List<Widget> statsBody(
         ),
       ),
     ...todaySection(context, todayStats(log.entries, today)),
-    ..._calendar(log, today, from),
-    ..._forecast(active, now, period),
+    ..._calendar(context, log, today, from),
+    ..._forecast(context, active, now, period),
     ..._reviews(context, log, today, from, byRating, onByRating),
-    ...countsSection(cardCounts(log)),
+    ...countsSection(context, cardCounts(log)),
     ...histogramSection(
+      context,
       Icons.timelapse,
       semanticLabel: 'Card intervals in days',
       intervals(active),
@@ -65,11 +66,16 @@ List<Widget> statsBody(
     ...buttonsSection(context, answerButtons(log.entries, from)),
     const LearnHeader(Icons.verified_outlined, semanticLabel: 'True retention'),
     RetentionTable(trueRetention(log.entries, today)),
-    ..._fsrs(active, now),
+    ..._fsrs(context, active, now),
   ];
 }
 
-List<Widget> _calendar(StudyLog log, int today, int from) {
+List<Widget> _calendar(
+  BuildContext context,
+  StudyLog log,
+  int today,
+  int from,
+) {
   final days = activity(log.entries);
   final s = streaks(days, today);
   final shown = [
@@ -83,7 +89,7 @@ List<Widget> _calendar(StudyLog log, int today, int from) {
         Icons.local_fire_department_outlined,
         semanticLabel: 'Current streak in days',
         '${s.current}',
-        color: s.current > 0 ? AppPalette.accent : null,
+        color: s.current > 0 ? Theme.of(context).colorScheme.primary : null,
       ),
       StatTile(
         Icons.emoji_events_outlined,
@@ -110,6 +116,7 @@ List<Widget> _calendar(StudyLog log, int today, int from) {
 }
 
 List<Widget> _forecast(
+  BuildContext context,
   Map<String, FsrsCard> active,
   DateTime now,
   StatsPeriod period,
@@ -124,7 +131,7 @@ List<Widget> _forecast(
     const LearnHeader(Icons.upcoming_outlined, semanticLabel: 'Future due'),
     StatBars(
       bars: bars,
-      colors: const [AppPalette.accent],
+      colors: [Theme.of(context).colorScheme.primary],
       labels: [for (final s in starts) '+$s'],
       semanticLabel:
           'Future due: ${f.today} today, ${f.tomorrow} tomorrow, '
@@ -191,7 +198,7 @@ List<Widget> _reviews(
     ),
     StatBars(
       bars: bars,
-      colors: byRating ? gradeColors(context) : kindColors,
+      colors: byRating ? gradeColors(context) : kindColors(context),
       labels: [for (final s in starts) dateNum(dateOfDay(from + s))],
       semanticLabel:
           'Reviews per day, ${sum.total} in ${sum.days} days, '
@@ -222,24 +229,31 @@ List<Widget> _reviews(
   ];
 }
 
-List<Widget> _fsrs(Map<String, FsrsCard> active, DateTime now) {
+List<Widget> _fsrs(
+  BuildContext context,
+  Map<String, FsrsCard> active,
+  DateTime now,
+) {
   final d = difficulties(active);
   final s = stabilities(active);
   final r = retrievabilities(active, now);
   return [
     ...histogramSection(
+      context,
       Icons.fitness_center,
       semanticLabel: 'Card difficulty',
       d,
       mean: pct(d.mean == null ? null : (d.mean! * 100).round()),
     ),
     ...histogramSection(
+      context,
       Icons.anchor,
       semanticLabel: 'Card stability in days',
       s,
       mean: num1(s.mean ?? 0),
     ),
     ...histogramSection(
+      context,
       Icons.psychology_outlined,
       semanticLabel: 'Card retrievability now',
       r,

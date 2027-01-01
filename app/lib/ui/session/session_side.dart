@@ -52,7 +52,8 @@ class SessionSide extends StatelessWidget {
   Future<void> open(BuildContext context) => showFitSheet(
     context,
     title: subject?.meta.title,
-    children: (sheet) => _parts(actions.after(() => Navigator.pop(sheet))),
+    children: (sheet) =>
+        _parts(sheet, actions.after(() => Navigator.pop(sheet))),
   );
 
   @override
@@ -66,11 +67,11 @@ class SessionSide extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
       ],
-      ..._parts(actions),
+      ..._parts(context, actions),
     ],
   );
 
-  List<Widget> _parts(CardActions actions) => [
+  List<Widget> _parts(BuildContext context, CardActions actions) => [
     Row(
       children: [
         const SpokenLabel(
@@ -85,7 +86,10 @@ class SessionSide extends StatelessWidget {
     Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.sm,
-      children: [...actions.glyphs(), if (sid != null) copySidButton(sid!)],
+      children: [
+        ...actions.glyphs(context),
+        if (sid != null) copySidButton(sid!),
+      ],
     ),
     const SizedBox(height: AppSpacing.lg),
     // Known concepts: a glyph, the count, the names (content).

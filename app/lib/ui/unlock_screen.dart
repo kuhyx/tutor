@@ -135,7 +135,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
   }
 
   Widget _simBar(DateTime simDay) {
-    final warn = _delta == 0 ? null : AppPalette.warning;
+    final warn = _delta == 0 ? null : context.statusColors.warning;
     return Wrap(
       spacing: AppSpacing.sm,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -210,7 +210,7 @@ class UnlockSummary extends StatelessWidget {
             Icons.lock_open,
             '$free',
             size: AppTextSize.title,
-            color: free > 0 ? AppPalette.success : null,
+            color: free > 0 ? context.statusColors.success : null,
           ),
         ),
       ],
@@ -230,6 +230,8 @@ class UnlockRow extends StatelessWidget {
     required this.onTap,
     super.key,
   });
+
+  static const double _oneLine = 360;
 
   /// The projected day.
   final UnlockDay day;
@@ -263,9 +265,9 @@ class UnlockRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final needColor = day.unmet
-        ? AppPalette.danger
+        ? context.statusColors.danger
         : day.required == 0
-        ? AppPalette.success
+        ? context.statusColors.success
         : null;
     final muted = scheme.onSurfaceVariant;
     return SpokenLabel(
@@ -280,9 +282,11 @@ class UnlockRow extends StatelessWidget {
           horizontal: AppSpacing.sm,
           vertical: AppSpacing.xs,
         ),
-        child: Row(
-          children: [
-            SizedBox(
+        // Too narrow for one line (a small window, WCAG 1.4.10): the numbers
+        // wrap and the bar takes a line of its own.
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final date = SizedBox(
               width: 96,
               // Scales down (never overflows) under a large UI zoom.
               child: FittedBox(
@@ -304,50 +308,66 @@ class UnlockRow extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
-            Expanded(
-              child: QuotaBar(day: day, widest: widest),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            SizedBox(
-              width: 64,
-              child: GlyphStat(
-                day.unmet
-                    ? Icons.lock
-                    : day.required == 0
-                    ? Icons.lock_open
-                    : Icons.lock_clock,
-                '${day.required}',
-                color: needColor,
-                size: AppTextSize.title,
+            );
+            final bar = QuotaBar(day: day, widest: widest);
+            final numbers = [
+              SizedBox(
+                width: 64,
+                child: GlyphStat(
+                  day.unmet
+                      ? Icons.lock
+                      : day.required == 0
+                      ? Icons.lock_open
+                      : Icons.lock_clock,
+                  '${day.required}',
+                  color: needColor,
+                  size: AppTextSize.title,
+                ),
               ),
-            ),
-            SizedBox(
-              width: 56,
-              child: GlyphStat(
-                Icons.savings_outlined,
-                '${day.carry}',
-                color: muted,
+              SizedBox(
+                width: 56,
+                child: GlyphStat(
+                  Icons.savings_outlined,
+                  '${day.carry}',
+                  color: muted,
+                ),
               ),
-            ),
-            SizedBox(
-              width: 56,
-              child: GlyphStat(
-                Icons.account_balance_outlined,
-                '${day.bank}',
-                color: muted,
+              SizedBox(
+                width: 56,
+                child: GlyphStat(
+                  Icons.account_balance_outlined,
+                  '${day.bank}',
+                  color: muted,
+                ),
               ),
-            ),
-            SizedBox(
-              width: 48,
-              child: day.simulated == 0
-                  ? null
-                  : Text(
-                      signedNum(day.simulated),
-                      style: const TextStyle(color: AppPalette.warning),
-                    ),
-            ),
-          ],
+              SizedBox(
+                width: 48,
+                child: day.simulated == 0
+                    ? null
+                    : Text(
+                        signedNum(day.simulated),
+                        style: TextStyle(color: context.statusColors.warning),
+                      ),
+              ),
+            ];
+            if (box.maxWidth >= _oneLine) {
+              return Row(
+                children: [
+                  date,
+                  Expanded(child: bar),
+                  const SizedBox(width: AppSpacing.sm),
+                  ...numbers,
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(children: [date, ...numbers]),
+                bar,
+              ],
+            );
+          },
         ),
       ),
     );
@@ -377,13 +397,13 @@ class QuotaBar extends StatelessWidget {
           if (day.carry > 0)
             Expanded(
               flex: day.carry,
-              child: const ColoredBox(color: AppPalette.success),
+              child: ColoredBox(color: context.statusColors.success),
             ),
           if (own > 0)
             Expanded(
               flex: own,
               child: ColoredBox(
-                color: day.unmet ? AppPalette.danger : scheme.primary,
+                color: day.unmet ? context.statusColors.danger : scheme.primary,
               ),
             ),
           if (widest > day.quota) Spacer(flex: widest - day.quota),

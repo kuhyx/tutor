@@ -13,7 +13,7 @@ class MockNavBar extends StatelessWidget {
 
   /// The task's section glyph and its number within the section (the code
   /// section has one task: no number).
-  Widget _label(int i) {
+  Widget _label(BuildContext context, int i) {
     final t = s.paper.tasks[i];
     final n = s.paper.tasks
         .take(i + 1)
@@ -24,10 +24,13 @@ class MockNavBar extends StatelessWidget {
       MockSection.pyCode => (Icons.code, spoken: 'Python code'),
       MockSection.sql => (Icons.storage_outlined, spoken: 'SQL'),
     };
+    // A chip gives its label a text colour but no icon colour.
+    final scheme = Theme.of(context).colorScheme;
+    final ink = i == s.index ? scheme.onPrimary : scheme.onSurface;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, semanticLabel: spoken),
+        Icon(icon, size: 16, color: ink, semanticLabel: spoken),
         if (t.section != MockSection.pyCode) ...[
           const SizedBox(width: AppSpacing.xs),
           Text('$n'),
@@ -50,9 +53,15 @@ class MockNavBar extends StatelessWidget {
               key: ValueKey('nav-$i'),
               selected: i == s.index,
               avatar: s.isSubmitted(t.id)
-                  ? const Icon(Icons.check_circle, size: 16)
+                  ? Icon(
+                      Icons.check_circle,
+                      size: 16,
+                      color: i == s.index
+                          ? Theme.of(context).colorScheme.onPrimary
+                          : Theme.of(context).colorScheme.onSurface,
+                    )
                   : null,
-              label: _label(i),
+              label: _label(context, i),
               onSelected: (_) => s.update(go: i),
             ),
           ),

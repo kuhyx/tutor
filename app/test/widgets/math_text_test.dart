@@ -74,7 +74,7 @@ void main() {
       ),
       findsNWidgets(2),
     );
-    expectNoWords(t, 'math');
+    await expectNoWords(t, 'math');
   });
 
   testWidgets('a display line and bad TeX show, never blank', (t) async {

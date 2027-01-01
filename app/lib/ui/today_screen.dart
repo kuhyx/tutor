@@ -159,7 +159,7 @@ class _TodayScreenState extends State<TodayScreen> {
           message: l10n.homeTooltip,
           child: IconButton(
             key: const ValueKey('today-home'),
-            icon: const Icon(Icons.home_outlined),
+            icon: Icon(Icons.home_outlined, semanticLabel: l10n.homeTooltip),
             onPressed: widget.openHome,
           ),
         ),

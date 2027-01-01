@@ -91,14 +91,14 @@ class _MessageTileState extends State<MessageTile> {
           onToggle: () => setState(() => _thinking = !_thinking),
         ),
       if (m.lowEffort)
-        const Padding(
-          padding: EdgeInsets.all(AppSpacing.xs),
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.xs),
           child: SpokenLabel(
             semanticLabel: 'Low effort',
             child: Icon(
               Icons.sentiment_dissatisfied_outlined,
               size: AppTextSize.body,
-              color: AppPalette.warning,
+              color: context.statusColors.warning,
             ),
           ),
         ),

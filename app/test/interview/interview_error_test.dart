@@ -46,7 +46,10 @@ void main() {
       findsNothing,
       reason: 'icon + state, no visible words',
     );
-    expect(h.colorOf(t, 'mock'), isNot(AppPalette.success));
+    expect(
+      h.colorOf(t, 'mock'),
+      isNot(const AppStatusColors.onLight().success),
+    );
     sem.dispose();
   });
 
@@ -69,6 +72,6 @@ void main() {
     );
     await sent(t);
     expect(find.byKey(const ValueKey('interview-error')), findsNothing);
-    expect(h.colorOf(t, 'mock'), AppPalette.success);
+    expect(h.colorOf(t, 'mock'), const AppStatusColors.onLight().success);
   });
 }

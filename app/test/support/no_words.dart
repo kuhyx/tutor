@@ -8,6 +8,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/widgets/content_text.dart';
@@ -120,8 +121,21 @@ List<String> wordsOnScreen(WidgetTester t) {
 }
 
 /// Fails listing every painted word not allowed on screen ([state] names
-/// the screen state for the report).
-void expectNoWords(WidgetTester t, String state) {
+/// the screen state for the report), then measures the same state against
+/// WCAG 2.2 AAA.
+Future<void> expectNoWords(WidgetTester t, String state) async {
   final bad = wordsOnScreen(t);
   expect(bad, isEmpty, reason: '$state paints words:\n${bad.join('\n')}');
+  // The checker ends on the default text scale: give the test its own back.
+  final scale = t.platformDispatcher.textScaleFactor;
+  try {
+    await expectWcagAaa(t);
+  } on TestFailure catch (e) {
+    // The checker does not know which state of the screen it measured.
+    fail('WCAGSTATE $state\n${e.message}');
+  }
+  if (scale != 1) {
+    t.platformDispatcher.textScaleFactorTestValue = scale;
+    await t.pumpAndSettle();
+  }
 }

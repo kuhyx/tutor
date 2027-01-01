@@ -153,7 +153,7 @@ class ModuleDueButton extends StatelessWidget {
     icon: Icons.style,
     semanticLabel: 'Review ${module.title} ($due due)',
     count: due,
-    tint: AppPalette.danger,
+    tint: context.statusColors.danger,
     tooltip: (l) => l.tooltip_review,
     onPressed: onPressed,
   );

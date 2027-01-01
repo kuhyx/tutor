@@ -127,7 +127,10 @@ class _ReadScreenState extends State<ReadScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
         child: SpokenLabel(
           semanticLabel: gone.banner,
-          child: Icon(unavailableIcon(gone.kind), color: AppPalette.danger),
+          child: Icon(
+            unavailableIcon(gone.kind),
+            color: context.statusColors.danger,
+          ),
         ),
       ),
     ];
@@ -141,7 +144,7 @@ class _ReadScreenState extends State<ReadScreen> {
         icon: Icons.forum_outlined,
         semanticLabel: 'Free chat',
         tooltip: (l) => l.tooltip_ask,
-        tint: AppPalette.accent,
+        tint: Theme.of(context).colorScheme.primary,
         onPressed: open,
       ),
     ];

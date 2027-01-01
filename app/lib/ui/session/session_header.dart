@@ -71,12 +71,15 @@ class SessionHeader extends StatelessWidget {
           when !(why == PauseReason.stalled && live && clock.stalledAt(nowMs)))
         SpokenLabel(
           semanticLabel: 'Clock paused: ${clock.pausedReason}',
-          child: Icon(pauseIcon(why), color: AppPalette.warning),
+          child: Icon(pauseIcon(why), color: context.statusColors.warning),
         ),
       if (live && clock.stalledAt(nowMs))
-        const SpokenLabel(
+        SpokenLabel(
           semanticLabel: 'Stalled: no reply for 10 min',
-          child: Icon(Icons.hourglass_disabled, color: AppPalette.warning),
+          child: Icon(
+            Icons.hourglass_disabled,
+            color: context.statusColors.warning,
+          ),
         ),
       if (meta.stopped)
         const SpokenLabel(

@@ -8,6 +8,7 @@ import 'package:tutor/session/markdown.dart';
 import 'package:tutor/ui/session/md_text.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
 import 'package:tutor/widgets/content_text.dart';
+import 'package:tutor/widgets/selectable.dart';
 
 final _rule = RegExp(r'^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$');
 
@@ -29,7 +30,7 @@ class CodeBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ContentScope(
     child: AppWell(
-      child: SelectableText(
+      child: Selectable(
         code.trimRight(),
         style: style ?? sqlMono,
         textScaler: textScaler,

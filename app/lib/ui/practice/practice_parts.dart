@@ -12,6 +12,7 @@ import 'package:tutor/ui/sql/data_grid.dart';
 import 'package:tutor/ui/sql/rich_md.dart';
 import 'package:tutor/ui/sql/sql_editor.dart';
 import 'package:tutor/widgets/content_text.dart';
+import 'package:tutor/widgets/selectable.dart';
 
 /// The glyph and spoken word of each kind's chip.
 const Map<PracticeKind, (IconData, {String spoken})> practiceKindGlyphs = {
@@ -85,7 +86,7 @@ class PracticeTaskCard extends StatelessWidget {
               Icon(
                 passed ? Icons.verified : Icons.assignment_outlined,
                 semanticLabel: passed ? 'Passed' : 'Task',
-                color: passed ? AppPalette.success : null,
+                color: passed ? context.statusColors.success : null,
               ),
               const SizedBox(width: AppSpacing.sm),
               Flexible(
@@ -200,18 +201,17 @@ class PracticeRunView extends StatelessWidget {
                   : r.timedOut
                   ? 'Timed out'
                   : 'Failed',
-              color: r.ok ? AppPalette.success : AppPalette.danger,
+              color: r.ok
+                  ? context.statusColors.success
+                  : context.statusColors.danger,
             ),
             const SizedBox(width: AppSpacing.sm),
             Text('${r.returncode} · ${r.ms} ms', style: sqlMono),
           ],
         ),
-        if (r.stdout.isNotEmpty) SelectableText(r.stdout, style: sqlMono),
+        if (r.stdout.isNotEmpty) Selectable(r.stdout, style: sqlMono),
         if (r.stderr.isNotEmpty)
-          SelectableText(
-            r.stderr,
-            style: sqlMono.copyWith(color: scheme.error),
-          ),
+          Selectable(r.stderr, style: sqlMono.copyWith(color: scheme.error)),
       ],
     );
   }

@@ -1,6 +1,7 @@
 // Phone (narrow) Home and Plan (Progress: fit_progress_test.dart): tiles
 // keep their tap action and every former inline action or detail is
 // reachable from a sheet.
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
@@ -157,6 +158,7 @@ void main() {
     final stream = FakeStream();
     await _home(t, db, stream);
     await _tap(t, controlByLabel('New subject'));
+    await expectWcagAaa(t);
     await t.enterText(find.byType(TextField), 'how bridges stand');
     await t.tap(controlByLabel('Draft a plan'));
     await sent(t);

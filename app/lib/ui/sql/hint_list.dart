@@ -3,6 +3,7 @@ library;
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tutor/widgets/selectable.dart';
 
 /// One bubble per hint question.
 class HintList extends StatelessWidget {
@@ -26,7 +27,7 @@ class HintList extends StatelessWidget {
                 children: [
                   const Icon(Icons.lightbulb_outline, semanticLabel: 'Hint'),
                   const SizedBox(width: AppSpacing.sm),
-                  Expanded(child: SelectableText(h)),
+                  Expanded(child: Selectable(h)),
                 ],
               ),
             ),

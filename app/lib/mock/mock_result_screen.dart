@@ -70,7 +70,9 @@ class MockResultScreen extends StatelessWidget {
                 initiallyExpanded: !item.correct,
                 leading: Icon(
                   item.correct ? Icons.check_circle : Icons.cancel,
-                  color: item.correct ? AppPalette.success : AppPalette.danger,
+                  color: item.correct
+                      ? context.statusColors.success
+                      : context.statusColors.danger,
                 ),
                 title: ContentText(item.title),
                 subtitle: item.topic.isEmpty ? null : ContentText(item.topic),

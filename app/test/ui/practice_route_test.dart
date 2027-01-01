@@ -2,6 +2,7 @@
 // scenario, kind chips switch, own code picks a repo and attaches, a lab runs.
 import 'dart:async';
 
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/model/plan.dart';
@@ -158,6 +159,7 @@ void main() {
     expect(lastRequest(db).$2['body'], containsPair('new', true));
     await answer(t, db, stream, data: {'reply_md': ''});
     expect(find.byType(CueChip), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a half-written answer and lab code outlive the page', (t) async {
@@ -240,6 +242,7 @@ void main() {
     );
     expect(find.text('See this'), findsOneWidget);
     expect(find.byType(CueChip), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a lab runs its code; an unfit kind is a tutor bubble', (
@@ -273,6 +276,7 @@ void main() {
     await sent(t);
     await answer(t, db, stream, data: {'unfit': 'No numbers here.'});
     expect(find.text('No numbers here.'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a short /practice route opens nothing', (t) async {
@@ -296,6 +300,7 @@ void main() {
       ),
     );
     expect(find.byIcon(Icons.timer_off_outlined), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the module tile offers practice once it has cards', (t) async {

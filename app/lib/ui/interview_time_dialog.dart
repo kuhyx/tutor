@@ -75,9 +75,12 @@ class _DigitTimePickerState extends State<DigitTimePicker> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     contentPadding: const EdgeInsets.all(AppSpacing.md),
-    content: Row(
-      mainAxisSize: MainAxisSize.min,
+    // Wraps in a narrow window or with enlarged text (WCAG 1.4.4, 1.4.10).
+    content: Wrap(
       spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         _field(DigitTimePicker.hourKey, _hour),
         Text(':', style: Theme.of(context).textTheme.titleLarge),

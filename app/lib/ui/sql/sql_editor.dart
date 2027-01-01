@@ -70,7 +70,7 @@ class SqlEditor extends StatelessWidget {
             key: const ValueKey('gutter'),
             textAlign: TextAlign.end,
             strutStyle: _strut,
-            style: sqlMono.copyWith(color: scheme.outline),
+            style: sqlMono.copyWith(color: scheme.onSurfaceVariant),
           ),
         ),
         const SizedBox(width: AppSpacing.sm),

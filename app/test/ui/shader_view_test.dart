@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:design_system/testing.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,7 +94,7 @@ void main() {
     expect([...run.frames, run.disposed], [0.0, 1]);
     expect(t.getSize(find.byType(RawImage)), const Size(256, 256));
     expect(find.text('Smooth step'), findsOneWidget);
-    expectNoWords(t, 'shader');
+    await expectNoWords(t, 'shader');
     await t.pumpWidget(const SizedBox());
     expect(run.disposed, 1);
   });
@@ -141,7 +142,7 @@ void main() {
     );
     await decode(t);
     expect([run.disposed, run.drags.single], [0, (128.0, 128.0)]);
-    expectNoWords(t, 'shader to drag on');
+    await expectNoWords(t, 'shader to drag on');
 
     final corner = t.getTopLeft(find.byType(RawImage));
     final finger = await t.startGesture(corner + const Offset(64, 200));
@@ -205,7 +206,8 @@ void main() {
     expect(find.text("Line 1: 'x' : undeclared"), findsOneWidget);
     expect(find.text(_step.source), findsOneWidget);
     expect(find.byType(RawImage), findsNothing);
-    expectNoWords(t, 'shader error');
+    await expectNoWords(t, 'shader error');
+    await expectWcagAaa(t);
   });
 
   testWidgets('a shader that fails while it moves stops with a word', (
@@ -275,6 +277,6 @@ void main() {
     );
     expect(find.text(_step.source), findsOneWidget);
     expect(find.byType(RawImage), findsNothing);
-    expectNoWords(t, 'shader code');
+    await expectNoWords(t, 'shader code');
   });
 }

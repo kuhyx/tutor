@@ -75,7 +75,7 @@ void main() {
     expect(find.text('1:05'), findsOneWidget);
     expect(find.byIcon(stepGlyph(LoadStep.think).icon), findsOneWidget);
     expect(find.bySemanticsLabel('Waited 1 minute 5 seconds'), findsOneWidget);
-    expectNoWords(t, 'step bar');
+    await expectNoWords(t, 'step bar');
   });
 
   testWidgets('the parts of a step are counted and fill its segment', (
@@ -144,7 +144,7 @@ void main() {
       await sent(t);
       expect(bySpoken(step.spoken), findsOneWidget, reason: '$phase');
       expect(find.byIcon(stepGlyph(step).icon), findsOneWidget);
-      expectNoWords(t, '$phase');
+      await expectNoWords(t, '$phase');
     }
     stream.emit(
       path,

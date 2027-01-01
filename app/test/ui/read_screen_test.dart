@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,6 +85,7 @@ void main() {
     expect(find.text('Q2'), findsOne);
     expect(_gotIt, findsNothing);
     expect(spoken('Read: 1'), findsOne);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the flip glyph flips; again rates again', (t) async {
@@ -98,6 +100,7 @@ void main() {
     await sent(t);
     await answer(t, db, stream, data: readCard(front: 'Q2'));
     expect(find.text('Q2'), findsOne);
+    await expectWcagAaa(t);
   });
 
   testWidgets('nothing left: one inbox glyph, no words', (t) async {
@@ -107,6 +110,7 @@ void main() {
     expect(_again, findsNothing);
     expect(wordsOnScreen(t), isEmpty);
     expectFits(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('phone 412x915: a long back pages, the rate bar stays', (
@@ -128,6 +132,7 @@ void main() {
       expect(r.height, AppButtonSize.touch);
     }
     expect(find.byKey(const ValueKey('fit-next')), findsOne);
+    await expectWcagAaa(t);
   });
 
   testWidgets('outage glyph from the screen, then the PC wins', (t) async {
@@ -151,6 +156,7 @@ void main() {
     await sent(t);
     await answer(t, db, stream, data: readCard(front: 'Q2'));
     expect(find.byIcon(Icons.wifi_off), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('keys: 2 before a flip does nothing; Space, 1, Enter, 2', (

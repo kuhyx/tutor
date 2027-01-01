@@ -1,3 +1,4 @@
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/focus/focus_models.dart';
@@ -85,6 +86,7 @@ void main() {
         reason: k,
       );
     }
+    await expectWcagAaa(t);
   });
 
   testWidgets('create needs a test time and a trip answer', (t) async {
@@ -137,6 +139,7 @@ void main() {
     await tapKey(t, 'interview-trip-add');
     await tapKey(t, 'interview-trip:2026-11-14');
     expect(key('interview-trip:2026-11-14'), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('trip dates are bounded by today and the test day', (t) async {

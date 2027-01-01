@@ -1,12 +1,16 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/widgets/spoken_label.dart';
+import 'package:tutor/widgets/text_free_theme.dart';
 
 import '../support/label_finders.dart';
 import '../support/no_words.dart';
 
 Future<void> _pump(WidgetTester t, Widget child) => t.pumpWidget(
   MaterialApp(
+    theme: textFreeTheme(buildLightTheme()),
+    darkTheme: textFreeTheme(buildDarkTheme()),
     home: Scaffold(body: Center(child: child)),
   ),
 );
@@ -31,7 +35,7 @@ void main() {
     expect(find.text('3'), findsOneWidget);
     await t.tap(glyphsLabelled('Review (3 due)'));
     expect(taps, 1);
-    expectNoWords(t, 'glyph button');
+    await expectNoWords(t, 'glyph button');
   });
 
   testWidgets('disabled, filled, selected and tinted variants', (t) async {

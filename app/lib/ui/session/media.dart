@@ -156,11 +156,12 @@ class DiagramView extends StatelessWidget {
           child: SvgPicture.string(
             diagram.svg,
             semanticsLabel: diagram.title,
-            errorBuilder: (context, error, stack) => SpokenLabel(
+            errorBuilder: (context, error, stack) => const SpokenLabel(
               semanticLabel: 'Diagram could not be drawn.',
               child: Icon(
                 Icons.broken_image_outlined,
-                color: Theme.of(context).colorScheme.error,
+                // The paper is light in both themes, and so is the ink on it.
+                color: AppPalette.dangerOnLight,
               ),
             ),
           ),

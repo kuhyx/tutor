@@ -104,7 +104,7 @@ class SessionFrame extends StatelessWidget {
                             padded: false,
                           ),
                     actions: [
-                      ...card.glyphs(),
+                      ...card.glyphs(context),
                       knownGlyph(mastered),
                       if (id != null) copySidButton(id),
                     ],

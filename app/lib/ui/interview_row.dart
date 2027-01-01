@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tutor/focus/interview_models.dart';
 import 'package:tutor/ui/interview_labels.dart';
 import 'package:tutor/ui/relay_cue.dart';
+import 'package:tutor/widgets/spoken_label.dart';
 
 /// The six icons, left to right.
 enum Slot {
@@ -42,9 +43,9 @@ enum Slot {
 
 /// Colour of [light].
 Color lightColor(BuildContext context, Light light) => switch (light) {
-  Light.green => AppPalette.success,
-  Light.red => AppPalette.danger,
-  Light.grey => Theme.of(context).disabledColor,
+  Light.green => context.statusColors.success,
+  Light.red => context.statusColors.danger,
+  Light.grey => Theme.of(context).colorScheme.onSurfaceVariant,
 };
 
 /// One tappable milestone icon.
@@ -69,26 +70,36 @@ class MilestoneIcon extends StatelessWidget {
       Light.red => Icons.error_outline,
       Light.grey => null,
     };
-    return Semantics(
-      label: a11y('interview-ms-${slot.name}'),
-      button: onTap != null,
-      excludeSemantics: true,
-      child: AppTap(
-        key: ValueKey('ms:${slot.name}'),
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: 48,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Icon(slot.icon, size: 30, color: color),
-              if (badge != null)
-                Positioned(
-                  right: 4,
-                  bottom: 4,
-                  child: Icon(badge, size: 15, color: color),
-                ),
-            ],
+    return FocusReport(
+      enabled: onTap != null,
+      builder: (context, focused) => Semantics(
+        focused: focused,
+        label: a11y('interview-ms-${slot.name}'),
+        // The colour and badge, said aloud.
+        value: switch (light) {
+          Light.green => 'done',
+          Light.red => 'missed or unknown',
+          Light.grey => 'pending',
+        },
+        button: onTap != null,
+        excludeSemantics: true,
+        child: AppTap(
+          key: ValueKey('ms:${slot.name}'),
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 48,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(slot.icon, size: 30, color: color),
+                if (badge != null)
+                  Positioned(
+                    right: 4,
+                    bottom: 4,
+                    child: Icon(badge, size: 15, color: color),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

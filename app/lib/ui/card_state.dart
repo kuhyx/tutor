@@ -165,10 +165,10 @@ class CardMarks extends StatelessWidget {
             semanticLabel: 'due',
           ),
         if (p != null && p.flagged)
-          const Icon(
+          Icon(
             Icons.flag,
             size: AppTextSize.label,
-            color: AppPalette.warning,
+            color: context.statusColors.warning,
             semanticLabel: 'flagged',
           ),
       ],

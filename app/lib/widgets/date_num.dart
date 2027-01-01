@@ -55,7 +55,7 @@ class DueMark extends StatelessWidget {
       size: AppTextSize.label,
       color: Theme.of(context).colorScheme.error,
     ),
-    DueKind.today => const AppDot(color: AppPalette.accent),
+    DueKind.today => AppDot(color: Theme.of(context).colorScheme.primary),
     DueKind.later => const SizedBox.shrink(),
   };
 }

@@ -156,24 +156,23 @@ void main() {
     );
   });
 
-  testWidgets('font 1.3: shrinks a little; font 3: scrolls; never pages', (
+  testWidgets('font 1.3: enlarged text is never shrunk back; never pages', (
     t,
   ) async {
     await _open(t, scale: 1.3);
     expect(t.takeException(), isNull);
     expect(find.byType(FitPages), findsNothing);
-    expect(_scale(t), lessThan(1));
-    expect(_scale(t), greaterThanOrEqualTo(kMinCardScale));
-    expect(_scrollable(t), 0);
+    // WCAG 1.4.4: the enlarged size stays; what does not fit scrolls.
+    expect(_scale(t), 1);
   });
 
-  testWidgets('font 3: shrunk to 0.8, then the question scrolls inside', (
+  testWidgets('font 3: full size, the question scrolls inside', (
     t,
   ) async {
     await _open(t, scale: 3);
     expect(t.takeException(), isNull);
     expect(find.byType(FitPages), findsNothing);
-    expect(_scale(t), kMinCardScale);
+    expect(_scale(t), 1);
     expect(_scrollable(t), greaterThan(0));
   });
 }

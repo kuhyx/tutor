@@ -84,10 +84,10 @@ class SubjectStatusIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final (icon, color) = switch (status) {
-      SubjectStatus.drafting => (Icons.edit_note, AppPalette.warning),
+      SubjectStatus.drafting => (Icons.edit_note, context.statusColors.warning),
       SubjectStatus.draft => (Icons.fact_check_outlined, scheme.primary),
       SubjectStatus.active => (Icons.play_circle_outline, scheme.primary),
-      SubjectStatus.completed => (Icons.verified, AppPalette.success),
+      SubjectStatus.completed => (Icons.verified, context.statusColors.success),
       SubjectStatus.reviewOnly => (Icons.replay, scheme.outline),
       SubjectStatus.failed => (Icons.error_outline, scheme.error),
     };

@@ -48,7 +48,7 @@ void main() {
         size: phone,
       );
       expect(find.byType(MockStartScreen), findsOneWidget);
-      expectNoWords(t, 'mock start');
+      await expectNoWords(t, 'mock start');
     });
 
     testWidgets('start screen failure cue', (t) async {
@@ -61,7 +61,7 @@ void main() {
       await t.tap(find.byKey(const ValueKey('start')));
       await sent(t);
       await answer(t, rig.db, rig.stream, data: const {'tasks': 5});
-      expectNoWords(t, 'mock start problem');
+      await expectNoWords(t, 'mock start problem');
     });
 
     testWidgets('entry opens the start screen', (t) async {
@@ -82,15 +82,15 @@ void main() {
 
     testWidgets('test running: notes, chips, question, options', (t) async {
       await rig.pumpTest(t);
-      expectNoWords(t, 'mock question');
+      await expectNoWords(t, 'mock question');
       await t.tap(find.byKey(const ValueKey('opt-1')));
       await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('nav-3')));
       await t.pump();
-      expectNoWords(t, 'mock sql task');
+      await expectNoWords(t, 'mock sql task');
       await t.tap(find.byKey(const ValueKey('finish')));
       await t.pumpAndSettle();
-      expectNoWords(t, 'mock finish dialog');
+      await expectNoWords(t, 'mock finish dialog');
     });
 
     testWidgets('result with details', (t) async {
@@ -100,10 +100,10 @@ void main() {
         MockResultScreen(services: rig.s, session: m, links: rig.links),
         size: phone,
       );
-      expectNoWords(t, 'mock result');
+      await expectNoWords(t, 'mock result');
       await t.tap(find.byKey(const ValueKey('item-q1')));
       await t.pumpAndSettle();
-      expectNoWords(t, 'mock result opened');
+      await expectNoWords(t, 'mock result opened');
     });
   });
 
@@ -113,12 +113,12 @@ void main() {
 
     testWidgets('chat, reply with a snippet, a failed run', (t) async {
       await rig.open(t);
-      expectNoWords(t, 'coach chat');
+      await expectNoWords(t, 'coach chat');
       await rig.say(t, 'two pointers');
       await rig.reply(t, c.turnData);
-      expectNoWords(t, 'coach reply');
+      await expectNoWords(t, 'coach reply');
       await rig.tap(t, 'reveal');
-      expectNoWords(t, 'coach reveal dialog');
+      await expectNoWords(t, 'coach reveal dialog');
       await t.tap(find.byKey(const ValueKey('reveal-cancel')));
       await t.pumpAndSettle();
     });
@@ -127,12 +127,12 @@ void main() {
       await rig.open(t);
       await rig.say(t, 'hello');
       await rig.reply(t, const {}, code: 'model_error');
-      expectNoWords(t, 'coach turn failed');
+      await expectNoWords(t, 'coach turn failed');
     });
 
     testWidgets('SQL problem opens', (t) async {
       await rig.open(t, first: c.sqlOpenData);
-      expectNoWords(t, 'coach sql');
+      await expectNoWords(t, 'coach sql');
     });
   });
 
@@ -149,7 +149,7 @@ void main() {
         settle: false,
       );
       await answer(t, db, stream, data: c.listData);
-      expectNoWords(t, 'coach picker');
+      await expectNoWords(t, 'coach picker');
     });
 
     testWidgets('post-mortem cards', (t) async {
@@ -166,7 +166,7 @@ void main() {
       );
       await t.pump(const Duration(milliseconds: 50));
       await answer(t, db, stream, data: c.cardsData);
-      expectNoWords(t, 'coach post-mortem');
+      await expectNoWords(t, 'coach post-mortem');
     });
   });
 
@@ -195,7 +195,7 @@ void main() {
             ],
           },
         );
-        expectNoWords(t, 'focus (project: $active)');
+        await expectNoWords(t, 'focus (project: $active)');
       });
     }
   });

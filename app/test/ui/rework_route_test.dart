@@ -1,5 +1,6 @@
 // `/rework/<subject>/<module>/<slug>`, the LeetCode lock's `?` on a problem:
 // the route opens the rework chat, a turn shows the reply and its cards.
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/coach/rework_requests.dart';
@@ -105,6 +106,7 @@ void main() {
     expect(find.text('A map finds it.'), findsOneWidget);
     expect(find.text('Which lookup is O(1)?'), findsOneWidget);
     expect(find.text('1'), findsOneWidget); // the cards badge
+    await expectWcagAaa(t);
   });
 
   testWidgets('an empty reply adds no bubble; a bad one shows the cue', (
@@ -124,6 +126,7 @@ void main() {
     await sent(t);
     await answer(t, db, stream, data: {'cards': 'nope'});
     expect(find.byType(CueChip), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a short /rework route opens nothing', (t) async {

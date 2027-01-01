@@ -24,7 +24,9 @@ extension on _DrillViewState {
       children: [
         Icon(
           a.correct ? Icons.check_circle : Icons.cancel_outlined,
-          color: a.correct ? AppPalette.success : AppPalette.danger,
+          color: a.correct
+              ? context.statusColors.success
+              : context.statusColors.danger,
         ),
         if (a.correct && a.minuteCredited) ...[
           const SizedBox(width: AppSpacing.xs),

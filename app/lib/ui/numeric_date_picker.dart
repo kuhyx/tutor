@@ -6,6 +6,7 @@ library;
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/widgets/date_num.dart';
+import 'package:tutor/widgets/spoken_label.dart';
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -91,8 +92,9 @@ class _NumericDatePickerState extends State<NumericDatePicker> {
         by: -1,
       ),
       Expanded(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        // Wraps, never overflows, when the text is enlarged (WCAG 1.4.4).
+        child: Wrap(
+          alignment: WrapAlignment.center,
           spacing: AppSpacing.md,
           children: [
             Text('${_month.month}', style: text.titleLarge),
@@ -213,21 +215,25 @@ class DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
-      child: Semantics(
-        // Spoken as the whole date (TalkBack, E2E); painted as the day only.
-        label: isoDate(date),
-        excludeSemantics: true,
-        button: true,
+      child: FocusReport(
         enabled: enabled,
-        selected: selected,
-        // excludeSemantics drops the InkWell's tap: give it back here.
-        onTap: enabled ? onTap : null,
-        // one-look: a day in a calendar grid; the grid sets the cell size
-        child: AppDayCell(
-          '$day',
-          onTap: enabled ? onTap : null,
+        builder: (context, focused) => Semantics(
+          focused: focused,
+          // Spoken as the whole date (TalkBack, E2E); painted as the day only.
+          label: isoDate(date),
+          excludeSemantics: true,
+          button: true,
+          enabled: enabled,
           selected: selected,
-          muted: !enabled,
+          // excludeSemantics drops the InkWell's tap: give it back here.
+          onTap: enabled ? onTap : null,
+          // one-look: a day in a calendar grid; the grid sets the cell size
+          child: AppDayCell(
+            '$day',
+            onTap: enabled ? onTap : null,
+            selected: selected,
+            muted: !enabled,
+          ),
         ),
       ),
     );

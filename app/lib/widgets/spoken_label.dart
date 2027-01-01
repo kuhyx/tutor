@@ -46,7 +46,13 @@ class SpokenLabel extends StatelessWidget {
   final bool? expanded;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => FocusReport(
+    enabled: button && onTap != null,
+    builder: (context, focused) => _semantics(focused),
+  );
+
+  Widget _semantics(bool? focused) => Semantics(
+    focused: focused,
     // A button is its own node: inside a Card (a merging semantic
     // container) it would otherwise fold into the card's label and the
     // drivers could not find or tap it.
@@ -108,7 +114,11 @@ class GlyphButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = count;
     final on = filled || selected;
-    Widget glyph = Icon(icon, color: on ? null : tint);
+    // A ListTile hands its own icon colour down to a filled button too.
+    final filledInk = onPressed == null
+        ? null
+        : Theme.of(context).colorScheme.onPrimary;
+    Widget glyph = Icon(icon, color: on ? filledInk : tint);
     if (n != null) glyph = CountBadge.on(glyph, count: n, color: tint);
     final button = on
         ? IconButton.filled(
@@ -135,4 +145,35 @@ class GlyphButton extends StatelessWidget {
       child: labeled,
     );
   }
+}
+
+/// For a [Semantics] that folds its control's own semantics away
+/// (excludeSemantics): tells [builder] whether the control inside holds the
+/// keyboard focus, so the node still says so (WCAG 2.1.3, 4.1.2). Null when
+/// not [enabled]: there is nothing to focus.
+class FocusReport extends StatefulWidget {
+  /// Creates the report; the child of [builder] must be a focusable control.
+  const new({required this.builder, this.enabled = true, super.key});
+
+  /// Builds the semantics node around the control.
+  final Widget Function(BuildContext context, bool? focused) builder;
+
+  /// False for a part that is not a control.
+  final bool enabled;
+
+  @override
+  State<FocusReport> createState() => _FocusReportState();
+}
+
+class _FocusReportState extends State<FocusReport> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: (focused) => setState(() => _focused = focused),
+    child: widget.builder(context, widget.enabled ? _focused : null),
+  );
 }

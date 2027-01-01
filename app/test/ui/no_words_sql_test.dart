@@ -53,34 +53,34 @@ void main() {
         settle: false,
       );
       await answer(t, db, stream, data: q.listData);
-      expectNoWords(t, 'sql list');
+      await expectNoWords(t, 'sql list');
     });
 
     testWidgets('write drill: wrong result, hint, error', (t) async {
       await drill(t, q.writeDrillData);
-      expectNoWords(t, 'sql drill');
+      await expectNoWords(t, 'sql drill');
       await run(t, 'select count(*) from emp');
       await answer(t, db, stream, data: q.runBadData);
-      expectNoWords(t, 'sql drill wrong result');
+      await expectNoWords(t, 'sql drill wrong result');
       await t.tap(find.byKey(const ValueKey('hint')));
       await t.pump(const Duration(milliseconds: 50));
       await answer(t, db, stream, data: const {'question': 'Which rows?'});
-      expectNoWords(t, 'sql drill hint');
+      await expectNoWords(t, 'sql drill hint');
       await run(t, 'selec');
       await answer(t, db, stream, data: const {'ok': false, 'error': 'E 1064'});
-      expectNoWords(t, 'sql drill error');
+      await expectNoWords(t, 'sql drill error');
     });
 
     testWidgets('a malformed result is an error cue', (t) async {
       await drill(t, q.writeDrillData);
       await run(t, 'select 1');
       await answer(t, db, stream, data: const {'rows': 5});
-      expectNoWords(t, 'sql drill malformed');
+      await expectNoWords(t, 'sql drill malformed');
     });
 
     testWidgets('predict drill', (t) async {
       await drill(t, q.predictDrillData);
-      expectNoWords(t, 'sql predict');
+      await expectNoWords(t, 'sql predict');
     });
 
     testWidgets('lesson turn', (t) async {
@@ -96,7 +96,7 @@ void main() {
       );
       await t.pump(const Duration(milliseconds: 50));
       await answer(t, db, stream, data: q.lessonTurnData);
-      expectNoWords(t, 'sql lesson');
+      await expectNoWords(t, 'sql lesson');
     });
   });
 }

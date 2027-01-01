@@ -156,7 +156,7 @@ class _TranscriptScreenState extends State<TranscriptScreen> {
                       autoArchived
                           ? Icons.comments_disabled_outlined
                           : Icons.inventory_2_outlined,
-                      color: AppPalette.warning,
+                      color: context.statusColors.warning,
                     ),
                   ),
                 if (!autoArchived)

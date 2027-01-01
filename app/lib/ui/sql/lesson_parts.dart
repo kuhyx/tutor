@@ -13,6 +13,7 @@ import 'package:tutor/ui/sql/table_strip.dart';
 import 'package:tutor/ui/sql/task_view.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:tutor/widgets/icon_field.dart';
+import 'package:tutor/widgets/selectable.dart';
 
 /// The current tables under a header that folds them, capped by [share].
 class PinnedTables extends StatelessWidget {
@@ -113,7 +114,7 @@ class BubbleView extends StatelessWidget {
                   ],
                 )
               : bubble.mine
-              ? SelectableText(bubble.md ?? '')
+              ? Selectable(bubble.md ?? '')
               : RichMd(bubble.md ?? ''),
         ),
       ),

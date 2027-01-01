@@ -118,7 +118,7 @@ class TallyRow extends StatelessWidget {
           GlyphStat(
             Icons.star,
             '${tally.mastered}',
-            color: AppPalette.warning,
+            color: context.statusColors.warning,
             size: size,
           ),
           if (tally.due > 0)
@@ -149,11 +149,11 @@ Color moduleMarkColor(BuildContext context, ModuleMark m) {
   final scheme = Theme.of(context).colorScheme;
   return switch (m) {
     ModuleMark.locked => scheme.outline,
-    ModuleMark.generating => AppPalette.warning,
+    ModuleMark.generating => context.statusColors.warning,
     ModuleMark.ready => scheme.primary,
     ModuleMark.failed => scheme.error,
     ModuleMark.done => scheme.primary,
-    ModuleMark.reviewed => AppPalette.success,
+    ModuleMark.reviewed => context.statusColors.success,
   };
 }
 

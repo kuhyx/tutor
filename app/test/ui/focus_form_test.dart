@@ -1,3 +1,4 @@
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/focus/focus_models.dart';
@@ -101,6 +102,7 @@ void main() {
     );
     expect(cueOfKind(CueKind.error), findsOneWidget);
     expect(find.byType(FocusFormScreen), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('edit is prefilled and sends focus_update with its id', (

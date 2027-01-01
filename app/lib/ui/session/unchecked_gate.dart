@@ -47,11 +47,14 @@ class UncheckedGateScreen extends StatelessWidget {
   Widget build(BuildContext context) => AppPage(
     body: PageList(
       children: [
-        const Align(
+        Align(
           alignment: Alignment.centerLeft,
           child: SpokenLabel(
             semanticLabel: 'Waiting for Claude’s check',
-            child: Icon(Icons.pending_actions, color: AppPalette.warning),
+            child: Icon(
+              Icons.pending_actions,
+              color: context.statusColors.warning,
+            ),
           ),
         ),
         for (final MapEntry(key: id, value: front) in fronts.entries)

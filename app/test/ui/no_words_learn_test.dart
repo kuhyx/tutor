@@ -41,10 +41,10 @@ void main() {
         ReviewScreen(services: s, now: () => then),
         size: size,
       );
-      expectNoWords(t, 'review front');
+      await expectNoWords(t, 'review front');
       await t.tap(spoken('Show answer (Space)'));
       await t.pumpAndSettle();
-      expectNoWords(t, 'review answer');
+      await expectNoWords(t, 'review answer');
       await t.tap(spoken('2 Good'));
       await t.pumpAndSettle();
       // Back sits on the answer side's bar.
@@ -52,10 +52,10 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(spoken('Back'));
       await t.pumpAndSettle();
-      expectNoWords(t, 'review earlier rating');
+      await expectNoWords(t, 'review earlier rating');
       await t.tap(spoken('Flag (F)'));
       await t.pumpAndSettle();
-      expectNoWords(t, 'review flag dialog');
+      await expectNoWords(t, 'review flag dialog');
       await t.tap(spoken('Cancel'));
       await t.pumpAndSettle();
       await t.tap(spoken('1 Again'));
@@ -65,14 +65,14 @@ void main() {
       await t.tap(spoken('2 Good'));
       await t.pumpAndSettle();
       expect(spokenHas('All done'), findsOneWidget);
-      expectNoWords(t, 'review end');
+      await expectNoWords(t, 'review end');
     });
 
     testWidgets('review: nothing due ($at)', (t) async {
       final s = await fixtureServices(fixtureDb(), FakeStream());
       await pumpScreen(t, ReviewScreen(services: s), size: size);
       expect(spokenHas('Nothing due'), findsOneWidget);
-      expectNoWords(t, 'review nothing due');
+      await expectNoWords(t, 'review nothing due');
     });
 
     testWidgets('editor: module open, removed cards, card form ($at)', (
@@ -101,16 +101,16 @@ void main() {
         EditorScreen(services: s, subject: 'car'),
         size: size,
       );
-      expectNoWords(t, 'editor list');
+      await expectNoWords(t, 'editor list');
       await t.tap(find.text('The four-stroke engine'));
       await t.pumpAndSettle();
-      expectNoWords(t, 'editor module open');
+      await expectNoWords(t, 'editor module open');
       await t.tap(spoken('Add card').first);
       await t.pumpAndSettle();
-      expectNoWords(t, 'card form with problems');
+      await expectNoWords(t, 'card form with problems');
       await t.enterText(fieldLabelled('Front'), 'Q?');
       await t.pumpAndSettle();
-      expectNoWords(t, 'card form typed');
+      await expectNoWords(t, 'card form typed');
     });
 
     testWidgets('plan: approved, revisions, drafting, failed ($at)', (t) async {
@@ -125,16 +125,16 @@ void main() {
         PlanScreen(services: s, subject: 'car'),
         size: size,
       );
-      expectNoWords(t, 'plan approved');
+      await expectNoWords(t, 'plan approved');
       if (size == _phone) {
         await t.tap(chipSpoken('Revisions'));
         await t.pumpAndSettle();
-        expectNoWords(t, 'plan revisions');
+        await expectNoWords(t, 'plan revisions');
         await t.tap(chipSpoken('Modules'));
         await t.pumpAndSettle();
         await t.tap(find.byKey(const ValueKey('module-tile-0')));
         await t.pumpAndSettle();
-        expectNoWords(t, 'plan module sheet');
+        await expectNoWords(t, 'plan module sheet');
       }
       for (final status in ['drafting', 'failed']) {
         db.root = setAt(
@@ -152,7 +152,7 @@ void main() {
           PlanScreen(services: s, subject: 'garden', key: UniqueKey()),
           size: size,
         );
-        expectNoWords(t, 'plan $status');
+        await expectNoWords(t, 'plan $status');
       }
     });
 
@@ -163,33 +163,33 @@ void main() {
         PlanScreen(services: s, subject: 'garden'),
         size: size == _phone ? const Size(412, 2600) : _wide,
       );
-      expectNoWords(t, 'plan draft');
+      await expectNoWords(t, 'plan draft');
       for (var i = 0; i < 3; i++) {
         await t.tap(spoken('Move down').at(i));
         await t.pumpAndSettle();
       }
       expect(cueHas('not before it'), findsOneWidget);
-      expectNoWords(t, 'plan draft with problems');
+      await expectNoWords(t, 'plan draft with problems');
       await t.tap(spoken('Undo edits'));
       await t.pumpAndSettle();
       await t.tap(spoken('Edit').at(1));
       await t.pumpAndSettle();
-      expectNoWords(t, 'edit module dialog');
+      await expectNoWords(t, 'edit module dialog');
     });
 
     testWidgets('progress: charts, sheets, nothing ($at)', (t) async {
       final db = fixtureDb();
       final s = await fixtureServices(db, FakeStream());
       await pumpScreen(t, ProgressScreen(services: s), size: size);
-      expectNoWords(t, 'progress');
+      await expectNoWords(t, 'progress');
       if (size == _phone) {
         await t.tap(chipSpoken('Taught'));
         await t.pumpAndSettle();
         expect(chipSelected(t, 'Taught'), isTrue);
-        expectNoWords(t, 'progress taught chart');
+        await expectNoWords(t, 'progress taught chart');
         await t.tap(spoken('All days'));
         await t.pumpAndSettle();
-        expectNoWords(t, 'progress all days');
+        await expectNoWords(t, 'progress all days');
       }
       db.root = setAt(db.root, 'tutor/v1-e2e/stats/days', null);
       await pumpScreen(
@@ -197,7 +197,7 @@ void main() {
         ProgressScreen(services: s, key: UniqueKey()),
         size: size,
       );
-      expectNoWords(t, 'progress no days');
+      await expectNoWords(t, 'progress no days');
     });
   }
 }

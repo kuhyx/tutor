@@ -1,7 +1,7 @@
 name: tutor
 description: "Tutor: learn any subject with a PC tutor and offline spaced review."
 publish_to: 'none'
-version: 1.0.43+20
+version: 1.0.44+21
 
 environment:
   sdk: ^3.14.0
@@ -23,7 +23,7 @@ dependencies:
   crdt_sync_flutter:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_flutter-v0.10.5
+      ref: crdt_sync_flutter-v0.10.6
       path: crdt_sync_flutter
   # Chunked screenshot upload: sha256 of the decoded bytes (focus_evidence).
   crypto: 3.0.8
@@ -31,7 +31,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.13.1
+      ref: design_system-v0.14.5
       path: design_system
   # Memory for the phone's EGL / OpenGL ES calls (lib/session/shader_gles.dart).
   ffi: 2.2.0
@@ -64,7 +64,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.18
+      ref: kuhy-credit-v0.4.24
       path: kuhy_credit/flutter
   # crdt_sync_flutter's passphrase dialog is built from this Material copy:
   # MaterialApp must also hand it its own MaterialLocalizations (ui/app.dart).
@@ -76,14 +76,14 @@ dependencies:
   phone_claude:
     git:
       url: https://github.com/kuhyx/utils
-      ref: phone_claude-v0.1.12
+      ref: phone_claude-v0.1.18
       path: phone_claude
   # The relay client (RTDB REST/SSE, e2e sealing, request hub, rev watcher,
   # passphrase gate, session): shared with other apps' PC relays.
   rtdb_relay:
     git:
       url: https://github.com/kuhyx/utils
-      ref: rtdb-relay-v0.3.5
+      ref: rtdb-relay-v0.3.6
       path: rtdb_relay/dart
   shared_preferences: 2.5.6
   # Source links and picture attribution open in the browser.

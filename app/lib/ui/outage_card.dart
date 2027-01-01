@@ -83,7 +83,7 @@ class _OutageCardState extends State<OutageCard> {
         child: ListTile(
           leading: Icon(
             unavailableIcon(w.reason),
-            color: AppPillTone.danger.color,
+            color: AppPillTone.danger.iconColor(Theme.of(context).colorScheme),
           ),
           // [said] names the reason and the time back.
           title: Align(
@@ -103,7 +103,7 @@ class _OutageCardState extends State<OutageCard> {
                   icon: Icons.forum_outlined,
                   semanticLabel: 'Free chat',
                   tooltip: (l) => l.tooltip_ask,
-                  tint: AppPalette.accent,
+                  tint: Theme.of(context).colorScheme.primary,
                   onPressed: free,
                 ),
         ),

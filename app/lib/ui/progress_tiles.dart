@@ -172,9 +172,9 @@ class _ProgressFitState extends State<ProgressFit> {
       ],
       onMore: () => showLearnSheet(
         context,
-        header: ContentText(
-          name,
-          style: Theme.of(context).textTheme.titleLarge,
+        header: Builder(
+          builder: (context) =>
+              ContentText(name, style: Theme.of(context).textTheme.titleLarge),
         ),
         children: (_) => [for (final m in rows) ModuleRecallRow(m.module)],
       ),

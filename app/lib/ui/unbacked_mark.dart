@@ -15,7 +15,7 @@ class UnbackedMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = Theme.of(context).colorScheme.outline;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return SpokenLabel(
       semanticLabel: '$minutes min unbacked (not counted)',
       child: Row(

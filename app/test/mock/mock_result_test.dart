@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/mock/mock_entry.dart';
@@ -46,6 +47,7 @@ void main() {
     await t.tap(key('item-q1'));
     await t.pumpAndSettle();
     expect(find.text('[2, 1]'), findsWidgets);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a failed SQL item shows its database error as content', (
@@ -65,6 +67,7 @@ void main() {
       size: phone,
     );
     expect(find.text('syntax boom'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('only missed items with a link get a study button', (t) async {

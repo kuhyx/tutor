@@ -17,6 +17,7 @@ import 'package:tutor/ui/sql/done_listener.dart';
 import 'package:tutor/ui/sql/lesson_parts.dart';
 import 'package:tutor/ui/sql/problem_cue.dart';
 import 'package:tutor/widgets/content_text.dart';
+import 'package:tutor/widgets/count_badge.dart';
 
 /// Opens the rework chat on [slug] for [module] of [subject].
 Future<void> openRework(
@@ -157,13 +158,17 @@ class _ReworkState extends State<ReworkScreen> {
                   Expanded(
                     child: ContentText(_opened?.moduleTitle ?? widget.slug),
                   ),
-                  Badge.count(
+                  // Not a Material Badge: its number could not be measured.
+                  MergeSemantics(
                     key: const ValueKey('rework-cards'),
-                    count: _cards.length,
-                    isLabelVisible: _cards.isNotEmpty,
-                    child: const Icon(
-                      Icons.style_outlined,
-                      semanticLabel: 'Cards',
+                    child: Semantics(
+                      label: 'Cards',
+                      child: _cards.isEmpty
+                          ? const Icon(Icons.style_outlined)
+                          : CountBadge(
+                              _cards.length,
+                              icon: Icons.style_outlined,
+                            ),
                     ),
                   ),
                 ],

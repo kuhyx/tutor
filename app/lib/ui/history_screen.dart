@@ -195,7 +195,7 @@ class _Row extends StatelessWidget {
                     r.autoArchived
                         ? Icons.comments_disabled_outlined
                         : Icons.inventory_2_outlined,
-                    color: AppPalette.warning,
+                    color: context.statusColors.warning,
                   ),
                 )
               : const Icon(Icons.chevron_right),

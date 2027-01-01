@@ -2,6 +2,7 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/coach/coach_models.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
+import 'package:tutor/widgets/selectable.dart';
 
 /// The outcome of a Run: passed/total, then per example what the code
 /// printed against what the statement expects.
@@ -21,16 +22,13 @@ class CoachRunView extends StatelessWidget {
       children: [
         Row(
           children: [
-            _verdict(r.ok),
+            _verdict(context, r.ok),
             const SizedBox(width: AppSpacing.sm),
             Text('${r.passed}/${r.total}', style: sqlMono),
           ],
         ),
         if (r.error != null)
-          SelectableText(
-            r.error!,
-            style: sqlMono.copyWith(color: scheme.error),
-          ),
+          Selectable(r.error!, style: sqlMono.copyWith(color: scheme.error)),
         if (r.noExamples)
           const Icon(Icons.help_outline, semanticLabel: 'No examples'),
         for (final e in r.examples) _Example(e),
@@ -39,10 +37,10 @@ class CoachRunView extends StatelessWidget {
   }
 }
 
-Widget _verdict(bool ok) => Icon(
+Widget _verdict(BuildContext context, bool ok) => Icon(
   ok ? Icons.check_circle_outline : Icons.cancel_outlined,
   semanticLabel: ok ? 'Match' : 'Mismatch',
-  color: ok ? AppPalette.success : AppPalette.danger,
+  color: ok ? context.statusColors.success : context.statusColors.danger,
 );
 
 class _Example extends StatelessWidget {
@@ -60,16 +58,13 @@ class _Example extends StatelessWidget {
         children: [
           Row(
             children: [
-              _verdict(e.ok),
+              _verdict(context, e.ok),
               const SizedBox(width: AppSpacing.sm),
               Text('#${e.n}', style: sqlMono),
             ],
           ),
           if (e.error != null)
-            SelectableText(
-              e.error!,
-              style: sqlMono.copyWith(color: scheme.error),
-            ),
+            Selectable(e.error!, style: sqlMono.copyWith(color: scheme.error)),
           if (e.rows.isNotEmpty || e.expectedRows.isNotEmpty) ...[
             const _Label(Icons.output, 'Actual'),
             DataGridView(
@@ -118,7 +113,7 @@ class _Line extends StatelessWidget {
       children: [
         Icon(icon, semanticLabel: label, size: 18),
         const SizedBox(width: AppSpacing.sm),
-        Expanded(child: SelectableText(text, style: sqlMono)),
+        Expanded(child: Selectable(text, style: sqlMono)),
       ],
     ),
   );

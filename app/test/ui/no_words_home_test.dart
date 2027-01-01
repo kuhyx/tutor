@@ -25,7 +25,7 @@ void main() {
     final presence = ValueNotifier(PcPresence.offline);
     await pumpScreen(t, Scaffold(body: PcOfflineBanner(presence)));
     expect(cueOfKind(CueKind.offline), findsOneWidget);
-    expectNoWords(t, 'banner');
+    await expectNoWords(t, 'banner');
     presence.value = PcPresence.online;
     await t.pump();
     expect(find.byType(CueChip), findsNothing);
@@ -46,7 +46,7 @@ void main() {
     await t.tap(controlByLabel('Sign in with Google'));
     await t.pumpAndSettle();
     expect(cueOfKind(CueKind.error), findsOneWidget);
-    expectNoWords(t, 'sign-in failed');
+    await expectNoWords(t, 'sign-in failed');
   });
 
   testWidgets('desktop sign-in notice is a cue', (t) async {
@@ -56,7 +56,7 @@ void main() {
       SignInScreen(services: s, onSignedIn: () {}, supported: false),
     );
     expect(cueOfKind(CueKind.offline), findsOneWidget);
-    expectNoWords(t, 'sign-in desktop');
+    await expectNoWords(t, 'sign-in desktop');
   });
 
   testWidgets('dialogs paint no words: display size, flag, report', (t) async {
@@ -64,10 +64,16 @@ void main() {
     await pumpScreen(t, HomeScreen(services: s, onSignedOut: () {}));
     await t.tap(find.byIcon(Icons.more_vert));
     await t.pumpAndSettle();
-    expectNoWords(t, 'home menu');
+    await expectNoWords(t, 'home menu');
+    // Measuring resizes the window, which rebuilds the bar under the open
+    // menu and so drops its choice: open it again.
+    await t.tapAt(Offset.zero);
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(Icons.more_vert));
+    await t.pumpAndSettle();
     await t.tap(bySpoken('Zoom').first);
     await t.pumpAndSettle();
-    expectNoWords(t, 'display size');
+    await expectNoWords(t, 'display size');
     await t.tap(glyphsLabelled('Done'));
     await t.pumpAndSettle();
 
@@ -75,11 +81,11 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(bySpoken('Report').first);
     await t.pumpAndSettle();
-    expectNoWords(t, 'report');
+    await expectNoWords(t, 'report');
     await t.tap(glyphsLabelled('Save report'));
     await t.pumpAndSettle();
     expect(cueOfKind(CueKind.error), findsOneWidget);
-    expectNoWords(t, 'report error');
+    await expectNoWords(t, 'report error');
     await t.tap(glyphsLabelled('Cancel'));
     await t.pumpAndSettle();
 
@@ -95,7 +101,7 @@ void main() {
     );
     unawaited(askFlagReason(ctx));
     await t.pumpAndSettle();
-    expectNoWords(t, 'flag');
+    await expectNoWords(t, 'flag');
     expect(
       fieldByLabel('What is wrong? (e.g. "the answer is wrong")'),
       findsOneWidget,
@@ -104,7 +110,7 @@ void main() {
     await t.pumpAndSettle();
     unawaited(showReport(ctx, s, route: '/', msg: 'm1'));
     await t.pumpAndSettle();
-    expectNoWords(t, 'report about a message');
+    await expectNoWords(t, 'report about a message');
   });
 
   testWidgets('today keeps only approved words and content', (t) async {
@@ -133,7 +139,7 @@ void main() {
       settle: false,
     );
     await sent(t);
-    expectNoWords(t, 'today');
+    await expectNoWords(t, 'today');
     expect(find.text('Step title'), findsOneWidget); // content stays
   });
 }

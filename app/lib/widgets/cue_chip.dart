@@ -41,8 +41,8 @@ IconData cueIcon(CueKind kind) => switch (kind) {
 Color cueColor(BuildContext context, CueKind kind) => switch (kind) {
   CueKind.error => Theme.of(context).colorScheme.error,
   CueKind.pending => Theme.of(context).colorScheme.primary,
-  CueKind.blocked => AppPalette.warning,
-  CueKind.ok => AppPalette.success,
+  CueKind.blocked => context.statusColors.warning,
+  CueKind.ok => context.statusColors.success,
   CueKind.offline => Theme.of(context).colorScheme.onSurfaceVariant,
 };
 

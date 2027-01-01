@@ -1,3 +1,4 @@
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/sync/json_tree.dart';
@@ -62,6 +63,7 @@ void main() {
       'device': 'desktop',
     });
     expect(bySpoken('Target card'), findsWidgets); // replaced by Session
+    await expectWcagAaa(t);
   });
 
   testWidgets('empty and unreachable', (t) async {
@@ -83,5 +85,6 @@ void main() {
       HistoryScreen(services: services(db, stream), key: UniqueKey()),
     );
     expect(cueOfKind(CueKind.error), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }

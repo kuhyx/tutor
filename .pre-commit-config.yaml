@@ -105,6 +105,15 @@ repos:
         language: system
         pass_filenames: false
         files: ^(CLAUDE\.md|AGENTS\.md|scripts/test_changed\.sh)$|(^|/)(AndroidManifest\.xml|build\.gradle(\.kts)?|strings\.xml|pubspec\.yaml|repo-contract\.toml|[^/]+\.desktop|package\.json|assets/icon/[^/]+\.png)$|\.(dart|css|scss|html|astro|svelte|vue|tsx|jsx)$
+      # Every website passes the AgentReady checker and holds WCAG 2.2 AAA
+      # (~/src/utils/agent_ready, wcag_dart): the public browser build.
+      - id: agent-ready
+        name: AgentReady and WCAG (website build output)
+        entry: scripts/check_agent_ready.sh
+        language: system
+        pass_filenames: false
+        files: '^(app/(lib|web)/|app/pubspec\.(yaml|lock)$|scripts/build_site_app\.sh$|repo-contract\.toml$)'
+
       - id: plain-docs
         name: plain docs (short words, short lines, active voice, S-V-O)
         entry: scripts/check_plain_docs.sh

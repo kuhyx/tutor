@@ -41,6 +41,7 @@ class FitCardState extends State<FitCard> {
   Object? _for;
   Object? _shown; // the [FitCard.fitKey] of [_for]
   double _f = 1;
+  bool _enlarged = false;
   double? _fits; // largest factor known to fit
   double? _over; // smallest factor known not to fit
   bool _done = false;
@@ -93,6 +94,8 @@ class FitCardState extends State<FitCard> {
   }
 
   void _step() {
+    // Text the user enlarged is never shrunk back (WCAG 1.4.4): it scrolls.
+    if (_enlarged) _sized = true;
     if (!_sized) _sizeText();
     if (_sized) _sizeDrawing();
   }
@@ -140,6 +143,7 @@ class FitCardState extends State<FitCard> {
       if (key != _for) _reset(key);
       _room = box.maxHeight;
       final base = mq.textScaler;
+      _enlarged = base.scale(16) > 16;
       // Linear below the default: a nonlinear system scale, flattened at
       // the body size, then shrunk.
       final scaler = _f == 1

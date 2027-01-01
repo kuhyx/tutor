@@ -167,7 +167,7 @@ void main() {
     expect(_inBar(find.byIcon(Icons.timer_outlined)), findsNothing);
     final off = _inBar(find.byIcon(Icons.timer_off_outlined));
     expect(off, findsOneWidget);
-    expect(t.widget<Icon>(off).color, AppPalette.warning);
+    expect(t.widget<Icon>(off).color, const AppStatusColors.onLight().warning);
     expect(_inBar(find.text('12/12')), findsNothing);
     expect(_inBar(find.text('2')), findsOneWidget);
   });

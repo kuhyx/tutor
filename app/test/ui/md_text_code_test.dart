@@ -9,6 +9,7 @@ import 'package:tutor/model/message.dart';
 import 'package:tutor/ui/session/bubble_code.dart';
 import 'package:tutor/ui/session/message_tile.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
+import 'package:tutor/widgets/text_free_theme.dart';
 
 import '../support/no_words.dart';
 
@@ -21,6 +22,7 @@ const _code =
 Future<void> _pump(WidgetTester t, String role, {bool drafting = false}) =>
     t.pumpWidget(
       MaterialApp(
+        theme: textFreeTheme(buildLightTheme()),
         home: Scaffold(
           body: SingleChildScrollView(
             child: MessageTile(
@@ -69,7 +71,7 @@ void main() {
           )
           .color!;
       expect(Color.alphaBlend(tint, fill), isNot(fill));
-      expectNoWords(t, 'a code block');
+      await expectNoWords(t, 'a code block');
     });
   }
 

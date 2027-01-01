@@ -104,7 +104,7 @@ void main() {
           settle: false,
         );
         await sent(t);
-        expectNoWords(t, name);
+        await expectNoWords(t, name);
         final cue = relayCue(status)!;
         expect(find.byType(CueChip), findsOneWidget);
         expect(t.widget<CueChip>(find.byType(CueChip)).kind, cue.kind);

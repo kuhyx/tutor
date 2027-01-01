@@ -30,6 +30,6 @@ void main() {
     );
     expect(find.byType(Math), findsNWidgets(4));
     expect(find.textContaining(r'$', findRichText: true), findsNothing);
-    expectNoWords(t, 'markdown math');
+    await expectNoWords(t, 'markdown math');
   });
 }

@@ -40,10 +40,10 @@ class LeetcodeStats extends StatelessWidget {
           tip: 'Minutes',
           label: lines.minutes,
           child: meta.full
-              ? const Icon(
+              ? Icon(
                   Icons.timer_off_outlined,
                   size: AppTextSize.subtitle + 2,
-                  color: AppPalette.warning,
+                  color: context.statusColors.warning,
                 )
               : GlyphStat(
                   Icons.timer_outlined,

@@ -4,6 +4,7 @@
 /// [approvedTooltip].
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A wait no pointer ever reaches: hover never shows a tooltip.
@@ -11,6 +12,11 @@ const spokenOnlyWait = Duration(days: 365);
 
 /// [base] with tooltips spoken only.
 ThemeData textFreeTheme(ThemeData base) => base.copyWith(
+  // Room around a badge's digits, so they sit on the fill, not on its edge.
+  badgeTheme: base.badgeTheme.copyWith(
+    largeSize: AppSpacing.lg,
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+  ),
   tooltipTheme: base.tooltipTheme.copyWith(
     triggerMode: TooltipTriggerMode.manual,
     waitDuration: spokenOnlyWait,

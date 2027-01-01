@@ -12,6 +12,7 @@ import 'package:tutor/ui/card_code.dart';
 import 'package:tutor/ui/fit_card.dart';
 import 'package:tutor/ui/fit_pages.dart';
 import 'package:tutor/ui/review_answer.dart';
+import 'package:tutor/widgets/selectable.dart';
 
 import '../support/fit.dart';
 import '../support/learn_finders.dart';
@@ -193,15 +194,15 @@ void main() {
       ),
     ]);
     await _reveal(t);
-    final text = t.widget<SelectableText>(
+    final text = t.widget<Selectable>(
       find.descendant(
         of: find.byType(CardCode),
-        matching: find.byType(SelectableText),
+        matching: find.byType(Selectable),
       ),
     );
     // RobotoMono: 0.6 em a character, 293 dp of text (296 less the caret).
     expect(text.style!.fontSize, closeTo(12.20, 0.02));
-    expect(text.textScaler, TextScaler.noScaling);
+    expect(text.textScaler, isNull); // the system's text size applies
     final box = t.getSize(find.byType(CardCode)).height - 2 * kCardCodePad;
     expect(box, closeTo(3 * kCardCodeLine, 0.01)); // 40: 1 line, 41: 2
   });
@@ -211,24 +212,24 @@ void main() {
     final phone = cardCodeStyle(293);
     expect(style.fontSize, phone.fontSize);
     expect(style.fontSize! * style.height!, closeTo(kCardCodeLine, 0.001));
-    final narrow = cardCodeStyle(250, shrink: 0.9);
-    expect(narrow.fontSize, closeTo(phone.fontSize! * 250 / 293 * 0.9, 1e-9));
+    final narrow = cardCodeStyle(250);
+    expect(narrow.fontSize, closeTo(phone.fontSize! * 250 / 293, 1e-9));
   });
 
-  testWidgets('font 1.3: the card text shrinks a little, one page', (t) async {
+  testWidgets('font 1.3: enlarged text is never shrunk back, one page', (
+    t,
+  ) async {
     phone360(t, scale: 1.3);
     await openCards(t, [_withCode(_card)]);
     await _reveal(t);
     _onePage(t);
-    final f = _cardScale(t);
-    expect(f, lessThan(1));
-    expect(f, greaterThanOrEqualTo(kMinCardScale));
-    expect(_cardScroll(t).maxScrollExtent, 0);
+    // WCAG 1.4.4: the enlarged size stays; what does not fit scrolls.
+    expect(_cardScale(t), 1);
     // The bar is not shrunk.
     expect(t.getRect(find.byType(AnswerBar)).height, kAnswerBarHeight);
   });
 
-  testWidgets('font 3: shrunk to 0.8, then the card scrolls inside', (t) async {
+  testWidgets('font 3: full size, the card scrolls inside', (t) async {
     phone360(t, scale: 3);
     const short = StudyCard(
       module: 'stack',
@@ -243,7 +244,7 @@ void main() {
     await openCards(t, [_withCode(_card), short]);
     await _reveal(t);
     _onePage(t);
-    expect(_cardScale(t), kMinCardScale);
+    expect(_cardScale(t), 1);
     expect(_cardScroll(t).maxScrollExtent, greaterThan(0));
     expectReachable(t, spoken('2 Good'));
     // The next card starts again at the default size, unscrolled.

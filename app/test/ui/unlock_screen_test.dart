@@ -34,7 +34,7 @@ void main() {
     expect(spoken('2 days the bank pays in full'), findsOneWidget);
     expect(spoken('390 own minutes over 15 days'), findsOneWidget);
     expect(find.text('6:30'), findsOneWidget);
-    expectNoWords(t, 'unlock forecast');
+    await expectNoWords(t, 'unlock forecast');
   });
 
   testWidgets('a simulated day moves the days after it', (t) async {
@@ -64,7 +64,7 @@ void main() {
       spoken('10/15: quota 15, bank pays 15, 0 to do, bank after 5'),
       findsOneWidget,
     );
-    expectNoWords(t, 'unlock forecast simulated');
+    await expectNoWords(t, 'unlock forecast simulated');
     await t.tap(spoken('Clear the simulation'));
     await t.pump();
     for (var i = 0; i < 3; i++) {
@@ -114,7 +114,7 @@ void main() {
     await t.tap(spoken('10/05: 49 of 30 minutes, met'));
     await t.pump();
     expect(spoken('On 10/20'), findsOneWidget);
-    expectNoWords(t, 'unlock month');
+    await expectNoWords(t, 'unlock month');
   });
 
   testWidgets('no forecast from an older worker; a malformed one', (t) async {
@@ -123,7 +123,7 @@ void main() {
     final s = await fixtureServices(db, FakeStream());
     await pumpScreen(t, UnlockScreen(services: s));
     expect(spokenHas('No forecast yet'), findsOneWidget);
-    expectNoWords(t, 'unlock no forecast');
+    await expectNoWords(t, 'unlock no forecast');
     db.root = setAt(db.root, 'tutor/v1-e2e/stats/forecast', 'malformed');
     await pumpScreen(t, UnlockScreen(services: s, key: UniqueKey()));
     expect(cueHas('Could not load'), findsOneWidget);
@@ -133,6 +133,6 @@ void main() {
     final s = await fixtureServices(fixtureDb(), FakeStream());
     await pumpScreen(t, UnlockScreen(services: s), size: const Size(412, 900));
     expect(spoken('2 days the bank pays in full'), findsOneWidget);
-    expectNoWords(t, 'unlock forecast phone');
+    await expectNoWords(t, 'unlock forecast phone');
   });
 }

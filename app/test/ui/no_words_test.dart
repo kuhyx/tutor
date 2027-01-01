@@ -60,7 +60,7 @@ void main() {
           unawaited(openRoute(t.element(find.byType(HomeScreen)), s, route));
           await _frames(t);
         }
-        expectNoWords(t, '$route ($name)');
+        await expectNoWords(t, '$route ($name)');
       });
     }
     testWidgets('sign in ($name) paints no words', (t) async {
@@ -70,7 +70,7 @@ void main() {
         SignInScreen(services: s, onSignedIn: () {}),
         size: size,
       );
-      expectNoWords(t, 'sign in ($name)');
+      await expectNoWords(t, 'sign in ($name)');
     });
   }
 }

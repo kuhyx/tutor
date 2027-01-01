@@ -30,7 +30,7 @@ void main() {
     expect(find.byIcon(Icons.person), findsOneWidget);
     expect(fieldByLabel('Name'), findsOneWidget);
     await t.enterText(find.byType(TextField), 'typed words stay');
-    expectNoWords(t, 'field'); // a typed value is content
+    await expectNoWords(t, 'field'); // a typed value is content
     final h = t.ensureSemantics();
     expect(find.bySemanticsLabel('Name'), findsOneWidget);
     h.dispose();

@@ -1,3 +1,4 @@
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
@@ -45,6 +46,7 @@ void main() {
     await t.tap(key('notes-close'));
     await t.pump();
     expect(find.byType(CueChip), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('picking an option submits it and marks the chip', (t) async {
@@ -105,6 +107,7 @@ void main() {
     await t.pumpAndSettle();
     expect(mockBodies(rig.db).last['answer'], 'select(');
     expect(m.isSubmitted('s1'), isTrue);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a failed Run shows the database error', (t) async {
@@ -121,6 +124,7 @@ void main() {
       data: {'ok': false, 'error': 'You have an error'},
     );
     expect(find.text('You have an error'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a malformed Run answer clears the output, no crash', (t) async {

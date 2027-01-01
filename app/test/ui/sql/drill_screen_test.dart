@@ -1,3 +1,4 @@
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/storage/kv_store.dart';
@@ -55,6 +56,7 @@ void main() {
     expect(find.text('NULL'), findsOneWidget);
     expect(editor(), findsOneWidget);
     expect(find.text('SELECT 1;'), findsOneWidget); // the fenced block
+    await expectWcagAaa(t);
   });
 
   testWidgets('Run needs SQL, sends it, shows marked cells', (t) async {
@@ -83,6 +85,7 @@ void main() {
     expect(inResult('2'), findsOneWidget);
     expect(find.byKey(const ValueKey('mark-0-0')), findsOneWidget);
     expect(find.byKey(const ValueKey('mark-1-0')), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a match shows the check and no marks', (t) async {
@@ -91,6 +94,7 @@ void main() {
     await answer(t, db, stream, data: runGoodData);
     expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
     expect(find.byType(SegmentedButton<bool>), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('an SQL error is shown as text', (t) async {
@@ -98,6 +102,7 @@ void main() {
     await run(t, 'selec');
     await answer(t, db, stream, data: {'ok': false, 'error': 'ERROR 1064'});
     expect(find.text('ERROR 1064'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('malformed results say so instead of crashing', (t) async {

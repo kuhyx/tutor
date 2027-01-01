@@ -52,7 +52,7 @@ class ProgressChart extends StatelessWidget {
             labels: labels,
             cap: cap,
             line: line,
-            mark: AppPalette.accent,
+            mark: Theme.of(context).colorScheme.primary,
             grid: scheme.outlineVariant,
             text: scheme.onSurfaceVariant,
           ),

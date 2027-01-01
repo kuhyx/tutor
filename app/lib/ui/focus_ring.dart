@@ -39,7 +39,9 @@ class FocusRing extends StatelessWidget {
           painter: _RingPainter(
             value: goal == 0 ? 0 : (minutes / goal).clamp(0, 1),
             track: scheme.surfaceContainerHighest,
-            fill: done ? AppPalette.success : AppPalette.accent,
+            fill: done
+                ? context.statusColors.success
+                : Theme.of(context).colorScheme.primary,
           ),
           child: Center(
             child: ExcludeSemantics(

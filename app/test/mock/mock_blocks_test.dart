@@ -70,7 +70,7 @@ void main() {
     expect(key('nav-0'), findsOneWidget);
     expect(key('nav-1'), findsOneWidget);
     expect(key('nav-2'), findsNothing);
-    expectNoWords(t, 'mock section');
+    await expectNoWords(t, 'mock section');
   });
 
   testWidgets('time up rests with no clock; next starts section 2', (t) async {
@@ -83,7 +83,7 @@ void main() {
     expect(key('block-0-done'), findsOneWidget);
     expect(key('block-1-next'), findsOneWidget);
     expect(find.text('15:00'), findsOneWidget);
-    expectNoWords(t, 'mock rest');
+    await expectNoWords(t, 'mock rest');
     // Resting for days changes nothing and grades nothing.
     rig.clock += 86400000;
     await t.pump(const Duration(seconds: 30));
@@ -176,6 +176,6 @@ void main() {
     )..endBlock();
     await rig.pumpTest(t, session: m);
     expect(key('block-2-to-come'), findsOneWidget);
-    expectNoWords(t, 'mock rest, three sections');
+    await expectNoWords(t, 'mock rest, three sections');
   });
 }

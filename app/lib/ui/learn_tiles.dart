@@ -128,16 +128,25 @@ class GlyphChip extends StatelessWidget {
   final VoidCallback onSelected;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: semanticLabel,
-    button: true,
-    selected: selected,
-    onTap: onSelected,
-    excludeSemantics: true,
-    child: ChoiceChip(
-      label: Icon(icon, size: AppTextSize.subtitle),
+  Widget build(BuildContext context) => FocusReport(
+    builder: (context, focused) => Semantics(
+      focused: focused,
+      label: semanticLabel,
+      button: true,
       selected: selected,
-      onSelected: (_) => onSelected(),
+      onTap: onSelected,
+      excludeSemantics: true,
+      child: ChoiceChip(
+        label: Icon(
+          icon,
+          size: AppTextSize.subtitle,
+          color: selected
+              ? Theme.of(context).colorScheme.onPrimary
+              : Theme.of(context).colorScheme.onSurface,
+        ),
+        selected: selected,
+        onSelected: (_) => onSelected(),
+      ),
     ),
   );
 }

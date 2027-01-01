@@ -37,26 +37,26 @@ void main() {
         settle: false,
       );
       await answer(t, db, stream, data: drillQuestion());
-      expectNoWords(t, 'drill question + banner + anki');
+      await expectNoWords(t, 'drill question + banner + anki');
       await t.tap(find.text('Opens valves'));
       await sent(t);
       await answer(t, db, stream, data: drillGrade(0));
-      expectNoWords(t, 'drill wrong');
+      await expectNoWords(t, 'drill wrong');
       await t.tap(spoken('Next (Space)'));
       await sent(t);
       await answer(t, db, stream, data: drillQuestion());
       await t.tap(find.text('Turns pistons into rotation'));
       await sent(t);
       await answer(t, db, stream, data: drillGrade(1));
-      expectNoWords(t, 'drill right');
+      await expectNoWords(t, 'drill right');
       await t.tap(spoken('Next (Space)'));
       await sent(t);
       await answer(t, db, stream, data: {'empty': true});
-      expectNoWords(t, 'drill empty');
+      await expectNoWords(t, 'drill empty');
       await reopenDrill(t);
       await sent(t);
       await answer(t, db, stream, code: 'worker_error');
-      expectNoWords(t, 'drill failed');
+      await expectNoWords(t, 'drill failed');
     });
   }
 }

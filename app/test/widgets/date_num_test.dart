@@ -40,7 +40,7 @@ void main() {
     final clock = t.widget<Icon>(find.byIcon(Icons.schedule));
     expect(clock.color, isNotNull);
     expect(find.byType(DecoratedBox), findsWidgets);
-    expectNoWords(t, 'marks');
+    await expectNoWords(t, 'marks');
   });
 
   testWidgets('DueMark built at run time renders for every kind', (t) async {

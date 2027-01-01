@@ -119,25 +119,32 @@ List<Widget> interviewFields(
       ],
     ),
     if (draft.on) ...[
-      // one-look: the tap target of a field drawn by the theme
-      AppTap(
-        key: const ValueKey('interview-test-at'),
-        onTap: () async {
-          final picked = await prompts.pickDateTime(
-            context,
-            first: today,
-            last: far,
-          );
-          if (picked != null) draft.setTestAt(picked);
-        },
-        child: InputDecorator(
-          decoration: const InputDecoration(
-            prefixIcon: Icon(Icons.event),
-            suffixIcon: Icon(Icons.schedule),
+      // The field is icons only: name the tap target (WCAG 4.1.2).
+      MergeSemantics(
+        child: Semantics(
+          label: a11y('interview-test-at'),
+          button: true,
+          // one-look: the tap target of a field drawn by the theme
+          child: AppTap(
+            key: const ValueKey('interview-test-at'),
+            onTap: () async {
+              final picked = await prompts.pickDateTime(
+                context,
+                first: today,
+                last: far,
+              );
+              if (picked != null) draft.setTestAt(picked);
+            },
+            child: InputDecorator(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.event),
+                suffixIcon: Icon(Icons.schedule),
+              ),
+              child: at == null
+                  ? const SizedBox(height: 20)
+                  : Text(localMinute(at)),
+            ),
           ),
-          child: at == null
-              ? const SizedBox(height: 20)
-              : Text(localMinute(at)),
         ),
       ),
       Padding(

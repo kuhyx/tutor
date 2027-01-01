@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/feedback/attach_pickers.dart';
@@ -154,6 +155,7 @@ void main() {
         getAt(db.root, 'tutor/v1-e2e/uploads/${listed[1]['upload']}/c0001')!
             as String;
     expect(base64Decode(up), pdf);
+    await expectWcagAaa(t);
   });
 
   testWidgets('no camera off the phone; full list disables attach', (t) async {
@@ -189,6 +191,7 @@ void main() {
     await t.pumpAndSettle();
     final attach = t.widget<GlyphButton>(glyphsLabelled('Attach files'));
     expect(attach.onPressed, isNull);
+    await expectWcagAaa(t);
   });
 
   testWidgets('route strings open screens; unknown does nothing', (t) async {

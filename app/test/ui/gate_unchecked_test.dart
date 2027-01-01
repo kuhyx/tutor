@@ -3,6 +3,7 @@
 // passes them, so the app opens no review and resends nothing; it lists
 // them, each with the "unchecked" glyph, and its Start opens a Claude
 // session on the subject, which checks them first.
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/relay/blocked.dart';
@@ -133,6 +134,7 @@ void main() {
     );
     await _settle(t);
     expect(find.byType(UncheckedGateScreen), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('its Start opens a Claude session on the subject', (t) async {

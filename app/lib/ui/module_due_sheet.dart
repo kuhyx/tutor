@@ -84,9 +84,12 @@ Future<void> showModuleDueSheet(
               count: total,
               word: (l) => l.tooltip_all,
               onTap: close(onSubject),
-              child: const Align(
+              child: Align(
                 alignment: Alignment.centerLeft,
-                child: Icon(Icons.all_inclusive, color: AppPalette.accent),
+                child: Icon(
+                  Icons.all_inclusive,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
             ),
           ],
@@ -132,7 +135,7 @@ class DueRow extends StatelessWidget {
       onTap: onTap,
       child: ListTile(
         title: child,
-        trailing: CountBadge(count, color: AppPalette.danger),
+        trailing: CountBadge(count, color: context.statusColors.danger),
         onTap: onTap,
       ),
     );

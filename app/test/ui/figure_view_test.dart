@@ -256,6 +256,6 @@ void main() {
       (w) => w is CustomPaint && w.painter is FigurePainter,
     );
     expect(t.getSize(paint).height, 120);
-    expectNoWords(t, 'figure');
+    await expectNoWords(t, 'figure');
   });
 }

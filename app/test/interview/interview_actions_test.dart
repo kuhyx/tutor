@@ -47,7 +47,7 @@ void main() {
         h.stream,
         data: block([ms('rules', '2026-11-10T23:59:00', 'done')]),
       );
-      expect(h.colorOf(t, 'rules'), AppPalette.success);
+      expect(h.colorOf(t, 'rules'), const AppStatusColors.onLight().success);
     },
   );
 

@@ -21,9 +21,9 @@ IconData statusIcon(SubjectStatus status) => switch (status) {
 /// The tint of [status]; null = the surrounding colour.
 Color? statusTint(BuildContext context, SubjectStatus status) =>
     switch (status) {
-      SubjectStatus.active => AppPalette.success,
-      SubjectStatus.completed => AppPalette.success,
-      SubjectStatus.drafting => AppPalette.warning,
+      SubjectStatus.active => context.statusColors.success,
+      SubjectStatus.completed => context.statusColors.success,
+      SubjectStatus.drafting => context.statusColors.warning,
       SubjectStatus.failed => Theme.of(context).colorScheme.error,
       SubjectStatus.draft || SubjectStatus.reviewOnly => null,
     };

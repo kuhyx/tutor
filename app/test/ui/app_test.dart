@@ -1,6 +1,7 @@
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
     show kE2ePassphraseKey;
 import 'package:crdt_sync_flutter/testing/fake_secure_storage.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
@@ -16,6 +17,7 @@ import '../support/fake_rtdb.dart';
 import '../support/fake_stream.dart';
 import '../support/label_finders.dart';
 import '../support/services.dart';
+import '../support/ui.dart' show pumpScreen;
 
 void main() {
   late FakeRtdb db;
@@ -50,6 +52,26 @@ void main() {
       TutorApp(config: empty, open: () async => services(db, stream)),
     );
     expect(cueContaining('write_firebase_config'), findsOneWidget);
+  });
+
+  testWidgets('a locked key asks for the password', (tester) async {
+    installFakeSecureStorage();
+    final needy = RtdbClient(
+      databaseUrl: 'https://fake',
+      idToken: () async => 'tok',
+      httpClient: services(db, stream).client.httpClient,
+      namespace: '',
+      sealRequired: true,
+    );
+    await pumpScreen(
+      tester,
+      E2eUnlock(
+        services: services(db, stream, client: needy),
+        child: const SizedBox(),
+      ),
+    );
+    expect(find.bySemanticsLabel(RegExp('^Sync is locked')), findsOneWidget);
+    await expectWcagAaa(tester);
   });
 
   testWidgets('open failure is shown', (tester) async {
