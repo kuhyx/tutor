@@ -30,6 +30,56 @@ void main() {
     expect(b[1].lines.map((l) => l.single.text), ['a', 'b']);
   });
 
+  List<(String, bool)> cut(String text) => [
+    for (final p in splitFences(text)) (p.text, p.code),
+  ];
+
+  test('splitFences: marks and language go, indents stay', () {
+    expect(cut('Trace:\n\n```ts\n  a {\n\n    b\n  }\n```\n\nWhat is b?'), [
+      ('Trace:', false),
+      ('  a {\n\n    b\n  }', true),
+      ('What is b?', false),
+    ]);
+    expect(cut('```c++ title="x"\nint a;\n```'), [('int a;', true)]);
+    expect(cut('Run ```x = 1``` now'), [
+      ('Run', false),
+      ('x = 1', true),
+      ('now', false),
+    ]);
+    expect(cut('````md\n```ts\na\n```\n````'), [('```ts\na\n```', true)]);
+    // No fence: the text as it is.
+    expect(cut(' a `b`\n'), [(' a `b`\n', false)]);
+  });
+
+  test('splitFences: a fence inside a list item loses its own indent', () {
+    expect(cut('- Trace:\n  ```ts\n  a {\n    b\n  }\n  ```'), [
+      ('- Trace:', false),
+      ('a {\n  b\n}', true),
+    ]);
+  });
+
+  test('splitFences: an open fence runs to the end (a draft)', () {
+    expect(cut('So:\n```ts\nconst a'), [('So:', false), ('const a', true)]);
+    expect(cut('So:\n```ts\n'), [('So:', false)]);
+    expect(cut('So:\n```'), [('So:', false)]);
+  });
+
+  test('code stays verbatim; a list counts on after it', () {
+    final b = parseMarkdown(
+      '1. one\n```ts\n- `\${a}` **b** \$c\$\n\n1. x\n```\n2. two\n3. three',
+    );
+    expect(b.map((x) => x.kind), [
+      MdBlockKind.numbered,
+      MdBlockKind.code,
+      MdBlockKind.numbered,
+    ]);
+    expect(
+      b[1].lines.single.single,
+      const MdSpan('- `\${a}` **b** \$c\$\n\n1. x', MdStyle.code),
+    );
+    expect(b.map((x) => x.start), [1, 1, 2]);
+  });
+
   test('no HTML path: tags stay literal text; blank text has no blocks', () {
     final spans = parseInline('<b>x</b> **');
     expect(spans.single, const MdSpan('<b>x</b> **'));

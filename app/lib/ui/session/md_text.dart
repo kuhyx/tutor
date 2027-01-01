@@ -6,6 +6,7 @@ library;
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/session/markdown.dart';
+import 'package:tutor/ui/session/bubble_code.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
 import 'package:tutor/util/math_parts.dart';
 import 'package:tutor/widgets/content_text.dart';
@@ -22,59 +23,56 @@ class MarkdownText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    List<InlineSpan> line(List<MdSpan> l) => mdInlineSpans(l, scheme);
-    final blocks = parseMarkdown(text);
     // The tutor's (or kuhy's) own words: content.
-    return ContentScope(child: _blocks(blocks, line));
-  }
-
-  Widget _blocks(
-    List<MdBlock> blocks,
-    List<InlineSpan> Function(List<MdSpan>) line,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final b in blocks)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: b.kind == MdBlockKind.paragraph
-                ? Text.rich(
-                    TextSpan(
-                      children: [
-                        for (final (i, l) in b.lines.indexed) ...[
-                          if (i > 0) const TextSpan(text: '\n'),
-                          ...line(l),
-                        ],
-                      ],
-                    ),
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final (i, l) in b.lines.indexed)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              width: AppSpacing.lg,
-                              child: Text(
-                                b.kind == MdBlockKind.numbered
-                                    ? '${i + 1}.'
-                                    : '•',
-                              ),
-                            ),
-                            Expanded(
-                              child: Text.rich(TextSpan(children: line(l))),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-          ),
-      ],
+    return ContentScope(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final b in parseMarkdown(text))
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: switch (b.kind) {
+                MdBlockKind.paragraph => _paragraph(b, scheme),
+                MdBlockKind.code => BubbleCode(b.lines.single.single.text),
+                MdBlockKind.bullets || MdBlockKind.numbered => _list(b, scheme),
+              },
+            ),
+        ],
+      ),
     );
   }
+
+  Widget _paragraph(MdBlock b, ColorScheme scheme) => Text.rich(
+    TextSpan(
+      children: [
+        for (final (i, l) in b.lines.indexed) ...[
+          if (i > 0) const TextSpan(text: '\n'),
+          ...mdInlineSpans(l, scheme),
+        ],
+      ],
+    ),
+  );
+
+  Widget _list(MdBlock b, ColorScheme scheme) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final (i, l) in b.lines.indexed)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: AppSpacing.lg,
+              child: Text(
+                b.kind == MdBlockKind.numbered ? '${b.start + i}.' : '•',
+              ),
+            ),
+            Expanded(
+              child: Text.rich(TextSpan(children: mdInlineSpans(l, scheme))),
+            ),
+          ],
+        ),
+    ],
+  );
 }
 
 /// [spans] as text spans, styled as [MarkdownText] styles them; math as
@@ -87,8 +85,7 @@ List<InlineSpan> mdInlineSpans(
   final code = TextStyle(
     fontFamily: kMonoFamily,
     fontFamilyFallback: const ['monospace'],
-    // A tint, so it shows on either bubble fill and keeps the ink readable.
-    backgroundColor: scheme.onSurface.withValues(alpha: 0.08),
+    backgroundColor: bubbleCodeTint(scheme),
   );
   return [
     for (final s in spans)

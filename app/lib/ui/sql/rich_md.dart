@@ -1,14 +1,14 @@
-/// Markdown with the two blocks the tiny parser lacks: fenced code and
-/// pipe tables.
+/// Markdown for a page of its own: pipe tables, prose hard-wrapped in its
+/// source, and fenced code in a well that can be selected by itself.
 library;
 
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tutor/session/markdown.dart';
 import 'package:tutor/ui/session/md_text.dart';
 import 'package:tutor/ui/sql/data_grid.dart';
 import 'package:tutor/widgets/content_text.dart';
 
-final _fence = RegExp(r'```[a-zA-Z]*\n?(.*?)```', dotAll: true);
 final _rule = RegExp(r'^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$');
 
 /// A selectable monospace block.
@@ -49,15 +49,10 @@ class RichMd extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const gap = SizedBox(height: AppSpacing.sm);
-    final parts = <Widget>[];
-    var at = 0;
-    for (final m in _fence.allMatches(text)) {
-      parts
-        ..addAll(_prose(text.substring(at, m.start)))
-        ..add(CodeBlock(m.group(1) ?? ''));
-      at = m.end;
-    }
-    parts.addAll(_prose(text.substring(at)));
+    final parts = [
+      for (final piece in splitFences(text))
+        if (piece.code) CodeBlock(piece.text) else ..._prose(piece.text),
+    ];
     return ContentScope(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

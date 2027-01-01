@@ -204,5 +204,8 @@ void main() {
     expect(lastLineOf('a\nb\n\n  \n'), 'b');
     expect(lastLineOf('only'), 'only');
     expect(lastLineOf(' \n'), '');
+    // The ask, not a fence mark or a closing brace.
+    expect(lastLineOf('What is b?\n```ts\na {\n}\n```'), 'What is b?');
+    expect(lastLineOf('```ts\na\nb\n```'), 'b');
   });
 }

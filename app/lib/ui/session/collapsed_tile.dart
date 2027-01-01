@@ -11,11 +11,16 @@ import 'package:tutor/session/markdown.dart';
 import 'package:tutor/ui/session/md_text.dart';
 import 'package:tutor/widgets/content_text.dart';
 
-/// The last non-blank line of [text] ('' when there is none).
-String lastLineOf(String text) => text
-    .split('\n')
-    .map((l) => l.trimRight())
-    .lastWhere((l) => l.trim().isNotEmpty, orElse: () => '');
+/// The last non-blank line of [text] ('' when there is none): of its prose,
+/// as a closing brace says nothing; of its code only when it is all code.
+String lastLineOf(String text) {
+  final pieces = splitFences(text);
+  final prose = pieces.where((p) => !p.code);
+  return (prose.isEmpty ? pieces : prose)
+      .expand((p) => p.text.split('\n'))
+      .map((l) => l.trimRight())
+      .lastWhere((l) => l.trim().isNotEmpty, orElse: () => '');
+}
 
 /// [full] folded to its last line until tapped.
 class CollapsedTile extends StatefulWidget {

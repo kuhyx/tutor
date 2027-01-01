@@ -2,7 +2,8 @@
 /// `inline`): paragraphs split on blank lines, a block whose every line
 /// starts with `- `/`* `/`1. ` is a list, and inline `**bold**`, `*em*`,
 /// `` `code` ``, and LaTeX math (`$...$`, `$$...$$`, `util/math_parts.dart`)
-/// as [MdStyle.math] / [MdStyle.display] spans the view draws as math.
+/// as [MdStyle.math] / [MdStyle.display] spans the view draws as math. Code
+/// between ``` marks is cut out first ([splitFences]) and stays verbatim.
 ///
 /// There is no HTML path at all (DOCS-contract §10): every span is plain
 /// text with a style, so model output can never become markup or a link.
@@ -65,39 +66,81 @@ enum MdBlockKind {
 
   /// A numbered list; each line is an item.
   numbered,
+
+  /// Code between ``` marks: one line of one span, its text verbatim.
+  code,
 }
 
 /// One block: its lines (paragraph lines or list items) as spans.
 class MdBlock {
   /// Creates the block.
-  const new(this.kind, this.lines);
+  const new(this.kind, this.lines, {this.start = 1});
 
   /// Kind.
   final MdBlockKind kind;
 
   /// Lines, each a list of spans.
   final List<List<MdSpan>> lines;
+
+  /// A numbered list's first number: a code block between two items cuts the
+  /// list, and the second part counts on.
+  final int start;
+}
+
+/// A fenced block: its indent, its marks, the language name's line, the code
+/// up to the closing marks. Without those it runs to the end of the text (a
+/// reply still being written), as `tutor/codespans.py` reads it.
+final _fence = RegExp(
+  r'(?:^([ \t]*))?(`{3,})(?:[^\n`]*\n)?(.*?)(?:\2`*|(?![\s\S]))',
+  multiLine: true,
+  dotAll: true,
+);
+
+/// [text] cut at its ``` blocks, in order: the prose between them, and their
+/// code without the marks, the language name and the fence's own indent.
+/// Empty pieces are left out.
+List<({String text, bool code})> splitFences(String text) {
+  final out = <({String text, bool code})>[];
+  void add(String piece, {required bool code}) {
+    if (piece.trim().isNotEmpty) out.add((text: piece, code: code));
+  }
+
+  var at = 0;
+  for (final m in _fence.allMatches(text)) {
+    add(text.substring(at, m.start).trim(), code: false);
+    final indent = RegExp('^[ \\t]{0,${m[1]?.length ?? 0}}', multiLine: true);
+    add(m[3]!.replaceAll(indent, '').trimRight(), code: true);
+    at = m.end;
+  }
+  add(at == 0 ? text : text.substring(at).trim(), code: false);
+  return out;
 }
 
 final _blankLines = RegExp(r'\n{2,}');
 final _item = RegExp(r'^\s*([-*]|\d+\.)\s+');
-final _numbered = RegExp(r'^\s*\d+\.');
+final _numbered = RegExp(r'^\s*(\d+)\.');
 final _inline = RegExp(r'(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)');
 
 /// Parses [text] into blocks.
 List<MdBlock> parseMarkdown(String text) => [
-  for (final block in text.split(_blankLines))
-    if (block.trim().isNotEmpty) _block(block),
+  for (final piece in splitFences(text))
+    if (piece.code)
+      MdBlock(MdBlockKind.code, [
+        [MdSpan(piece.text, MdStyle.code)],
+      ])
+    else
+      for (final block in piece.text.split(_blankLines))
+        if (block.trim().isNotEmpty) _block(block),
 ];
 
 MdBlock _block(String block) {
   final lines = _joinDisplay(block.split('\n'));
   if (lines.every(_item.hasMatch)) {
+    final number = _numbered.firstMatch(lines.first)?[1];
     return MdBlock(
-      _numbered.hasMatch(lines.first)
-          ? MdBlockKind.numbered
-          : MdBlockKind.bullets,
+      number == null ? MdBlockKind.bullets : MdBlockKind.numbered,
       [for (final l in lines) parseInline(l.replaceFirst(_item, ''))],
+      start: int.tryParse(number ?? '') ?? 1,
     );
   }
   return MdBlock(MdBlockKind.paragraph, [
