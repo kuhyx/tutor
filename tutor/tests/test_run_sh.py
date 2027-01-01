@@ -73,6 +73,53 @@ def test_without_a_route_the_plain_app_opens(tmp_path: Path) -> None:
     assert f"--app={APP}" in line.split()
 
 
+def _browsers(tmp_path: Path, **codes: int) -> dict[str, str]:
+    """Stand-ins for the PC's browsers that log their name and end with a code.
+
+    All of them, always: ``/usr/bin`` is on PATH, so one left out would be real.
+    """
+    bindir, log = tmp_path / "browsers", tmp_path / "browser.log"
+    bindir.mkdir()
+    for name in ("chromium", "google-chrome-stable", "helium-browser", "xdg-open"):
+        code = codes.get(name.split("-")[0], 0)
+        _stub(bindir / name, f'echo "{name} $@" >> "{log}"\nexit {code}')
+    return {"PATH": f"{tmp_path / 'bin'}:{bindir}:/usr/bin:/bin", "TUTOR_BROWSER": ""}
+
+
+def _opened(tmp_path: Path, count: int) -> list[str]:
+    """The browsers that were asked, once there are ``count`` and no more come."""
+    log = tmp_path / "browser.log"
+    deadline = time.monotonic() + 5
+    while len(_text(log).splitlines()) < count and time.monotonic() < deadline:
+        time.sleep(0.02)
+    time.sleep(0.2)
+    return [line.split()[0] for line in _text(log).splitlines()]
+
+
+def test_a_browser_that_does_not_start_gives_way_to_the_next(tmp_path: Path) -> None:
+    """2027-01-01: chromium ended with 127, and the lock held an empty screen."""
+    _run(tmp_path, **_browsers(tmp_path, chromium=127, google=127))
+    asked = ["chromium", "google-chrome-stable", "helium-browser"]
+    assert _opened(tmp_path, 3) == asked
+    last = _text(tmp_path / "browser.log").splitlines()[-1]
+    assert f"--app={APP}" in last.split()
+    assert "--class=tutor" in last
+    assert f"--user-data-dir={tmp_path / 'profile'}" in last
+    log = _text(tmp_path / ".local" / "state" / "tutor" / "server.log")
+    assert "chromium did not start (exit 127)" in log
+
+
+def test_a_browser_that_ended_well_is_the_only_one(tmp_path: Path) -> None:
+    """It gave the route to the window that is open, so no second one comes."""
+    _run(tmp_path, **_browsers(tmp_path))
+    assert _opened(tmp_path, 1) == ["chromium"]
+
+
+def test_when_no_browser_starts_the_page_opens_plain(tmp_path: Path) -> None:
+    _run(tmp_path, **_browsers(tmp_path, chromium=127, google=127, helium=1))
+    assert _opened(tmp_path, 4)[-1] == "xdg-open"
+
+
 @pytest.mark.parametrize("route", ["/learn/s/m", "/review/s/m", "/rework/s/m/x"])
 def test_a_handed_route_shows_the_open_window_first(tmp_path: Path, route: str) -> None:
     """i3 focuses the open tutor window before the browser hands the route over."""

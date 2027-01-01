@@ -4,8 +4,8 @@
 # Open the Tutor (the +1 h gaming / +60 min shutdown earner).
 #
 # Opens the desktop app (the Flutter web build at /app/ in a Chrome --app
-# window; any browser when there is no Chromium). If the live server answers,
-# just open it. Otherwise start tutor.service (the frozen live release, never
+# window of the first browser that starts). If the live server answers, just
+# open it. Otherwise start tutor.service (the frozen live release, never
 # the working tree), installing the unit or deploying a first release when
 # missing. The server is the unit, so closing this terminal never kills a
 # session mid-block. Clicked from the i3 bar and the control panel too.
@@ -39,6 +39,9 @@ APP_ROUTE=""
 # Changing either silently signs the window out and hides queued reviews.
 readonly PROFILE="${TUTOR_DESKTOP_PROFILE:-$HOME/.local/share/tutor-desktop/profile}"
 OPEN=1
+# A browser that fails within this many seconds did not start. The guard
+# wrapper may take 5 s of it (its hosts check waits for another run).
+readonly START_S=10
 
 usage() {
     echo "Usage: $(basename "$0") [--no-open] [--route /path[?query]]"
@@ -47,13 +50,31 @@ usage() {
     exit 0
 }
 
-# chromium on this PC (google-chrome-stable as a fallback); TUTOR_BROWSER wins.
-browser() {
-    local b
-    for b in "${TUTOR_BROWSER:-}" chromium google-chrome-stable; do
-        [[ -n "$b" ]] && command -v "$b" >/dev/null && { echo "$b"; return 0; }
+# Opens the app in the first of these browsers that starts; TUTOR_BROWSER wins.
+# An installed one may not start: on 2027-01-01 an upgrade took a library from
+# chromium, it ended with 127 each time, and the lock held an empty screen.
+# Helium is kuhy's everyday browser, and the same Chromium as the profile.
+open_window() {
+    local b rc began
+    for b in "${TUTOR_BROWSER:-}" chromium google-chrome-stable helium-browser; do
+        command -v "${b:-none set}" >/dev/null || continue
+        rc=0 began=$SECONDS
+        # --class: the window groups as "tutor", not as the browser. Own
+        # XDG_CONFIG_HOME: Arch's launcher would read chromium-flags.conf,
+        # whose claude-in-chrome extension opens a sign-in window beside the
+        # app (seen on Xvfb). The guard wrapper's extensions still load.
+        # No --force-device-scale-factor: it is process-wide (wrong on the
+        # QHD monitor); the app scales itself per display (lib/ui/ui_scale.dart).
+        XDG_CONFIG_HOME="$PROFILE.xdg" setsid --wait "$b" --app="$(app_url)" \
+            --user-data-dir="$PROFILE" \
+            --class=tutor --password-store=basic --no-first-run \
+            >/dev/null 2>&1 || rc=$?
+        # 0: closed, or the route went to the open window. Late: a crash, and
+        # kuhy does not expect a new window then.
+        if ((rc == 0 || SECONDS - began >= START_S)); then return 0; fi
+        echo "run.sh: $b did not start (exit $rc); trying the next browser"
     done
-    return 1
+    setsid -f xdg-open "$(app_url)" >/dev/null 2>&1
 }
 
 # The app's address; Flutter web routes live in the fragment (#/focus).
@@ -96,23 +117,10 @@ heal_review_due() {
 }
 
 open_ui() {
-    local b
-    if b="$(browser)"; then
-        mkdir -p "$PROFILE" "$PROFILE.xdg"
-        show_open_window
-        # --class: the window groups as "tutor", not as the browser. Own
-        # XDG_CONFIG_HOME: Arch's launcher would read chromium-flags.conf,
-        # whose claude-in-chrome extension opens a sign-in window beside the
-        # app (seen on Xvfb). The guard wrapper's extensions still load.
-        # No --force-device-scale-factor: it is process-wide (wrong on the
-        # QHD monitor); the app scales itself per display (lib/ui/ui_scale.dart).
-        XDG_CONFIG_HOME="$PROFILE.xdg" setsid -f "$b" --app="$(app_url)" \
-            --user-data-dir="$PROFILE" \
-            --class=tutor --password-store=basic --no-first-run \
-            >/dev/null 2>&1
-    else
-        setsid -f xdg-open "$(app_url)" >/dev/null 2>&1
-    fi
+    mkdir -p "$PROFILE" "$PROFILE.xdg" "$(dirname "$LOG")"
+    show_open_window
+    # In the background: it waits for the browser to end, the caller must not.
+    open_window </dev/null >>"$LOG" 2>&1 &
 }
 
 is_up() {
