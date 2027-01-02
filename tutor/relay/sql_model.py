@@ -164,7 +164,8 @@ async def sql_generate(ctx: RequestContext) -> Json:
         if blank := _blank(raw):
             reason = f"fields missing or blank: {', '.join(blank)}"
         else:
-            spec = {k: raw[k] for k in SPEC_FIELDS} | {"topic": topic}
+            spec = {k: raw[k] for k in SPEC_FIELDS}
+            spec |= {"topic": topic, "kind": "write"}
             try:
                 return await _save(spec)
             except ValueError as exc:

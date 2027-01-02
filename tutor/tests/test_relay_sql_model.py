@@ -167,7 +167,7 @@ def test_generate_saves_the_spec_with_the_requested_topic(
     fake = model(monkeypatch, {**SPEC, "topic": "strings"})
     got = call("sql_generate", {"topic": "basics", "difficulty": "hard"})
     assert got["id"] == "g2"  # the fake sd's get_drill echoes the id it is asked
-    assert sd.saved == [{**SPEC, "topic": "basics"}]
+    assert sd.saved == [{**SPEC, "topic": "basics", "kind": "write"}]
     assert ("ensure_running", None) in sd.calls
     system, prompt = fake.prompts[0]
     assert "MySQL 8.0.33" in system
@@ -206,7 +206,10 @@ def test_generate_re_asks_when_a_spec_field_is_blank_or_missing(
     call("sql_generate", {"topic": "window"})
     assert "reference_sql" in fake.prompts[1][1]
     assert "task_md" in fake.prompts[2][1]
-    assert sd.calls.count(("save_generated", {**SPEC, "topic": "window"})) == 1
+    assert (
+        sd.calls.count(("save_generated", {**SPEC, "topic": "window", "kind": "write"}))
+        == 1
+    )
 
 
 def test_an_engine_failure_while_generating_is_not_retried(

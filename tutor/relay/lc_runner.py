@@ -52,7 +52,7 @@ def _run_sql(lang: str, code: str, statement: str) -> dict[str, Any]:
     except (sd.EngineError, sd.DialectError, sd.ProblemUnavailableError) as err:
         raise RuntimeError(str(err)) from err
     cases = [
-        {"n": i, "ok": r.ok and r.match, **wire(r)} for i, r in enumerate(results, 1)
+        {"n": i, **wire(r), "ok": r.ok and r.match} for i, r in enumerate(results, 1)
     ]
     errors = [str(c["error"]) for c in cases if c.get("error")]
     return {"ok": not errors, "error": errors[0] if errors else None, "examples": cases}

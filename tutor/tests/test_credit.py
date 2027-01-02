@@ -211,3 +211,17 @@ def test_explicit_paths_and_default_now(tmp_path: Path) -> None:
 def test_bad_requests_raise(n: int, minutes: int, session: str) -> None:
     with pytest.raises(ValueError, match="bad credit request"):
         credit_span(unit(n), minutes, session, now=NOON)
+
+
+def test_a_day_that_changes_the_clock_starts_at_its_own_midnight(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with monkeypatch.context() as patch:
+        patch.setenv("TZ", "Europe/Warsaw")
+        time.tzset()
+        noon = datetime.fromisoformat("2027-03-28T12:00:00+02:00").timestamp()
+        day, start, end = credit.local_day(noon)
+    time.tzset()
+    assert day == "2027-03-28"
+    assert start == datetime.fromisoformat("2027-03-28T00:00:00+01:00").timestamp()
+    assert end - start == 23 * 3600

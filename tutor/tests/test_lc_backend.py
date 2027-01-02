@@ -90,6 +90,9 @@ def test_sql_runner_maps_run_problem_results(monkeypatch: pytest.MonkeyPatch) ->
             raise BoomError(msg)
         ok = RunResult(True, None, ["a"], [["1"]], [["1"]], True)
         bad = RunResult(False, "ERROR: column", [], [], [["1"]], False)
+        wrong = RunResult(True, None, ["a"], [["2"]], [["1"]], False)
+        if code == "wrong":
+            return [wrong]
         return [ok, bad] if code == "mixed" else [ok]
 
     sd = ns(
@@ -111,6 +114,8 @@ def test_sql_runner_maps_run_problem_results(monkeypatch: pytest.MonkeyPatch) ->
     assert mixed["error"] == "ERROR: column"
     assert [e["ok"] for e in mixed["examples"]] == [True, False]
     assert calls == ["mysql", "postgresql", "postgresql", "mysql"]
+    wrong = lc_runner.run("mysql", "wrong", "st", "")
+    assert (wrong["ok"], wrong["examples"][0]["ok"]) == (True, False)
 
 
 PROBLEM = {

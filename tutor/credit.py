@@ -74,9 +74,11 @@ class CreditReceipt:
 def local_day(ts: float) -> tuple[str, float, float]:
     """``ts``'s local date and that day's [midnight, next midnight) bounds."""
     moment = datetime.fromtimestamp(ts, tz=UTC).astimezone()
-    midnight = moment.replace(hour=0, minute=0, second=0, microsecond=0)
-    # Re-localise the next midnight so a DST change in between is honoured.
-    following = (midnight + timedelta(days=1)).replace(tzinfo=None).astimezone()
+    # Each midnight gets its own offset: on a day that changes the clock,
+    # that of ``ts`` is an hour off.
+    start = moment.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
+    midnight = start.astimezone()
+    following = (start + timedelta(days=1)).astimezone()
     return moment.date().isoformat(), midnight.timestamp(), following.timestamp()
 
 
