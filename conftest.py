@@ -65,6 +65,9 @@ def _reexec_in_venv(config: pytest.Config) -> None:
     os._exit(run.returncode)
 
 
+# No test opens a window on his screen: ``tutor/tests/_x_display.py`` has its own.
+os.environ.pop("DISPLAY", None)
+
 # Before any ``tutor`` import: the tests pin card ids of a frozen deck, so a
 # redraft of the real one (``redraft deck``) never breaks them.
 os.environ["TUTOR_DECK_DIR"] = str(Path(__file__).parent / "tests/fixtures/deck")

@@ -1,35 +1,44 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""open_root: a Tk root when a display answers, a skip when none does."""
+"""open_root: a Tk root on a private screen, never on the one he works on."""
 
 from __future__ import annotations
 
+import os
+import shutil
 import tkinter as tk
+from typing import Any
 
 import pytest
 
 from tutor.tests import _x_display
 
 
-def test_no_display_variable_skips(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("DISPLAY", raising=False)
-    with pytest.raises(pytest.skip.Exception, match="no X display"):
+def test_without_xvfb_it_skips(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(shutil, "which", lambda _name: None)
+    with pytest.raises(pytest.skip.Exception, match="no Xvfb"):
         _x_display.open_root()
 
 
-def test_a_display_that_answers_nothing_skips(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_the_root_is_never_on_the_display_that_is_set(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """2027-01-02: 128 windows in 6 hours took the keyboard from him."""
     monkeypatch.setenv("DISPLAY", ":0")
-
-    def dead() -> None:
-        msg = 'couldn\'t connect to display ":0"'
-        raise tk.TclError(msg)
-
-    monkeypatch.setattr(tk, "Tk", dead)
-    with pytest.raises(pytest.skip.Exception, match="couldn't connect"):
-        _x_display.open_root()
+    monkeypatch.setattr(tk, "Tk", lambda **options: options)
+    options: Any = _x_display.open_root()
+    assert options["screenName"] not in {":0", ":"}
 
 
-def test_a_working_display_returns_the_root(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("DISPLAY", ":0")
-    root = object()
-    monkeypatch.setattr(tk, "Tk", lambda: root)
-    assert _x_display.open_root() is root
+def test_all_roots_of_a_run_share_one_screen() -> None:
+    first, second = _x_display.open_root(), _x_display.open_root()
+    try:
+        assert first.winfo_server() == second.winfo_server()
+        assert first.call("winfo", "screen", ".") == second.call("winfo", "screen", ".")
+    finally:
+        first.destroy()
+        second.destroy()
+
+
+def test_no_test_knows_his_display() -> None:
+    """A test that opens a window without ``open_root`` fails; it does not show."""
+    assert "DISPLAY" not in os.environ

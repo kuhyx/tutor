@@ -1,29 +1,50 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""One Tk root for the GUI tests; no usable X display means skip, not error."""
+"""One Tk root for the GUI tests, on a screen of their own; no Xvfb means skip.
+
+On his own screen each root took the focus for about 0.1 s, and the keys he
+typed then were lost (2027-01-02).
+"""
 
 from __future__ import annotations
 
-import logging
-import os
+import atexit
+import functools
+import shutil
+import subprocess
 import tkinter as tk
 
 import pytest
 
-NO_DISPLAY = "no X display (run under xvfb-run)"
-log = logging.getLogger(__name__)
+NO_XVFB = "no Xvfb (package xorg-server-xvfb)"
+
+
+@functools.cache
+def private_display() -> str:
+    """The name of an Xvfb screen that lives as long as this test process."""
+    server = subprocess.Popen(
+        # Also gone when a worker is killed, which runs no ``atexit``.
+        [
+            *("setpriv", "--pdeathsig", "TERM", "Xvfb", "-displayfd", "1"),
+            *("-screen", "0", "3840x2160x24", "-nolisten", "tcp"),
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    assert server.stdout is not None
+    with server.stdout as out:
+        name = f":{out.readline().strip()}"
+
+    def stop() -> None:
+        server.terminate()
+        server.wait()
+
+    atexit.register(stop)
+    return name
 
 
 def open_root() -> tk.Tk:
-    """A Tk root on the test display, or skip the test when there is none.
-
-    ``DISPLAY`` can be set to a server that is gone (a stale ``:0`` left by an
-    old session): then ``tk.Tk()`` raises ``TclError``, which is the same
-    situation as no display, so it skips too.
-    """
-    if not os.environ.get("DISPLAY"):
-        pytest.skip(NO_DISPLAY)
-    try:
-        return tk.Tk()
-    except tk.TclError as exc:
-        log.warning("Tk could not open DISPLAY=%s: %s", os.environ["DISPLAY"], exc)
-        pytest.skip(f"{NO_DISPLAY}: {exc}")
+    """A Tk root on the private screen, whatever ``DISPLAY`` says."""
+    if shutil.which("Xvfb") is None:
+        pytest.skip(NO_XVFB)
+    return tk.Tk(screenName=private_display())
