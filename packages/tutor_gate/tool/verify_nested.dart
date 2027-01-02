@@ -111,10 +111,21 @@ class _Case {
     await isOpen();
   }
 
-  Future<void> shot(String name) => Process.run('import', [
-    '-display', screen.display, '-window', 'root', //
-    '${shots.path}/$name.png',
-  ]);
+  /// Keeps a picture, which one colour alone is not: a window covers the
+  /// screen before its first frame.
+  Future<void> shot(String name) async {
+    final file = '${shots.path}/$name.png';
+    final spent = Stopwatch()..start();
+    final painted = await comes(() async {
+      await Process.run('import', [
+        '-display', screen.display, '-window', 'root', file, //
+      ]);
+      final seen = await Process.run('identify', ['-format', '%k', file]);
+      return (int.tryParse('${seen.stdout}'.trim()) ?? 0) > 1;
+    });
+    final after = spent.elapsed.inSeconds;
+    check('it paints (after $after s more)', isTrue: painted);
+  }
 }
 
 typedef _Body = Future<void> Function(_Case at, Kind kind);
