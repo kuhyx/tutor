@@ -4,9 +4,9 @@ library;
 import 'dart:math';
 
 import 'package:earned_time/earned_time.dart' show EarnedTime, Registry;
-import 'package:earned_time/earned_time.dart' as earned show FocusProject;
 import 'package:focus_project/focus_project.dart';
 import 'package:python_compat/python_compat.dart';
+import 'package:tutor_server/src/earned_with.dart';
 import 'package:tutor_server/src/relay/focus_common.dart';
 import 'package:tutor_server/src/relay/interview_handlers.dart';
 import 'package:tutor_server/src/relay/interview_rows.dart';
@@ -53,17 +53,7 @@ class FocusHandlers {
   /// Where the projects are.
   final FocusProjects projects;
 
-  late final _earned = EarnedTime(
-    focus: (day) => switch (projects.active(day)) {
-      null => null,
-      final project => earned.FocusProject(
-        start: project.start,
-        dailyMinutes: project.dailyOn(day),
-        replaces: project.replaces.toSet(),
-      ),
-    },
-    log: projects.log,
-  );
+  late final EarnedTime _earned = earnedWith(projects);
 
   /// The handlers by kind.
   Map<String, RequestHandler> get byKind => {

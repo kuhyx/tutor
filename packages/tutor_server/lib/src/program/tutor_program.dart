@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
+import 'package:tutor_server/src/program/gate_command.dart';
 import 'package:tutor_server/src/program/parts.dart';
 import 'package:tutor_server/src/program/report_commands.dart';
 import 'package:tutor_server/src/program/serve.dart';
@@ -49,6 +50,7 @@ class _Runner extends CommandRunner<int> {
       DrawCommand(place),
       ForecastCommand(place),
       SignedStateCommand(place),
+      GateCommand(place),
     ].forEach(addCommand);
   }
 

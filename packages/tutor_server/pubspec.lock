@@ -183,11 +183,11 @@ packages:
     dependency: "direct main"
     description:
       path: gatelock_dart
-      ref: "gatelock_dart-v0.1.8"
-      resolved-ref: "8400052260181b88992a00e8b86e3f89ef9fd547"
+      ref: "gatelock_dart-v0.1.9"
+      resolved-ref: "6767119c457e17a3b69eb964c485d9ffdc32dac0"
       url: "https://github.com/kuhyx/utils.git"
     source: git
-    version: "0.1.8"
+    version: "0.1.9"
   glob:
     dependency: transitive
     description:
