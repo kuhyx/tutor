@@ -1,0 +1,68 @@
+name: tutor_server
+description: >-
+  The server of the tutor: cards and their sources, the sessions with Claude,
+  credit, and the page that the app talks to. No Flutter.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  args: 2.7.0
+  claude_agent:
+    path: ../claude_agent
+  code_runner:
+    path: ../code_runner
+  crdt_sync:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: crdt_sync_dart
+      ref: crdt_sync_dart-v0.15.0
+  crypto: 3.0.8
+  earned_time:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: earned_time_dart
+      ref: earned_time_dart-v0.1.5
+  focus_project:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: focus_project_dart
+      ref: focus_project_dart-v0.1.2
+  gatelock:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: gatelock_dart
+      ref: gatelock_dart-v0.1.8
+  python_compat:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: python_compat_dart
+      ref: python_compat_dart-v0.1.3
+  rtdb_relay_dart:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: rtdb_relay_dart
+      ref: rtdb_relay_dart-v0.2.3
+  sql_drills:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: sql_drills_dart
+      ref: sql_drills_dart-v0.1.3
+  # Reads a copy of the Anki collection.
+  sqlite3: 3.9.6
+  tutor_core:
+    path: ../tutor_core
+  # Python's unicodedata.normalize.
+  unorm_dart: 0.3.4
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0
+
+# The SQLite of the system, as Python used: nothing to download or to build.
+hooks:
+  user_defines:
+    sqlite3:
+      source: system
