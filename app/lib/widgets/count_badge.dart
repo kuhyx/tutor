@@ -6,7 +6,7 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/widgets/content_text.dart';
 
-/// A rounded number ("3" due, "12" days left).
+/// A number ("3" due, "12" days left).
 class CountBadge extends StatelessWidget {
   /// Creates the badge.
   const new(this.count, {this.color, this.icon, super.key});
@@ -26,15 +26,17 @@ class CountBadge extends StatelessWidget {
   /// The number.
   final int count;
 
-  /// Fill; null = the theme's secondary container.
+  /// Colour of the number; null = the theme's.
   final Color? color;
 
   /// A leading glyph naming what is counted; null = the number alone.
   final IconData? icon;
 
   @override
-  Widget build(BuildContext context) =>
-      AppPill('$count', icon: icon, color: color);
+  Widget build(BuildContext context) => switch (icon) {
+    null => Text('$count', style: TextStyle(color: color)),
+    final icon => GlyphStat(icon, '$count', color: color),
+  };
 }
 
 /// A stat: [icon] plus a [value] (digits, a ratio, a date).
@@ -77,7 +79,7 @@ class GlyphStat extends StatelessWidget {
   );
 }
 
-/// A session id as a short monospaced chip (content: it names the session).
+/// A session id as its short tail (content: it names the session).
 class IdChip extends StatelessWidget {
   /// Creates the chip for [id].
   const new(this.id, {super.key});
@@ -87,6 +89,6 @@ class IdChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ContentScope(
-    child: AppPill(id.length > 4 ? id.substring(id.length - 4) : id),
+    child: Text(id.length > 4 ? id.substring(id.length - 4) : id),
   );
 }

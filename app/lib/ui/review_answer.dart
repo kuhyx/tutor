@@ -130,7 +130,7 @@ const double _gradeGap = 4;
 const double _sideSlot = 48;
 const double _sidePad = AppSpacing.xs; // + the body's 8 = 12 from the edge
 
-/// The question side: a small Flag at the left, the eye pill centred; the
+/// The question side: a small Flag at the left, the eye button centred; the
 /// answer side: Undo | 1 2 3 4 | Flag, the earlier rating marked above its
 /// button. Without [onFlag] (the focus check-in card) no Undo or Flag.
 class AnswerBar extends StatelessWidget {

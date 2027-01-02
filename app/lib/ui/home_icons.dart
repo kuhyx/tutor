@@ -1,11 +1,11 @@
 /// Home's practice entries.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tutor/app/services.dart';
 import 'package:tutor/l10n/gen/app_localizations.dart';
 import 'package:tutor/presence/presence_watcher.dart';
-import 'package:tutor/ui/common.dart';
 import 'package:tutor/ui/nav.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 import 'package:tutor/widgets/text_free_theme.dart';
@@ -41,9 +41,9 @@ List<Widget> homeIcons(
   ),
 ];
 
-/// The PC's heartbeat as a glyph pill: checking, online, offline (warm).
+/// The PC's heartbeat as a glyph: checking, online, offline (warm).
 class PresenceChip extends StatelessWidget {
-  /// Creates the pill.
+  /// Creates the glyph.
   const new(this.state, {super.key});
 
   /// The watched presence.
@@ -61,10 +61,14 @@ class PresenceChip extends StatelessWidget {
       return Center(
         widthFactor: 1,
         heightFactor: 1,
-        child: GlyphPill(
-          icon: icon,
+        child: SpokenLabel(
           semanticLabel: label,
-          warn: value == PcPresence.offline,
+          child: Icon(
+            icon,
+            color: value == PcPresence.offline
+                ? context.statusColors.warning
+                : null,
+          ),
         ),
       );
     },

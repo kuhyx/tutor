@@ -64,9 +64,7 @@ class DrillOption extends StatelessWidget {
           if (right)
             Icon(
               Icons.check,
-              color: AppPillTone.success.iconColor(
-                Theme.of(context).colorScheme,
-              ),
+              color: AppTone.success.iconColor(Theme.of(context).colorScheme),
             ),
         ],
       ),
@@ -74,7 +72,7 @@ class DrillOption extends StatelessWidget {
   );
 }
 
-/// The Claude-out pill in the drill's header row: a warning glyph and, when
+/// The Claude-out mark in the drill's header row: a warning glyph and, when
 /// known, the HH:MM it is back; the old banner sentence is the spoken label.
 class DrillBanner extends StatelessWidget {
   /// Creates the banner.
@@ -91,11 +89,22 @@ class DrillBanner extends StatelessWidget {
       semanticLabel: gone.banner,
       liveRegion: true,
       child: at == null
-          ? AppPill.icon(icon, label: gone.banner, tone: AppPillTone.warning)
-          : AppPill(
-              clockNum(DateTime.fromMillisecondsSinceEpoch(at * 1000)),
-              icon: icon,
-              tone: AppPillTone.warning,
+          ? Icon(
+              icon,
+              color: context.statusColors.warning,
+              semanticLabel: gone.banner,
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: [
+                Icon(icon, size: 16, color: context.statusColors.warning),
+                Flexible(
+                  child: Text(
+                    clockNum(DateTime.fromMillisecondsSinceEpoch(at * 1000)),
+                  ),
+                ),
+              ],
             ),
     );
   }

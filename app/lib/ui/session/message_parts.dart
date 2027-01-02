@@ -92,7 +92,7 @@ class MessageBanner extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: AppSpacing.sm),
     child: AppQuote(
-      tone: ok ? AppPillTone.success : AppPillTone.warning,
+      tone: ok ? AppTone.success : AppTone.warning,
       child: Row(
         children: [
           SpokenLabel(semanticLabel: spoken, child: Icon(icon)),

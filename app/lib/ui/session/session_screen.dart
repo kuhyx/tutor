@@ -28,7 +28,7 @@ export 'package:tutor/ui/session/session_layout.dart' show kWideLayout;
 
 /// The Session screen.
 class SessionScreen extends StatefulWidget {
-  /// Creates the screen; [now] is injectable for the stalled pill.
+  /// Creates the screen; [now] is injectable for the stalled mark.
   const new({
     required this.services,
     this.subject,

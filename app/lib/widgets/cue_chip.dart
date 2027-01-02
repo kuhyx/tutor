@@ -114,12 +114,7 @@ class _CueChipState extends State<CueChip> with SingleTickerProviderStateMixin {
     final icon = widget.icon ?? cueIcon(widget.kind);
     final chip = widget.bare
         ? Icon(icon)
-        : AppPill.icon(
-            icon,
-            // Spoken by the [SpokenLabel] around the pill.
-            label: '',
-            color: cueColor(context, widget.kind),
-          );
+        : Icon(icon, color: cueColor(context, widget.kind));
     return AnimatedBuilder(
       animation: _shake,
       builder: (context, child) => Transform.translate(

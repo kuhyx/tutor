@@ -275,10 +275,10 @@ class MonthDayCell extends StatelessWidget {
           today: c.kind == MonthKind.today,
           muted: muted && !selected,
           tone: c.met
-              ? AppPillTone.success
+              ? AppTone.success
               : c.missed
-              ? AppPillTone.danger
-              : AppPillTone.neutral,
+              ? AppTone.danger
+              : AppTone.neutral,
           icon: c.met
               ? Icons.check
               : c.missed

@@ -136,10 +136,11 @@ class InterviewError extends StatelessWidget {
         child: SizedBox(
           height: 40,
           child: Center(
-            child: AppPill.icon(
+            child: Icon(
               kindIcon(kind),
-              label: text,
-              tone: kindIsCalm(kind) ? AppPillTone.warning : AppPillTone.danger,
+              color: (kindIsCalm(kind) ? AppTone.warning : AppTone.danger)
+                  .iconColor(Theme.of(context).colorScheme),
+              semanticLabel: text,
             ),
           ),
         ),

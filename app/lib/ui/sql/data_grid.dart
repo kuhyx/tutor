@@ -63,7 +63,7 @@ class DataGridView extends StatelessWidget {
           ),
           child: hit
               ? AppQuote(
-                  tone: AppPillTone.danger,
+                  tone: AppTone.danger,
                   child: ContentText(
                     text,
                     style: (dense ? sqlMonoDense : sqlMono).copyWith(

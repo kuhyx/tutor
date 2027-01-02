@@ -193,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ...homeIcons(context, _s, _go),
       PresenceChip(_presence.state),
     ],
-    // Phone: no room beside the presence pill at 1.15 font; in the menu.
+    // Phone: no room beside the presence glyph at 1.15 font; in the menu.
     if (!isCompact(context))
       GlyphButton(
         icon: Icons.refresh,

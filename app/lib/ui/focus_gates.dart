@@ -26,9 +26,27 @@ class FocusGates extends StatelessWidget {
       alignment: WrapAlignment.center,
       children: [
         for (final label in gateLabels(status, off: true))
-          ContentScope(child: AppPill(label, icon: Icons.block)),
+          ContentScope(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: [
+                const Icon(Icons.block, size: 16),
+                Flexible(child: Text(label)),
+              ],
+            ),
+          ),
         for (final label in gateLabels(status, off: false))
-          ContentScope(child: AppPill(label, icon: Icons.check)),
+          ContentScope(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: [
+                const Icon(Icons.check, size: 16),
+                Flexible(child: Text(label)),
+              ],
+            ),
+          ),
       ],
     );
   }

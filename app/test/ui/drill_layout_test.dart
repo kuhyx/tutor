@@ -32,7 +32,7 @@ Map<String, dynamic> _vector() {
 }
 
 /// Opens Drill on the 360x640 phone with the Anki sync (Android's 48 dp
-/// header) and the Claude-out pill, and asks the largest question.
+/// header) and the Claude-out mark, and asks the largest question.
 Future<(FakeRtdb, FakeStream, Map<String, dynamic>)> _open(
   WidgetTester t, {
   double scale = 1,
@@ -166,9 +166,7 @@ void main() {
     expect(_scale(t), 1);
   });
 
-  testWidgets('font 3: full size, the question scrolls inside', (
-    t,
-  ) async {
+  testWidgets('font 3: full size, the question scrolls inside', (t) async {
     await _open(t, scale: 3);
     expect(t.takeException(), isNull);
     expect(find.byType(FitPages), findsNothing);

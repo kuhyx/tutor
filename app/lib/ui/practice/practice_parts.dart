@@ -117,7 +117,14 @@ class PracticeTaskCard extends StatelessWidget {
               children: [
                 for (final f in files)
                   ContentScope(
-                    child: AppPill(f, icon: Icons.description_outlined),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: AppSpacing.xs,
+                      children: [
+                        const Icon(Icons.description_outlined, size: 16),
+                        Flexible(child: Text(f)),
+                      ],
+                    ),
                   ),
               ],
             ),

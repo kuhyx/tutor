@@ -38,7 +38,7 @@ extension on _DrillViewState {
   );
 
   // One row (48 dp on Android, `HEADER` in `tutor/drill_fit.py`): the
-  // Claude-out pill, the pick's mark, the day's credited minutes and, on
+  // Claude-out mark, the pick's mark, the day's credited minutes and, on
   // Android, the Anki sync.
   Widget _header(DrillToday? today) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,

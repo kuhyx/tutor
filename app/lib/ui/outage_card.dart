@@ -83,7 +83,7 @@ class _OutageCardState extends State<OutageCard> {
         child: ListTile(
           leading: Icon(
             unavailableIcon(w.reason),
-            color: AppPillTone.danger.iconColor(Theme.of(context).colorScheme),
+            color: AppTone.danger.iconColor(Theme.of(context).colorScheme),
           ),
           // [said] names the reason and the time back.
           title: Align(

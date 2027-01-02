@@ -1,4 +1,4 @@
-/// The Session's chat column: status line with paused/stalled pills, the
+/// The Session's chat column: status line with paused/stalled marks, the
 /// messages, the pending learner bubble and busy phase, then Card done
 /// (Next card / Stop here) above the composer, or Start.
 library;

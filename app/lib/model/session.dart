@@ -63,7 +63,7 @@ class EngagementClock {
   /// Reply timeout (600 s).
   final int replyTimeoutS;
 
-  /// "Stalled" pill: awaiting longer than the timeout at [nowMs].
+  /// "Stalled": awaiting longer than the timeout at [nowMs].
   bool stalledAt(int nowMs) =>
       awaitingSince != null && awaitingSince! + replyTimeoutS * 1000 < nowMs;
 

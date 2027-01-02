@@ -41,8 +41,8 @@ void main() {
     expect(find.text('7'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
     expect(find.text('18'), findsOneWidget);
-    // The chip shows the short tail of the id, in the shared pill.
-    expect(find.widgetWithText(AppPill, '5b71'), findsOneWidget);
+    // The short tail of the id.
+    expect(find.text('5b71'), findsOneWidget);
     expect(find.text('ab'), findsOneWidget);
     await expectNoWords(t, 'badges');
   });

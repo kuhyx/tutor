@@ -1,5 +1,5 @@
 /// Small widgets every screen shares: page width, links, and (re-exported)
-/// the pills and a request's status cue.
+/// and a request's status cue.
 library;
 
 import 'package:design_system/design_system.dart';
@@ -10,7 +10,6 @@ import 'package:tutor/ui/layout.dart';
 import 'package:tutor/widgets/content_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-export 'package:tutor/ui/pills.dart';
 export 'package:tutor/ui/request_status.dart';
 
 /// Widest a reading column gets on desktop.
