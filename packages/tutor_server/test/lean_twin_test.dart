@@ -6,6 +6,7 @@ library;
 import 'dart:io';
 
 import 'package:test/test.dart';
+import 'package:tutor_server/src/file_mode.dart';
 import 'package:tutor_server/src/lean_check.dart';
 import 'package:tutor_server/src/lean_repl.dart';
 import 'package:tutor_server/src/request_error.dart';
@@ -42,7 +43,7 @@ void main() {
       '#!/bin/sh\nSTARTS=${starts.path} exec python3 $fake "\$@"\n',
     );
     File('${home.path}/repl').createSync();
-    Process.runSync('chmod', ['+x', lake]);
+    makeExecutable(File(lake));
   });
   tearDown(() => home.deleteSync(recursive: true));
 

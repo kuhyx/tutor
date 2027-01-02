@@ -143,30 +143,24 @@ Future<List<Json>> comparePicks(
     copySubjects(ours, theirs);
     cases.add((ours, theirs));
   }
-  final python =
-      (await askPython('pick_twin.py', [
-            for (final (_, theirs) in cases)
-              {'root': theirs.path, 'times': times},
-          ]))!
-          as List<Object?>;
-  expect(python, hasLength(cases.length));
-  return [
-    for (final (at, (ours, theirs)) in cases.indexed)
-      _sameAs(python[at]! as Json, ours, theirs, times, 'case $at'),
+  final (:answer) = await startPython('pick_twin.py', [
+    for (final (_, theirs) in cases) {'root': theirs.path, 'times': times},
+  ]);
+  final dart = [
+    for (final (ours, _) in cases)
+      jsonDecode(jsonEncode(_answer(ours, times))) as Json,
   ];
+  final python = (await answer)! as List<Object?>;
+  expect(python, hasLength(cases.length));
+  for (final (at, (ours, theirs)) in cases.indexed) {
+    _expectSame(dart[at], python[at]! as Json, 'case $at');
+    expect(filesOf(ours), filesOf(theirs), reason: 'case $at');
+  }
+  return dart;
 }
 
-Json _sameAs(
-  Json python,
-  Directory ours,
-  Directory theirs,
-  List<int> times,
-  String name,
-) {
-  final dart = jsonDecode(jsonEncode(_answer(ours, times))) as Json;
+void _expectSame(Json dart, Json python, String name) {
   for (final MapEntry(:key, :value) in python.entries) {
     expect(dart[key], value, reason: '$name: $key');
   }
-  expect(filesOf(ours), filesOf(theirs), reason: name);
-  return dart;
 }

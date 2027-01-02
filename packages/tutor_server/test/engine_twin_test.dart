@@ -101,5 +101,5 @@ void main() {
     }
     // Twelve lessons can miss a kind of step by chance.
     if (many >= 40) expect(ends, hasLength(14), reason: '$ends');
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  });
 }

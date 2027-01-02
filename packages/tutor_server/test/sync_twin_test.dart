@@ -191,92 +191,99 @@ Json _plain(Object? seen) {
 }
 
 void main() {
-  test('each sync does what it does in Python', () async {
-    final cases = <Json>[];
-    final mine = <List<Json>>[];
-    final done = <String>{};
-    for (var left = 8; left > 0; left--) {
-      final rig = await RelayRig.open();
-      final theirs = Directory.systemTemp.createTempSync('tutor_sync');
-      addTearDown(() => theirs.deleteSync(recursive: true));
-      changeFiles(theirs, filesIn(rig.home));
-      final live = await LiveRtdb.start();
-      addTearDown(live.close);
-      final changes = _Changes(rig);
-      final sync = SyncRig(rig);
-      final steps = <Json>[];
-      final seen = <Json>[];
-      for (var at = 0; at < 30; at++) {
-        final before = filesIn(rig.home);
-        changes.writes.clear();
-        rig.lesson.now += 60;
-        for (var left = at == 0 ? 0 : 1 + chance.nextInt(3); left > 0; left--) {
-          await changes.make(one(_kinds));
+  for (final half in ['first', 'second']) {
+    test('each sync does what it does in Python, the $half lessons', () async {
+      final mine = <List<Json>>[];
+      final done = <String>{};
+      for (var left = 4; left > 0; left--) {
+        final rig = await RelayRig.open();
+        final theirs = Directory.systemTemp.createTempSync('tutor_sync');
+        addTearDown(() => theirs.deleteSync(recursive: true));
+        changeFiles(theirs, filesIn(rig.home));
+        final live = await LiveRtdb.start();
+        addTearDown(live.close);
+        final changes = _Changes(rig);
+        final sync = SyncRig(rig);
+        final steps = <Json>[];
+        final seen = <Json>[];
+        for (var at = 0; at < 30; at++) {
+          final before = filesIn(rig.home);
+          changes.writes.clear();
+          rig.lesson.now += 60;
+          for (
+            var left = at == 0 ? 0 : 1 + chance.nextInt(3);
+            left > 0;
+            left--
+          ) {
+            await changes.make(one(_kinds));
+          }
+          final after = filesIn(rig.home);
+          final restarts = at == 0 || rarely();
+          steps.add({
+            'now': rig.lesson.now,
+            'files': {
+              for (final name in {...before.keys, ...after.keys})
+                if (before[name] != after[name]) name: after[name],
+            },
+            'writes': [...changes.writes],
+            'restarts': restarts,
+          });
+          if (restarts) {
+            await sync.restart();
+          } else {
+            await sync.sync.sync();
+          }
+          expect(rig.logged, isEmpty);
+          seen.add(
+            jsonDecode(
+              jsonEncode({
+                'nodes': {for (final name in _nodes) name: await rig.at(name)},
+                'files': filesIn(rig.home),
+                'units': [
+                  for (final (subject, module) in sync.queue.units)
+                    [subject, module],
+                ],
+                'stats': sync.paid,
+              }),
+            ) as Json,
+          );
         }
-        final after = filesIn(rig.home);
-        final restarts = at == 0 || rarely();
-        steps.add({
-          'now': rig.lesson.now,
-          'files': {
-            for (final name in {...before.keys, ...after.keys})
-              if (before[name] != after[name]) name: after[name],
-          },
-          'writes': [...changes.writes],
-          'restarts': restarts,
+        done.addAll(changes.done);
+        mine.add(seen);
+        final asked = {
+          // Each with its own key and phase file.
+          'key': '${theirs.path}/key',
+          'phase': '${theirs.path}/phase',
+          'pages': <String, String>{},
+          'lessons': [
+            {
+              'home': theirs.path,
+              'root': '${theirs.path}/data',
+              'url': live.url,
+              'worker': rigWorker,
+              'nodes': _nodes,
+              'steps': steps,
+            },
+          ],
+        };
+        await beside(() async {
+          final answer = await askPython('sync_twin.py', asked);
+          final [theirs as List<Object?>] = answer! as List<Object?>;
+          for (final (step, other) in theirs.indexed) {
+            expect(
+              differenceOf(_plain(seen[step]), _plain(other)),
+              isNull,
+              reason: 'lessons left $left, step $step: ${steps[step]}',
+            );
+          }
         });
-        if (restarts) {
-          await sync.restart();
-        } else {
-          await sync.sync.sync();
-        }
-        expect(rig.logged, isEmpty);
-        seen.add(
-          jsonDecode(
-            jsonEncode({
-              'nodes': {for (final name in _nodes) name: await rig.at(name)},
-              'files': filesIn(rig.home),
-              'units': [
-                for (final (subject, module) in sync.queue.units)
-                  [subject, module],
-              ],
-              'stats': sync.paid,
-            }),
-          ) as Json,
-        );
       }
-      done.addAll(changes.done);
-      mine.add(seen);
-      cases.add({
-        'home': theirs.path,
-        'root': '${theirs.path}/data',
-        'url': live.url,
-        'worker': rigWorker,
-        'nodes': _nodes,
-        'steps': steps,
-      });
-    }
-    expect(done, {..._kinds});
-    final all = [for (final seen in mine) ...seen];
-    final units = [for (final one in all) ...one['units']! as List<Object?>];
-    expect(units, contains(contains('m0')), reason: 'no cards were queued');
-    expect(units, contains(contains('')), reason: 'no plan was queued');
-    expect(all.map((one) => one['stats']), contains(greaterThan(0)));
-    // One after the other, each with its own key and phase file.
-    for (final (at, one) in cases.indexed) {
-      final answer = await askPython('sync_twin.py', {
-        'key': '${one['home']}/key',
-        'phase': '${one['home']}/phase',
-        'pages': <String, String>{},
-        'lessons': [one],
-      });
-      final [theirs as List<Object?>] = answer! as List<Object?>;
-      for (final (step, seen) in theirs.indexed) {
-        expect(
-          differenceOf(_plain(mine[at][step]), _plain(seen)),
-          isNull,
-          reason: 'lesson $at, step $step: ${(one['steps']! as List)[step]}',
-        );
-      }
-    }
-  }, timeout: const Timeout(Duration(minutes: 5)));
+      expect(done, {..._kinds});
+      final all = [for (final seen in mine) ...seen];
+      final units = [for (final one in all) ...one['units']! as List<Object?>];
+      expect(units, contains(contains('m0')), reason: 'no cards were queued');
+      expect(units, contains(contains('')), reason: 'no plan was queued');
+      expect(all.map((one) => one['stats']), contains(greaterThan(0)));
+    });
+  }
 }

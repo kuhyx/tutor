@@ -57,13 +57,16 @@ const _slow = {
 /// Runs the program.
 class CoachProgram {
   /// The one under [home]; [warn] gets what it writes of its own errors.
-  const new(this.home, {required this.warn});
+  const new(this.home, {required this.warn, this.start = Process.start});
 
   /// The home of the user.
   final Directory home;
 
   /// Gets a line for the log.
   final void Function(String line) warn;
+
+  /// Starts a program with its words.
+  final Future<Process> Function(String program, List<String> words) start;
 
   /// Where it is. Throws a [RequestError] when it is not installed.
   String get command {
@@ -90,7 +93,7 @@ class CoachProgram {
     final program = command;
     final Process run;
     try {
-      run = await Process.start(program, ['call', name]);
+      run = await start(program, ['call', name]);
     } on ProcessException catch (error, trace) {
       Error.throwWithStackTrace(CoachError(.os, error.message), trace);
     }

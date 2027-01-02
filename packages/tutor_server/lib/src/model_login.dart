@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:claude_agent/claude_agent.dart';
 import 'package:python_compat/python_compat.dart';
+import 'package:tutor_server/src/file_mode.dart';
 import 'package:tutor_server/src/store.dart';
 import 'package:tutor_server/src/tiers.dart';
 
@@ -77,10 +78,7 @@ class ClaudeLogin {
     final made = File('${folder.path}/.credentials.$pid.tmp')
       ..writeAsStringSync('');
     // Nobody else may read it, so this comes before the token does.
-    final set = Process.runSync('chmod', ['600', made.path]);
-    if (set.exitCode != 0) {
-      throw FileSystemException('chmod: ${set.stderr}', made.path);
-    }
+    makePrivate(made);
     made
       ..writeAsStringSync(pythonJsonEncode({'claudeAiOauth': login}))
       ..renameSync('${folder.path}/.credentials.json');

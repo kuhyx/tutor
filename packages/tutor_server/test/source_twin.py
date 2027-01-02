@@ -2,12 +2,13 @@
 
 import json
 import logging
+import marshal
 from pathlib import Path
 import sys
 
 from tutor import gating
 from tutor.cards import CardError
-from tutor.curriculum import card_rules, paths, plan_context
+from tutor.curriculum import card_rules, paths, plan_context, subject_store
 from tutor.curriculum import source as sources
 from tutor.curriculum.context import Context
 from tutor.curriculum.deck_source import DeckSource
@@ -32,6 +33,41 @@ def read_once(log):
 
 
 EventLog.read = read_once
+_fold = Context.fold
+_folded = {}
+
+
+def fold_once(ctx):
+    """The fold of the log, made again only when its bytes change.
+
+    Every pick folds the whole log, which has thousands of reviews.
+    """
+    path = ctx.log.path
+    text = path.read_bytes() if path.is_file() else b""
+    if _folded.get("text") != text:
+        _folded.update(text=text, fold=_fold(ctx))
+    return _folded["fold"]
+
+
+Context.fold = fold_once
+_read_json = subject_store.read_json
+_files = {}
+
+
+def read_json_once(path, default):
+    """The JSON of ``path``, parsed again only when its bytes change.
+
+    Each answer reads all subjects, and ``marshal`` copies faster than JSON parses.
+    """
+    if not path.is_file():
+        return default
+    text = path.read_bytes()
+    if path not in _files or _files[path][0] != text:
+        _files[path] = (text, marshal.dumps(_read_json(path, default)))
+    return marshal.loads(_files[path][1])
+
+
+subject_store.read_json = read_json_once
 
 
 def said(ask):
@@ -136,7 +172,8 @@ def answer(job):
     ctx = Context(root, clock=lambda: job["now"], draft=model, device="pc")
     out = {"subjects": {}}
     pending = paths.pending(ctx)
-    for name in [*ctx.subjects.subjects(archived=True), "no-such"]:
+    at, of = job["shard"]
+    for name in [*ctx.subjects.subjects(archived=True), "no-such"][at::of]:
         out["subjects"][name] = about(ctx, store, name)
     out["pending"] = [pending, paths.pending(ctx)]
     out["calls"] = sorted(_calls, key=lambda call: call[1])

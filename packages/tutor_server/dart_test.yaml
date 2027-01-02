@@ -1,2 +1,0 @@
-# A comparison with Python waits for its processes, which a full PC slows down.
-timeout: 3x

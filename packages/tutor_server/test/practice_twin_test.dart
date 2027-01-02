@@ -19,6 +19,7 @@ import 'random_lesson.dart';
 import 'relay_rig.dart';
 import 'subjects.dart';
 import 'sync_rig.dart';
+import 'twin.dart';
 
 const _pages = [
   'https://en.wikipedia.org/wiki/A',
@@ -37,13 +38,13 @@ String _sha(String text, int length) =>
 String _id(int number) => number.toRadixString(16).padLeft(12, '0');
 
 /// A repo of two commits, as text files of a data folder cannot hold one.
-Directory _repos() {
+Future<Directory> _repos() async {
   final root = Directory.systemTemp.createTempSync('tutor_practice');
   addTearDown(() => root.deleteSync(recursive: true));
   final repo = '${root.path}/app';
   Directory('$repo/lib').createSync(recursive: true);
-  void git(List<String> words) {
-    final done = Process.runSync(
+  Future<void> git(List<String> words) async {
+    final done = await launch(
       'git',
       [
         '-c', 'user.name=t', '-c', 'user.email=t@example.com', //
@@ -55,16 +56,16 @@ Directory _repos() {
         'GIT_COMMITTER_DATE': '2026-10-01T12:00:00Z',
       },
     );
-    expect(done.exitCode, 0, reason: '${done.stderr}');
+    expect(await done.exitCode, 0, reason: 'git $words');
   }
 
   File('$repo/README.md').writeAsStringSync('# Żółw 🐢\n');
   File('$repo/lib/a.dart').writeAsStringSync('void main() {}\n');
   File('$repo/lib/big.txt').writeAsStringSync('🐢x' * 9000);
   File('$repo/lib/big2.txt').writeAsStringSync('ż' * 11990);
-  git(['init', '-q']);
-  git(['add', '-A']);
-  git(['commit', '-q', '-m', 'First']);
+  await git(['init', '-q']);
+  await git(['add', '-A']);
+  await git(['commit', '-q', '-m', 'First']);
   return root;
 }
 
@@ -221,7 +222,7 @@ Future<List<Object?>> _play(
     return jsonDecode(jsonEncode(replies[answered++ % replies.length])) as Json;
   };
   final practice = PracticeHandlers(
-    Repos(repos, rig.lesson.root, log: rig.log),
+    Repos(repos, rig.lesson.root, log: rig.log, start: launch),
     newId: () => _id(++made),
     run: (code) => code == 'no box'
         ? throw const RunnerError('no bwrap here')
@@ -249,7 +250,7 @@ Future<List<Object?>> _play(
 
 void main() {
   test('each practice task goes as in Python', () async {
-    final repos = _repos();
+    final repos = await _repos();
     final seen = <String, int>{};
     void count(String what) => seen[what] = (seen[what] ?? 0) + 1;
     for (var run = 0; run < 12; run++) {
@@ -293,7 +294,7 @@ void main() {
   });
 
   test('each chat about a problem goes as in Python', () async {
-    final repos = _repos();
+    final repos = await _repos();
     var (added, refused, resumed) = (0, 0, 0);
     for (var run = 0; run < 12; run++) {
       for (final answer in await _play([

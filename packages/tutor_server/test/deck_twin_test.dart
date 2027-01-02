@@ -265,7 +265,7 @@ void main() {
     for (final (at, one) in expressions.indexed) {
       _sameExpression(one, theirs[at]);
     }
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  });
 }
 
 void _sameExpression(Json one, Object? theirs) {

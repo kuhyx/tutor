@@ -250,7 +250,7 @@ void main() {
       );
     }
     expect(errors, containsAll(['null', 'daily', 'entry_id']));
-  }, timeout: const Timeout(Duration(minutes: 3)));
+  });
 }
 
 Json _signed(String id, double ended, Json detail) {

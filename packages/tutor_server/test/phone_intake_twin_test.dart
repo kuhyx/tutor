@@ -140,37 +140,35 @@ void main() {
         }
         said.add(await rig.at('phone'));
       }
-      final answer = await askPython('phone_intake_twin.py', {
+      final asked = {
         'key': '${theirs.path}/key',
         'phase': '${theirs.path}/phase',
         'pages': <String, String>{},
         'lessons': [
           {'root': '${theirs.path}/data', 'url': live.url, 'steps': steps},
         ],
-      });
+      };
       final now = RegExp(r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d[^"\\]*');
       Object? plain(Object? said, String home) => jsonDecode(
         jsonEncode(said).replaceAll(home, '').replaceAll(now, 'now'),
-      );
-      final [python] = answer! as List<Object?>;
-      expect(
-        differenceOf(
-          plain([said, reports.read()], rig.home.path),
-          plain(python, theirs.path),
-        ),
-        isNull,
-        reason: 'run $run',
       );
       Object? files(Directory home) => plain({
         for (final MapEntry(:key, :value) in filesIn(home).entries)
           if (key.startsWith('data/') && !key.endsWith('.lock')) key: value,
       }, home.path);
-      expect(
-        differenceOf(files(rig.home), files(theirs)),
-        isNull,
-        reason: 'run $run',
-      );
-      final text = jsonEncode(files(rig.home));
+      final mine = plain([said, reports.read()], rig.home.path);
+      final left = files(rig.home);
+      await beside(() async {
+        final answer = await askPython('phone_intake_twin.py', asked);
+        final [python] = answer! as List<Object?>;
+        expect(
+          differenceOf(mine, plain(python, theirs.path)),
+          isNull,
+          reason: 'run $run',
+        );
+        expect(differenceOf(left, files(theirs)), isNull, reason: 'run $run');
+      });
+      final text = jsonEncode(left);
       seen['paid'] =
           seen['paid']! + RegExp(r'recorded\\*": true').allMatches(text).length;
       final last = jsonEncode(said.last);

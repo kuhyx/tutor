@@ -11,6 +11,7 @@ import 'package:test/test.dart';
 
 import 'pick_steps.dart';
 import 'subjects.dart';
+import 'twin.dart';
 
 void main() {
   late Directory folder;
@@ -18,17 +19,17 @@ void main() {
   tearDown(() => folder.deleteSync(recursive: true));
 
   final real = Directory('${Platform.environment['HOME']}/.local/share/tutor');
-  test(
-    'the real subjects',
-    () async {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      await comparePicks(
-        folder,
-        [(to) => copySubjects(real, to)],
-        [now - 400 * hour, now, now + 400 * hour],
+  test('the real subjects', () async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    // A Python for each, as one takes seconds.
+    for (final at in [now - 400 * hour, now, now + 400 * hour]) {
+      await beside(
+        () => comparePicks(
+          Directory('${folder.path}/$at'),
+          [(to) => copySubjects(real, to)],
+          [at],
+        ),
       );
-    },
-    skip: real.existsSync() ? false : 'no data on this machine',
-    timeout: const Timeout(Duration(minutes: 5)),
-  );
+    }
+  }, skip: real.existsSync() ? false : 'no data on this machine');
 }

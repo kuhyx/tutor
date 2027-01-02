@@ -1,5 +1,9 @@
 #!/usr/bin/python3 -IS
-"""The coach's program for ``coach_twin_test.dart``: both sides run a copy."""
+"""The coach's program for ``coach_twin_test.dart``: both sides run a copy.
+
+``call <name>`` answers once, as the real one. ``serve`` answers one call after
+the other, each of them a line with its name and then the lines of that call.
+"""
 
 import json
 from pathlib import Path
@@ -32,6 +36,10 @@ SQL = {
 }
 
 
+class Refusal(dict):
+    """The answer of a call that has no result."""
+
+
 def read():
     """The next line of the tutor."""
     return json.loads(sys.stdin.readline())
@@ -45,8 +53,7 @@ def say(line):
 
 def fail(kind, message):
     """Refuse the call."""
-    say({"error": {"kind": kind, "message": message}})
-    sys.exit(1)
+    return Refusal(error={"kind": kind, "message": message})
 
 
 def toolbox(given):
@@ -59,7 +66,7 @@ def fetch(given):
     """A problem by its name."""
     name = given["problem"]
     if name in {"lookup", "os", "value"}:
-        fail(name, f"no {name} 🐢")
+        return fail(name, f"no {name} 🐢")
     return SQL if name == "reformat" else ALGO
 
 
@@ -89,24 +96,26 @@ def leaked(given):
 def add(given):
     """Keep an entry, unless its name says no."""
     if "no" in given["name"]:
-        fail("value", "no such property")
+        return fail("value", "no such property")
     own = Path(given.pop("own"))
     have = json.loads(own.read_text()) if own.exists() else []
     own.write_text(json.dumps([*have, given]))
+    return None
 
 
 def cards(given):
     """What Anki did."""
     fronts = " ".join(card["front"] for card in given["cards"])
     if "ordered" in fronts:
-        fail("os", "Anki żółw")
+        return fail("os", "Anki żółw")
     return "Anki desktop not open" if "lookup" in fronts else "1 card -> Anki"
 
 
 def log(given):
     """One kind of event cannot be written."""
     if given["event"] == "reveal":
-        fail("runtime", "the disk is full")
+        return fail("runtime", "the disk is full")
+    return None
 
 
 CALLS = {
@@ -122,8 +131,20 @@ CALLS = {
     "due": lambda _: [{"slug": "two-sum", "due": "2027-02-03"}],
 }
 
-NAME, GIVEN = sys.argv[2], read()
-if NAME not in {"leaked", "prompt"}:
-    with (HOME / "calls.txt").open("a") as file:
-        file.write(json.dumps([NAME, GIVEN]) + "\n")
-say({"result": CALLS[NAME](GIVEN)})
+
+def answer(name):
+    """Answer one call; whether it has a result."""
+    given = read()
+    if name not in {"leaked", "prompt"}:
+        with (HOME / "calls.txt").open("a") as file:
+            file.write(json.dumps([name, given]) + "\n")
+    got = CALLS[name](given)
+    say(got if isinstance(got, Refusal) else {"result": got})
+    return not isinstance(got, Refusal)
+
+
+if sys.argv[1] == "serve":
+    for line in iter(sys.stdin.readline, ""):
+        answer(json.loads(line))
+else:
+    sys.exit(0 if answer(sys.argv[2]) else 1)

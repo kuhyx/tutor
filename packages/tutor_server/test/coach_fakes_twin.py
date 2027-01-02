@@ -3,12 +3,13 @@
 import itertools
 import json
 from pathlib import Path
+import subprocess
 from types import SimpleNamespace
 
 import code_runner as cr
 import sql_drills as sd
 
-from tutor import sources
+from tutor import coach_program, sources
 from tutor.relay import lc_cards, lc_exit, lc_reply, lc_state, lc_turn
 
 
@@ -50,12 +51,42 @@ def run_code(lang, code, starter, examples):
     ]
 
 
+class KeptRun:
+    """One call to a fake coach that serves them all, for the ``Popen`` of it."""
+
+    def __init__(self, kept, line):
+        """Say which call it is; the caller writes the rest."""
+        self.stdin, self.stdout = kept.stdin, kept.stdout
+        self.stdin.write(json.dumps(line[-1]) + "\n")
+
+    def __enter__(self):
+        """Nothing was started."""
+        return self
+
+    def __exit__(self, *_):
+        """Nothing ends."""
+
+
+def keep(program):
+    """Let one fake coach answer all calls; it ends with this process."""
+    pipe = subprocess.PIPE
+    kept = subprocess.Popen(
+        [program, "serve"], stdin=pipe, stdout=pipe, encoding="utf-8"
+    )
+    coach_program.subprocess = SimpleNamespace(
+        PIPE=pipe, Popen=lambda line, **_: KeptRun(kept, line)
+    )
+
+
 def begin(engine, case):
     """Each question is written down and gets the next answer."""
     del engine
     home = Path(case["root"]).parent
     sources.CACHE_DIR = home / "sources"
-    (home / "home/.local/bin/leetcode-coach").chmod(0o755)
+    program = home / "home/.local/bin/leetcode-coach"
+    program.chmod(0o755)
+    if case["kept"]:
+        keep(program)
     replies, ids = itertools.cycle(case["replies"]), itertools.count(1)
 
     def ask(rules, prompt, form):

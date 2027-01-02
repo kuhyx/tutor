@@ -6,9 +6,11 @@
 library;
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:python_compat/python_compat.dart';
 import 'package:tutor_core/tutor_core.dart' hide Json;
+import 'package:tutor_server/src/parsed_file.dart';
 import 'package:tutor_server/src/python_text.dart';
 import 'package:tutor_server/src/store.dart';
 import 'package:tutor_server/src/web_address.dart';
@@ -252,10 +254,21 @@ List<Topic> topicsOf(Directory folder) {
   ];
 }
 
-/// Each card of one topic file.
+/// The cards of each topic file, by all that they depend on beside its bytes.
+/// Each request loads the deck, and to measure its cards again takes far longer
+/// than to read them.
+final _topics = <(String, String, String), ParsedFiles<List<DeckCard>>>{};
+
+/// Each card of one topic file. Nobody may change the list.
 List<DeckCard> loadTopic(File file, Topic topic) {
   final name = file.uri.pathSegments.last;
-  final read = pythonJsonDecodeBytes(file.readAsBytesSync());
+  final known = _topics[(name, topic.title, topic.prefixes.join('\n'))] ??=
+      ParsedFiles((bytes) => _cardsOf(bytes, topic, name));
+  return known.read(file);
+}
+
+List<DeckCard> _cardsOf(Uint8List bytes, Topic topic, String name) {
+  final read = pythonJsonDecodeBytes(bytes);
   if (read is! List<Object?>) {
     throw CardError('$name: the file must hold a JSON array of cards');
   }

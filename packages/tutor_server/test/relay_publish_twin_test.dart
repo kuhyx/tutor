@@ -215,5 +215,5 @@ void main() {
       }
     }
     expect(bars, isPositive, reason: 'no bar was shown');
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  });
 }

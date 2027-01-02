@@ -33,5 +33,5 @@ void main() {
       }
     }
     expect(seen, hasLength(4), reason: 'the cases are too easy: $seen');
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  });
 }

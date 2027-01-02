@@ -66,7 +66,8 @@ class HandlerTwin {
   }
 
   /// Checks that [handlers] answer [steps] as Python does and leave the same
-  /// files and nodes at [left]; gives the answers.
+  /// files and nodes at [left]; gives the answers of Dart at once, while Python
+  /// still runs beside the test.
   Future<List<Object?>> check(
     Map<String, RequestHandler> handlers,
     List<HandlerStep> steps, {
@@ -104,7 +105,7 @@ class HandlerTwin {
       );
     }
     said.add([for (final path in left) await rig.at(path)]);
-    final answer = await askPython('handler_twin.py', {
+    final asked = {
       'key': '${theirs.path}/key',
       'phase': '${theirs.path}/phase',
       'pages': <String, String>{},
@@ -122,30 +123,32 @@ class HandlerTwin {
           ...more,
         },
       ],
-    });
+    };
     Object? plain(Object? said, String home) {
       final text = jsonEncode(said).replaceAll(home, '');
       return jsonDecode(soften == null ? text : soften(text));
     }
 
-    final [python] = answer! as List<Object?>;
-    final (mine, others) = (
-      plain(said, rig.home.path)! as List<Object?>,
-      plain(python, theirs.path)! as List<Object?>,
-    );
-    for (final (at, step) in steps.indexed) {
-      expect(
-        differenceOf(mine[at], others[at]),
-        isNull,
-        reason: 'step $at: ${step.kind} ${jsonEncode(step.body)}',
-      );
-    }
-    expect(differenceOf(mine.last, others.last), isNull, reason: 'the nodes');
     Object? files(Directory home) => plain({
       for (final MapEntry(:key, :value) in filesIn(home).entries)
         if (!key.endsWith('.lock') && key != 'done.jsonl') key: value,
     }, home.path);
-    expect(differenceOf(files(rig.home), files(theirs)), isNull);
+    final mine = plain(said, rig.home.path)! as List<Object?>;
+    final mineLeft = files(rig.home);
+    await beside(() async {
+      final answer = await askPython('handler_twin.py', asked);
+      final [python] = answer! as List<Object?>;
+      final others = plain(python, theirs.path)! as List<Object?>;
+      for (final (at, step) in steps.indexed) {
+        expect(
+          differenceOf(mine[at], others[at]),
+          isNull,
+          reason: 'step $at: ${step.kind} ${jsonEncode(step.body)}',
+        );
+      }
+      expect(differenceOf(mine.last, others.last), isNull, reason: 'the nodes');
+      expect(differenceOf(mineLeft, files(theirs)), isNull);
+    });
     return said;
   }
 }

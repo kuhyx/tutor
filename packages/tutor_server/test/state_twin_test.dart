@@ -210,7 +210,7 @@ void main() {
       }
     }
     expect(words, hasLength(6), reason: 'the cases are too easy: $words');
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  });
 
   test('without a key nothing is written, and it says so', () {
     final said = <String>[];

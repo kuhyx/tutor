@@ -96,7 +96,7 @@ void main() {
       final from = Directory('${home.path}/from$at');
       final to = Directory('${home.path}/to$at');
       _makePc(to, 'other key', _makePc(from, 'main key', const []));
-      await Process.run('cp', ['-r', to.path, '${home.path}/dart$at']);
+      copyFolder(to, '${home.path}/dart$at');
       cases.add({
         'from': from.path,
         'to': to.path,

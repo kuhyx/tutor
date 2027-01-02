@@ -13,6 +13,7 @@ import 'package:test/test.dart';
 import 'package:tutor_server/src/coach/coach.dart';
 import 'package:tutor_server/src/coach/coach_program.dart';
 import 'package:tutor_server/src/coach/solution_run.dart';
+import 'package:tutor_server/src/file_mode.dart';
 import 'package:tutor_server/src/relay/coach_cards_handler.dart';
 import 'package:tutor_server/src/relay/coach_handlers.dart';
 import 'package:tutor_server/src/relay/coach_turn_handler.dart';
@@ -20,6 +21,7 @@ import 'package:tutor_server/src/sql/drill_desk.dart';
 import 'package:tutor_server/src/store.dart';
 
 import 'handler_rig.dart';
+import 'kept_coach.dart';
 import 'relay_rig.dart';
 import 'subjects.dart';
 import 'sync_rig.dart';
@@ -237,16 +239,20 @@ List<(String, Json)> _end(String id) => [
 final RegExp _eventId = RegExp(r'(eid\\": \\"\w{10})\w{16}');
 
 /// The answers to [requests]. The model of one that [isCalm] makes no mistake.
+///
+/// With [isKept], one program serves all calls of a side: a talk makes 150,
+/// and each start stops all tests that run in this process for a moment.
 Future<List<Object?>> _play(
   List<(String, Json)> requests, {
   bool isCalm = false,
+  bool isKept = false,
 }) async {
   final rig = await RelayRig.open();
   changeFiles(rig.home, {
     _program: File('test/fake_coach.py').readAsStringSync(),
   });
   final program = '${rig.home.path}/$_program';
-  expect(Process.runSync('chmod', ['+x', program]).exitCode, 0);
+  makeExecutable(File(program));
   final replies = [
     for (var at = 0; at < 60; at++) _reply(isGood: isCalm || !rarely(3)),
   ];
@@ -269,7 +275,11 @@ Future<List<Object?>> _play(
     log: warn,
   );
   final coach = Coach(
-    CoachProgram(Directory('${rig.home.path}/home'), warn: warn),
+    CoachProgram(
+      Directory('${rig.home.path}/home'),
+      warn: warn,
+      start: isKept ? (await KeptCoach.start(program)).call : Process.start,
+    ),
     File('${rig.lesson.root.path}/lc_toolbox.json'),
   );
   final desk = _Desk(
@@ -286,7 +296,7 @@ Future<List<Object?>> _play(
       'FOCUS_PROJECT_LEETCODE_LEDGER': '~~/no_ledger',
       'KUHYTRACK_ENV': '~~/no_tracker',
     },
-    more: {'replies': replies},
+    more: {'replies': replies, 'kept': isKept},
   ).check(
     {
       ...CoachHandlers(
@@ -314,27 +324,34 @@ Future<List<Object?>> _play(
 
 void main() {
   test('the turns of a problem run out', () async {
-    final said = await _play([
-      _open(0),
-      ('lc_turn', {'lc_id': _id(1), 'text': 'req: full'}),
-      for (var at = 0; at < 20; at++)
-        ('lc_turn', {'lc_id': _id(1), 'text': 'What is next, number $at?'}),
-      ('lc_turn', {'lc_id': _id(1), 'text': 'reveal'}),
-      ('lc_open', {'lc_id': _id(1)}),
-    ], isCalm: true);
+    final said = await _play(
+      [
+        _open(0),
+        ('lc_turn', {'lc_id': _id(1), 'text': 'req: full'}),
+        for (var at = 0; at < 20; at++)
+          ('lc_turn', {'lc_id': _id(1), 'text': 'What is next, number $at?'}),
+        ('lc_turn', {'lc_id': _id(1), 'text': 'reveal'}),
+        ('lc_open', {'lc_id': _id(1)}),
+      ],
+      isCalm: true,
+      isKept: true,
+    );
     final late = said.whereType<Json>().where((one) => one['banner'] != null);
     expect(late, hasLength(4));
   });
 
-  test('a talk goes as in Python', timeout: const Timeout.factor(6), () async {
+  test('a talk goes as in Python', () async {
     final seen = <String, int>{};
     void count(String what) => seen[what] = (seen[what] ?? 0) + 1;
     for (var run = 0; run < 10; run++) {
+      // The first one is short, and starts the program for each call.
+      final isKept = run > 0;
       final said = await _play([
-        for (var at = 0; at < 8; at++) _open(at < 6 ? at ~/ 2 : at),
-        for (var at = 0; at < 48; at++) _step(1 + at ~/ 8),
-        for (var talk = 1; talk < 7; talk++) ..._end(_id(talk)),
-      ]);
+        for (var at = 0; at < (isKept ? 8 : 4); at++)
+          _open(at < 6 ? at ~/ 2 : at),
+        for (var at = 0; at < (isKept ? 48 : 6); at++) _step(1 + at ~/ 8),
+        for (var talk = 1; talk < (isKept ? 7 : 2); talk++) ..._end(_id(talk)),
+      ], isKept: isKept);
       for (final answer in said) {
         switch (answer) {
           case ['refused', final String code, final String why, _]:

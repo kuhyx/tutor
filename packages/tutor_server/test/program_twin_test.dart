@@ -14,7 +14,7 @@ import 'random_lesson.dart';
 import 'subjects.dart';
 import 'twin.dart';
 
-const _rounds = 12;
+const _rounds = 6;
 final _ofNow = RegExp(
   r'"(at|eid|hmac|created|day)": ("[^"]*"|[\d.]+)|\d{8}-\d{6}',
 );
@@ -130,12 +130,6 @@ Map<String, String> _places(Directory home) => {
   'LEETCODE_GUARD_DATA': '${home.path}/guard',
 };
 
-Directory _copy(Directory from, String to) {
-  final done = Process.runSync('cp', ['-r', from.path, to]);
-  expect(done.exitCode, 0, reason: '${done.stderr}');
-  return Directory(to);
-}
-
 /// What is in the files below [home], without the times of now.
 Map<String, String> _filesOf(Directory home) => {
   for (final file in home.listSync(recursive: true).whereType<File>())
@@ -146,53 +140,55 @@ Map<String, String> _filesOf(Directory home) => {
 };
 
 void main() {
-  test('each command does what the one of Python does', () async {
-    final all = Directory.systemTemp.createTempSync('tutor_program');
-    addTearDown(() => all.deleteSync(recursive: true));
-    final cases = <({List<String> args, Directory mine, Directory theirs})>[];
-    for (var round = 0; round < _rounds; round++) {
-      final home = _makeHome(all, round);
-      for (final args in _lines(home)) {
-        final name = '${home.path}-${cases.length}';
-        cases.add((
-          args: args,
-          mine: _copy(home, '$name-mine'),
-          theirs: _copy(home, '$name-theirs'),
-        ));
+  for (final half in ['first', 'second']) {
+    test('each command does what the one of Python does, $half half', () async {
+      final all = Directory.systemTemp.createTempSync('tutor_program');
+      addTearDown(() => all.deleteSync(recursive: true));
+      final cases = <({List<String> args, Directory mine, Directory theirs})>[];
+      for (var round = 0; round < _rounds; round++) {
+        final home = _makeHome(all, round);
+        for (final args in _lines(home)) {
+          final name = '${home.path}-${cases.length}';
+          cases.add((
+            args: args,
+            mine: copyFolder(home, '$name-mine'),
+            theirs: copyFolder(home, '$name-theirs'),
+          ));
+        }
       }
-    }
-    List<String> at(Directory home, List<String> args) => [
-      for (final one in args)
-        one.replaceFirst(RegExp('^${all.path}/[0-9]+/'), '${home.path}/'),
-    ];
-    final said =
-        (await askPython('program_twin.py', [
-              for (final one in cases)
-                {
-                  'args': at(one.theirs, one.args),
-                  'environment': _places(one.theirs),
-                },
-            ]))!
-            as List<Object?>;
-    final wrong = <String>[];
-    for (final (index, one) in cases.indexed) {
-      final out = StringBuffer();
-      final code = await runTutor(
-        at(one.mine, one.args),
-        environment: _places(one.mine),
-        repo: Directory('../..'),
-        say: out.writeln,
-        warn: (_) {},
-      );
-      final [theirCode, theirText as String] = said[index]! as List<Object?>;
-      String plain(String text, Directory home) =>
-          text.replaceAll(home.path, 'HOME').replaceAll(_ofNow, 'NOW');
-      final found = differenceOf(
-        [code, plain('$out', one.mine), _filesOf(one.mine)],
-        [theirCode, plain(theirText, one.theirs), _filesOf(one.theirs)],
-      );
-      if (found != null) wrong.add('${one.args.join(' ')}: $found');
-    }
-    expect(wrong.take(8).join('\n'), '', reason: '${wrong.length} are wrong');
-  });
+      List<String> at(Directory home, List<String> args) => [
+        for (final one in args)
+          one.replaceFirst(RegExp('^${all.path}/[0-9]+/'), '${home.path}/'),
+      ];
+      final said =
+          (await askPython('program_twin.py', [
+                for (final one in cases)
+                  {
+                    'args': at(one.theirs, one.args),
+                    'environment': _places(one.theirs),
+                  },
+              ]))!
+              as List<Object?>;
+      final wrong = <String>[];
+      for (final (index, one) in cases.indexed) {
+        final out = StringBuffer();
+        final code = await runTutor(
+          at(one.mine, one.args),
+          environment: _places(one.mine),
+          repo: Directory('../..'),
+          say: out.writeln,
+          warn: (_) {},
+        );
+        final [theirCode, theirText as String] = said[index]! as List<Object?>;
+        String plain(String text, Directory home) =>
+            text.replaceAll(home.path, 'HOME').replaceAll(_ofNow, 'NOW');
+        final found = differenceOf(
+          [code, plain('$out', one.mine), _filesOf(one.mine)],
+          [theirCode, plain(theirText, one.theirs), _filesOf(one.theirs)],
+        );
+        if (found != null) wrong.add('${one.args.join(' ')}: $found');
+      }
+      expect(wrong.take(8).join('\n'), '', reason: '${wrong.length} are wrong');
+    });
+  }
 }

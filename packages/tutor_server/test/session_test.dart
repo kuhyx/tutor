@@ -9,6 +9,7 @@ import 'package:claude_agent/claude_agent.dart';
 import 'package:gatelock/gatelock.dart';
 import 'package:test/test.dart';
 import 'package:tutor_server/src/backend_mode.dart';
+import 'package:tutor_server/src/file_mode.dart';
 import 'package:tutor_server/src/model_fault.dart';
 import 'package:tutor_server/src/model_host.dart';
 import 'package:tutor_server/src/model_login.dart';
@@ -31,7 +32,7 @@ void main() {
     final fake = File('../claude_agent/test/fake_claude.py').absolute.path;
     File(program)
         .writeAsStringSync('#!/bin/sh\nexec /usr/bin/python3 "$fake" "\$@"\n');
-    Process.runSync('chmod', ['755', program]);
+    makeExecutable(File(program));
     host = ModelHost(
       faults: ModelFaults(
         warn: printOnFailure,

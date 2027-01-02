@@ -43,7 +43,7 @@ String _cut(String text) => lengthOf(text) <= _longest
 /// Reads the repos.
 class Repos {
   /// Those in [root], with the data of the tutor in [data].
-  new(this.root, this.data, {required this.log});
+  new(this.root, this.data, {required this.log, this.start = Process.start});
 
   /// The repos of this user.
   factory ofUser(Directory data, {required RelayLog log}) {
@@ -65,8 +65,11 @@ class Repos {
   /// Is told of a repo that is left out.
   final RelayLog log;
 
+  /// Starts a program with its words.
+  final Future<Process> Function(String program, List<String> words) start;
+
   Future<String> _git(Directory repo, List<String> words) async {
-    final run = await Process.start('git', [
+    final run = await start('git', [
       '-c', 'core.fsmonitor=false', '-C', repo.path, ...words, //
     ]);
     await run.stdin.close();
