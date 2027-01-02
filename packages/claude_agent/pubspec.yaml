@@ -1,0 +1,13 @@
+name: claude_agent
+description: >-
+  One conversation with the Claude Code program: its command line, its JSON
+  lines, and the hooks that it asks us about.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0
