@@ -7,7 +7,7 @@ Sun 10-25 50, Mon 10-26 30.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 import json
 from pathlib import Path
 from typing import Any
@@ -19,6 +19,7 @@ from tutor.__main__ import main as tutor_main
 from tutor.curriculum.stats import stats
 from tutor.tests._cur import make_ctx
 from tutor.tests.test_carry import _dec, at, carry_rows, own
+from tutor.year_pace import YEAR_TARGET_MINUTES
 
 VECTORS = Path(__file__).resolve().parents[2] / "contract" / "forecast_vectors.json"
 
@@ -140,6 +141,22 @@ def test_inputs_of_takes_the_year_pace_quotas() -> None:
     rows = {"s-20261214-m50": (_dec(14), 50)}
     met = carry.met_exactly(rows, date(2026, 12, 15))
     assert forecast.inputs_of(met, days=3, paid_rows=rows).quotas == (21, 21, 42)
+
+
+def _days(first: date, count: int) -> list[date]:
+    return [first + timedelta(days=n) for n in range(count)]
+
+
+def test_early_2027_asks_more_and_april_asks_less() -> None:
+    """90 minutes more a week until 31 March, then 250 h still (earned_time)."""
+    plan = carry.quotas_ahead({}, date(2026, 12, 13), 383)
+    asks = dict(zip(_days(date(2026, 12, 14), 383), plan, strict=True))
+    week = _days(date(2027, 1, 2), 8)
+    assert [asks[day] for day in week] == [71, 93, 56, 28, 28, 28, 56, 93]
+    april = _days(date(2027, 4, 1), 7)
+    assert sum(asks[day] for day in april) == 259  # 287 without the extra
+    year = sum(ask for day, ask in asks.items() if day.year == 2027)
+    assert year == YEAR_TARGET_MINUTES
 
 
 def test_month_days_reach_the_month_end_or_two_weeks() -> None:

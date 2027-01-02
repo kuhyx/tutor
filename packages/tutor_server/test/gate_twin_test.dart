@@ -8,7 +8,8 @@ import 'dart:math';
 
 import 'package:focus_project/focus_project.dart' show FocusProjects;
 import 'package:gatelock/gatelock.dart';
-import 'package:python_compat/python_compat.dart' show Day, rowSignature;
+import 'package:python_compat/python_compat.dart'
+    show Day, rowSignature, secondsOf;
 import 'package:test/test.dart';
 import 'package:tutor_server/src/earned_with.dart';
 import 'package:tutor_server/src/gate/gate_progress.dart';
@@ -35,7 +36,10 @@ void _fill(Directory folder, Map<Day, int> minutes, {Random? random}) {
           'kind': random != null && random.nextInt(9) == 0 ? 'note' : 'credit',
           'entry_id': 'x-m$index',
           'day': '$day',
-          'detail': {'minutes': count},
+          'detail': {
+            'minutes': count,
+            'ended_at': secondsOf(day.start) + 43200,
+          },
         };
         final isForged = random != null && random.nextInt(9) == 0;
         return row

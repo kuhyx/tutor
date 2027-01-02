@@ -59,7 +59,8 @@ Json _row(Day day, int number) {
 /// A ledger in [folder]; gives when to ask about it.
 double _invent(Directory folder) {
   const first = Day(2026, 10, 15);
-  final last = first + chance.nextInt(130);
+  // Past 1 April 2027, when the extra of the first quarter counts.
+  final last = first + chance.nextInt(190);
   final often = 1 + chance.nextInt(4);
   final rows = [
     for (var day = first; day <= last; day += 1)

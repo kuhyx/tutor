@@ -185,7 +185,14 @@ The bank takes the rest, and it pays the next days first.
 When a day falls short, `owed` keeps the gap.
 So the next dawns split it on the rest of the year by `weight`.
 A new year sets `owed` to `15,000` plus the gap of the last year.
-`earned_time` (`0.26.0`) holds the rule.
+A rule adds 90 minutes to each week.
+`EXTRA_FROM` sets the first day, `2027-01-03`.
+`EXTRA_TO` ends the rule on `2027-03-31`.
+The year still asks `250 h`.
+These minutes cut no ask before `2027-04-01`.
+From that day, each minute you did cuts the asks.
+The rule drops the minutes you did not do.
+`earned_time` (`0.32.0`) holds the rule.
 The gate and the prize use it too.
 The gate wants the ask of the day.
 A met ask earns the full prize.
