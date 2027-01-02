@@ -76,7 +76,9 @@ class TutorApp extends StatelessWidget {
     darkTheme: textFreeTheme(buildDarkTheme()),
     builder: (context, child) => UiZoomHost(
       zoom: zoom,
-      child: frame?.call(UiScale(child: child!)) ?? UiScale(child: child!),
+      child:
+          frame?.call(UiScale(child: ClearFocus(child: child!))) ??
+          UiScale(child: ClearFocus(child: child!)),
     ),
     home: config.isComplete
         ? _Gate(
