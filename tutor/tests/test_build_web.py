@@ -56,6 +56,7 @@ class Deploys:
             "lib/main.dart": changed.get("main", "main"),
             "lib/config/firebase_local.dart": changed.get("firebase", "key"),
             "lib/l10n/gen/app_localizations.dart": changed.get("gen", "gen"),
+            "../packages/tutor_core/lib/a.dart": changed.get("core", "core"),
             "web/index.html": "page",
             "assets/icon": "icon",
             "test/a_test.dart": changed.get("test", "test"),
@@ -98,7 +99,7 @@ def test_an_unchanged_app_is_compiled_once(deploys: Deploys) -> None:
     assert built >= (app / "lib/main.dart").stat().st_mtime_ns
 
 
-@pytest.mark.parametrize("part", ["main", "firebase", "lock", "flutter"])
+@pytest.mark.parametrize("part", ["main", "firebase", "lock", "flutter", "core"])
 def test_a_changed_input_is_compiled(deploys: Deploys, part: str) -> None:
     deploys.run()
     code, _ = deploys.run(**{part: "new"})
@@ -129,3 +130,4 @@ def test_only_the_newest_builds_are_kept(deploys: Deploys) -> None:
 def test_the_deploy_builds_through_it() -> None:
     deploy = (SCRIPTS / "deploy.sh").read_text(encoding="utf-8")
     assert '"$SNAP/scripts/build_web.sh" "$SNAP/app"' in deploy
+    assert '"$SNAP/scripts/build_server.sh" "$SNAP"' in deploy

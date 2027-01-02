@@ -819,6 +819,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.1"
+  python_compat:
+    dependency: transitive
+    description:
+      path: python_compat_dart
+      ref: "python_compat_dart-v0.1.3"
+      resolved-ref: be4465b6293921783fee6443966f25b881923e3d
+      url: "https://github.com/kuhyx/utils.git"
+    source: git
+    version: "0.1.3"
   record_use:
     dependency: transitive
     description:
@@ -969,6 +978,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.2"
+  tutor_core:
+    dependency: "direct main"
+    description:
+      path: "../packages/tutor_core"
+      relative: true
+    source: path
+    version: "0.1.0"
   typed_data:
     dependency: transitive
     description:
@@ -977,6 +993,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
+  unorm_dart:
+    dependency: transitive
+    description:
+      name: unorm_dart
+      sha256: aed23e9145c2998dfeafc2a0aa6d8d4a44e97427a826db80b587a2d6688f69a8
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.4"
   url_launcher:
     dependency: "direct main"
     description:

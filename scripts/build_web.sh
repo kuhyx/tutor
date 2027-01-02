@@ -24,12 +24,12 @@ readonly BUILD=(fvm flutter build web --release --no-pub -O1 --no-wasm-dry-run
 
 cd "${1:?usage: build_web.sh APP_DIR}"
 
-# Packages are pinned by pubspec.lock and Flutter by .fvmrc; lib/ holds the
-# Firebase config. The generated l10n code is an output of the build.
+# Packages are pinned by pubspec.lock and Flutter by .fvmrc; tutor_core is a
+# folder of this repo; lib/ holds the Firebase config. The generated l10n code is an output of the build.
 inputs_hash() {
     {
         printf '%s\n' "${BUILD[*]}"
-        find .fvmrc lib web assets pubspec.yaml pubspec.lock l10n.yaml -type f \
+        find .fvmrc lib ../packages/tutor_core/lib web assets pubspec.yaml pubspec.lock l10n.yaml -type f \
             -not -path 'lib/l10n/gen/*' -print0 | sort -z | xargs -0 sha256sum
     } | sha256sum | cut -d' ' -f1
 }

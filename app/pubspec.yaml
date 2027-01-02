@@ -1,7 +1,7 @@
 name: tutor
 description: "Tutor: learn any subject with a PC tutor and offline spaced review."
 publish_to: 'none'
-version: 1.0.45+22
+version: 1.0.46+23
 
 environment:
   sdk: ^3.14.0
@@ -86,6 +86,8 @@ dependencies:
       ref: rtdb-relay-v0.3.6
       path: rtdb_relay/dart
   shared_preferences: 2.5.6
+  tutor_core:
+    path: ../packages/tutor_core
   # Source links and picture attribution open in the browser.
   url_launcher: 6.3.3
   uuid: 4.7.0

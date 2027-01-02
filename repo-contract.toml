@@ -15,6 +15,32 @@ limits = "No PC or account: subjects come from a sample deck or your own JSON fi
 names = ["Claude Phone"]
 content = [
   "app/lib/site/sample_deck.dart",
+  "packages/tutor_server/lib/src/app_change.dart",
+  "packages/tutor_server/lib/src/card_changes.dart",
+  "packages/tutor_server/lib/src/merge_build.dart",
+  "packages/tutor_server/lib/src/mock/first_snippets.dart",
+  "packages/tutor_server/lib/src/mock/grades.dart",
+  "packages/tutor_server/lib/src/mock/more_snippets.dart",
+  "packages/tutor_server/lib/src/mock/palindrome.dart",
+  "packages/tutor_server/lib/src/mock/paper_maker.dart",
+  "packages/tutor_server/lib/src/mock/questions.dart",
+  "packages/tutor_server/lib/src/mock/sql_tasks.dart",
+  "packages/tutor_server/lib/src/phone_subjects.dart",
+  "packages/tutor_server/lib/src/phone_take.dart",
+  "packages/tutor_server/lib/src/postmortem/approved.dart",
+  "packages/tutor_server/lib/src/postmortem/trial.dart",
+  "packages/tutor_server/lib/src/relay/coach_cards_handler.dart",
+  "packages/tutor_server/lib/src/relay/coach_handlers.dart",
+  "packages/tutor_server/lib/src/relay/mock_handler.dart",
+  "packages/tutor_server/lib/src/sql/card_seeder.dart",
+  "packages/tutor_server/lib/src/sql/lesson_plan.dart",
+  "packages/tutor_server/lib/src/sql/pack/dates.dart",
+  "packages/tutor_server/lib/src/sql/pack/groups.dart",
+  "packages/tutor_server/lib/src/sql/pack/joins.dart",
+  "packages/tutor_server/lib/src/sql/pack/numbers.dart",
+  "packages/tutor_server/lib/src/sql/pack/pivot.dart",
+  "packages/tutor_server/lib/src/sql/pack/strings.dart",
+  "packages/tutor_server/lib/src/sql/pack/window.dart",
   "tutor/curriculum/migrate.py",
   "tutor/curriculum/planner.py",
   "tutor/curriculum/sql_cards.py",
@@ -26,4 +52,4 @@ content = [
   "tutor/relay/lc_cards.py",
   "tutor/resume.py",
 ]
-reason = "cards and subject names he studies (sample deck, migrate, sql_cards, lc_cards); prompts only the model reads (planner, prompt, prompt_rules_tail, resume); marks matched in its errors (model_fault); records of the feedback log, on no screen (phone_subjects, phone_take)"
+reason = "what a tool says on the command line (approved, trial); cards and subject names he studies (sample deck, migrate, sql_cards, lc_cards); prompts only the model reads (planner, prompt, prompt_rules_tail, resume); marks matched in its errors (model_fault); records of the feedback log, on no screen (phone_subjects, phone_take, app_change); what the tutor says it did to a card, as in Python (card_changes); the notes of a merged plan, which he reads to see its order, as in Python (merge_build); titles of SQL drills and lessons he studies (sql/)"
