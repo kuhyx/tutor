@@ -282,12 +282,8 @@ class GradeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The lead rating is filled in its tone; the other carries it on its
-    // glyph.
+    // The lead rating is the gold one; the other carries its tone on its glyph.
     final tint = filled ? null : gradeTint(context, grade);
-    final tone = AppButton.filled(
-      grade == Grade.again ? AppButtonTone.danger : AppButtonTone.success,
-    );
     // A huge system font scales the face down to the fixed button.
     final face = FittedBox(
       fit: BoxFit.scaleDown,
@@ -308,7 +304,7 @@ class GradeButton extends StatelessWidget {
       child: SizedBox(
         width: _gradeWidth,
         child: filled
-            ? FilledButton(onPressed: onPressed, style: tone, child: face)
+            ? FilledButton(onPressed: onPressed, child: face)
             : OutlinedButton(onPressed: onPressed, child: face),
       ),
     );

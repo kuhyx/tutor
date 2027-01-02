@@ -149,13 +149,9 @@ class ReadRateBar extends StatelessWidget {
   );
 
   Widget _button(BuildContext context, ReadRating rating) {
-    final (icon, tone, spoken: semantic) = switch (rating) {
-      ReadRating.again => (Icons.replay, AppButtonTone.danger, spoken: 'Again'),
-      ReadRating.gotIt => (
-        Icons.check_circle_outline,
-        AppButtonTone.success,
-        spoken: 'Got it',
-      ),
+    final (icon, spoken: semantic) = switch (rating) {
+      ReadRating.again => (Icons.replay, spoken: 'Again'),
+      ReadRating.gotIt => (Icons.check_circle_outline, spoken: 'Got it'),
     };
     final rate = onRate;
     final tap = rate == null ? null : () => rate(rating);
@@ -165,11 +161,10 @@ class ReadRateBar extends StatelessWidget {
       button: true,
       enabled: tap != null,
       onTap: tap,
-      child: FilledButton(
-        onPressed: tap,
-        style: AppButton.filled(tone),
-        child: Icon(icon),
-      ),
+      // Of the two, the good one is gold.
+      child: rating == ReadRating.gotIt
+          ? FilledButton(onPressed: tap, child: Icon(icon))
+          : OutlinedButton(onPressed: tap, child: Icon(icon)),
     );
     if (l10n != null) {
       button = approvedTooltip(
