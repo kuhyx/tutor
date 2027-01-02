@@ -5,10 +5,19 @@ packages:
     dependency: transitive
     description:
       name: android_file_picker
-      sha256: f7f2815a7da15596137b59ab398475d03d3f85f498b505432dce09fce0a942da
+      sha256: "8c3a8639703013ff89eab7a4ab259bab1360d812987fab96c8af75b58e34d9d0"
       url: "https://pub.dev"
     source: hosted
-    version: "2.4.1"
+    version: "2.4.2"
+  app_recorder:
+    dependency: "direct main"
+    description:
+      path: app_recorder
+      ref: "app_recorder-v0.1.0"
+      resolved-ref: "865924d5c6a0d5ecd1918492aec6fecabd90939c"
+      url: "https://github.com/kuhyx/utils"
+    source: git
+    version: "0.1.0"
   archive:
     dependency: transitive
     description:
@@ -151,11 +160,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.16.0"
-      resolved-ref: a0957c1b4b35a064bcbe8335c196680d672e603a
+      ref: "design_system-v0.17.0"
+      resolved-ref: "817e0da0f9a4ae9b99d789989eecb719dca0e063"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.16.0"
+    version: "0.17.0"
   fake_async:
     dependency: "direct dev"
     description:
@@ -192,34 +201,34 @@ packages:
     dependency: "direct main"
     description:
       name: file_picker
-      sha256: "97854995ab7735490bb57036332a65f035810141d370676ddec816fd361b2e38"
+      sha256: "8d0736d3371ae5b53430abe2e19e4e136d9b37ee08f0d5b7216b28f11fc9751b"
       url: "https://pub.dev"
     source: hosted
-    version: "13.6.3"
+    version: "13.7.0"
   file_picker_darwin:
     dependency: transitive
     description:
       name: file_picker_darwin
-      sha256: "0a5cf2524770928655aa2156c2901d3eb6a61d146a821e434c24e72e2231a0b6"
+      sha256: "8323381d1aa787ca735ac662c8a87d319ac33f5696d4d515bcc55b99210d73ad"
       url: "https://pub.dev"
     source: hosted
-    version: "2.7.0"
+    version: "2.8.0"
   file_picker_linux:
     dependency: transitive
     description:
       name: file_picker_linux
-      sha256: bb50ad23ba926b90b572705a7d13e1db4d84261e841d09d72218a749b292b678
+      sha256: a26db688cc5916feeea5e76e0661ab0edcfed287ae4cd1ce0ecb4b6f00ee704d
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0"
+    version: "2.2.0"
   file_picker_platform_interface:
     dependency: transitive
     description:
       name: file_picker_platform_interface
-      sha256: "9d94eb4c82bb1cc49a986fe8c463f320c65b429c0b47caa1d3e857645babb8d4"
+      sha256: "3a7a2cf25a4ad116988f1a4298df7c89b9f338d0356658c73017f40fffbd9fa2"
       url: "https://pub.dev"
     source: hosted
-    version: "4.5.0"
+    version: "4.6.1"
   file_picker_web:
     dependency: transitive
     description:
@@ -525,11 +534,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.4.28"
-      resolved-ref: a0957c1b4b35a064bcbe8335c196680d672e603a
+      ref: "kuhy-credit-v0.4.30"
+      resolved-ref: "817e0da0f9a4ae9b99d789989eecb719dca0e063"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.4.28"
+    version: "0.4.30"
   leak_tracker:
     dependency: transitive
     description:
@@ -774,11 +783,11 @@ packages:
     dependency: "direct main"
     description:
       path: phone_claude
-      ref: "phone_claude-v0.1.22"
-      resolved-ref: a0957c1b4b35a064bcbe8335c196680d672e603a
+      ref: "phone_claude-v0.1.24"
+      resolved-ref: "817e0da0f9a4ae9b99d789989eecb719dca0e063"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.1.22"
+    version: "0.1.24"
   platform:
     dependency: transitive
     description:
@@ -1141,10 +1150,10 @@ packages:
     dependency: transitive
     description:
       name: windows_file_picker
-      sha256: b71e85917b0ec2bae23c2c08336c22384590231e6572cc61b6e1060eff66c892
+      sha256: "0e92c957ee4fa23ea8729fdde8e19c1b078fd6f5bafe38636dff6f1b2d26c7a1"
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.0"
+    version: "2.3.0"
   xdg_directories:
     dependency: transitive
     description:
