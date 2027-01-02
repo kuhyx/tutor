@@ -134,6 +134,14 @@ copy_release() {
         echo "No new server build; first run: scripts/build_server.sh $SRC" >&2
         exit 1
     fi
+    # And the lock window (build_gate.sh): without it the lock would be Python.
+    local gate="$SRC/gate/tutor_gate"
+    if [[ ! -x "$gate" || -n "$(find "$SRC/packages" \
+        \( -path '*/lib/*.dart' -o -path '*/tutor_gate/linux/runner/*' \) \
+        -newer "$gate" -print -quit)" ]]; then
+        echo "No new lock window; first run: scripts/build_gate.sh $SRC" >&2
+        exit 1
+    fi
     mkdir -p "$1/app/build"
     rsync -a "$web/" "$1/app/build/web/"
 }
@@ -208,7 +216,7 @@ sync_live_deps() {
 # with the release that has it.
 sync_units() {
     local name dir="$HOME/.config/systemd/user"
-    for name in tutor.service tutor-draw.service; do
+    for name in tutor.service tutor-draw.service tutor-gate.service; do
         [[ -f "$dir/$name" ]] || continue
         cmp -s "$1/systemd/$name" "$dir/$name" ||
             install -m 644 "$1/systemd/$name" "$dir/$name"

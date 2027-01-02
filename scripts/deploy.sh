@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================================================
 # One-command deploy: build the desktop web app
-# and the server, then put them live with
+# and the server with its lock window, then put them live with
 # tutor_deploy.sh (fresh release, smoke test, wait for idle, restart
 # tutor.service). Idempotent; exits non-zero unless the smoke test passes.
 # This is the PC half. The phone gets every finished change too (CLAUDE.md):
@@ -59,5 +59,6 @@ make_snapshot
 (cd "$SNAP/app" && fvm flutter pub get)
 build_web
 "$SNAP/scripts/build_server.sh" "$SNAP"
+"$SNAP/scripts/build_gate.sh" "$SNAP"
 # Not exec: the trap removes the snapshot once the release is copied and live.
 "$SNAP/scripts/tutor_deploy.sh" "$@"

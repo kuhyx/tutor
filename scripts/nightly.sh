@@ -27,6 +27,9 @@ for package in tutor_core code_runner claude_agent tutor_server; do
     check "$package" bash -c 'cd "packages/$1" && dart pub get --enforce-lockfile >/dev/null &&
         dart analyze --fatal-infos && dart test -r failures-only' _ "$package"
 done
+# The lock window; the server above starts it.
+check tutor_gate bash -c 'cd packages/tutor_gate && flutter pub get --enforce-lockfile >/dev/null &&
+    dart analyze --fatal-infos && flutter test --no-pub -r failures-only'
 check firebase-config bash -c 'cd app && fvm dart run tool/write_firebase_config.dart --placeholder'
 # The whole app suite, then the 100 % coverage gate.
 check app app/tool/test_all.sh

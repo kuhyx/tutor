@@ -56,6 +56,7 @@ Read README.md first. These are the invariants that are easy to break.
 
 ## Layout
 
+- `packages/tutor_gate/` -- the window of the lock (`DOCS-evening-gate.md`); `tutor gate` of the server starts it.
 - `packages/tutor_server/` -- the live server in Dart; `tutor_core` is shared with `app/`, `claude_agent` drives the `claude` CLI, `code_runner` runs code in a sandbox.
 - `tutor/` -- the same server in Python, the way back (Starlette: `/` -> `/app/`, the scripted-run API, `/media/`), engine, session, credit.
 - `tutor/cards.py`, `tutor/sources.py` -- the card format and the excerpt check.
@@ -76,10 +77,11 @@ Read README.md first. These are the invariants that are easy to break.
 
 - install: `./install.sh` (installs + enables `tutor.service`, the live server; never restarts a running one; also writes the `~/.local/bin/tutor` launcher, `--launcher-only` just that)
 - run: `./run.sh` (opens the desktop app at 127.0.0.1:8778/app/, starts `tutor.service` if down; `--no-open` skips the browser)
-- deploy: `scripts/deploy.sh` (refuses an empty `app/lib/config/firebase_local.dart`, as a fresh worktree has: `fvm dart run tool/write_firebase_config.dart` in `app/` first; app web build and `scripts/build_server.sh`, then `scripts/tutor_deploy.sh`, which refuses a missing or stale build of either; smoke test, wait for idle, `systemctl --user restart tutor.service`)
+- deploy: `scripts/deploy.sh` (refuses an empty `app/lib/config/firebase_local.dart`, as a fresh worktree has: `fvm dart run tool/write_firebase_config.dart` in `app/` first; app web build, `scripts/build_server.sh` and `scripts/build_gate.sh`, then `scripts/tutor_deploy.sh`, which refuses a missing or stale build of any of them; smoke test, wait for idle, `systemctl --user restart tutor.service`)
 - test: `.venv/bin/python -m pytest -q` (serial; the nightly run uses `-n 4`, locally `-n 6` runs it in parallel with pytest-xdist; tests that count host processes carry `@pytest.mark.exclusive_host` and run alone via the flock in `conftest.py`; a `-k` subset skips the whole-suite coverage gate, and a run from any other python, e.g. a board's `python3 -m pytest`, re-runs itself under `.venv`)
 - nightly: `scripts/nightly.sh`
 - server test: `cd packages/tutor_server && dart test test/<name>_test.dart` (75 = no build slot: again; the whole suite takes > 4 min; needs `.venv`, as the tests compare with Python)
+- lock test: `cd packages/tutor_gate && flutter test`; the real window on hidden screens: `packages/tutor_gate/scripts/verify_nested.sh` (see `DOCS-evening-gate.md`)
 - gate-steps: `scripts/gate_steps.sh` (the `test` gate as one command per line for the board's no-limit runner, each under 60 s: `scripts/setup_dev.sh`, as its fresh worktree has no `.venv`, then the suite in slices of 16 test files, then the `toolchain` test)
 - commit-prep: `scripts/commit_prep.sh` (for the no-limit runner: before its autofix and bump commits it stages the change and runs each printed line as its own step under 60 s; the lines build `.venv` if missing and stamp the staged tree for the pytest hook)
 - commit flow: `git add`, then `git commit`. The pytest hook runs the tests of the change for a few seconds (`scripts/fit.sh`); a failure in that time fails the commit, and the nightly run (`scripts/nightly.sh`) runs all tests at 100% branch coverage. To run all here first: `.venv/bin/python scripts/pytest_stamp.py run` until it prints `stamp written` or `no stamp needed` (each call < 60 s; `--full` for the whole suite); the hook then passes at once for that staged tree

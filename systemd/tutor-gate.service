@@ -7,6 +7,7 @@ After=graphical-session.target
 Type=simple
 Environment=DISPLAY=:0
 Environment=XAUTHORITY=%h/.Xauthority
-# System python, like the evening rung (gate modules: stdlib + gatelock + earned_time).
-ExecStart=/usr/bin/python3 -m tutor.gate --production --day
+# The lock in Dart. The script starts the Python one when its window is not built,
+# or after scripts/pc_side.sh python.
+ExecStart=%h/.local/lib/tutor-live/current/scripts/tutor_program.sh gate --production --day
 Restart=no

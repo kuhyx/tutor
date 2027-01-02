@@ -9,6 +9,7 @@ coverage.lcov
 .demo/
 build/
 /server/
+/gate/
 # stray uv lock: setup_dev.sh installs with pip from pyproject pins
 uv.lock
 .dart_tool/

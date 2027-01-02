@@ -1,0 +1,44 @@
+name: tutor_gate
+description: >-
+  The lock window of the tutor on the PC, in Flutter for Linux on X11. When it
+  comes is decided in ../tutor_server; here are only the widgets and the program.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  design_system:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: design_system-v0.15.0
+      path: design_system
+  flutter:
+    sdk: flutter
+  gatelock_window:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: gatelock_window
+      ref: gatelock_window-v0.1.21
+  material_ui: 1.14.0
+  tutor_server:
+    path: ../tutor_server
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  python_compat:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: python_compat_dart
+      ref: python_compat_dart-v0.1.3
+  very_good_analysis: ^11.1.0
+
+flutter:
+  uses-material-design: true
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: system

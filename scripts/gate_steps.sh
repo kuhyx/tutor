@@ -10,7 +10,7 @@
 # there (tutor:nolimit-gate, 2026-12-14), and the whole suite would not fit
 # one 60 s step anyway. So: the venv first, then the suite in slices of at
 # most SLICE_FILES test files on JOBS workers, then the `toolchain` test
-# (real Lean + Mathlib, ~35 s) on its own.
+# (real Lean + Mathlib, ~35 s) on its own, then the lock window.
 # ============================================================================
 
 set -euo pipefail
@@ -36,6 +36,7 @@ main() {
         echo "${PYTEST} -n ${JOBS} -m 'not toolchain' ${files[*]:k:SLICE_FILES}"
     done
     echo "${PYTEST} -m toolchain"
+    echo "cd packages/tutor_gate && flutter test --reporter=compact"
 }
 
 main "$@"

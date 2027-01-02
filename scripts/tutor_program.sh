@@ -4,6 +4,7 @@
 # words are one command (`review-due SUBJECT`). tutor.service, tutor-draw and
 # run.sh all start this one file, so they always run the same side:
 #   - the Dart program, server/bin/tutor (scripts/build_server.sh), or
+#   - its lock window, gate/tutor_gate (scripts/build_gate.sh), for `gate`, or
 #   - Python, for the commands that are not in Dart yet, and for all of them
 #     while the file SIDE is there (scripts/pc_side.sh python, the way back).
 # ============================================================================
@@ -22,6 +23,15 @@ python_side() {
     exec "$PYTHON" -m tutor "$@"
 }
 
+# The lock has two sides of its own: Python runs it under the system python, and
+# it must come even when its window was not built.
+if [[ "${1:-}" == gate ]] &&
+    [[ -e "$SIDE" || ! -x "$PROGRAM" || ! -x "$REPO/gate/tutor_gate" ]]; then
+    shift
+    echo "tutor: the lock in Python" >&2
+    cd "$REPO"
+    exec /usr/bin/python3 -m tutor.gate "$@"
+fi
 case "${1:-}" in
     backfill-local | fit-cards | js-cards | migrate | peer | phone | redraft | \
         publish-all | teach | worker) python_side "$@" ;;
