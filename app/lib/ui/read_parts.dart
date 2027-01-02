@@ -1,4 +1,4 @@
-/// Pieces of read mode: the progress dots, the card (front, or both sides
+/// Pieces of read mode: the progress bar, the card (front, or both sides
 /// with the source quote and link) and the pinned rate bar.
 library;
 
@@ -13,13 +13,13 @@ import 'package:tutor/widgets/math_text.dart';
 import 'package:tutor/widgets/spoken_label.dart';
 import 'package:tutor/widgets/text_free_theme.dart';
 
-/// Dots in one cycle of [ReadDots].
-const kReadDots = 5;
+/// Cards that fill the bar of [ReadBar] once.
+const kReadRound = 5;
 
-/// Cards read this run as a row of dots: each card lights one more, a full
-/// row starts over with the next card.
-class ReadDots extends StatelessWidget {
-  /// Creates the row.
+/// Cards read this run as a bar: each card fills one more fifth, a full bar
+/// starts over with the next card.
+class ReadBar extends StatelessWidget {
+  /// Creates the bar.
   const new(this.rated, {super.key});
 
   /// Cards rated this run.
@@ -27,12 +27,10 @@ class ReadDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final on = rated == 0 ? 0 : (rated - 1) % kReadDots + 1;
+    final on = rated == 0 ? 0 : (rated - 1) % kReadRound + 1;
     return SpokenLabel(
       semanticLabel: 'Read: $rated',
-      child: Center(
-        child: AppPageDots(count: kReadDots, current: on - 1, upTo: true),
-      ),
+      child: LinearProgressIndicator(value: on / kReadRound),
     );
   }
 }

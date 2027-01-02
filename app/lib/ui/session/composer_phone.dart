@@ -12,10 +12,10 @@ const double kPhoneText = 13;
 /// A sideways drag longer than this is a swipe between steps (dp).
 const double kPhoneSwipe = 40;
 
-/// Phone: one dot per question, the current one filled (no "1/3" text;
-/// the position is spoken only).
-class StepDots extends StatelessWidget {
-  /// Creates the dots for step [step] (0-based) of [total].
+/// Phone: a bar that is full at the last question (no "1/3" text; the
+/// position is spoken only).
+class QuestionBar extends StatelessWidget {
+  /// Creates the bar for step [step] (0-based) of [total].
   const new({required this.step, required this.total, super.key});
 
   /// Current step, 0-based.
@@ -27,13 +27,11 @@ class StepDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SpokenLabel(
-      key: const ValueKey('step-dots'),
+      key: const ValueKey('question-bar'),
       semanticLabel: '${step + 1}/$total',
       child: Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        child: Center(
-          child: AppPageDots(count: total, current: step),
-        ),
+        child: LinearProgressIndicator(value: (step + 1) / total),
       ),
     );
   }

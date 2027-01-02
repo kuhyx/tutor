@@ -6,13 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 // remain and the time waited. A bare spinner shows none of that.
 void main() {
   test('no screen draws a loader of its own', () {
-    // The others draw a share, not a wait: a due ring, cards taught, recall.
+    // The others draw a share, not a wait: a due ring, cards taught, recall,
+    // cards read, the question of a round.
     const allowed = {
       'step_bar.dart',
       'relay_cue.dart',
       'home_body.dart',
       'learn_rows.dart',
       'card_state.dart',
+      'read_parts.dart',
+      'composer_phone.dart',
     };
     final bare = [
       for (final file in Directory('lib').listSync(recursive: true))

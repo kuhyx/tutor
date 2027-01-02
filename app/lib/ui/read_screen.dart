@@ -155,7 +155,7 @@ class _ReadScreenState extends State<ReadScreen> {
     return [
       Row(
         children: [
-          Expanded(child: ReadDots(_run.rated)),
+          Expanded(child: ReadBar(_run.rated)),
           ..._outage(),
           ..._freeChat(),
         ],

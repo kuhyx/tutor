@@ -156,7 +156,7 @@ class _PhoneStepState extends State<PhoneStep> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.asked.length > 1)
-          StepDots(step: widget.step, total: widget.asked.length),
+          QuestionBar(step: widget.step, total: widget.asked.length),
         // Typing: the question takes what it needs, up to its share; the
         // message above keeps the rest. Otherwise it shares the room.
         if (widget.typing)

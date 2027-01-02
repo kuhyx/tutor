@@ -144,15 +144,15 @@ void main() {
     }
   });
 
-  testWidgets('3 questions: check, check, send; dots; swipe right = back', (
+  testWidgets('3 questions: check, check, send; bar; swipe right = back', (
     t,
   ) async {
     final (db, stream) = await openComposer(t, phone: true);
     pixelView(t);
     await t.pumpAndSettle();
     expect(find.text('1/3'), findsNothing);
-    final dots = find.byKey(const ValueKey('step-dots'));
-    expect(dots, findsOneWidget);
+    final bar = find.byKey(const ValueKey('question-bar'));
+    expect(bar, findsOneWidget);
     expect(glyphsLabelled('Back'), findsNothing);
     expect(find.byIcon(Icons.check), findsOneWidget);
 
