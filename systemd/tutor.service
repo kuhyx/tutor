@@ -5,8 +5,7 @@ Documentation=file://%h/src/tutor/DOCS-relay.md
 [Service]
 Type=simple
 # The frozen release scripts/tutor_deploy.sh points `current` at, resolved
-# at every start, so a restart picks up a new release. The cwd is also what
-# makes `-m tutor` import the release copy, not the editable working tree.
+# at every start, so a restart picks up a new release.
 WorkingDirectory=%h/.local/lib/tutor-live/current
 # Serve the phone over the relay; TUTOR_RELAY=0 in a drop-in
 # (`systemctl --user edit tutor.service`) serves the web app alone.
@@ -15,7 +14,8 @@ Environment=TUTOR_RELAY=1
 # notifications (tutor/postmortem/progress.py); unset, it stays silent.
 Environment=TUTOR_NOTIFY=on
 ExecStartPre=%h/src/tutor/scripts/tutor_port_free.sh 8778
-ExecStart=%h/src/tutor/.venv/bin/python -m tutor --port 8778
+# The Dart server; `scripts/pc_side.sh python` is the way back.
+ExecStart=%h/.local/lib/tutor-live/current/scripts/tutor_program.sh --port 8778
 # The log the deploy, the control panel and the README point at; install.sh
 # creates its directory.
 StandardOutput=append:%h/.local/state/tutor/server.log

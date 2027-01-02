@@ -24,6 +24,12 @@ readonly PY="$REPO/.venv/bin/python"
 main() {
     local dir="$1" port="$2" log="$3" var
     local -a env_args=(--setenv=PATH="$PATH")
+    # Releases from before 2027-01-02 have no program of their own.
+    local -a program=("$PY" -m tutor)
+    if [[ -x "$dir/scripts/tutor_program.sh" ]]; then
+        program=("$dir/scripts/tutor_program.sh")
+        env_args+=(--setenv=TUTOR_PYTHON="$PY")
+    fi
     for var in TUTOR_DATA TUTOR_KEY TUTOR_IMAGE_CACHE TUTOR_RELAY TUTOR_THEORY_PHASE; do
         if [[ -n "${!var:-}" ]]; then
             env_args+=(--setenv="$var=${!var}")
@@ -34,9 +40,9 @@ main() {
             --unit="tutor-$port-$(date +%s%N)" \
             --working-directory="$dir" "${env_args[@]}" \
             -p StandardOutput="append:$log" -p StandardError="append:$log" \
-            "$PY" -m tutor --port "$port"
+            "${program[@]}" --port "$port"
     else
-        (cd "$dir" && exec setsid -f "$PY" -m tutor --port "$port" \
+        (cd "$dir" && TUTOR_PYTHON="$PY" exec setsid -f "${program[@]}" --port "$port" \
             >>"$log" 2>&1 </dev/null)
     fi
 }

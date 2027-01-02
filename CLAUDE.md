@@ -16,6 +16,13 @@ Read README.md first. These are the invariants that are easy to break.
   - Phone: run `~/.claude/scripts/phone_deploy.sh ~/src/tutor/app --release`.
   - The PhD app shows the tutor too: raise its tag, then release it.
   - Tell him the result, and say why if a step fails.
+- **The live server is Dart** (`packages/tutor_server`, since 2027-01-02).
+  `scripts/tutor_program.sh` starts it, and runs Python for the commands that
+  are not in Dart yet (`peer`, `teach`, `redraft`...). Python uses the same
+  files; the way back is `scripts/pc_side.sh python` (`dart` returns, `status`
+  shows). Until `tutor/` is deleted, a change of a rule goes into both, with a
+  `*_twin.py` test. The Dart server does not drain a `redraft` queue: switch to
+  Python for one.
 - **The HTTP server only answers its own page.** `tutor/local_guard.py`
   refuses (403) any Host that is not a loopback origin of the bound port and
   requires `application/json` (415) plus a same-origin `Origin`, if sent, on
@@ -49,7 +56,8 @@ Read README.md first. These are the invariants that are easy to break.
 
 ## Layout
 
-- `tutor/` -- the server (Starlette: `/` -> `/app/`, the scripted-run API, `/media/`), engine, session, credit.
+- `packages/tutor_server/` -- the live server in Dart; `tutor_core` is shared with `app/`, `claude_agent` drives the `claude` CLI, `code_runner` runs code in a sandbox.
+- `tutor/` -- the same server in Python, the way back (Starlette: `/` -> `/app/`, the scripted-run API, `/media/`), engine, session, credit.
 - `tutor/cards.py`, `tutor/sources.py` -- the card format and the excerpt check.
 - `subjects/automation/deck/<topic>.json` -- the PLC / OT security cards;
   `subjects/automation/profile.json` -- the PLC wording of the tutor's rules.
@@ -68,9 +76,10 @@ Read README.md first. These are the invariants that are easy to break.
 
 - install: `./install.sh` (installs + enables `tutor.service`, the live server; never restarts a running one; also writes the `~/.local/bin/tutor` launcher, `--launcher-only` just that)
 - run: `./run.sh` (opens the desktop app at 127.0.0.1:8778/app/, starts `tutor.service` if down; `--no-open` skips the browser)
-- deploy: `scripts/deploy.sh` (refuses an empty `app/lib/config/firebase_local.dart`, as a fresh worktree has: `fvm dart run tool/write_firebase_config.dart` in `app/` first; app web build, then `scripts/tutor_deploy.sh`, which refuses a missing or stale web build; smoke test, wait for idle, `systemctl --user restart tutor.service`)
+- deploy: `scripts/deploy.sh` (refuses an empty `app/lib/config/firebase_local.dart`, as a fresh worktree has: `fvm dart run tool/write_firebase_config.dart` in `app/` first; app web build and `scripts/build_server.sh`, then `scripts/tutor_deploy.sh`, which refuses a missing or stale build of either; smoke test, wait for idle, `systemctl --user restart tutor.service`)
 - test: `.venv/bin/python -m pytest -q` (serial; the nightly run uses `-n 4`, locally `-n 6` runs it in parallel with pytest-xdist; tests that count host processes carry `@pytest.mark.exclusive_host` and run alone via the flock in `conftest.py`; a `-k` subset skips the whole-suite coverage gate, and a run from any other python, e.g. a board's `python3 -m pytest`, re-runs itself under `.venv`)
 - nightly: `scripts/nightly.sh`
+- server test: `cd packages/tutor_server && dart test test/<name>_test.dart` (75 = no build slot: again; the whole suite takes > 4 min; needs `.venv`, as the tests compare with Python)
 - gate-steps: `scripts/gate_steps.sh` (the `test` gate as one command per line for the board's no-limit runner, each under 60 s: `scripts/setup_dev.sh`, as its fresh worktree has no `.venv`, then the suite in slices of 16 test files, then the `toolchain` test)
 - commit-prep: `scripts/commit_prep.sh` (for the no-limit runner: before its autofix and bump commits it stages the change and runs each printed line as its own step under 60 s; the lines build `.venv` if missing and stamp the staged tree for the pytest hook)
 - commit flow: `git add`, then `git commit`. The pytest hook runs the tests of the change for a few seconds (`scripts/fit.sh`); a failure in that time fails the commit, and the nightly run (`scripts/nightly.sh`) runs all tests at 100% branch coverage. To run all here first: `.venv/bin/python scripts/pytest_stamp.py run` until it prints `stamp written` or `no stamp needed` (each call < 60 s; `--full` for the whole suite); the hook then passes at once for that staged tree

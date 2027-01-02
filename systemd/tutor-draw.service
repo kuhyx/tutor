@@ -1,5 +1,5 @@
 [Unit]
-Description=Tutor: a drawing for each new card (python -m tutor draw-cards --new)
+Description=Tutor: a drawing for each new card (tutor_program.sh draw-cards --new)
 Documentation=file://%h/src/tutor/tutor/curriculum/draw_cards.py
 
 [Service]
@@ -7,7 +7,7 @@ Type=oneshot
 WorkingDirectory=%h/.local/lib/tutor-live/current
 # Only on the PC that serves the tutor now: the cards of the other one are a copy.
 ExecCondition=/usr/bin/systemctl --user is-active --quiet tutor.service
-ExecStart=%h/src/tutor/.venv/bin/python -m tutor draw-cards --new
+ExecStart=%h/.local/lib/tutor-live/current/scripts/tutor_program.sh draw-cards --new
 # 2: Claude is not available, or a run by hand holds the lock. The next run does it.
 SuccessExitStatus=2
 Nice=10

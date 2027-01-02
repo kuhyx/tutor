@@ -71,7 +71,8 @@ up() {
         -E ANTHROPIC_BASE_URL=http://127.0.0.1:9 -E CLAUDE_CODE_MAX_RETRIES=0 \
         -E TUTOR_GUARD_THEORY_URL=http://127.0.0.1:9/api/theory \
         -E PATH="$PATH" -E PYTHONPATH="$ROOT" \
-        "$PY" -m tutor --port "$port" --fresh
+        -E TUTOR_PYTHON="$PY" \
+        "$ROOT/scripts/tutor_program.sh" --port "$port" --fresh
     for _ in $(seq 40); do
         grep -q 'Firebase relay enabled' "$DIR/server.log" 2>/dev/null && break
         systemctl --user is-active --quiet "$UNIT" || { tail -20 "$DIR/server.log" >&2; die "worker exited"; }

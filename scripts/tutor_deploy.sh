@@ -122,9 +122,16 @@ copy_release() {
         echo "No web build; first run: (cd app && $WEB_BUILD)" >&2
         exit 1
     fi
-    if [[ -n "$(find "$SRC/app/lib" "$SRC/app/web" "$SRC/app/pubspec.lock" \
+    if [[ -n "$(find "$SRC/app/lib" "$SRC/packages/tutor_core/lib" "$SRC/app/web" "$SRC/app/pubspec.lock" \
         -newer "$web/main.dart.js" -print -quit)" ]]; then
         echo "The web build is older than app/; rebuild: (cd app && $WEB_BUILD)" >&2
+        exit 1
+    fi
+    # The Dart server beside it, also a step of its own (build_server.sh).
+    local server="$SRC/server/bin/tutor"
+    if [[ ! -x "$server" || -n "$(find "$SRC/packages" -path '*/lib/*' \
+        -name '*.dart' -newer "$server" -print -quit)" ]]; then
+        echo "No new server build; first run: scripts/build_server.sh $SRC" >&2
         exit 1
     fi
     mkdir -p "$1/app/build"
@@ -168,10 +175,10 @@ prune_releases() {
     done
 }
 
-# The python tutor.service runs (its ExecStart path): the live server imports
-# from that venv, not from this checkout's.
+# The python of tutor_program.sh: for the commands that are not in Dart yet,
+# the gate, and the way back. Not this checkout's.
 unit_python() {
-    systemctl --user show -p ExecStart --value "$UNIT" | sed -n 's/^{ path=\([^ ;]*\).*/\1/p'
+    printf '%s\n' "${TUTOR_PYTHON:-$HOME/src/tutor/.venv/bin/python}"
 }
 
 # Install the pyproject pins the live venv lacks, so a bumped pin (httpx, a
@@ -180,7 +187,7 @@ sync_live_deps() {
     local py left
     local -a need
     py="$(unit_python)"
-    [[ -x "$py" ]] || { echo "Cannot find $UNIT's python" >&2; return 1; }
+    [[ -x "$py" ]] || { echo "No python of $UNIT: $py" >&2; return 1; }
     mapfile -t need < <(cd "$SRC" && "$py" -m tutor.live_deps pyproject.toml)
     if ((${#need[@]})); then
         echo "Installing into the live venv: ${need[*]}"
@@ -195,6 +202,18 @@ sync_live_deps() {
     # The relay needs crdt-sync and httpx in it.
     "$py" -c 'from crdt_sync import unlock_e2e; import nacl, argon2, httpx' ||
         { echo "The live venv lacks the relay deps; run scripts/setup_dev.sh" >&2; return 1; }
+}
+
+# The unit files belong to the release: a change of what they start must come
+# with the release that has it.
+sync_units() {
+    local name dir="$HOME/.config/systemd/user"
+    for name in tutor.service tutor-draw.service; do
+        [[ -f "$dir/$name" ]] || continue
+        cmp -s "$1/systemd/$name" "$dir/$name" ||
+            install -m 644 "$1/systemd/$name" "$dir/$name"
+    done
+    systemctl --user daemon-reload
 }
 
 main() {
@@ -217,6 +236,7 @@ main() {
     wait_idle
     stop_stray
     ln -sfn "$release" "$LIVE_ROOT/current"
+    sync_units "$release"
     systemctl --user restart "$UNIT"
     wait_listening "$PORT" ||
         { echo "Live server did not start; journalctl --user -u $UNIT" >&2; exit 1; }

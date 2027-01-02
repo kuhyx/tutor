@@ -177,13 +177,12 @@ def test_a_route_must_be_a_rooted_path(tmp_path: Path, bad: str) -> None:
 
 
 def _heal(tmp_path: Path, *args: str, body: str = "exit 0", **extra: str) -> list[str]:
-    """Run run.sh with a ``TUTOR_PYTHON`` stub; its calls as ``cwd: argv`` lines."""
+    """Run run.sh with a stub for the program of the release; gives its calls."""
     release = tmp_path / ".local" / "lib" / "tutor-live" / "current"
-    release.mkdir(parents=True)
-    calls = tmp_path / "python.log"
-    py = tmp_path / "python"
-    _stub(py, f'echo "$(pwd): $@" >> "{calls}"\n{body}')
-    _run(tmp_path, *args, TUTOR_PYTHON=str(py), **extra)
+    (release / "scripts").mkdir(parents=True)
+    calls = tmp_path / "program.log"
+    _stub(release / "scripts/tutor_program.sh", f'echo "$@" >> "{calls}"\n{body}')
+    _run(tmp_path, *args, **extra)
     deadline = time.monotonic() + 5  # setsid -f detaches the republish
     while not calls.exists() and time.monotonic() < deadline:
         time.sleep(0.02)
@@ -191,11 +190,8 @@ def _heal(tmp_path: Path, *args: str, body: str = "exit 0", **extra: str) -> lis
 
 
 def test_a_review_route_republishes_that_subjects_due_rows(tmp_path: Path) -> None:
-    """The live release's interpreter runs ``review-due`` for the route's subject."""
-    release = tmp_path / ".local" / "lib" / "tutor-live" / "current"
-    assert _heal(tmp_path, "--route", "/review/s/m") == [
-        f"{release}: -m tutor review-due s"
-    ]
+    """The program of the live release runs ``review-due`` for that subject."""
+    assert _heal(tmp_path, "--route", "/review/s/m") == ["review-due s"]
 
 
 @pytest.mark.parametrize("route", ["/learn/s/m", "/review", "/review/s", "/focus"])
@@ -283,13 +279,8 @@ def test_the_old_copy_here_is_not_republished(tmp_path: Path) -> None:
     assert _heal(tmp_path, "--route", "/review/s/m", **env) == []
 
 
-def test_the_default_interpreter_is_the_one_the_service_runs() -> None:
-    """The frozen release has no .venv: run.sh must name tutor.service's python."""
+def test_it_runs_the_program_that_the_service_runs() -> None:
     unit = (RUN.parent / "systemd" / "tutor.service").read_text(encoding="utf-8")
-    exec_start = next(
-        line.split("=", 1)[1]
-        for line in unit.splitlines()
-        if line.startswith("ExecStart=")
-    )
-    service_python = exec_start.split()[0].replace("%h", "$HOME")
-    assert f"${{TUTOR_PYTHON:-{service_python}}}" in RUN.read_text(encoding="utf-8")
+    assert "ExecStart=%h/.local/lib/tutor-live/current/scripts/tutor_program.sh" in unit
+    run = RUN.read_text(encoding="utf-8")
+    assert "$LIVE_ROOT/current/scripts/tutor_program.sh" in run
